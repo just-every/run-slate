@@ -239,4 +239,4 @@ reversing OD-16 for homepages.
 
 ## Deployment input validation
 
-Slate selects `resend` or `sendgrid` explicitly with `SLATE_MAIL_PROVIDER` and uses `SLATE_MAIL_API_KEY` for either selection. `scripts/installer/deploy.mjs` writes the selected provider and sender into the Base deploy-kit declaration. OPERATIONS.json records the actual account/token and native secret inputs. Local validation checks syntax and command availability; provider identity, delivery and deployed health require separate evidence.
+Slate selects `resend` or `sendgrid` explicitly with `MAIL_PROVIDER` and uses `MAIL_API_KEY` for either selection. `scripts/installer/deploy.mjs` writes the selected provider and sender into the Base deploy-kit declaration. OPERATIONS.json records the actual account/token and native secret inputs. Local validation checks syntax and command availability; provider identity, delivery and deployed health require separate evidence.

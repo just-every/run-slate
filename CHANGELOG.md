@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 — 2026-12-01
+
+Managed hosting can now claim Slate's first owner: the setup manifest names `/auth/owner-claim`, where Slate verifies Run Edit Run's signed owner claim (0.4.3 named `/auth/bootstrap`, which takes only the setup token, so a Managed set-up was refused). Deploy now reads the mail names mail.sender and `rer mail` write: `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`. The `SLATE_MAIL_*` names are gone. No migrations.
+
+Back up with `rer export` before updating from 0.4.3. Upgrade in place with rer 0.2.113; there are no migrations. If you deploy from your own environment or env file, rename `SLATE_MAIL_PROVIDER`, `SLATE_MAIL_FROM`, `SLATE_MAIL_RELAY_URL` and `SLATE_MAIL_API_KEY` to `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY` before the next `rer deploy`; the deployed Worker's secrets keep their names. Sign in and confirm the workspace opens.
+
 ## 0.4.3 — 2026-11-30
 
 A company's own agent can now connect to Slate: the agent door lists the pages its person can open and reads a page as Slate shows it, under company policy, Pause, audit and idempotency. Adds migrations 0064 to 0068; no shipped migration changes.

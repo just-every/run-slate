@@ -24,9 +24,9 @@ Before deploying, you need a real Resend or SendGrid account, a verified sender 
 
 - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` for your Cloudflare account.
 - `SLATE_SETUP_OWNER_EMAIL`: your readable owner mailbox.
-- `SLATE_MAIL_PROVIDER`: `resend` or `sendgrid`.
-- `SLATE_MAIL_FROM`: a sender verified with that provider.
-- `SLATE_MAIL_API_KEY`: the selected provider's API key.
+- `MAIL_PROVIDER`: `resend` or `sendgrid`.
+- `MAIL_FROM`: a sender verified with that provider.
+- `MAIL_API_KEY`: the selected provider's API key.
 
 See [OPERATIONS.md](../OPERATIONS.md#owner-account-deployment) for all inputs and credential requirements; rer generates the session secret on a first deploy. Validate and build locally, then deploy:
 

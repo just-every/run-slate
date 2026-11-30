@@ -149,7 +149,6 @@
   },
   "verification": {
     "owner": {
-      "initializer": "tests/agent-door/initialize-owner.mjs",
       "bindings": {
         "APP_URL": "appOrigin",
         "SESSION_SECRET": "sessionSecret"

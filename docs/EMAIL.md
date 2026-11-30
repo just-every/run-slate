@@ -21,9 +21,9 @@ Free and Assisted hosting retain own-account **Resend** or **SendGrid** options.
 
 | Variable | What it does |
 |---|---|
-| `SLATE_MAIL_PROVIDER` | Required: exactly `resend` or `sendgrid`. |
-| `SLATE_MAIL_FROM` | A sender address verified by the selected provider. |
-| `SLATE_MAIL_API_KEY` | That provider's private API key; deployment stores it as a Worker secret. |
+| `MAIL_PROVIDER` | Required: exactly `resend` or `sendgrid`. |
+| `MAIL_FROM` | A sender address verified by the selected provider. |
+| `MAIL_API_KEY` | That provider's private API key; deployment stores it as a Worker secret. |
 | `SLATE_SETUP_OWNER_EMAIL` | The owner's mailbox for native sign-in. |
 | `SLATE_SESSION_SECRET` | Protects sessions and waiting messages; preserve it across deployments. |
 
@@ -77,8 +77,8 @@ Work down this list.
 
 1. **Check junk and spam folders,** and ask the person whether their mail system blocks the sender's domain.
 2. **Look at the state in Slate.** Settings, Invitation delivery shows whether the message is queued, sent, failed or held. Queued means Slate is still trying. Sent means your provider accepted it.
-3. **For Managed hosting,** Run Edit Run supplies the sender and credential. Check hosting access and ask Run Edit Run support to review held messages; you do not need a provider account. For your own provider, **check the sender.** `SLATE_MAIL_FROM` must be a sender your provider has verified.
-4. **For your own provider, check the provider and key.** Confirm `SLATE_MAIL_PROVIDER` names the provider that owns the key, and that the key is still valid. If you changed either, put the original back for messages that are still waiting.
+3. **For Managed hosting,** Run Edit Run supplies the sender and credential. Check hosting access and ask Run Edit Run support to review held messages; you do not need a provider account. For your own provider, **check the sender.** `MAIL_FROM` must be a sender your provider has verified.
+4. **For your own provider, check the provider and key.** Confirm `MAIL_PROVIDER` names the provider that owns the key, and that the key is still valid. If you changed either, put the original back for messages that are still waiting.
 5. **For your own provider, look in its activity log.** It shows whether the message arrived there, was delivered, bounced or was suppressed. That is the only place that can tell you what happened after Slate handed it over. For a held SendGrid message it is the way to decide what to do next.
 6. **Every page answers 503?** A required setting is missing and the page says which. Review the required inputs in OPERATIONS.md. `rer deploy --environment production --dry-run` validates/builds locally without provider requests. Correct the named missing inputs before an authorized deployment.
 7. **Still failing?** Check that `/health` answers `ok`. That confirms the database and the file bucket can be reached, but it does not prove that mail is working.

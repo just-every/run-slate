@@ -1,19 +1,13 @@
 {
-  "version": "0.4.3",
-  "previousVersion": "0.4.2",
-  "date": "2026-11-30",
+  "version": "0.4.4",
+  "previousVersion": "0.4.3",
+  "date": "2026-12-01",
   "contractChanges": {},
   "extensionPointChanges": [],
-  "migrations": [
-    "migrations/core/0064_business_settings.sql",
-    "migrations/core/0065_business_people.sql",
-    "migrations/core/0066_agent_door.sql",
-    "migrations/core/0067_agent_door_replay_aliases.sql",
-    "migrations/core/0068_business_retired.sql"
-  ],
+  "migrations": [],
   "breaking": false,
-  "publicReleaseNotes": "A company's own agent can now connect to Slate: the agent door lists the pages its person can open and reads a page as Slate shows it, under company policy, Pause, audit and idempotency. Adds migrations 0064 to 0068; no shipped migration changes.\n\nBack up with `rer export` before updating from 0.4.2. Upgrade in place with rer 0.2.113; the update applies migrations 0064 to 0068. Sign in and confirm the workspace opens, then open /agents.",
-  "agentUpdateInstructions": "Back up with `rer export` before updating from 0.4.2. Upgrade in place with rer 0.2.113; the update applies migrations 0064 to 0068. Sign in and confirm the workspace opens, then open /agents.",
+  "publicReleaseNotes": "Managed hosting can now claim Slate's first owner: the setup manifest names `/auth/owner-claim`, where Slate verifies Run Edit Run's signed owner claim (0.4.3 named `/auth/bootstrap`, which takes only the setup token, so a Managed set-up was refused). Deploy now reads the mail names mail.sender and `rer mail` write: `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`. The `SLATE_MAIL_*` names are gone. No migrations.\n\nBack up with `rer export` before updating from 0.4.3. Upgrade in place with rer 0.2.113; there are no migrations. If you deploy from your own environment or env file, rename `SLATE_MAIL_PROVIDER`, `SLATE_MAIL_FROM`, `SLATE_MAIL_RELAY_URL` and `SLATE_MAIL_API_KEY` to `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY` before the next `rer deploy`; the deployed Worker's secrets keep their names. Sign in and confirm the workspace opens.",
+  "agentUpdateInstructions": "Back up with `rer export` before updating from 0.4.3. Upgrade in place with rer 0.2.113; there are no migrations. If you deploy from your own environment or env file, rename `SLATE_MAIL_PROVIDER`, `SLATE_MAIL_FROM`, `SLATE_MAIL_RELAY_URL` and `SLATE_MAIL_API_KEY` to `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY` before the next `rer deploy`; the deployed Worker's secrets keep their names. Sign in and confirm the workspace opens.",
   "launchProfile": {
     "default": "core-wiki",
     "binding": "SLATE_PROFILE",

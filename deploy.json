@@ -59,13 +59,13 @@
     },
     {
       "binding": "MAIL_FROM",
-      "environment": "SLATE_MAIL_FROM",
+      "environment": "MAIL_FROM",
       "verifyStandIn": "auth@example.test",
       "optional": true
     },
     {
       "binding": "MAIL_API_KEY",
-      "environment": "SLATE_MAIL_API_KEY",
+      "environment": "MAIL_API_KEY",
       "optional": true
     }
   ],

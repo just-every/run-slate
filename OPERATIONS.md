@@ -61,12 +61,13 @@ The real deployment declaration is [deploy.json](deploy.json); `scripts/installe
 | `CLOUDFLARE_ACCOUNT_ID` | Target Cloudflare account. |
 | `CLOUDFLARE_API_TOKEN` | Authorized token with permissions for declared resources and Worker deployment. |
 | `SLATE_SETUP_OWNER_EMAIL` | First native owner mailbox. |
-| `SLATE_MAIL_PROVIDER` | Explicit `resend` or `sendgrid`; no provider default. |
-| `SLATE_MAIL_FROM` | Verified sender for that provider. |
+| `MAIL_PROVIDER` | Explicit `rer`, `resend` or `sendgrid`, or `none` for mail off; no provider default. |
+| `MAIL_FROM` | Verified sender for that provider. |
+| `MAIL_RELAY_URL` | With `MAIL_PROVIDER=rer` only: the HTTPS relay URL Run Edit Run gives. |
 | `SLATE_APP_NAME` | Optional name the app's sign-in and invitation mail use as sender name and subject; blank keeps Slate. |
 | `SLATE_IDENTITY_PROVIDER` | Optional exact HTTPS origin of a linked identity provider; leave blank for native email sign-in. |
 | `SLATE_SESSION_SECRET` | Private secret; rer generates one on a first deploy. Preserve it across deployments to retain session and encrypted custody continuity. |
-| `SLATE_MAIL_API_KEY` | Private key belonging to the selected mail provider. |
+| `MAIL_API_KEY` | Private key belonging to the selected mail provider. |
 
 ```sh
 rer deploy --environment production --dry-run
@@ -77,7 +78,9 @@ Dry run builds/validates locally and makes zero provider requests. Actual deploy
 
 After the first healthy deploy, rer claims the first owner for `SLATE_SETUP_OWNER_EMAIL`: it posts a generated one-time `SETUP_TOKEN` to `/auth/bootstrap` (Base operator-auth: 303 claims the empty installation, 409 `already_initialized` keeps the existing owner) and then removes the token from the Worker. You still sign in by email at the deployed address (the mailbox must prove possession), and that owner then names the workspace at `/setup`. A deploy without the claim leaves the first email sign-in as `SLATE_SETUP_OWNER_EMAIL` to claim the empty installation.
 
-**Mail off.** A deployment with no mail provider (an outside agent's Business has none) is deployed with `MAIL_PROVIDER=none` (or `SLATE_MAIL_PROVIDER=none`) and no sender, key or relay; rer accepts it because the installer declares `mailOffSignIn`. The Worker sends nothing: email sign-in is unavailable, and an invitation is refused with `mail_off`. The owner signs in with `rer signin` from the checkout that deployed it, using the same Cloudflare credentials: it writes a one-time grant (`oa_owner_signins`, read through the `oa_operators` and `oa_bootstrap` views of the members table) and prints a link, which only a mail-off or preview deployment honours. Turn mail on later by deploying with the provider inputs above.
+A Managed install claims its first owner differently: Run Edit Run posts its signed owner claim to `/auth/owner-claim`, the path `rer-setup.json`'s owner-claim step declares (`src/core/features/session/owner-claim.ts`: 303 with a native session claims the empty workspace, 409 `claim_unavailable` once claimed). `/auth/bootstrap` takes only the setup token.
+
+**Mail off.** A deployment with no mail provider (an outside agent's Business has none) is deployed with `MAIL_PROVIDER=none` and no sender, key or relay; rer accepts it because the installer declares `mailOffSignIn`. The Worker sends nothing: email sign-in is unavailable, and an invitation is refused with `mail_off`. The owner signs in with `rer signin` from the checkout that deployed it, using the same Cloudflare credentials: it writes a one-time grant (`oa_owner_signins`, read through the `oa_operators` and `oa_bootstrap` views of the members table) and prints a link, which only a mail-off or preview deployment honours. Turn mail on later by deploying with the provider inputs above.
 
 To delete a deployment, export first, then run `rer deploy --environment production --remove --yes` from the checkout that deployed it. It removes the Worker and the D1, R2 and queue resources its receipt says rer created for that environment, with their data, and reads back that none remains.
 

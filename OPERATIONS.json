@@ -21,10 +21,10 @@
     "CLOUDFLARE_ACCOUNT_ID",
     "CLOUDFLARE_API_TOKEN",
     "SLATE_SETUP_OWNER_EMAIL",
-    "SLATE_MAIL_PROVIDER",
-    "SLATE_MAIL_FROM",
+    "MAIL_PROVIDER",
+    "MAIL_FROM",
     "SLATE_SESSION_SECRET",
-    "SLATE_MAIL_API_KEY"
+    "MAIL_API_KEY"
   ],
   "documentation": {
     "document": "OPERATIONS.md"
@@ -292,10 +292,10 @@
     "CLOUDFLARE_ACCOUNT_ID": "Owner vault and deployment guide in OPERATIONS.md",
     "CLOUDFLARE_API_TOKEN": "Owner vault and deployment guide in OPERATIONS.md",
     "SLATE_SETUP_OWNER_EMAIL": "Owner vault and deployment guide in OPERATIONS.md",
-    "SLATE_MAIL_PROVIDER": "Owner vault and deployment guide in OPERATIONS.md",
-    "SLATE_MAIL_FROM": "Owner vault and deployment guide in OPERATIONS.md",
+    "MAIL_PROVIDER": "Owner vault and deployment guide in OPERATIONS.md",
+    "MAIL_FROM": "Owner vault and deployment guide in OPERATIONS.md",
     "SLATE_SESSION_SECRET": "Owner vault and deployment guide in OPERATIONS.md",
-    "SLATE_MAIL_API_KEY": "Owner vault and deployment guide in OPERATIONS.md"
+    "MAIL_API_KEY": "Owner vault and deployment guide in OPERATIONS.md"
   },
   "loops": [
     {

@@ -100,7 +100,7 @@ Managed hosting includes mail through Run Edit Run; you do not need a Resend or 
 
 ## Deploy to your Cloudflare account
 
-Before deploying, set up a real Resend or SendGrid account and a verified sender. Hosted Slate signs you in by email, so `SLATE_SETUP_OWNER_EMAIL` must be a mailbox you can read. Supply `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `SLATE_SETUP_OWNER_EMAIL`, `SLATE_MAIL_PROVIDER` (`resend` or `sendgrid`), `SLATE_MAIL_FROM` (the verified sender) and `SLATE_MAIL_API_KEY` (that provider's API key) from your private vault or deployment environment. Rer generates the session secret on a first deploy. See [OPERATIONS.md](OPERATIONS.md#owner-account-deployment) for all inputs. Validate and build locally first:
+Before deploying, set up a real Resend or SendGrid account and a verified sender. Hosted Slate signs you in by email, so `SLATE_SETUP_OWNER_EMAIL` must be a mailbox you can read. Supply `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `SLATE_SETUP_OWNER_EMAIL`, `MAIL_PROVIDER` (`resend` or `sendgrid`), `MAIL_FROM` (the verified sender) and `MAIL_API_KEY` (that provider's API key) from your private vault or deployment environment. Rer generates the session secret on a first deploy. See [OPERATIONS.md](OPERATIONS.md#owner-account-deployment) for all inputs. Validate and build locally first:
 
 ```sh
 rer deploy --environment production --dry-run
