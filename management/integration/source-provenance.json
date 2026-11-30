@@ -67,6 +67,11 @@
     "migrations/core/0060_synced_static.sql": "sha256:88b23a722205bdbbb461d20dcd370d5d9c1478e44e5eb1d3ead2d422c7715fb6",
     "migrations/core/0061_provider_embed_observations.sql": "sha256:cc44fd9f0237ae4295aaf7af3c2036f3f34acb302017e9d8cc430d74d1ebeabd",
     "migrations/core/0062_scim_portable_invitations.sql": "sha256:3ce68bcb9dd3b821f4314509c9104515ea91568be8c5d5fe1f3313ecf817644e",
-    "migrations/core/0063_owner_signin_bootstrap_view.sql": "sha256:3084dd51a75d0246876cdc021a177713111b75b0521e9ea8270a2418cce67769"
+    "migrations/core/0063_owner_signin_bootstrap_view.sql": "sha256:3084dd51a75d0246876cdc021a177713111b75b0521e9ea8270a2418cce67769",
+    "migrations/core/0064_business_settings.sql": "sha256:a16f736a781aa3fe02a2e090c993f8c360c904f9fb6d86126acdab6e1f24e773",
+    "migrations/core/0065_business_people.sql": "sha256:51aa39622d866b987d71b6e37c9a8300e7f24c54a55611edaab669ed051b01cd",
+    "migrations/core/0066_agent_door.sql": "sha256:fd53bc564af6272965dcefbb1e48df69c350a4b42062689901b8a948f5865f96",
+    "migrations/core/0067_agent_door_replay_aliases.sql": "sha256:8ad6104039ba8ae3c07793e32d5ce4974bf440d56902c3b21d15d61bdfff27a8",
+    "migrations/core/0068_business_retired.sql": "sha256:1bfc79bfe6432e03a4eba9843ab10fae6a501e7ac5b9fd98caf42054c9f36c0c"
   }
 }

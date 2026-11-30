@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 — 2026-11-30
+
+A company's own agent can now connect to Slate: the agent door lists the pages its person can open and reads a page as Slate shows it, under company policy, Pause, audit and idempotency. Adds migrations 0064 to 0068; no shipped migration changes.
+
+Back up with `rer export` before updating from 0.4.2. Upgrade in place with rer 0.2.113; the update applies migrations 0064 to 0068. Sign in and confirm the workspace opens, then open /agents.
+
 ## 0.4.2 — 2026-11-26
 
 Fixes an error that could prevent the workspace from loading after sign-in on Cloudflare D1. Queries for review requests and page verifications now stay within D1’s SQL function argument limit.

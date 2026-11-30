@@ -1,0 +1,159 @@
+{
+  "schema": "rer-agent-surface/1",
+  "seed": "slate",
+  "specialist": "wiki curator",
+  "capabilities": [
+    "tools",
+    "policy",
+    "pause",
+    "audit",
+    "idempotency"
+  ],
+  "tools": [
+    {
+      "name": "slate.pages.list",
+      "scope": "slate:read",
+      "readOnly": true,
+      "classes": [
+        "standard"
+      ],
+      "clauses": [
+        "TREE-001"
+      ]
+    },
+    {
+      "name": "slate.pages.read",
+      "scope": "slate:read",
+      "readOnly": true,
+      "classes": [
+        "standard"
+      ],
+      "clauses": [
+        "PAGE-001"
+      ]
+    }
+  ],
+  "notTools": [
+    {
+      "clauses": [
+        "HOME-001",
+        "HOME-002",
+        "HOME-003",
+        "WORK-013",
+        "AGENT-002",
+        "MAIL-001",
+        "API-003"
+      ],
+      "reason": "installation"
+    },
+    {
+      "clauses": [
+        "DOCS-001",
+        "WORK-012",
+        "WORK-014",
+        "PAGE-010",
+        "PAGE-011",
+        "BLOCK-003",
+        "BLOCK-004",
+        "NAV-004",
+        "NAV-006",
+        "SAVE-001",
+        "SAVE-002"
+      ],
+      "reason": "screen"
+    },
+    {
+      "clauses": [
+        "COLLAB-002",
+        "CARD-002",
+        "SAVE-004",
+        "MOBILE-001",
+        "MOBILE-002",
+        "MOBILE-003",
+        "MOBILE-004"
+      ],
+      "reason": "device"
+    },
+    {
+      "clauses": [
+        "IMP-001",
+        "IMP-002",
+        "IMP-003",
+        "IMP-004",
+        "IMP-005",
+        "IMP-006",
+        "IMP-007",
+        "IMP-008",
+        "IMP-009",
+        "IMP-010",
+        "IMP-011",
+        "IMP-012",
+        "IMP-013",
+        "IMP-014",
+        "IMP-015",
+        "IMP-016"
+      ],
+      "reason": "import-door"
+    },
+    {
+      "clauses": [
+        "API-005"
+      ],
+      "reason": "connector"
+    }
+  ],
+  "resources": [],
+  "journey": [
+    {
+      "id": "pages",
+      "tool": "slate.pages.list",
+      "args": {},
+      "expect": [
+        {
+          "class": "standard"
+        }
+      ]
+    },
+    {
+      "id": "page",
+      "tool": "slate.pages.read",
+      "args": {
+        "id": {
+          "$from": "pages",
+          "pointer": "/items/0/id"
+        }
+      },
+      "expect": [
+        {
+          "class": "standard",
+          "facts": {
+            "measure": 1
+          }
+        }
+      ],
+      "target": {
+        "kind": "page",
+        "id": {
+          "$from": "pages",
+          "pointer": "/items/0/id"
+        }
+      }
+    }
+  ],
+  "witness": {
+    "tool": "slate.pages.list",
+    "args": {}
+  },
+  "spend": {
+    "none": true
+  },
+  "verification": {
+    "owner": {
+      "initializer": "tests/agent-door/initialize-owner.mjs",
+      "bindings": {
+        "APP_URL": "appOrigin",
+        "SESSION_SECRET": "sessionSecret"
+      }
+    }
+  }
+}

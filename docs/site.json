@@ -275,6 +275,10 @@
     {
       "source": "docs/verify.md",
       "reason": "Retained full-product acceptance gates and qualification guidance"
+    },
+    {
+      "source": "docs/AGENT-ACCESS.md",
+      "reason": "The company agent door (MCP tools, policy and Pause), for the coding and company agents that connect to it"
     }
   ]
 }
