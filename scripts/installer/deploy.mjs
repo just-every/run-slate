@@ -5,7 +5,7 @@ import { ownerDeploy } from '@runeditrun/rer/deploy';
 import { identityProviderOrigin } from './settings.mjs';
 import { missing, invalid } from '@runeditrun/rer/errors';
 // Native provider selection; execution and resource custody remain Base-owned.
-// Mail reads the names mail.sender and rer's mail command write: MAIL_PROVIDER, MAIL_FROM, MAIL_RELAY_URL, MAIL_API_KEY.
+// Mail reads the unprefixed names Run Edit Run's mail settings use: MAIL_PROVIDER, MAIL_FROM, MAIL_RELAY_URL, MAIL_API_KEY.
 // Mail is off only when the deployment says so in words: MAIL_PROVIDER set to `none` (rer's mail-off deploy).
 // Nothing is sent then; the owner signs in with `rer signin`.
 const mailOffRefusal = 'MAIL_PROVIDER=none turns outbound email off; do not combine it with MAIL_FROM, MAIL_API_KEY or MAIL_RELAY_URL.';

@@ -972,7 +972,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "44ddfaa3aa4455093ffa73ba4349448c9c6c343f7778545fe8da7ea3acab502d",
+      "sha256": "68e565157ad2c7f1293995b36528dafec136b01710d30b63f3c65d330cc2bfb1",
       "executable": false
     },
     "base-copies.json": {
@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "cae42a4cb3f896ba60dc972834020ebaf654d3ec9ec1a3c8151d9f4cfa3be7c7",
+      "sha256": "b79e9427e1e882200af74cb71fa0b11757f91d83ae45371c2eb80f0374ab4ef1",
       "executable": false
     },
     "CLAUDE.md": {
@@ -1084,7 +1084,7 @@
       "executable": false
     },
     "docs/MAIL-DELIVERY.md": {
-      "sha256": "9fb807ddc0b69c779be3258606abbec5fb389b33d5c7aaaa4aa37579c560bcc9",
+      "sha256": "a3eb864a31cf38666460b7f1285f340f381f3a1dfe3b9f29434a73d1e47a1011",
       "executable": false
     },
     "docs/MOVE-FROM-CONFLUENCE.md": {
@@ -5072,7 +5072,7 @@
       "executable": false
     },
     "OPERATIONS.md": {
-      "sha256": "f07a1dd3eafe174cea6ac5deff4086979c91cb1c3efde604a1960731ca22e2d3",
+      "sha256": "861fcf00ee7cfd8b3ffd2ef22b6854c4d02a337ef4e00fc6decc0237492a9bd3",
       "executable": false
     },
     "package.json": {
@@ -5144,7 +5144,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "a1cafd5fd6f0c2ae3d2370d8fe5eff333fcb8d605fac95b7eb42e80f5bf0a0cf",
+      "sha256": "92fe13877b3f4fb9b16fac900a67987f6a3a8217d566c956030013f5879f1c67",
       "executable": false
     },
     "rer-project.json": {
@@ -5464,7 +5464,7 @@
       "executable": false
     },
     "scripts/installer/deploy.mjs": {
-      "sha256": "3b49b4fe214195253d6e2f6b0a77ab749bf17c11be0c10f4a43428b86baee2b1",
+      "sha256": "6cdf35bce92b3c37a25bd32d26a89ee3e2017197db7035ae40e2bc60950c48aa",
       "executable": false
     },
     "scripts/installer/local.mjs": {
