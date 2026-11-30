@@ -1740,7 +1740,7 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 **Acceptance.**
 1. Every page arrives live, and the report names what did not map.
 2. Its test fixture is an export produced by Notion itself, committed with the test; a fixture written by hand does not satisfy this clause, because the construct-by-construct mapping is only tested against what the incumbent actually emits.
-3. A real Notion Markdown and CSV export imports with tree, links, typed databases and files.
+3. The committed Notion-produced Markdown and CSV export fixture imports with tree, links, typed databases and files.
 
 #### IMP-003 — Confluence import
 

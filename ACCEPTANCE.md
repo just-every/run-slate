@@ -2245,7 +2245,7 @@ Core · published · **partial** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-I
 **Acceptance.**
 1. Every page arrives live, and the report names what did not map.
 2. Its test fixture is an export produced by Notion itself, committed with the test; a fixture written by hand does not satisfy this clause, because the construct-by-construct mapping is only tested against what the incumbent actually emits.
-3. A real Notion Markdown and CSV export imports with tree, links, typed databases and files.
+3. The committed Notion-produced Markdown and CSV export fixture imports with tree, links, typed databases and files.
 
 **Evidence.** `tests/e2e/imports/real-exports.test.ts`
 **Gap.** Missing a public import journey that opens the resulting Notion tree, database records, media and loss report; the cited incumbent-export test calls the import parser directly.
