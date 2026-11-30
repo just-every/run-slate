@@ -10,6 +10,7 @@ import { managedLobby } from "./managed-lobby";
 import { setupStateResponse } from "../../base/runtime/setup-state";
 import { claimed, identity } from "../../identity";
 import { slateDependencyResponse } from "../features/session/dependencies";
+import { agentDoorPaths } from "../features/agent-door/paths";
 
 let api: Promise<ReturnType<typeof import("./hono").createApi>> | undefined;
 /** Assets have already answered before this application graph is loaded. */
@@ -17,9 +18,11 @@ export async function handleApplicationRequest(request: Request, bindings: AppBi
     const url = new URL(request.url);
     const checkedBindings = requireBindings(bindings);
 
-    // The agent door and signed Business settings answer before app routing (src/core/features/agent-door).
-    const door = await (await import("../features/agent-door/index.server")).agentDoorResponse(request, checkedBindings);
-    if (door) return door;
+    // The agent door and signed Business settings answer their own paths before app routing (src/core/features/agent-door).
+    if (agentDoorPaths.test(url.pathname)) {
+      const door = await (await import("../features/agent-door/index.server")).agentDoorResponse(request, checkedBindings);
+      if (door) return door;
+    }
 
     if (isHonoRequest(url.pathname)) {
       api ??= import("./hono").then(module => module.createApi());
