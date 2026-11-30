@@ -3,13 +3,15 @@ import type { AppBindings, AuthenticatedMember } from '../../app/types';
 import type { RuntimeConfig } from '../../platform/config/runtime';
 import { createSessionService, sessionOptions } from '../session/service';
 import { TENANT } from '../session/native/store';
+import { nativeSamlPolicy } from '../session/saml/policy';
 
-/** Slate has owners and members, not Base operators: workspace members (not guests) are the door's people. The
+/** Slate has owners and members, not Base operators: workspace members (not guests) whom SSO lets sign in are the door's people. The
  * setup owner is the Business owner; signed team ids bind to members through the Business managed ledger. */
 export function slatePeople(env: AppBindings, config: RuntimeConfig): PeopleAdapter {
   const read = async (id: string): Promise<Person | null> => {
-    const row = await env.DB.prepare(`SELECT id,email,display_name AS name,role,status,member_kind FROM members WHERE id=? AND workspace_id=${TENANT}`).bind(id).first<{ id: string; email: string; name: string; role: string; status: string; member_kind: string }>();
-    return row ? { id: row.id, email: row.email.toLowerCase(), name: row.name, role: row.role, active: row.status === 'active' && row.member_kind === 'member' } : null;
+    // Enforced SAML SSO bars a member who could not sign in to the app from sponsoring an agent too.
+    const row = await env.DB.prepare(`SELECT m.id,m.email,m.display_name AS name,m.role,m.status,m.member_kind,${nativeSamlPolicy('m')} AS sso_clear FROM members m WHERE m.id=? AND m.workspace_id=${TENANT}`).bind(id).first<{ id: string; email: string; name: string; role: string; status: string; member_kind: string; sso_clear: number }>();
+    return row ? { id: row.id, email: row.email.toLowerCase(), name: row.name, role: row.role, active: row.status === 'active' && row.member_kind === 'member' && !!row.sso_clear } : null;
   };
   const owner = () => env.DB.prepare(`SELECT id FROM members WHERE workspace_id=${TENANT} AND is_setup_owner=1 AND role='owner' AND status='active'`).first<{ id: string }>();
   const ownerId = async () => (await env.DB.prepare('SELECT owner_id FROM bs_settings WHERE singleton=1').first<{ owner_id: string | null }>())?.owner_id ?? null;
@@ -41,7 +43,7 @@ export function slatePeople(env: AppBindings, config: RuntimeConfig): PeopleAdap
 
 /** The sponsor as Slate's own services see a signed-in member. */
 export async function nativeMember(db: D1Database, id: string): Promise<AuthenticatedMember> {
-  const row = await db.prepare(`SELECT m.id,m.workspace_id AS workspaceId,w.name AS workspaceName,m.email,m.display_name AS displayName,m.initials,m.role FROM members m JOIN workspaces w ON w.id=m.workspace_id WHERE m.id=? AND m.workspace_id=${TENANT} AND m.status='active' AND m.member_kind='member'`).bind(id).first<AuthenticatedMember>();
+  const row = await db.prepare(`SELECT m.id,m.workspace_id AS workspaceId,w.name AS workspaceName,m.email,m.display_name AS displayName,m.initials,m.role FROM members m JOIN workspaces w ON w.id=m.workspace_id WHERE m.id=? AND m.workspace_id=${TENANT} AND m.status='active' AND m.member_kind='member' AND ${nativeSamlPolicy('m')}`).bind(id).first<AuthenticatedMember>();
   if (!row) throw new ToolRefusal('sponsor_unavailable');
   return row;
 }

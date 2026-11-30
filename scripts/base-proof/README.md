@@ -3,7 +3,10 @@
 `pnpm verify-base` authenticates retained native Git objects against the approved
 Base commits in `objects.mjs` (`PINS`: `11f94fec479228d71ba6d7dd6ea7796c0d42c544`,
 the source of `rer-v0.2.80`, and `0fe27af9a5cb1bd9dc5e41da024784082e609010`,
-the contract-docs and extended-baseline source named by the contract rewrite), creates a temporary bare Git object repository whose HEAD
+the contract-docs and extended-baseline source named by the contract rewrite,
+`2135c394939f4a737adabdc8003b0e667b31ac5a`, the foundation theme frame the Business settings module
+imports, and `c2efb501cbc148c2aee4d5e1107ebdba81469006`, the source of `rer-v0.2.113` and of the agent-door
+and Business settings copies), creates a temporary bare Git object repository whose HEAD
 is the newest pin, and runs the unchanged copied command:
 
 ```

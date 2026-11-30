@@ -1,7 +1,7 @@
 import { createAgentDoor, type AgentDoorOptions, type Trust } from '../../../../modules/agent-door/index.ts';
 import { createBusinessSettings } from '../../../../modules/business-settings/index.ts';
 import type { AppBindings } from '../../app/types';
-import { runtimeConfigFor, assertStoredConfiguration } from '../../app/runtime-gate';
+import { runtimeConfigFor, assertStoredConfiguration, configurationFailureResponse } from '../../app/runtime-gate';
 import { TENANT } from '../session/native/store';
 import { slatePeople } from './people';
 import { slateTools } from './tools';
@@ -24,12 +24,13 @@ function trust(env: AppBindings, origin: string): Trust | null {
 export async function agentDoorResponse(request: Request, env: AppBindings): Promise<Response | null> {
   const url = new URL(request.url);
   if (!doorPaths.test(url.pathname)) return null;
-  const config = runtimeConfigFor(env, url.hostname);
-  await assertStoredConfiguration(env);
+  let config;
+  try { config = runtimeConfigFor(env, url.hostname); await assertStoredConfiguration(env); }
+  catch (cause) { return configurationFailureResponse(cause); }
   const origin = new URL(config.appUrl!).origin, ring = trust(env, origin);
   const owner = await env.DB.prepare(`SELECT email FROM members WHERE workspace_id=${TENANT} AND is_setup_owner=1 AND role='owner' AND status='active'`).first<{ email: string }>();
   const settings = createBusinessSettings({ db: env.DB, business: { settings: 1, values: ['display_name'], team: { roles: { admin: 'admin', member: 'member' } } }, team: slateTeam(env),
-    trust: ring ? { v: 1, issuer: ring.issuer, audience: ring.appOrigin, subject: ring.installationId, email: owner?.email.toLowerCase() ?? '', keys: ring.publicKeys } : null });
+    trust: ring ? { v: 1, issuer: ring.issuer, audience: ring.appOrigin, subject: ring.installationId, email: owner?.email.toLowerCase(), keys: ring.publicKeys } : null });
   const business = await settings.handle(request);
   if (business) return business;
   return createAgentDoor({ seed: 'slate', name: 'Slate', specialist: 'wiki curator', db: env.DB, origin, trust: ring,

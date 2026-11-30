@@ -5164,15 +5164,15 @@
       "executable": false
     },
     "scripts/base-proof/objects.mjs": {
-      "sha256": "8bd82dfefa43e80dc838bfb17cccca48e186ef0e876d46974bcf2e3625d62dc9",
+      "sha256": "f99cd623f22b61c990a9763b084f26a2583e651f06866947e9c1169594263fea",
       "executable": false
     },
     "scripts/base-proof/pin-objects.json": {
-      "sha256": "8a329c8dcafa27567bd13836a6cd9818deb54b3ea138d0c65fdaafb3df13af14",
+      "sha256": "e2a7ae7016970d3939c8e6b1538aa65bc140f1ac5c89ede0d2acac9659e772dc",
       "executable": false
     },
     "scripts/base-proof/README.md": {
-      "sha256": "8d54442391847a954212733ec21293475f01589e3d608407f78aef8670621961",
+      "sha256": "0b9c0f2855b7fcd5e3e75cee1d5fe2e9c5c53fd68d5733388cbac187985791a7",
       "executable": false
     },
     "scripts/base-proof/repository.mjs": {
@@ -6124,11 +6124,11 @@
       "executable": false
     },
     "src/core/features/agent-door/index.server.ts": {
-      "sha256": "399af81256957939351988a2c0d84541a3a46b7d2b3485d523a12cc7fde873cf",
+      "sha256": "ba120e8628b96ad0e8d0090307a3deb36968da35a6bd18f9db431933a35aeddd",
       "executable": false
     },
     "src/core/features/agent-door/people.ts": {
-      "sha256": "6a7897fef7ecdc0b6361e1bf55d0fce1d9fdb9cb2b0380c72059b57bd5486c5a",
+      "sha256": "8dd1a95ebd6d20bfca65ef614e7147826e6131fa55550c84156e738ac5a164e7",
       "executable": false
     },
     "src/core/features/agent-door/team.ts": {
