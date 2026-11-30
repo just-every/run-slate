@@ -42,7 +42,9 @@ for (const {file, text} of clientScripts) {
     check(!text.includes(symbol), `${relative} contains server-only symbol ${symbol}.`);
   }
   if (docsChunks.has(file)) {
-    check(!/(?<!SLATE_)(?:SESSION_SECRET|MAIL_API_KEY)/.test(text), `${relative} names a server binding.`);
+    // Public docs name deploy inputs, never server-only bindings. MAIL_API_KEY is itself the deploy input (the
+    // name mail.sender writes), so only the session secret's binding name is refused here.
+    check(!/(?<!SLATE_)SESSION_SECRET/.test(text), `${relative} names a server binding.`);
   } else {
     for (const symbol of ['SESSION_SECRET', 'MAIL_API_KEY']) {
       check(!text.includes(symbol), `${relative} contains server-only symbol ${symbol}.`);

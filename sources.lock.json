@@ -5208,7 +5208,7 @@
       "executable": false
     },
     "scripts/check-artifact.mjs": {
-      "sha256": "c0145fd94e17f44b482278276a6c05f1a431d6289ccde9e872b024366451e996",
+      "sha256": "b54eea8b9eea53726d1cbf1a7f9c0d03d42e34a785a602bd8ed3d47bf206fd47",
       "executable": false
     },
     "scripts/check-contract.mjs": {
