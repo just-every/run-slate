@@ -11152,7 +11152,7 @@
       "executable": false
     },
     "tests/e2e/production-artifact.test.mjs": {
-      "sha256": "db8f48705ae1da900e8fc5a0821416dee150f818da8e5bb5c1e18e2fa9bcc6f2",
+      "sha256": "2a1631ca1b14ce3c5f160e897bcfa1fd00251011ef7624bb9b963701b2dc1c38",
       "executable": false
     },
     "tests/e2e/provider-fallback-flow.mjs": {

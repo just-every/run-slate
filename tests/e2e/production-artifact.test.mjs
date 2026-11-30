@@ -79,10 +79,11 @@ test("emitted bundles keep server internals and Markdown tooling off the client"
   for (const serverOnly of ["cloudflare:workers", "drizzle-orm", "sqliteTable", "token_digest", "tokenDigest", "SESSION_SECRET", "MAIL_API_KEY"]) {
     assert.doesNotMatch(bundle, new RegExp(serverOnly.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), `The client bundle contains the server-only symbol ${serverOnly}.`);
   }
-  // The docs chunks keep every one of those checks, except that the documented deployment inputs carry the SLATE_ prefix.
+  // The docs chunks keep every one of those checks, except that they name the documented deployment inputs: the session
+  // secret as SLATE_SESSION_SECRET, and MAIL_API_KEY, which is itself the mail key's deployment input.
   for (const { file, text } of docsChunks) {
     for (const serverOnly of ["cloudflare:workers", "drizzle-orm", "sqliteTable", "token_digest", "tokenDigest"]) assert.ok(!text.includes(serverOnly), `${file} contains the server-only symbol ${serverOnly}.`);
-    assert.doesNotMatch(text, /(?<!SLATE_)(?:SESSION_SECRET|MAIL_API_KEY)/, `${file} names a binding rather than the documented SLATE_ input.`);
+    assert.doesNotMatch(text, /(?<!SLATE_)SESSION_SECRET/, `${file} names a binding rather than the documented SLATE_ input.`);
   }
 
   // Prerendering is configured and disabled, so the build emits no HTML at all.
