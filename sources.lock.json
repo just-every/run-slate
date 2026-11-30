@@ -9104,7 +9104,7 @@
       "executable": false
     },
     "src/core/features/portability/tables.ts": {
-      "sha256": "85e46420da4e3eed32a5a900589a88ea58362124102d5f5e4dd4b706fd350397",
+      "sha256": "edbf8481c6dc7d695901f8bf492e73ca55785402c252c96cdd52afed21d0eed0",
       "executable": false
     },
     "src/core/features/public-api/authentication.ts": {
