@@ -85,6 +85,7 @@ import { myTasksJourney } from './my-tasks-journey.mjs';
 import { trustRankingJourney } from './trust-ranking-journey.mjs';
 import { chatJourney } from './chat-journey.mjs';
 import { todayOutcomesJourney } from './today-outcomes-journey.mjs';
+import { childPublicationJourney } from './child-publication-journey.mjs';
 
 // Retain both responsive branches: desktop sidebar visibility and horizontal
 // column geometry are unique assertions, while the phone case checks stacking.
@@ -499,5 +500,14 @@ for (const width of [390, 1440]) {
       try { await recordDetailJourney(state, width); }
       finally { t.diagnostic(`Record detail at ${width}px: ${Math.round(performance.now() - detail)} ms`); }
     });
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`WEB-004 — explicit child page publication at ${width}px`, { timeout: 240000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await childPublicationJourney(state);
+    }, { RER_DEMO: '0' });
   });
 }

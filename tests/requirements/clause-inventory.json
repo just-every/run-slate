@@ -699,7 +699,7 @@
       "id": "WEB-004",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "No complete semantic journey is registered for WEB-004 — Children are not published by inheritance. The original planned placeholder, if present, is not implementation evidence. The requirement remains open; lack of registration is not a claim that all its behavior is absent.",
+      "unmetReason": "The browser registrations WEB-004 — explicit child page publication at 390px and WEB-004 — explicit child page publication at 1440px in tests/qualification/ui-convergence/journeys.test.mjs exercise parent-only publication, explicit selection and URL review, rejection of invalid selections, anonymous links and later-child privacy. CONTRACT.md retains partial status pending validated CI evidence. This Workers inventory records supporting Workers tests only.",
       "supportingTests": []
     },
     {

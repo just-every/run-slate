@@ -1,11 +1,11 @@
 import { supportedHeaderControls } from './header';
 import type { FeatureContext } from '../../app/feature-context';
-import { commitOperation } from '../../app/operations';
+import { commitOperation, mutationGuard } from '../../app/operations';
 import { ApiProblem } from '../../app/problems';
 import { createUlid } from '../../shared/ulid';
-import { requirePageLevel } from '../sharing/current-access';
+import { requirePageLevel, resolveCurrentAccessMany } from '../sharing/current-access';
 import { pageRow, pageGuard } from '../pages/repository';
-import { assertCanPublishPublicPage } from '../sharing/access';
+import { can, canPublishPublicPage } from '../sharing/access';
 export interface ExposureInput {
     operationKey: string;
     expectedRevisionId: string;
@@ -26,23 +26,59 @@ export interface ExposureInput {
 export async function publishPublicPage(ctx: FeatureContext, id: string, input: ExposureInput) {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9/_-]{0,199}$/.test(input.slug) || input.slug.includes('..') || !/^[a-zA-Z0-9.-]+(?::\d+)?$/.test(input.host))
         throw new ApiProblem(400, 'INVALID_PUBLIC_ADDRESS', 'Choose a valid host and slug.');
-    return commitOperation(ctx, { operationKey: input.operationKey, action: input.revoke ? 'publishing.revoke' : 'publishing.publish', request: { id, ...input }, authorize: async () => {
-            const a = await requirePageLevel(ctx, id, 'full');
-            if (!input.revoke) {
-                try {
-                    assertCanPublishPublicPage(a.context);
-                }
-                catch {
-                    throw new ApiProblem(403, 'PUBLICATION_FORBIDDEN', 'This page or container cannot be published.');
-                }
+    const children = input.children === undefined ? [] : input.children;
+    if (!Array.isArray(children) || children.some(child => !child || typeof child.pageId !== 'string'
+        || typeof child.slug !== 'string' || typeof child.expectedRevisionId !== 'string')
+        || new Set(children.map(child => child.pageId)).size !== children.length)
+        throw new ApiProblem(400, 'INVALID_CHILD_SELECTION', 'Select each child page once and supply its reviewed address and revision.');
+    const childIds = children.map(child => child.pageId);
+    return commitOperation(ctx, {
+        operationKey: input.operationKey,
+        action: input.revoke ? 'publishing.revoke' : 'publishing.publish',
+        request: { id, ...input },
+        authorize: async () => {
+            const parent = await requirePageLevel(ctx, id, 'full');
+            if (!input.revoke && !canPublishPublicPage(parent.context))
+                throw new ApiProblem(403, 'PUBLICATION_FORBIDDEN', 'This page or container cannot be published.');
+            if (!childIds.length) return;
+
+            // Parent changes advance the ACL epoch, which commitOperation checks in the write batch.
+            const [attached, access] = await Promise.all([
+                ctx.db.prepare(`SELECT id FROM pages WHERE workspace_id=? AND parent_page_id=? AND container_id=?
+                    AND deleted_at IS NULL AND id IN (SELECT value FROM json_each(?))`)
+                    .bind(ctx.actor.workspaceId, id, parent.context.page.containerId, JSON.stringify(childIds)).all<{ id: string }>(),
+                resolveCurrentAccessMany(ctx, childIds),
+            ]);
+            if (attached.results.length !== childIds.length)
+                throw new ApiProblem(404, 'NOT_FOUND', 'A selected child page is no longer available.');
+            for (const childId of childIds) {
+                const child = access.get(childId);
+                if (!child || !can(child.decision, 'full'))
+                    throw new ApiProblem(404, 'NOT_FOUND', 'A selected child page is no longer available.');
+                if (!input.revoke && !canPublishPublicPage(child.context))
+                    throw new ApiProblem(403, 'PUBLICATION_FORBIDDEN', 'A selected child page cannot be published.');
             }
-        }, prepare: async () => { const plan = await preparePublicExposure(ctx, id, input); for (const child of input.children ?? []) {
-            const access = await requirePageLevel(ctx, child.pageId, 'full');
-            if (!input.revoke)
-                assertCanPublishPublicPage(access.context);
-            const childPlan = await preparePublicExposure(ctx, child.pageId, { ...input, children: undefined, expectedRevisionId: child.expectedRevisionId, slug: child.slug });
-            plan.statements.push(...childPlan.statements);
-        } return plan; } });
+        },
+        prepare: async () => {
+            const plan = await preparePublicExposure(ctx, id, input);
+            for (const child of children) {
+                const childPlan = await preparePublicExposure(ctx, child.pageId, {
+                    operationKey: input.operationKey,
+                    host: input.host,
+                    slug: child.slug,
+                    expectedRevisionId: child.expectedRevisionId,
+                    revoke: input.revoke,
+                });
+                if (!input.revoke) {
+                    // The picker offers private children. A concurrent publication owns its own settings.
+                    plan.statements.push(mutationGuard(ctx.db,
+                        'SELECT NOT EXISTS(SELECT 1 FROM public_exposures WHERE page_id=? AND revoked_at IS NULL)', [child.pageId]));
+                }
+                plan.statements.push(...childPlan.statements);
+            }
+            return plan;
+        },
+    });
 }
 export async function preparePublicExposure(ctx: FeatureContext, id: string, input: ExposureInput) {
     if (input.headerControls && (!Array.isArray(input.headerControls) || input.headerControls.some(c=>!supportedHeaderControls.includes(c)) || new Set(input.headerControls).size!==input.headerControls.length))

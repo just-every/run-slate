@@ -1011,8 +1011,8 @@ Core · published · **partial** · Cites BASE-PUBLIC-001, BASE-ROLE-001
 1. A link from a published page to an unpublished one is rendered as text, not as a link that would return a sign-in page.
 2. Children are not published by inheritance; links to unpublished pages render as text.
 
-**Evidence.** `CONTRACT.md` — requirement text only; no validated CI-run proof.
-**Gap.** No validated CI-run proof for this acceptance point: "Publishing one page publishes only that page unless the publisher explicitly includes its children, and a child added later is not published until someone publishes it."<br>No validated CI-run proof for this acceptance point: "A link from a published page to an unpublished one is rendered as text, not as a link that would return a sign-in page."
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — “WEB-004 — explicit child page publication at 390px” and “WEB-004 — explicit child page publication at 1440px”, through `childPublicationJourney` in `tests/qualification/ui-convergence/child-publication-journey.mjs`. Native site settings publish the parent alone by default and show the selected child's URL before saving. Anonymous requests confirm selected publication, private siblings and grandchildren, and continued privacy for children added later. Links to private children render as text. The publication API refuses the whole batch if a selection belongs to another parent or the publisher lacks full access.
+**Gap.** Validated CI-run evidence for the named browser journeys is pending.
 
 #### WEB-005 — Indexing is off until it is chosen
 

@@ -15,6 +15,38 @@ type Exposure = {
   socialPreview: Record<string, string>;
   revokedAt: string | null;
 };
+type ChildPage = {
+  pageId: string;
+  title: string;
+  slug: string;
+  expectedRevisionId: string;
+};
+const slugPattern = "[A-Za-z0-9][A-Za-z0-9\\/_\\-]*";
+
+function ChildPublicationChoice({ child, publicOrigin }: { child: ChildPage; publicOrigin: string }) {
+  const [selected, setSelected] = useState(false);
+  const [slug, setSlug] = useState(child.slug);
+  return (
+    <div>
+      <label>
+        <input name="childPage" value={child.pageId} type="checkbox" checked={selected}
+          onChange={(event) => setSelected(event.currentTarget.checked)} />
+        {child.title}
+      </label>
+      {selected ? (
+        <>
+          <label>
+            Public address for {child.title}
+            <input name={`childSlug-${child.pageId}`} required pattern={slugPattern} maxLength={200}
+              value={slug} onChange={(event) => setSlug(event.currentTarget.value)} />
+          </label>
+          <p className="break-all">{publicOrigin}/p/{slug}</p>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 export function PagePublication({
   document,
   revision,
@@ -22,7 +54,7 @@ export function PagePublication({
   document: DocumentView;
   revision: string;
 }) {
-  const resource = useResource<{ exposure: Exposure | null }>(
+  const resource = useResource<{ exposure: Exposure | null; host: string }>(
     document.permissions.canShare
       ? `/api/publishing/${document.page.id}`
       : null,
@@ -31,14 +63,21 @@ export function PagePublication({
   const [key, setKey] = useState("");
   const [savingLink, setSavingLink] = useState(false);
   const [linkError, setLinkError] = useState<unknown>();
+  const [host, setHost] = useState("");
+  const site = document.policyProfile["page.public-access.v1"] === "site";
+  const children = useResource<{ items: ChildPage[] }>(
+    site && action === "edit" && document.permissions.canShare
+      ? `/api/publishing/${document.page.id}/children`
+      : null,
+  );
   if (!document.permissions.canShare) return null;
   const exposure = resource.data?.exposure;
-  const site = document.policyProfile["page.public-access.v1"] === "site";
   const blocked =
     !document.publishedRevisionId ||
     ["draft", "scheduled"].includes(document.page.lifecycle);
   const open = (value: "edit" | "revoke") => {
     setKey(operationKey());
+    setHost(exposure?.host ?? resource.data?.host ?? window.location.host);
     setAction(value);
   };
   const saveLink = async (changes: { revoke?: boolean; indexable?: boolean }) => {
@@ -48,7 +87,7 @@ export function PagePublication({
       await mutate(`/api/publishing/${document.page.id}`, {
         operationKey: operationKey(),
         expectedRevisionId: revision,
-        host: exposure?.host ?? window.location.host,
+        host: exposure?.host ?? resource.data?.host ?? window.location.host,
         slug: exposure?.slug ?? crypto.randomUUID(),
         ...changes,
       });
@@ -65,7 +104,7 @@ export function PagePublication({
       <h3>Publish to the web</h3>
       <p>
         Publish the current published revision at an address you can share.
-        Child pages stay private unless individually published.
+        {site ? " Child pages stay private unless you select them." : " Child pages stay private until you publish them."}
       </p>
       <RequestState
         loading={resource.loading}
@@ -138,6 +177,12 @@ export function PagePublication({
           }
           onClose={() => setAction(null)}
           onSubmit={async (data) => {
+            const selected = new Set(data.getAll("childPage"));
+            const selectedChildren = children.data?.items.filter(child => selected.has(child.pageId)).map(child => ({
+              pageId: child.pageId,
+              expectedRevisionId: child.expectedRevisionId,
+              slug: String(data.get(`childSlug-${child.pageId}`)),
+            }));
             const settings =
               action === "revoke"
                 ? { host: exposure!.host, slug: exposure!.slug }
@@ -158,6 +203,7 @@ export function PagePublication({
               expectedRevisionId: revision,
               ...settings,
               revoke: action === "revoke",
+              ...(selectedChildren?.length ? { children: selectedChildren } : {}),
             });
             await resource.reload();window.dispatchEvent(new Event("slate:public-page-changed"));
           }}
@@ -169,16 +215,27 @@ export function PagePublication({
             </p>
           ) : (
             <>
-              {site ? <><label>Host<input name="host" required defaultValue={exposure?.host ?? window.location.host}/></label><label>
+              {site ? <><label>Host<input name="host" required value={host} onChange={(event) => setHost(event.currentTarget.value)}/></label><label>
                 Public address
                 <input
                   name="slug"
                   required
-                  pattern="[A-Za-z0-9][A-Za-z0-9\/_\-]*"
+                  pattern={slugPattern}
                   defaultValue={exposure?.slug}
                   placeholder="team-handbook"
                 />
               </label>
+              <RequestState loading={children.loading} error={children.error} retry={children.reload}>
+                {children.data?.items.length ? (
+                  <fieldset>
+                    <legend>Child pages to publish</legend>
+                    {children.data.items.map(child => (
+                      <ChildPublicationChoice key={child.pageId} child={child}
+                        publicOrigin={`${host === window.location.host ? window.location.protocol : "https:"}//${host}`} />
+                    ))}
+                  </fieldset>
+                ) : null}
+              </RequestState>
               <label>
                 Theme
                 <select name="theme" defaultValue={exposure?.theme ?? "light"}>

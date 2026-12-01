@@ -2,7 +2,7 @@ import {observedEmbed,embedDeployment} from '../editor/embeds/refusal';
 import {providerEmbed} from '../editor/embeds/providers';
 import {projectPublicSynced} from '../editor/synced/read';
 import {embedDocument} from '../editor/embeds/document';
-import { publishingExposure } from "./exposure";
+import { publishableChildren, publishingExposure } from "./exposure";
 import { publicHeader } from './header';
 import { publicQueries } from './queries';
 import { publicViewStatement } from '../analytics/public-views';
@@ -29,7 +29,13 @@ async function authorizePublic(c: import('hono').Context<AppEnvironment>, p: Rec
     }
 }
 export function createPublishingRoutes() {
-    return new Hono<AppEnvironment>().get('/:id',async c=>{return c.json(await publishingExposure(featureContext(c),c.req.param('id')));}).post('/:id', async (c) => {
+    return new Hono<AppEnvironment>().get('/:id/children', async c => {
+        c.header('Cache-Control', 'private, no-store');
+        return c.json(await publishableChildren(featureContext(c), c.req.param('id')));
+    }).get('/:id', async c => {
+        const host = c.get('runtimeConfig')?.publicPageHost ?? new URL(c.req.url).host;
+        return c.json({ ...await publishingExposure(featureContext(c), c.req.param('id')), host });
+    }).post('/:id', async (c) => {
         const input = await c.req.json();
         const host = c.get('runtimeConfig')?.publicPageHost ?? new URL(c.req.url).host;
         if (input.host !== host)
