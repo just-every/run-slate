@@ -1,15 +1,13 @@
 import { env } from 'cloudflare:test';
-import { beforeEach, expect } from 'vitest';
+import { expect } from 'vitest';
 import { createApi } from '../../../src/core/app/hono';
-import { contract } from '../contract';
 import { resetDeployment } from '../setup/reset-deployment';
 import { seedMember, seedWorkspace, sessionFor } from '../setup/fixtures';
 
-beforeEach(resetDeployment);
-
-contract('BLOCK-019', 'diagram routes sanitize preview bytes and enforce page and publication access', async () => {
+export async function diagramCase() {
+  await resetDeployment();
   const api = createApi();
-  const nativeEnv = { ...env, SLATE_PROFILE: undefined };
+  const nativeEnv = { ...env, SLATE_PROFILE: undefined, PUBLIC_PAGE_HOST: 'slate.test' };
   const origin = 'https://slate.test';
   const { workspaceId } = await seedWorkspace();
   const owner = await seedMember(workspaceId, { role: 'owner', displayName: 'Diagram Owner', email: 'diagram-owner@slate.test', isSetupOwner: true });
@@ -76,7 +74,7 @@ contract('BLOCK-019', 'diagram routes sanitize preview bytes and enforce page an
   const file = await request('GET', `${asset}/source.drawio`, undefined, '');
   expect(file.headers.get('content-disposition')).toBe('attachment; filename="diagram.drawio"');
   expect(file.headers.get('x-content-type-options')).toBe('nosniff');
-  expect(await file.text()).toBe(source);
+  expect(new TextDecoder().decode(await file.arrayBuffer())).toBe(source);
 
   await send('PUT', `/api/sharing/pages/${pageId}/inheritance`, {
     operationKey: crypto.randomUUID(), expectedRevisionId: doc.page.revisionId, restricted: true,
@@ -88,4 +86,4 @@ contract('BLOCK-019', 'diagram routes sanitize preview bytes and enforce page an
   await expose(true);
   expect((await publishedPreview()).status).toBe(404);
   expect((await request('GET', `${asset}/source.drawio`, undefined, '')).status).toBe(404);
-});
+}

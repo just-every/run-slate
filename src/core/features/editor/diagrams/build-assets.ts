@@ -1,6 +1,6 @@
 import { copyFileSync, createReadStream, mkdirSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative } from 'node:path';
+import { dirname, extname, join, relative } from 'node:path';
 import { contentType } from 'mime-types';
 import type { Plugin } from 'vite';
 import { diagramAssetHeaders, diagramEditorPath } from './content.ts';
@@ -33,7 +33,7 @@ export function diagramEditorAssets(): Plugin {
           response.statusCode = 204;
           return response.end();
         }
-        response.setHeader('Content-Type', contentType(path) || 'application/octet-stream');
+        response.setHeader('Content-Type', contentType(extname(path)) || 'application/octet-stream');
         if (request.method === 'HEAD') return response.end();
         createReadStream(file).pipe(response);
       });

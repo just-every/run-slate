@@ -5,7 +5,7 @@ import { diagramLimit } from './content';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const xlinkNamespace = 'http://www.w3.org/1999/xlink';
-const svgTags = new Set('svg g path rect circle ellipse line polyline polygon text tspan title desc defs linearGradient radialGradient stop clipPath mask use switch image'.split(' '));
+const svgTags = new Set('svg g path rect circle ellipse line polyline polygon text tspan title desc defs linearGradient radialGradient stop clipPath mask use switch image a'.split(' '));
 const svgAttributes = new Set('viewBox width height x y x1 y1 x2 y2 cx cy r rx ry fx fy d points fill stroke stroke-width stroke-linecap stroke-linejoin stroke-miterlimit stroke-dasharray stroke-dashoffset fill-rule clip-rule opacity fill-opacity stroke-opacity transform id offset stop-color stop-opacity gradientUnits gradientTransform clip-path mask font-family font-size font-style font-weight text-decoration text-anchor dominant-baseline dy dx preserveAspectRatio'.split(' '));
 const fragment = /^#[\w:.-]+$/;
 const raster = /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z\d+/]+={0,2}$/i;
@@ -34,7 +34,7 @@ export function sanitizeDiagramPreview(input: string): string {
       if (attr.localName === 'href' && (!attr.namespaceURI || attr.namespaceURI === xlinkNamespace) &&
           (element.localName === 'use' && fragment.test(value) || element.localName === 'image' && raster.test(value))) continue;
       if (!attr.namespaceURI && svgAttributes.has(attr.name) &&
-          (!/[\\]/.test(value) && !/url\s*\(/i.test(value) || /^url\(#[\w:.-]+\)$/.test(value))) continue;
+          (!value.includes('\\') && !/url\s*\(/i.test(value) || /^url\(#[\w:.-]+\)$/.test(value))) continue;
       element.removeAttributeNode(attr);
     }
     for (let child = element.firstChild; child;) {

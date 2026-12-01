@@ -155,7 +155,12 @@ for (const width of [390, 1440]) {
 
 for (const width of [1440]) {
   test(`provider embeds load only on interaction and [EMBED-004] files respect reader access at ${width}px`, {timeout:240000}, async()=>{
-    await withWorkspace({width,height:width===1440?1000:844},'core-wiki',async state=>{await setupWorkspace(state);await providerEmbedsJourney(state);}, {}, {folders:true});
+    await withWorkspace({width,height:width===1440?1000:844},'core-wiki',async state=>{
+      await setupWorkspace(state);
+      await providerEmbedsJourney(state);
+      const { diagramJourney } = await import('./diagram-journey.mjs');
+      await step('BLOCK-019 diagram editor, published preview and Word export stay on origin', () => diagramJourney(state));
+    }, {}, {folders:true});
   });
 }
 
@@ -501,8 +506,3 @@ for (const width of [390, 1440]) {
     });
   });
 }
-
-test('BLOCK-019 diagram editor, published preview and Word export stay on origin', { timeout: 180000 }, async () => {
-  const { diagramJourney } = await import('./diagram-journey.mjs');
-  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', diagramJourney);
-});

@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../../../ui';
 import { blankDiagram, diagramEditorPath, type DiagramContent } from '../../diagrams/content';
 import { diagramSchema } from '../../diagrams/validation';
 
@@ -21,6 +22,7 @@ export function DiagramEditor({ source, onClose, onSave }: {
   save.current = onSave;
 
   useEffect(() => {
+    let initialized = false;
     const receive = (event: MessageEvent) => {
       // The iframe's sandbox gives it an opaque origin. Only this particular
       // window can initialize or return a document to the page.
@@ -32,11 +34,12 @@ export function DiagramEditor({ source, onClose, onSave }: {
         frame.current?.contentWindow?.postMessage(JSON.stringify({
           action: 'configure', config: { simpleLabels: true },
         }), '*');
-      } else if (message.event === 'init') {
+      } else if (message.event === 'init' && !initialized) {
+        initialized = true;
         frame.current?.contentWindow?.postMessage(JSON.stringify({
           action: 'load', xml: initialSource.current, noSaveBtn: 1, noExitBtn: 1,
         }), '*');
-      } else if (message.event === 'load') {
+      } else if (message.event === 'load' && initialized) {
         clearTimeout(loadTimeout);
         setReady(true);
         setError('');
@@ -81,19 +84,19 @@ export function DiagramEditor({ source, onClose, onSave }: {
     <DialogPortal>
       <DialogOverlay className="fixed inset-0 z-50 bg-black/50" />
       <DialogContent
-      className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-[96rem] flex-col gap-3 bg-surface p-4 shadow-xl sm:h-[92dvh] sm:w-[96vw] sm:rounded-xl"
-      onPointerDownOutside={event => event.preventDefault()}
-      onEscapeKeyDown={event => event.preventDefault()}
-    >
-      <DialogTitle className="text-lg font-semibold">Diagram editor</DialogTitle>
-      <DialogDescription className="sr-only">Draw with diagrams.net, then save the diagram to this page.</DialogDescription>
-      <iframe ref={frame} src={diagramEditorPath} title="diagrams.net editor" sandbox="allow-scripts" referrerPolicy="no-referrer" className="min-h-0 w-full flex-1 rounded border" />
-      {error && <p role="alert">{error}</p>}
-      <div className="flex items-center justify-end gap-2">
-        {!ready && !error && <p role="status">Loading diagram editor…</p>}
-        <button type="button" className="page-button" onClick={onClose}>Cancel</button>
-        <button type="button" className="page-button" disabled={!ready || saving} onClick={exportDiagram}>{saving ? 'Preparing preview…' : 'Save diagram'}</button>
-      </div>
+        className="fixed inset-0 z-50 m-auto flex h-full w-full max-w-[96rem] flex-col gap-3 bg-surface p-4 shadow-xl sm:h-[92dvh] sm:w-[96vw] sm:rounded-xl"
+        onPointerDownOutside={event => event.preventDefault()}
+        onEscapeKeyDown={event => event.preventDefault()}
+      >
+        <DialogTitle className="text-lg font-semibold">Diagram editor</DialogTitle>
+        <DialogDescription className="sr-only">Draw with diagrams.net, then save the diagram to this page.</DialogDescription>
+        <iframe ref={frame} src={diagramEditorPath} title="diagrams.net editor" sandbox="allow-scripts" referrerPolicy="no-referrer" className="min-h-0 w-full flex-1 rounded border" />
+        {error && <p role="alert">{error}</p>}
+        <div className="flex items-center justify-end gap-2">
+          {!ready && !error && <p role="status">Loading diagram editor…</p>}
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button disabled={!ready || saving} onClick={exportDiagram}>{saving ? 'Preparing preview…' : 'Save diagram'}</Button>
+        </div>
       </DialogContent>
     </DialogPortal>
   </Dialog>;

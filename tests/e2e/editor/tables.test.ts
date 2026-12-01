@@ -1,4 +1,5 @@
 import {syncedCase} from './synced-case';
+import {diagramCase} from './diagram-case';
 import {columnsCase} from './columns-case';
 import {env} from 'cloudflare:test';
 import {beforeEach,expect} from 'vitest';
@@ -52,4 +53,5 @@ contract('BLOCK-014','tables, columns and synced paragraphs preserve structured 
   expect(view.display.tableOrigin).not.toHaveProperty('merges');
   await columnsCase(req,containerId,owner);
   await syncedCase(req,reader,env.DB);
+  await diagramCase();
 });

@@ -3413,7 +3413,7 @@ Core · target · **partial** · Cites BASE-INPUT-002
 3. Importing the `IMP-010` fixture's draw.io and Gliffy diagrams produces editable diagram blocks whose previews match their sources, with the original files attached.
 4. Exporting Word under `PORT-010` embeds each readable preview as an image, with no external media relationship.
 
-**Evidence.** `tests/e2e/editor/diagrams.test.ts`, `tests/qualification/ui-convergence/diagram-journey.mjs`
+**Evidence.** `tests/e2e/editor/diagram-case.ts`, `tests/qualification/ui-convergence/diagram-journey.mjs`
 **Gap.** Same-origin editing, revisioned saves, download, published SVG and Word embedding have local regression coverage. Confluence draw.io and Gliffy import and independent CI acceptance remain open.
 
 #### BLOCK-020 — Group mentions

@@ -5,12 +5,16 @@ import { strFromU8, unzipSync } from 'fflate';
 import { ok } from './two-people-support.mjs';
 
 export async function diagramJourney({ page, context, origin, api, switchIdentity }) {
-  const first = (await ok(context, origin, 'POST', '/api/workspace/first-run', {
-    operationKey: crypto.randomUUID(), workspaceName: 'Operations', containerName: 'Engineering', pageTitle: 'Process map',
+  await switchIdentity('owner');
+  const space = (await ok(context, origin, 'POST', '/api/containers', {
+    operationKey: crypto.randomUUID(), name: 'Engineering', visibility: 'private',
   })).value;
-  const pagePath = `/api/pages/${first.pageId}`;
+  const { pageId } = (await ok(context, origin, 'POST', '/api/pages', {
+    operationKey: crypto.randomUUID(), title: 'Process map', containerId: space.id,
+  })).value;
+  const pagePath = `/api/pages/${pageId}`;
   await ok(context, origin, 'POST', '/api/sharing', {
-    operationKey: crypto.randomUUID(), targetKind: 'page', targetId: first.pageId,
+    operationKey: crypto.randomUUID(), targetKind: 'page', targetId: pageId,
     principalKind: 'member', principalId: 'browser-reader', level: 'edit',
   });
   const external = [];
@@ -21,7 +25,7 @@ export async function diagramJourney({ page, context, origin, api, switchIdentit
   });
   watch(context);
   await switchIdentity('reader');
-  await page.goto(`${origin}/app/pages/${first.pageId}`);
+  await page.goto(`${origin}/app/pages/${pageId}`);
   await page.getByRole('button', { name: /Add block/ }).click();
   await page.getByRole('option', { name: 'Diagram', exact: true }).click();
   const readDiagram = async () => (await api(pagePath)).blocks.find(block => block.blockType === 'diagram');
@@ -34,7 +38,7 @@ export async function diagramJourney({ page, context, origin, api, switchIdentit
   const save = dialog.getByRole('button', { name: 'Save diagram', exact: true });
   await expect(save).toBeEnabled({ timeout: 15000 });
   const canvas = editor.locator('.geDiagramContainer');
-  await editor.getByTitle('Rectangle', { exact: true }).first().click();
+  await canvas.dblclick({ position: { x: 225, y: 205 } });
   const shape = canvas.locator('svg rect[stroke="#000000"]').first();
   await expect(shape).toBeVisible();
   await shape.dblclick();
@@ -63,7 +67,7 @@ export async function diagramJourney({ page, context, origin, api, switchIdentit
   // The owner exposes the saved revision. The editor's Word export still uses
   // the same reader-scoped route as other page exports.
   const readerExport = await context.request.post(origin + '/api/exports/readable', {
-    data: { scope: 'page', id: first.pageId, format: 'docx', includeComments: false },
+    data: { scope: 'page', id: pageId, format: 'docx', includeComments: false },
   });
   assert.equal(readerExport.status(), 200);
   const entries = unzipSync(await readerExport.body());
@@ -78,7 +82,7 @@ export async function diagramJourney({ page, context, origin, api, switchIdentit
   if (doc.publishedRevisionId !== doc.workingRevisionId) {
     await ok(context, origin, 'POST', `${pagePath}/publish`, { operationKey: crypto.randomUUID(), expectedRevisionId: doc.page.revisionId });
   }
-  await ok(context, origin, 'POST', `/api/publishing/${first.pageId}`, {
+  await ok(context, origin, 'POST', `/api/publishing/${pageId}`, {
     operationKey: crypto.randomUUID(), expectedRevisionId: (await api(pagePath)).page.revisionId,
     host: new URL(origin).host, slug: 'process-map',
   });

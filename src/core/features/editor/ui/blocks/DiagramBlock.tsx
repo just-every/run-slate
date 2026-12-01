@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '../../../../ui';
 import { diagramPreviewUrl } from '../../diagrams/content';
 import type { DiagramBlockData } from '../types';
 import { DiagramEditor } from './DiagramEditor';
@@ -23,8 +24,8 @@ export function DiagramBlock({ block, canEdit, onChange, blockRevision }: {
     {block.preview && <img src={diagramPreviewUrl(block.preview)} alt="Diagram" className="max-w-full rounded bg-white" />}
     {!block.preview && !canEdit && <p className="text-ink-muted">Empty diagram</p>}
     <div className="mt-2 flex flex-wrap gap-2">
-      {canEdit && <button type="button" className="page-button" onClick={() => setEditing({ source: block.source, revision: blockRevision?.(block.id) })}>{block.source ? 'Edit diagram' : 'Create diagram'}</button>}
-      {block.source && <button type="button" className="page-button" onClick={download}>Download .drawio</button>}
+      {canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing({ source: block.source, revision: blockRevision?.(block.id) })}>{block.source ? 'Edit diagram' : 'Create diagram'}</Button>}
+      {block.source && <Button size="sm" variant="secondary" onClick={download}>Download .drawio</Button>}
     </div>
     {editing && canEdit && <DiagramEditor
       source={editing.source}
