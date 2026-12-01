@@ -100,7 +100,7 @@ export function PortabilityPanel() {
             </select>
           </label>
           {format === "guru-collection" ? (
-            <p>Upload a Guru Collection ZIP. To include owners and verification history, add the Guru Card Manager CSV at the top level of the ZIP.</p>
+            <p>Upload a Guru Collection ZIP. To include owners and verification history, add the Card details and analytics CSV from Guru Card Manager to the top level of the ZIP.</p>
           ) : null}
           <label>
             File

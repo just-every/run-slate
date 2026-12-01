@@ -124,6 +124,10 @@ rer deploy --environment production --remove --yes
 
 Source `rer release --repo PATH --output PATH --clean-history` validates and prepares a local export; it does not push, tag a public repository or deploy.
 
+## Import a Guru collection
+
+In **Settings → Import & export**, choose **Guru collection (ZIP)** and upload a Guru Collection export. To bring over ownership and verification details, export **Card details and analytics** from Guru Card Manager and add that CSV to the top level of the ZIP before uploading. Review the suggested import, map Guru owners to Slate members, and apply it. Slate creates a private container for the collection. The page status panel shows any imported verification alongside the card’s Slate verification status.
+
 ## Verify and acceptance
 
 ```sh

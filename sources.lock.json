@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "6b046d26900a73116acca3f30796debc1c232a12c94b46fe588463247cfbee19",
+      "sha256": "1f603e8a91417599f59f7b03b6107a3e758c9cc10e30e8d4023cccb6ba8ab364",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "ba21131de54f9a0ea8918c8055000c00d0d87f1e3c08ac30d5761c5381d812d5",
+      "sha256": "8839e1c8f6b15a8e0b7fcb5f11c2b7441a4b283d549c43b0c0cc85df0e0bb3df",
       "executable": false
     },
     "DEMO.md": {
@@ -5148,7 +5148,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "7b2eceb326b8faecfce4459d2622e5faa0e9e1d3606b29f924f7aa2c475c92d4",
+      "sha256": "3f43d04cf47a6dc953e31cdb9da4d19733f95bc9d1d505b653abf3a686f07022",
       "executable": false
     },
     "RELEASE.json": {
@@ -8940,7 +8940,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageMetadata.tsx": {
-      "sha256": "0b20f233a14a91b3b5439ee60cbf92392246d7c5d3a8c75be8bdf75e18b85b90",
+      "sha256": "c15d79656c2cc87e23ab2f8c55891d8ecd2c0df7ec842dd8992df14c31728ccd",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageMoreMenu.tsx": {
@@ -9776,7 +9776,7 @@
       "executable": false
     },
     "src/core/features/settings/ui/workspace/PortabilityPanel.tsx": {
-      "sha256": "7015616d4b9b75498d57e6407e7454ab1b6f00482120b497a0a4c67a0c092b94",
+      "sha256": "b4ed704cb34225fd2e39541ae14d4959a5caeaf154f31487884d12778424c84d",
       "executable": false
     },
     "src/core/features/settings/ui/workspace/SamlDomain.tsx": {
@@ -10991,6 +10991,10 @@
       "sha256": "a1facb82d4b1dae5f1bb5971ec6aba75eca09b847d25a8a863bc64d5fac70e39",
       "executable": false
     },
+    "tests/e2e/imports/fixtures/guru.ts": {
+      "sha256": "21c32940af86eb4d412cd759085a2729911d0c7d2b3464ad6dee1f0723617d44",
+      "executable": false
+    },
     "tests/e2e/imports/fixtures/pdf-structure.ts": {
       "sha256": "00f8ddcfe9d9805934fc734e583336f41d63a85465041618e75ac5a977ac725f",
       "executable": false
@@ -11016,7 +11020,7 @@
       "executable": false
     },
     "tests/e2e/imports/guru-collection.test.ts": {
-      "sha256": "91f277f872996f42a3540006ac1995dbe9eed7764a5c5d2bf9f00fb6dcfeae47",
+      "sha256": "21d4a0ffd6258d98ca5570b9c322b1cfa5683c12d0d7c9d52d93723105363a3b",
       "executable": false
     },
     "tests/e2e/imports/inflate-bounds.test.ts": {
@@ -11212,7 +11216,7 @@
       "executable": false
     },
     "tests/e2e/review/verification-upgrade.test.ts": {
-      "sha256": "175965ac4d07770ffe6b4737c8b5df85966840a86608aca6584f17f10009d08a",
+      "sha256": "a75bd59e19b7e2ef4623b16425b53b1c2826db8b36965817fc11a3ab4a868971",
       "executable": false
     },
     "tests/e2e/runtime-config.test.js": {
@@ -11272,7 +11276,7 @@
       "executable": false
     },
     "tests/e2e/search/fts-upgrade.test.ts": {
-      "sha256": "07df913af346c518518b4ebf97032976c1369efd74d308739c924c2df28895c3",
+      "sha256": "2f56618b7b867120988426325e7892c4625a7f39c67ffe0cfbddef3a1521d70a",
       "executable": false
     },
     "tests/e2e/search/mixed-kinds-journey.ts": {
@@ -12647,6 +12651,10 @@
       "sha256": "afc57351a87faac8ec19445c50559a5c038c4f629d7684ee26b36532103ca41b",
       "executable": false
     },
+    "tests/qualification/ui-convergence/guru-import-journey.mjs": {
+      "sha256": "947fdabbf88a7df6fd03a5ba862cfd9679be17f3d5223f7ee423307f51b98ff2",
+      "executable": false
+    },
     "tests/qualification/ui-convergence/history-inventory-journey.mjs": {
       "sha256": "d8a71fde6d03fccb0ff3d8721561236d1ae3c7a6df989f7b708a2da3088a6fd4",
       "executable": false
@@ -12684,7 +12692,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "b5b63be3e0d83fdcb53e5622b59248982c17bdf36400843d33ff9f43b9407c74",
+      "sha256": "53f8b9149d375f76d8bb12be79b890f9cfe2172704c03940e8bfb446c88e40d8",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
