@@ -7796,7 +7796,7 @@
       "executable": false
     },
     "src/core/features/imports/guru/archive.ts": {
-      "sha256": "ebc87aef7a74a84519b40a7a7275f989d085a423914a7bea3c1280fa971721b1",
+      "sha256": "2f88aee524dac437e78130cc564f285d0ef0046d0f01722a90e02f7a1e1a94f6",
       "executable": false
     },
     "src/core/features/imports/HANDOVER.md": {
@@ -8736,7 +8736,7 @@
       "executable": false
     },
     "src/core/features/page-status/ui/workspace/PageStatusPanel.tsx": {
-      "sha256": "8952bec4e9a5f69e11d6531616c99627a2200a3a44ff5e8023ae3ff6774cd9d0",
+      "sha256": "c7852dbdbd79ca83bcee5bd5de4819305fb14daf201df90bd3b353f0b2a4b9ab",
       "executable": false
     },
     "src/core/features/page-status/ui/workspace/RequestedReviewQueue.tsx": {
@@ -9752,7 +9752,7 @@
       "executable": false
     },
     "src/core/features/settings/ui/workspace/ImportReview.tsx": {
-      "sha256": "dcdad3ee723ebcac879203e06e81d495b11688105d6c999d7a2f6fe06297a02e",
+      "sha256": "cdfb8e6e7c49c86e95f0325731b268ca518fbb3fee89cf6fbc635d4fea52d56d",
       "executable": false
     },
     "src/core/features/settings/ui/workspace/MailDeliveryPanel.tsx": {
@@ -10992,7 +10992,7 @@
       "executable": false
     },
     "tests/e2e/imports/fixtures/guru.ts": {
-      "sha256": "a7c2af5f8461ae14869e6ed2f19b283092c5355125c2074fe47652902899be4c",
+      "sha256": "122f23c8a79389bfe86e1a33510d0d5383930bc35a17910aa8a00a9ea15ce578",
       "executable": false
     },
     "tests/e2e/imports/fixtures/pdf-structure.ts": {
@@ -11020,7 +11020,7 @@
       "executable": false
     },
     "tests/e2e/imports/guru-collection.test.ts": {
-      "sha256": "e67ac381d33d00887094c8e32457fa95611ceaee2148355f15146457b3d99f85",
+      "sha256": "baa29dafb4fdba61117eff4f80e423e4792b29dbefee3bd72675b936b520392e",
       "executable": false
     },
     "tests/e2e/imports/inflate-bounds.test.ts": {
@@ -12652,7 +12652,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/guru-import-journey.mjs": {
-      "sha256": "a0b30f0f1e8655233ec397b774a25ef4b641ffa7b4ddc4ebb689c82bbca4557e",
+      "sha256": "9acdc415a86b60b493c1c730b74644d9b30d50e9aefcd4297a07e30206c0208e",
       "executable": false
     },
     "tests/qualification/ui-convergence/history-inventory-journey.mjs": {

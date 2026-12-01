@@ -42,10 +42,13 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   expect(preview).toMatchObject({
     state: 'preview', format: 'guru-collection',
     report: {
-      counts: { containers: 1, pages: 5, files: 2 },
+      counts: { containers: 1, pages: 6, files: 2 },
       principals: [{ sourceId: 'Taylor Source', kind: 'member', label: 'Taylor Source' }],
       candidates: { members: expect.arrayContaining([{ id: mapped.memberId, label: 'Taylor Slate' }]) },
-      warnings: expect.arrayContaining([expect.objectContaining({ detail: expect.stringContaining('no reviewed Slate member mapping') })]),
+      warnings: expect.arrayContaining([
+        expect.objectContaining({ detail: expect.stringContaining('no reviewed Slate member mapping') }),
+        expect.objectContaining({ label: 'Where are the escalation forms?', detail: expect.stringContaining('No Card Manager CSV row matched') }),
+      ]),
       unmapped: expect.arrayContaining([
         expect.objectContaining({ sourceId: 'card-manager.csv', detail: expect.stringContaining('Times Viewed') }),
         expect.objectContaining({ sourceId: 'cards/handoff.yaml', detail: 'ExternalId' }),
@@ -65,6 +68,7 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   const parent = idFor('Help desk');
   const nested = idFor('Escalations');
   const admin = idFor('Administration');
+  const forms = idFor('Where are the escalation forms?');
   const cardId = idFor('How do I hand off an incident?');
   const otherCardId = idFor('Who is on call?');
   expect((await request(`/pages/${cardId}`)).status).toBe(404);
@@ -78,7 +82,9 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   expect(new Uint8Array(await original.arrayBuffer())).toEqual(archive);
 
   const tree = await call(`/pages?containerId=${containerId}`);
-  expect(tree.items.filter((page: { parentPageId: string | null }) => page.parentPageId === null).map((page: { id: string }) => page.id)).toEqual([admin, parent]);
+  expect(tree.items.filter((page: { parentPageId: string | null }) => page.parentPageId === null).map((page: { id: string }) => page.id)).toEqual([admin, forms, parent]);
+  expect(await call(`/pages/${forms}`)).toMatchObject({ page: { pageKind: 'card' }, properties: { ownerMemberId: null } });
+  expect(await call(`/status/page/${forms}`)).toEqual({ verification: null, importedGuru: {} });
   expect(tree.items).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: parent, parentPageId: null, pageKind: 'page' }),
     expect.objectContaining({ id: nested, parentPageId: parent, pageKind: 'page' }),

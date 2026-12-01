@@ -21,6 +21,7 @@ export async function guruImportJourney({ page, context, origin, api }) {
 
   const importPanel = page.locator('.import-review');
   const mappings = importPanel.getByRole('group', { name: 'Map Guru card owners', exact: true });
+  await expect(importPanel.getByText(/Fields retained only in card-manager\.csv.*Times Viewed/)).toBeVisible();
   await mappings.getByRole('combobox').selectOption('browser-reader');
   const apply = importPanel.getByRole('button', { name: 'Apply reviewed import', exact: true });
   await expect(apply).toBeDisabled();
@@ -28,6 +29,7 @@ export async function guruImportJourney({ page, context, origin, api }) {
   await expect(apply).toBeEnabled();
   await apply.click();
   await expect(importPanel.getByRole('heading', { name: 'Import · completed', exact: true })).toBeVisible({ timeout: 60000 });
+  await expect(importPanel.getByText('Reviewed owner mappings', { exact: true })).toBeVisible();
 
   const completed = await api(`/api/imports/${id}`);
   const card = completed.report.created.find(entry => entry.kind === 'page' && entry.label === 'How do I hand off an incident?');
@@ -58,4 +60,10 @@ export async function guruImportJourney({ page, context, origin, api }) {
   assert.equal(status.verification.state, 'current');
   await expect(statusPanel.getByText('Unverified in Slate', { exact: true })).toHaveCount(0);
   await expect(statusPanel.getByText('Verified in Guru by Casey Source on 2026-09-18', { exact: true })).toBeVisible();
+
+  const withoutMetadata = completed.report.created.find(entry => entry.kind === 'page' && entry.label === 'Where are the escalation forms?');
+  assert.ok(withoutMetadata);
+  await page.goto(`${origin}/app/pages/${withoutMetadata.targetId}?detail=status`, { waitUntil: 'networkidle' });
+  await expect(statusPanel.getByText('Unverified in Slate', { exact: true })).toBeVisible();
+  await expect(statusPanel.getByText('This card had no source ownership or verification details.', { exact: true })).toBeVisible();
 }

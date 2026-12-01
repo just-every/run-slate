@@ -68,6 +68,7 @@ export function PageStatusPanel({
         {guru ? (
           <div>
             <h4>Imported from Guru</h4>
+            {Object.keys(guru).length === 0 ? <p>This card had no source ownership or verification details.</p> : null}
             {guru.verifiedBy && guru.verifiedAt ? (
               <p>Verified in Guru by {guru.verifiedBy} on {guru.verifiedAt}</p>
             ) : (

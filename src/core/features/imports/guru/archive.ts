@@ -56,7 +56,7 @@ interface CardDetails {
 }
 
 function reportFields(report: ImportReport, source: string, fields: string[]) {
-  if (fields.length) reportUnmapped(report, 'Guru fields retained only in the original', source, fields.join(', '));
+  if (fields.length) reportUnmapped(report, `Fields retained only in ${source}`, source, fields.join(', '));
 }
 
 function cardDetails(files: Map<string, Uint8Array>, paths: string[], report: ImportReport) {
@@ -241,9 +241,13 @@ export function parseGuruFiles(files: Map<string, Uint8Array>, source: Pick<Impo
       reportUnmapped(report, path, path, 'No card or folder used this archive entry.');
     }
   }
+  const manifestName = Name ?? Title;
   if (collectionNames.size > 1) reportUnmapped(report, 'Conflicting CSV collection names', collectionPath, 'A Guru Collection ZIP is imported into a single Slate container.');
+  else if (manifestName && collectionNames.size === 1 && !collectionNames.has(manifestName)) {
+    reportUnmapped(report, 'CSV Collection Name', collectionPath, 'Slate used the name from collection.yaml.');
+  }
   if (cardLinks.size) reportUnmapped(report, 'Card Link', 'Guru Card Manager CSV', 'Used to resolve links between imported cards. Original URLs remain in the supplied CSV.');
-  const collectionName = Name ?? Title ?? (collectionNames.size === 1 ? [...collectionNames][0]! : source.name.replace(/\.zip$/i, '') || 'Guru collection');
+  const collectionName = manifestName ?? (collectionNames.size === 1 ? [...collectionNames][0]! : source.name.replace(/\.zip$/i, '') || 'Guru collection');
   reportCreated(report, 'container', collectionName, containerSourceId);
   return {
     format: 'guru-collection', sourceName: source.name,
