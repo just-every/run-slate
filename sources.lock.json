@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "1a0e523b5a8bb62777e6500360307eccac373d93f7bfbf411f7c1e2f3d67ed40",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "750640df80c765eee830a2c83458a427def0ed86c99fd27665c84492f2cfc679",
       "executable": false
     },
     "DEMO.md": {
@@ -7708,7 +7708,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/space.ts": {
-      "sha256": "5e5244cd4697f6955df10596259455d10758455ef425163bc7b092ca709a9944",
+      "sha256": "f151c976933559ab85ac75058d4d86c5d2543a5290805054638bb55f07ffdff7",
       "executable": false
     },
     "src/core/features/imports/confluence/storage.ts": {
@@ -11056,7 +11056,7 @@
       "executable": false
     },
     "tests/e2e/imports/space-permissions.test.ts": {
-      "sha256": "e6e64730cc44051661e84aca86f2f3bc3803cdd6e093b9675f72099463429825",
+      "sha256": "c1120975d7e6527d6c283d362f181e297ce55c4f82d1900b41f15116146b3af3",
       "executable": false
     },
     "tests/e2e/imports/undo-cross-references.test.ts": {
@@ -13000,7 +13000,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "349c4f21df181128287aca3fa06203c11f72e296ef7a53236788f6ecb64c5ffe",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13016,7 +13016,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "fedb23dc880da7ae0a12359b95eabd8b960175ecf4cf423c2ed449278202c494",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

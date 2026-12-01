@@ -3285,8 +3285,13 @@
       "id": "IMP-011",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "The native HTTP journey covers the Server and Data Center XML archive path with synthetic data. Page grants requiring distinct space and page principals are retained for review. The Cloud REST import and recorded provider evidence remain pending.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/imports/space-permissions.test.ts",
+          "testName": "IMP-011 — reviews Server and Data Center space grants and applies the reviewed access without publishing pages"
+        }
+      ]
     },
     {
       "id": "IMP-012",

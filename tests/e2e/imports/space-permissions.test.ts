@@ -123,20 +123,20 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
  expect((await request(`/api/sharing/containers/${operations}`, {as:editorCookie})).status).toBe(403);
  for (const [id, as, status] of [
   [guide, viewerCookie, 200], [guide, editorCookie, 200], [guide, adminCookie, 200],
-  [guide, outsiderCookie, 404], [guide, foreignCookie, 404], [restricted, viewerCookie, 200],
+  [guide, outsiderCookie, 404], [guide, foreignCookie, 401], [restricted, viewerCookie, 200],
   [restricted, editorCookie, 404], [restricted, adminCookie, 404], [restricted, outsiderCookie, 404],
-  [handbook, outsiderCookie, 200], [handbook, foreignCookie, 404],
+  [handbook, outsiderCookie, 200], [handbook, foreignCookie, 401],
  ] as const) {
-  expect((await request(`/api/pages/${id}`, {as})).status).toBe(status);
+  expect((await request(`/api/pages/${id}`, {as})).status, `access to ${id}`).toBe(status);
  }
  const {page} = await read(`/api/pages/${guide}`, {as:viewerCookie});
  const edit = (id: string, as: string, revisionId: string) => request(`/api/pages/${id}`, {
   as, method:'PATCH', body:{operationKey:crypto.randomUUID(), expectedRevisionId:revisionId, properties:{title:'Updated operations guide'}},
  });
- expect((await edit(guide, viewerCookie, page.revision_id)).status).toBe(404);
- expect((await edit(guide, editorCookie, page.revision_id)).status).toBe(200);
+ expect((await edit(guide, viewerCookie, page.revisionId)).status).toBe(404);
+ expect((await edit(guide, editorCookie, page.revisionId)).status).toBe(200);
  const runbook = await read(`/api/pages/${restricted}`, {as:viewerCookie});
- expect((await edit(restricted, viewerCookie, runbook.page.revision_id)).status).toBe(404);
+ expect((await edit(restricted, viewerCookie, runbook.page.revisionId)).status).toBe(404);
  for (const id of [guide, restricted, handbook]) {
   expect((await request(`/api/pages/${id}`, {as:''})).status).toBe(401);
   expect((await request(`/p/${id}`, {as:''})).status).toBe(404);
