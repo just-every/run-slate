@@ -126,7 +126,7 @@ Source `rer release --repo PATH --output PATH --clean-history` validates and pre
 
 ## Import a Guru collection
 
-In **Settings → Import & export**, choose **Guru collection (ZIP)** and upload a Guru Collection export. To bring over ownership and verification details, export **Card details and analytics** from Guru Card Manager and add that CSV to the top level of the ZIP before uploading. Review the suggested import, map Guru owners to Slate members, and apply it. Slate creates a private container for the collection. The page status panel shows any imported verification alongside the card’s Slate verification status.
+In **Settings → Import & export**, choose **Guru collection (ZIP)** and upload one Guru Collection export. To bring over ownership and verification details, export **Card details and analytics** from Guru Card Manager and add that CSV alongside `collection.yaml` at the top level of the ZIP before uploading. If the CSV has no owner, Slate offers the assigned Guru verifier for owner mapping. Review the mappings and the import’s **What did not cross** report before applying. Slate creates a private container for the collection. The page status panel shows the imported Guru details and the card’s Slate verification status. [Guru export instructions](https://help.getguru.com/docs/exporting-content-from-guru)
 
 ## Verify and acceptance
 

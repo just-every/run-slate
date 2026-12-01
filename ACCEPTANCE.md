@@ -3878,7 +3878,7 @@ Core · target · **partial** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPU
 1. an import of a real Guru export fixture creates the expected collections, cards and owners, every imported card shows the Guru verification line and Slate status "unverified", and verifying one card produces a normal `STAT-003` record.
 
 **Evidence.** `tests/e2e/imports/guru-collection.test.ts` — "IMP-008 — reviews a Guru collection ZIP and verifies a card only on its opened Slate revision" (Workers) and `tests/qualification/ui-convergence/guru-import-journey.mjs` (Chromium at 1440px). Both use a synthetic archive.
-**Gap.** Offline Collection ZIPs import as private containers with nested folders and cards. An optional Card Manager CSV supplies reviewed owner mapping and imported verification metadata. Acceptance with an archive actually exported by Guru remains unproved.
+**Gap.** Offline Collection ZIPs import as private containers with nested folders and cards. An optional Card Manager CSV supplies reviewed owner mapping and imported verification metadata. The import report names unsupported fields, unmatched rows, section headings, duplicate placements and files that did not map. Acceptance with an archive actually exported by Guru remains unproved.
 
 #### IMP-009 — Folder imports from Google Drive and SharePoint
 

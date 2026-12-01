@@ -9,7 +9,7 @@
         "IMP-008",
         "CARD-001"
       ],
-      "reason": "A synthetic Guru Collection ZIP and Card Manager CSV exercise reviewed ownership, nested page and card creation, imported verification metadata, workspace isolation and the exact-revision Slate verification routes. This covers offline implementation and does not establish real-export or full knowledge-card acceptance."
+      "reason": "A synthetic Guru Collection ZIP and Card Manager CSV exercise reviewed ownership, ordered nested pages, card creation, native links and attachments, the import loss report, source verification metadata, workspace isolation and exact-revision Slate verification. An archive produced by Guru and the complete knowledge-card journey are still needed for acceptance."
     },
     {
       "file": "tests/flagship/content/http.test.ts",

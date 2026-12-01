@@ -76,8 +76,10 @@ export function PageStatusPanel({
                 {guru.verifiedAt ? <p>Last verified on {guru.verifiedAt}</p> : null}
               </>
             )}
+            {guru.sourceOwner ? <p>Guru owner {guru.sourceOwner}</p> : null}
             {guru.verifier && guru.verifier !== guru.verifiedBy ? <p>Assigned verifier {guru.verifier}</p> : null}
             {guru.interval ? <p>Verification interval {guru.interval}</p> : null}
+            {guru.trustState ? <p>Guru trust state {guru.trustState}</p> : null}
           </div>
         ) : null}
         <PageRuleFlags pageId={pageId} />

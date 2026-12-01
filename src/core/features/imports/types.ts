@@ -56,6 +56,7 @@ export interface SourceIdentity {
 
 export interface ImportedLink {
   href: string;
+  image?: true;
   /** Range in the block's plain text occupied by this link's label. */
   textStart?: number;
   textEnd?: number;

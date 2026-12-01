@@ -47,6 +47,7 @@ export async function guruImportJourney({ page, context, origin, api }) {
   await expect(statusPanel.getByText('Verified in Guru by Casey Source on 2026-09-18', { exact: true })).toBeVisible();
   await expect(statusPanel.getByText('Assigned verifier Taylor Source', { exact: true })).toBeVisible();
   await expect(statusPanel.getByText('Verification interval 30 days', { exact: true })).toBeVisible();
+  await expect(statusPanel.getByText('Guru trust state Trusted', { exact: true })).toBeVisible();
 
   await statusPanel.getByRole('combobox', { name: 'Set page status', exact: true }).selectOption('verified');
   const verify = page.getByRole('dialog', { name: 'Verify this exact revision', exact: true });

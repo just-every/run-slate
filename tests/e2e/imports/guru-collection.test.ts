@@ -12,7 +12,7 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   const mapped = await seedMember(workspaceId, { email: 'taylor@guru-import.test', displayName: 'Taylor Slate', role: 'member' });
   const foreignWorkspace = await seedWorkspace();
   const foreign = await seedMember(foreignWorkspace.workspaceId, { email: 'outside@guru-import.test', displayName: 'Outside', role: 'owner' });
-  const [cookie, mappedCookie] = await Promise.all([sessionFor(owner.memberId), sessionFor(mapped.memberId)]);
+  const [cookie, mappedCookie, foreignCookie] = await Promise.all([sessionFor(owner.memberId), sessionFor(mapped.memberId), sessionFor(foreign.memberId)]);
   const app = createApi();
   const request = (path: string, body?: unknown, as = cookie, method = body === undefined ? 'GET' : 'POST') =>
     app.request(`https://slate.example/api${path}`, {
@@ -42,10 +42,18 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   expect(preview).toMatchObject({
     state: 'preview', format: 'guru-collection',
     report: {
-      counts: { containers: 1, pages: 4, files: 1 },
+      counts: { containers: 1, pages: 5, files: 2 },
       principals: [{ sourceId: 'Taylor Source', kind: 'member', label: 'Taylor Source' }],
       candidates: { members: expect.arrayContaining([{ id: mapped.memberId, label: 'Taylor Slate' }]) },
       warnings: expect.arrayContaining([expect.objectContaining({ detail: expect.stringContaining('no reviewed Slate member mapping') })]),
+      unmapped: expect.arrayContaining([
+        expect.objectContaining({ sourceId: 'card-manager.csv', detail: expect.stringContaining('Times Viewed') }),
+        expect.objectContaining({ sourceId: 'cards/handoff.yaml', detail: 'ExternalId' }),
+        expect.objectContaining({ label: 'On call', detail: expect.stringContaining('section heading') }),
+        expect.objectContaining({ label: 'CSV Card ID external has no card in this collection' }),
+        expect.objectContaining({ label: 'resources/unused.txt' }),
+        expect.objectContaining({ label: 'Archive file was not present', detail: 'https://content.api.getguru.com/files/missing.pdf' }),
+      ]),
     },
   });
   const mappings = (targetId: string) => [{ sourceId: 'Taylor Source', kind: 'member', targetId }];
@@ -56,6 +64,7 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   const containerId = idFor('Support playbook');
   const parent = idFor('Help desk');
   const nested = idFor('Escalations');
+  const admin = idFor('Administration');
   const cardId = idFor('How do I hand off an incident?');
   const otherCardId = idFor('Who is on call?');
   expect((await request(`/pages/${cardId}`)).status).toBe(404);
@@ -69,6 +78,7 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
   expect(new Uint8Array(await original.arrayBuffer())).toEqual(archive);
 
   const tree = await call(`/pages?containerId=${containerId}`);
+  expect(tree.items.filter((page: { parentPageId: string | null }) => page.parentPageId === null).map((page: { id: string }) => page.id)).toEqual([admin, parent]);
   expect(tree.items).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: parent, parentPageId: null, pageKind: 'page' }),
     expect.objectContaining({ id: nested, parentPageId: parent, pageKind: 'page' }),
@@ -83,13 +93,22 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
     properties: { ownerMemberId: mapped.memberId, statusKey: null, labels: ['Support'] },
   });
   expect(JSON.stringify(card.blocks)).toContain(`/app/pages/${otherCardId}`);
+  expect(JSON.stringify(card.blocks)).toContain(`/app/pages/${nested}`);
+  expect(card.blocks).toContainEqual(expect.objectContaining({ blockType: 'media', content: expect.objectContaining({
+    kind: 'image', alt: 'Escalation chart', source: expect.objectContaining({ name: 'escalation chart.png' }),
+  }) }));
   const otherCard = await call(`/pages/${otherCardId}`);
   expect(otherCard.properties.ownerMemberId).toBe(mapped.memberId);
   expect(JSON.stringify(otherCard.blocks)).toContain('/api/media/');
-  const importedGuru = { verifier: 'Taylor Source', verifiedBy: 'Casey Source', verifiedAt: '2026-09-18', interval: '30 days' };
+  expect(JSON.stringify(otherCard.blocks)).toContain(`/app/pages/${cardId}`);
+  expect(JSON.stringify(otherCard.blocks)).toContain('https://content.api.getguru.com/files/missing.pdf');
+  const importedGuru = { verifier: 'Taylor Source', verifiedBy: 'Casey Source', verifiedAt: '2026-09-18', interval: '30 days', trustState: 'Trusted' };
   expect(await call(statusPath)).toEqual({ verification: null, importedGuru });
-  expect(await call(`/status/page/${otherCardId}`)).toMatchObject({ verification: null, importedGuru: { interval: '90 days' } });
+  expect(await call(`/status/page/${otherCardId}`)).toMatchObject({ verification: null, importedGuru: { interval: '90 days', sourceOwner: 'Taylor Source', trustState: 'Needs verification' } });
   expect((await request(statusPath, undefined, mappedCookie)).status).toBe(404);
+  for (const path of [pagePath, statusPath, job, `${job}/original`]) {
+    expect((await request(path, undefined, foreignCookie)).status).toBe(401);
+  }
   await call('/sharing', {
     operationKey: op(), targetKind: 'page', targetId: cardId,
     principalKind: 'member', principalId: mapped.memberId, level: 'edit',
