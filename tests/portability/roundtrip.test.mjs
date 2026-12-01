@@ -93,6 +93,8 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     await target.close();
     const [index]=await target.sql('SELECT (SELECT COUNT(DISTINCT page_id) FROM search_text WHERE page_id IS NOT NULL) AS indexed,(SELECT COUNT(*) FROM search_dirty) AS pending');
     assert.deepEqual(index.results,[{indexed:3,pending:0}],'Search is already rebuilt before a page or search request can repair it.');
+    const [indexedFiles]=await target.sql("SELECT id FROM search_text WHERE kind='attachment' AND instr(text,'Portable original Ω')>0");
+    assert.deepEqual(indexedFiles.results,[{id:originals[0].id}],'Restore indexed the original attachment text before reporting completion.');
     await target.start();const targetCookie=await signIn(target);
     const outboxBefore=await inbox(target.origin);
     for(const email of ['archive-member@example.invalid','archive-guest@example.invalid']){

@@ -1,5 +1,5 @@
 import type { FeatureContext } from '../../app/feature-context';
-import { attachmentSearchText } from '../media/search-text';
+import type { AttachmentSearchText } from '../media/search-text';
 import type { SearchDocument, SearchDocumentSelection } from './documents';
 
 export interface AttachmentRow {
@@ -14,10 +14,10 @@ export function prepareAttachments(ctx: FeatureContext, selection: SearchDocumen
     WHERE j.key LIKE 'attachment:%' AND f.workspace_id=?`).bind(...selection.bindings, ctx.actor.workspaceId);
 }
 
-export async function attachmentDocument(ctx: FeatureContext, file: AttachmentRow): Promise<SearchDocument> {
+export function attachmentDocument(file: Pick<AttachmentRow, 'id' | 'pageId' | 'title' | 'updatedAt'>, body: AttachmentSearchText): SearchDocument {
   return {
     kind: 'attachment', id: file.id, pageId: file.pageId, title: file.title.normalize('NFC'),
-    ...await attachmentSearchText(ctx.files, file),
+    ...body,
     updatedAt: file.updatedAt, revisionId: file.id, containerId: null, status: null,
     lifecycle: null, archivedAt: null, trashedAt: null, authorId: null, contributors: [],
   };

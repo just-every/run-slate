@@ -7,28 +7,40 @@ import { ImportError } from '../imports/errors';
 import { importSafetyLimits } from '../imports/safety';
 
 export type AttachmentTextStatus = 'indexed' | 'partial' | 'none';
+export interface AttachmentSearchText { text: string; attachmentTextStatus: AttachmentTextStatus }
 const wordType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+export const searchableAttachmentTypes = new Set(['text/plain', 'text/markdown', 'text/csv', wordType]);
 const wordBody = 'word/document.xml';
 const maximumWordXmlBytes = 2 * 1024 * 1024;
 const textBytes = seed.limits.attachmentTextBytes;
+type ReadRange = (offset: number, length: number) => Promise<Uint8Array>;
 
 /** Extract from the retained upload, with bounded reads and no external renderer. */
-export async function attachmentSearchText(bucket: R2Bucket, file: {storageKey: string; contentType: string; sizeBytes: number}): Promise<{text: string; attachmentTextStatus: AttachmentTextStatus}> {
+export async function attachmentSearchText(bucket: R2Bucket, file: {storageKey: string; contentType: string; sizeBytes: number}): Promise<AttachmentSearchText> {
+  const {storageKey, contentType, sizeBytes} = file;
+  const readWord = sizeBytes > 0 && contentType === wordType;
+  const head = readWord ? await bucket.head(storageKey) : null;
+  if (readWord && !head) throw new Error('The retained attachment is unavailable.');
+  return extractText(contentType, head?.size ?? sizeBytes, async (offset, length) => {
+    const object = await bucket.get(storageKey, {range: {offset, length}, ...(head ? {onlyIf: {etagMatches: head.etag}} : {})});
+    if (!object || !('body' in object)) throw new Error('The retained attachment is unavailable or changed during indexing.');
+    return new Uint8Array(await object.arrayBuffer());
+  });
+}
+
+/** Restore already has the verified original bytes from the archive. */
+export function attachmentSearchTextFromBytes(bytes: Uint8Array, contentType: string): Promise<AttachmentSearchText> {
+  return extractText(contentType, bytes.length, async (offset, length) => bytes.subarray(offset, offset + length));
+}
+
+async function extractText(contentType: string, size: number, range: ReadRange): Promise<AttachmentSearchText> {
   const none = {text: '', attachmentTextStatus: 'none'} as const;
-  if (!file.sizeBytes) return none;
+  if (!size) return none;
   try {
-    let value: string;
-    let partial = false;
-    if (file.contentType === wordType) {
-      value = await wordText(bucket, file.storageKey);
-    } else {
-      const object = await bucket.get(file.storageKey, {range: {offset: 0, length: Math.min(file.sizeBytes, textBytes)}});
-      if (!object) throw new Error('The retained attachment is unavailable.');
-      partial = file.sizeBytes > textBytes;
-      const bytes = await object.arrayBuffer();
-      // A range can end in the middle of a UTF-8 character.
-      value = new TextDecoder().decode(bytes, {stream: partial});
-    }
+    const word = contentType === wordType;
+    const partial = !word && size > textBytes;
+    // A text range can end in the middle of a UTF-8 character.
+    const value = word ? await wordText(size, range) : new TextDecoder().decode(await range(0, Math.min(size, textBytes)), {stream: partial});
     const normalized = value.normalize('NFC').replace(/\s+/gu, ' ').trim();
     const bytes = new Uint8Array(textBytes);
     const {read, written} = new TextEncoder().encodeInto(normalized, bytes);
@@ -40,26 +52,22 @@ export async function attachmentSearchText(bucket: R2Bucket, file: {storageKey: 
   }
 }
 
-async function wordText(bucket: R2Bucket, key: string): Promise<string> {
-  const object = await bucket.head(key);
-  if (!object) throw new Error('The retained attachment is unavailable.');
+async function wordText(size: number, readRange: ReadRange): Promise<string> {
   const range = async (offset: number, length: number) => {
-    if (length < 0 || offset + length > object.size) throw new ImportError('IMPORT_ARCHIVE_INVALID', 'The Word archive is incomplete.');
+    if (length < 0 || offset + length > size) throw new ImportError('IMPORT_ARCHIVE_INVALID', 'The Word archive is incomplete.');
     if (!length) return new Uint8Array();
-    const part = await bucket.get(key, {range: {offset, length}, onlyIf: {etagMatches: object.etag}});
-    if (!part || !('body' in part)) throw new Error('The retained Word attachment changed during indexing.');
-    const bytes = new Uint8Array(await part.arrayBuffer());
+    const bytes = await readRange(offset, length);
     if (bytes.length !== length) throw new ImportError('IMPORT_ARCHIVE_INVALID', 'The Word archive range is incomplete.');
     return bytes;
   };
-  const tailBytes = Math.min(65557, object.size);
-  const info = zipDirectoryInfo(await range(object.size - tailBytes, tailBytes));
+  const tailBytes = Math.min(65557, size);
+  const info = zipDirectoryInfo(await range(size - tailBytes, tailBytes));
   if (info.directorySize > maximumWordXmlBytes) return '';
   const directory = await range(info.directoryOffset, info.directorySize);
-  const entry = listZipDirectory(directory, importSafetyLimits(), {info, archiveSize: object.size}).find(part => part.path === wordBody);
+  const entry = listZipDirectory(directory, importSafetyLimits(), {info, archiveSize: size}).find(part => part.path === wordBody);
   if (!entry || Math.max(entry.compressedBytes, entry.expandedBytes) > maximumWordXmlBytes) return '';
-  const header = await range(entry.localHeaderOffset, Math.min(131100, object.size - entry.localHeaderOffset));
-  const start = validateZipLocalHeader(header, entry, 0, object.size);
+  const header = await range(entry.localHeaderOffset, Math.min(131100, size - entry.localHeaderOffset));
+  const start = validateZipLocalHeader(header, entry, 0, size);
   const compressed = await range(start, entry.compressedBytes);
   const body = inflateArchiveEntry(compressed, entry.method, entry.expandedBytes);
   const xml = await new Response(body).text();

@@ -63,12 +63,16 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  for(const [i,[q,actor,filters]]of cases.entries()){
   const r=await find(q,actor,filters);expect(r.status).toBe(200);expect({total:r.data.total,items:r.data.items,facets:r.data.facets}).toEqual(responses[i]);
  }
- // The atomic archive projection uses the same scalar field text as refresh and
- // rebuild. Re-publish these retained rows, then check their public responses.
+ // The atomic archive projection uses the same scalar field and attachment text
+ // as refresh and rebuild. Re-publish these rows before testing public responses.
+ await sql("DELETE FROM search_text WHERE kind='attachment'");
  await db.batch([
   db.prepare("INSERT INTO search_dirty SELECT CASE WHEN page_kind='record' THEN 'record:' ELSE 'page:' END||id,workspace_id,hex(randomblob(16)) FROM pages WHERE true ON CONFLICT(key) DO UPDATE SET generation=excluded.generation"),
-  ...prepareSearchRestoreStatements(db,canonical as Record<string,Record<string,string|number|null>[]>),
+  db.prepare("INSERT INTO search_dirty SELECT 'attachment:'||id,workspace_id,hex(randomblob(16)) FROM searchable_attachment_files"),
+  ...await prepareSearchRestoreStatements(db,canonical as Record<string,Record<string,string|number|null>[]>,new Map([['pages/w/unicode/prior-file',new TextEncoder().encode(priorFile)]])),
  ]);
+ expect(await db.prepare("SELECT text FROM search_text WHERE key='attachment:prior-file'").first('text')).toBe(priorFile);
+ expect(await db.prepare("SELECT 1 FROM search_dirty WHERE key='attachment:prior-file'").first()).toBeNull();
  for(const [i,[q,actor,filters]]of cases.entries()){
   const r=await find(q,actor,filters);expect(r.status).toBe(200);expect({total:r.data.total,items:r.data.items,facets:r.data.facets}).toEqual(responses[i]);
  }

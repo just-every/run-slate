@@ -8424,7 +8424,7 @@
       "executable": false
     },
     "src/core/features/media/search-text.ts": {
-      "sha256": "6a9d2328a9cfa1dbed3d23923493a5f9357f46f5d17ae4d5368e1d930f2d01dd",
+      "sha256": "29892c5abb2e531cdddeb165b835a31165cee04d159286aa5fdd4bc0e23b232c",
       "executable": false
     },
     "src/core/features/media/service.ts": {
@@ -9104,7 +9104,7 @@
       "executable": false
     },
     "src/core/features/portability/restore-run.ts": {
-      "sha256": "b18b24453816ca1153fc46c3a0a269c9ff4ee734ed228b26f445a08d708ef99c",
+      "sha256": "2c3e51a1ee0342c9a0d382270c2377bc6387cce7b123134c8242d18d77bb1764",
       "executable": false
     },
     "src/core/features/portability/rows.ts": {
@@ -9356,7 +9356,7 @@
       "executable": false
     },
     "src/core/features/search/attachment-documents.ts": {
-      "sha256": "69882d198510f85f75ad62f1422fc3b5539326d31489e811d4b6f678c918e915",
+      "sha256": "454eb30dcbffee1b61ce67ebc6434b78ce096cb4ebeb0d068ec195a563020f5e",
       "executable": false
     },
     "src/core/features/search/documents.ts": {
@@ -9368,7 +9368,7 @@
       "executable": false
     },
     "src/core/features/search/index.ts": {
-      "sha256": "8559c0adb51b0c737bab9f70afb3b7de86ab46b565190672522bc51c6b93b2a4",
+      "sha256": "bdc52ac9767d629bd952ddb1d86237f24fa5ea6c178e3551f12baf661f3c2668",
       "executable": false
     },
     "src/core/features/search/input.ts": {
@@ -9424,7 +9424,7 @@
       "executable": false
     },
     "src/core/features/search/restore-index.ts": {
-      "sha256": "658169d8ebb4f1ef360649778c64b9704210b4c3f83267b2322c309c41609be8",
+      "sha256": "bc2ecdb0af34e080cbebaf4001538b7df3a233d4fdb5e5400f936d48300fea38",
       "executable": false
     },
     "src/core/features/search/results.ts": {
@@ -11280,7 +11280,7 @@
       "executable": false
     },
     "tests/e2e/search/fts-upgrade.test.ts": {
-      "sha256": "804a8b35abe91d93c330f2103191b3e578e665094d8271d17ad97219337f6eb0",
+      "sha256": "3af355c964cc33210f1928c5b21049b90542b347f2642810b9453f57f45359af",
       "executable": false
     },
     "tests/e2e/search/mixed-kinds-journey.ts": {
@@ -11972,7 +11972,7 @@
       "executable": false
     },
     "tests/portability/roundtrip.test.mjs": {
-      "sha256": "949dff78bc790333cd550dd4fdb182feee68274c2a56aa381bf3d648c10f51b8",
+      "sha256": "a10a8b72a7f6adf9fd5bb2506f7650c3156a49e722359b016bd324aa09001aab",
       "executable": false
     },
     "tests/portability/runtime.mjs": {
@@ -13028,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "f6c6c654d23226985b1a9dae3a0b1d43db26af6efb1c6337a1fa9ec38b0fb825",
+      "sha256": "aab14cb256bca172a7eb949b1fc4c819b22567fd960c190acbddc466764e9d12",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

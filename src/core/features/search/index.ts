@@ -3,6 +3,7 @@ import {ApiProblem} from '../../app/problems';
 import { dirtyIndexDocuments, type SearchIndexScope } from './index-documents';
 import { searchTextRows } from './text-rows';
 import { attachmentDocument } from './attachment-documents';
+import { attachmentSearchText } from '../media/search-text';
 
 export interface SearchRefreshBounds {maxBatches?:number;keyLimit?:number}
 const attachmentBatchSize = 4;
@@ -36,7 +37,7 @@ export async function refreshSearchIndex(ctx:FeatureContext,bounds:SearchRefresh
    const file=attachments.get(d.key);
    let row=byKey.get(d.key);
    if(file) {
-    try { row=await attachmentDocument(ctx,file); }
+    try { row=attachmentDocument(file,await attachmentSearchText(ctx.files,file)); }
     catch(error) {
      if(!deferUnavailableFiles) throw error;
      console.error('Attachment search extraction pending.',error);

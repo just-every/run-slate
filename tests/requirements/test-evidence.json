@@ -780,7 +780,7 @@
         "PORT-002",
         "PORT-006"
       ],
-      "reason": "Local D1 prior-data upgrade preserves canonical rows, pending dirty work, saved searches and completed import metadata. It checks FTS migration backfill before route repair, then compares public search responses before and after canonical rebuild, including a retained text attachment and its access boundary. Real CLI and native archive transfer are separate evidence."
+      "reason": "Local D1 prior-data upgrade preserves canonical rows, pending dirty work, saved searches and completed import metadata. It checks FTS migration backfill before route repair, then compares public search responses after canonical rebuild and atomic archive projection, including restored attachment text, its clean generation and its access boundary. Real CLI and native archive transfer are separate evidence."
     },
     {
       "file": "tests/flagship/core/identity-upgrade.test.ts",
