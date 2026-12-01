@@ -1,5 +1,5 @@
 import type {FeatureContext} from '../../../app/feature-context';
-import type {BlockView,SyncedResolution} from '../../../shared/api/content';
+import type {BlockView,SyncedContent,SyncedResolution} from '../../../shared/api/content';
 import {currentSubject} from '../../sharing/current-access';
 import {labelPageMentions} from '../../pages/mention-labels';
 import {labelForReader} from '../../pages/mentions';
@@ -11,7 +11,9 @@ export async function staticResolution(db:D1Database,block:BlockView,reader?:Fea
  if(!row)return {state:'access-needed'};
  if(reader){await currentSubject(reader);if(!JSON.parse(row.reader_ids_json).includes(reader.actor.id))return {state:'access-needed'};}
  else if(!row.anonymous_allowed)return {state:'access-needed'};
- const content={text:JSON.parse(row.text_json)};
- const shown=reader?await labelForReader(reader,content):labelPageMentions(content,()=>'Restricted page');
- return {state:'ready',text:shown.text,sourceTitle:row.source_title,canEdit:false,static:true};
+ // Older archives and retained paragraphs store just the text array.
+ const retained=JSON.parse(row.text_json);
+ const content:SyncedContent=Array.isArray(retained)?{text:retained}:retained;
+ const shown=await (reader?labelForReader(reader,content):labelPageMentions(content,()=>'Restricted page')) as SyncedContent;
+ return {state:'ready',text:shown.text,format:shown.format,sourceTitle:row.source_title,canEdit:false,static:true};
 }

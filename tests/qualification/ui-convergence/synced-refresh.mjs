@@ -3,9 +3,9 @@ import {expect} from '@playwright/test';
 import {tap} from './touch-controls.mjs';
 
 /** Measure the actual Save event to the other copy's render, including the write. */
-export async function saveAndMeasureSyncedCopy(page, otherPage, changed) {
-  const save = page.getByRole('button', {name: 'Save synced block', exact: true});
-  const copy = otherPage.locator('[aria-label="Synced copy"]');
+export async function saveAndMeasureSyncedCopy(page, editedCopy, copy, changed) {
+  const otherPage = copy.page();
+  const save = editedCopy.getByRole('button', {name: 'Save synced block', exact: true});
   await expect(copy).toBeVisible();
   await copy.evaluate((element, text) => {
     const observation = {shownAt: undefined, observer: new MutationObserver(() => {

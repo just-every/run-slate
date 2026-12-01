@@ -60,6 +60,10 @@ export async function prepareRestore(ctx:FeatureContext,bytes:Uint8Array){
    if(Object.keys(row).some(k=>!carried[name]!.includes(k))||Object.values(row).some(v=>v!==null&&typeof v!=='string'&&typeof v!=='number'))throw new ApiProblem(400,'INVALID_ARCHIVE_ROW','Archive record is invalid.');
    try{
     if(name==='page_blocks')validateBlockContent(String(row.block_type),JSON.parse(String(row.content_json)));
+    if(name==='synced_static_content'){
+     const retained=JSON.parse(String(row.text_json));
+     validateBlockContent('synced-source',Array.isArray(retained)?{text:retained}:retained);
+    }
     if(name==='page_revisions'){
      const blocks=JSON.parse(String(row.body_json));
      if(!Array.isArray(blocks))throw new Error('Revision body must be blocks.');

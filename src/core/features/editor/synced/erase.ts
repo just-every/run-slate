@@ -1,10 +1,11 @@
 import {deletedReferenceStatements} from './deleted';
 import type {FeatureContext} from '../../../app/feature-context';
-import type {BlockView} from '../../../shared/api/content';
+import type {BlockView,SyncedContent} from '../../../shared/api/content';
 import {mutationGuard} from '../../../app/operations';
 import {createUlid} from '../../../shared/ulid';
 import {pageRow,pageBlocks,revisionRow,revisionStatement,properties,contentEvent} from '../../pages/repository';
 import {frozenAudience,publicSql} from './audience';
+import {nativeSyncedBlock} from './content';
 /** New attributed revisions only. Retained historical references are never rewritten. */
 export async function detachSyncedSources(ctx:FeatureContext,pageIds:string[],blockIds?:string[]){
  if(!pageIds.length)return [];
@@ -13,11 +14,11 @@ export async function detachSyncedSources(ctx:FeatureContext,pageIds:string[],bl
  const destinations=(await ctx.db.prepare(destinationsSql).bind(ctx.actor.workspaceId,encoded,encoded).all<{id:string}>()).results;
  statements.push(mutationGuard(ctx.db,'SELECT COUNT(*)=? FROM ('+destinationsSql+')',[destinations.length,ctx.actor.workspaceId,encoded,encoded]));
  if(!destinations.length)return statements;
- const sources=new Map<string,{text:unknown[];title:string;draftOnly:boolean}>();
+ const sources=new Map<string,{content:SyncedContent;title:string;draftOnly:boolean}>();
  for(const id of pageIds){
   const p=await pageRow(ctx,id),r=await revisionRow(ctx,id,p.published_revision_id??p.working_revision_id);
-  for(const b of JSON.parse(r.body_json) as BlockView[])if(b.blockType==='synced-source')sources.set(`${id}:${b.id}`,{text:(b.content as {text:unknown[]}).text,title:JSON.parse(r.properties_json).title,draftOnly:false});
-  if(p.published_revision_id&&p.published_revision_id!==p.working_revision_id){const working=await revisionRow(ctx,id,p.working_revision_id);for(const b of JSON.parse(working.body_json) as BlockView[])if(b.blockType==='synced-source'&&!sources.has(`${id}:${b.id}`))sources.set(`${id}:${b.id}`,{text:(b.content as {text:unknown[]}).text,title:JSON.parse(working.properties_json).title,draftOnly:true});}
+  for(const b of JSON.parse(r.body_json) as BlockView[])if(b.blockType==='synced-source')sources.set(`${id}:${b.id}`,{content:b.content as unknown as SyncedContent,title:JSON.parse(r.properties_json).title,draftOnly:false});
+  if(p.published_revision_id&&p.published_revision_id!==p.working_revision_id){const working=await revisionRow(ctx,id,p.working_revision_id);for(const b of JSON.parse(working.body_json) as BlockView[])if(b.blockType==='synced-source'&&!sources.has(`${id}:${b.id}`))sources.set(`${id}:${b.id}`,{content:b.content as unknown as SyncedContent,title:JSON.parse(working.properties_json).title,draftOnly:true});}
   statements.push(mutationGuard(ctx.db,'SELECT revision_id=? AND working_revision_id=? AND published_revision_id IS ? FROM pages WHERE id=?',[p.revision_id,p.working_revision_id,p.published_revision_id,id]));
  }
  for(const {id} of destinations){
@@ -28,9 +29,13 @@ export async function detachSyncedSources(ctx:FeatureContext,pageIds:string[],bl
    const c=b.content as {sourcePageId:string;sourceBlockId:string},source=sources.get(`${c.sourcePageId}:${c.sourceBlockId}`);
    const audienceKey=`${c.sourcePageId}:${+!!source?.draftOnly}`;let audience=audiences.get(audienceKey);
    if(!audience){audience=await frozenAudience(ctx,c.sourcePageId,id,source?.draftOnly);audiences.set(audienceKey,audience);for(const target of [c.sourcePageId,id]){const state=!!(await ctx.db.prepare('SELECT '+publicSql+' AS value').bind(target).first<{value:number}>())?.value;statements.push(mutationGuard(ctx.db,'SELECT ('+publicSql+')=?',[target,+state]));}}
-   if(source&&audience.ordinary)return {...b,blockType:'paragraph',revisionId:createUlid(),content:{text:[...source.text,{text:`\nSource: ${source.title}`}]}} as BlockView;
+   if(source&&audience.ordinary){
+    const {type,...content}=nativeSyncedBlock(source.content,source.title);
+    return {...b,blockType:type,revisionId:createUlid(),content};
+   }
    const staticId=createUlid();
-   statements.push(ctx.db.prepare('INSERT INTO synced_static_content VALUES (?,?,?,?,?,?,?,?,?)').bind(staticId,ctx.actor.workspaceId,id,b.id,JSON.stringify(source?.text??[]),source?.title??'',JSON.stringify(source?audience.readers:[]),+(!!source&&audience.anonymous),ctx.now));
+   const retained=source?.content.format?source.content:source?.content.text??[];
+   statements.push(ctx.db.prepare('INSERT INTO synced_static_content VALUES (?,?,?,?,?,?,?,?,?)').bind(staticId,ctx.actor.workspaceId,id,b.id,JSON.stringify(retained),source?.title??'',JSON.stringify(source?audience.readers:[]),+(!!source&&audience.anonymous),ctx.now));
    return {...b,revisionId:createUlid(),content:{...c,staticId}};
   }));
   const old=await pageBlocks(ctx.db,id),working=await convert(old);

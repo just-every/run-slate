@@ -12,6 +12,7 @@ import type {PageSelection} from "./selection";
 import {formatSelection} from "../../../editor/ui/formatSelection";
 import {richTextToPlain} from "../../../editor/ui/types";
 import {typedBlock} from "../../../editor/ui/typedFormatting";
+import {nativeSyncedBlock} from "../../../editor/synced/content";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {readEditableSelection, restoreEditableSelection, type EditableSelection} from '../../../editor/ui/blocks/editableSelection';
 import { EditorMediaDialog } from "./EditorMediaDialog";
@@ -20,7 +21,7 @@ import { BlockView } from "../../../editor/ui/blocks/BlockView";
 import { InsertMenu } from "../../../editor/ui/InsertMenu";
 import { newBlock } from "../../../editor/ui/newBlock";
 import type { InsertKind } from "../../../editor/ui/blockCatalog";
-import type { BlockMove, EditorBlock, InlineSpan } from "../../../editor/ui/types";
+import type { BlockMove, EditorBlock, InlineSpan, RichText } from "../../../editor/ui/types";
 import type { usePageEditor } from "../../../../client/usePageEditor";
 import type { DocumentView } from "../../../../client/content";
 import { contentApi, editorBlocks } from "../../../../client/content";
@@ -278,7 +279,18 @@ export function PageEditorBody({
         onSelectionChange={setSelected}
         actions={{
           layoutBusy: insertion.pending || editor.structureState === "saving",
-          onMakeSynced:id=>{void apply(editor.blocks.map(b=>b.id===id&&b.type==='paragraph'?{...b,type:'synced-source' as const}:b));},
+          onMakeSynced:id=>{void apply(editor.blocks.map(block=>{
+            if(block.id!==id)return block;
+            if(block.type==='heading'){
+              const {level,number,...base}=block;
+              return {...base,type:'synced-source' as const,format:{type:'heading' as const,level,number}};
+            }
+            if(block.type==='quote'){
+              const {attribution,...base}=block;
+              return {...base,type:'synced-source' as const,format:{type:'quote' as const,attribution}};
+            }
+            return block.type==='paragraph'?{...block,type:'synced-source' as const}:block;
+          }));},
           onSyncedSaved:async()=>{editor.receive(await contentApi.document(document.page.id));},
           onConvertTable: id=>{void (async()=>{await editor.flush();const fresh=await contentApi.document(document.page.id);const converted=await mutate<{value:{databaseId:string}}>('/api/databases/from-table',{operationKey:operationKey(),pageId:document.page.id,blockId:id,expectedRevisionId:fresh.page.revisionId});window.location.assign(`/app/databases/${converted.value.databaseId}`);})().catch(setError);},
           onChooseFile: (id) => setMedia({ id, mode: "upload" }),
@@ -330,8 +342,13 @@ export function PageEditorBody({
           const ids=new Map([source,...children].map(block=>[block.id,crypto.randomUUID()]));
           next.splice(at+1,0,...[source,...children].map(block=>{
             const base={id:ids.get(block.id)!,indent:block.indent,layoutParentId:ids.get(block.layoutParentId??"")??block.layoutParentId};
-            if(block.type==='synced-source')return {...base,type:'paragraph' as const,text:[...block.text,{text:`\nSource: ${document.page.title}`}]};
-            if(block.type==='synced-reference')return {...base,type:'paragraph' as const,text:block.synced?.state==='ready'?[...(block.synced.text as import('../../../editor/ui/types').RichText),{text:`\nSource: ${block.synced.sourceTitle}`}]:[{text:'Access needed'}]};
+            if(block.type==='synced-source')return {...base,...nativeSyncedBlock(block,document.page.title)};
+            if(block.type==='synced-reference'){
+              const synced=block.synced;
+              return synced?.state==='ready'
+                ? {...base,...nativeSyncedBlock({text:synced.text as unknown as RichText,format:synced.format},synced.sourceTitle)}
+                : {...base,type:'paragraph' as const,text:[{text:'Access needed'}]};
+            }
             return {...structuredClone(block),...base};
           }));
           void apply(next);

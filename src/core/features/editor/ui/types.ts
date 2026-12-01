@@ -1,4 +1,4 @@
-import type {SyncedResolution} from '../../../shared/api/content';
+import type {SyncedContent,SyncedResolution} from '../../../shared/api/content';
 import type {FileReference} from '../file-cards/reference';
 import type {TableContent} from '../tables/model';
 import type {TableOfContentsSettings} from '../table-of-contents';
@@ -221,7 +221,7 @@ export interface TaskReportBlockData extends BlockBase { type: "task-report"; de
 export interface ColumnsBlockData extends BlockBase {type:"columns";count:number}
 export interface ColumnBlockData extends BlockBase {type:"column"}
 
-export interface SyncedSourceBlockData extends BlockBase {type:"synced-source";text:RichText}
+export interface SyncedSourceBlockData extends BlockBase, SyncedContent<InlineSpan> {type:"synced-source"}
 export interface SyncedReferenceBlockData extends BlockBase {type:"synced-reference";sourcePageId:string;sourceBlockId:string;staticId?:string}
 
 export type EditorBlock =

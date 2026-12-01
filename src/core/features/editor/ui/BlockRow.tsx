@@ -4,6 +4,7 @@ import { BlockConflictBadge } from "./BlockConflictBadge";
 import { BlockHandle } from "./BlockHandle";
 import { SaveStatus } from "./SaveStatus";
 import { BlockView } from "./blocks/BlockView";
+import { canMakeSynced } from "../synced/content";
 import {
   richTextToPlain,
   type BlockActions,
@@ -125,7 +126,7 @@ export function BlockRow({
         canEdit={canEdit}
         disabled={actions?.layoutBusy}
         onDelete={onDelete}
-        onMakeSynced={block.type==='paragraph'&&actions?.onMakeSynced?()=>actions.onMakeSynced?.(block.id):undefined}
+        onMakeSynced={canMakeSynced(block.type)&&actions?.onMakeSynced?()=>actions.onMakeSynced?.(block.id):undefined}
         onDragEnd={onDragEnd}
         onDragStart={onDragStart}
         onTouchDrop={onTouchDrop}

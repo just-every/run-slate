@@ -6,7 +6,8 @@ import { socialMetadata, renderPublicHeader } from './header-render';
 import { publicDocumentShell } from './document-shell';
 import { html } from './html';
 export { html } from './html';
-import type { BlockView } from '../../shared/api/content';
+import type { BlockView, SyncedContent } from '../../shared/api/content';
+import { nativeSyncedBlock } from '../editor/synced/content';
 import { safeUrl } from '../editor/validation';
 import { headingAnchor, tocEntries, type TableOfContentsSettings } from '../editor/table-of-contents';
 import { renderTocList } from './toc-render';
@@ -34,9 +35,16 @@ function rich(value: any, links: Record<string, string>): string { if (!Array.is
     href = links[span.mention.id]; if (typeof href === 'string' && href.startsWith('/app/'))
     href = publicHref(href,links); if (href && (safeUrl(href) || href.startsWith('/p/')))
     text = `<a${span.mention ? ' class="mention"' : ''} href="${html(href)}" rel="noopener noreferrer">${text}</a>`; else if (span.mention) text = `<span class="mention">${text}</span>`; return text; }).join(''); }
-function renderBlock(b: BlockView, slug: string, links: Record<string, string>, blocks: BlockView[], refusedHosts: Set<string>, revisionId?: string) { const c = b.content as Record<string, any>, id = html(b.id), text = rich(c.text, links); switch (b.blockType) {
-    case 'synced-source': return `<section id="${id}"><p>Synced source</p><p>${text}</p></section>`;
-    case 'synced-reference': return b.synced?.state==='ready'?`<section id="${id}"><p>Source: ${html(b.synced.sourceTitle)}</p><p>${rich(b.synced.text,links)}</p></section>`:`<aside id="${id}">Access needed</aside>`;
+function renderBlock(b: BlockView, slug: string, links: Record<string, string>, blocks: BlockView[], refusedHosts: Set<string>, revisionId?: string): string { const c = b.content as Record<string, any>, id = html(b.id), text = rich(c.text, links); switch (b.blockType) {
+    case 'synced-source':
+    case 'synced-reference': {
+        const source=b.blockType==='synced-source',copy=b.synced;
+        if (!source&&copy?.state!=='ready') return `<aside id="${id}">Access needed</aside>`;
+        const {type,...content}=nativeSyncedBlock(source?b.content as unknown as SyncedContent:{text:copy?.text??[],format:copy?.format});
+        const body=type==='paragraph'?`<p>${rich(content.text,links)}</p>`:renderBlock({...b,blockType:type,content},slug,links,blocks,refusedHosts,revisionId);
+        const label=source?'Synced source':`Source: ${html(copy?.sourceTitle)}`;
+        return `<section${type==='quote'?'':` id="${id}"`}><p>${label}</p>${body}</section>`;
+    }
     case 'heading': return `<h${c.level} id="${html(headingAnchor(b.id))}">${text}</h${c.level}>`;
     case 'table-of-contents': return `<nav id="${id}" class="table-of-contents" aria-label="Table of contents">${renderTocList(tocEntries(blocks, c as TableOfContentsSettings))}</nav>`;
     case 'divider': return '<hr>';
