@@ -1,15 +1,16 @@
 import {xmlContent} from './xml-content';
-import {entities, nameMatches, property, propertyId, propertyIds, type ConfluenceEntity} from './xml-entities';
+import {entities, nameMatches, property, propertyIds, type ConfluenceEntity} from './xml-entities';
 import {xmlHistory} from './xml-history';
 import {xmlMedia} from './xml-media';
 import {xmlStorageBlocks} from './xml-storage';
 import {xmlResourceContext} from './xml-resource-context';
 import {historicalRestrictions, xmlRestrictions} from './xml-restrictions';
+import {xmlSpaceGrants, xmlSpacePermissions} from './xml-space-permissions';
 import {requireArchiveText} from '../archive';
 import {ImportError} from '../errors';
 import {createImportReport, reportCreated, reportUnmapped, reportWarning} from '../report';
 import {parseXml} from '../xml';
-import type {ImportSourceFile, ImportedBlock, ImportedPage, ImportedRevision, NormalizedImport} from '../types';
+import type {ImportSourceFile, ImportedBlock, ImportedContainer, ImportedPage, ImportedRevision, NormalizedImport} from '../types';
 
 function pageLifecycle(entity: ConfluenceEntity): ImportedPage['lifecycle'] {
   const status = property(entity, 'contentStatus', 'status')?.toLowerCase();
@@ -26,11 +27,14 @@ export function parseConfluenceXmlSpace(files: Map<string, Uint8Array>, source: 
   const content = xmlContent(allEntities, report);
   const spaces = allEntities.filter(entity => nameMatches(entity, 'Space'));
   if (!spaces.length) throw new ImportError('IMPORT_FORMAT_INVALID', 'The Confluence archive has no space entity.');
-  const containers = spaces.map(space => {
+  const permissions = xmlSpacePermissions(allEntities, spaces, report);
+  const containers: ImportedContainer[] = spaces.map(space => {
     const sourceId = `confluence-space:${space.id}`;
     const name = property(space, 'name', 'key') ?? `Confluence space ${space.id}`;
     reportCreated(report, 'container', name, sourceId);
-    return {sourceId, sourceIdentityKind: 'native' as const, name, key: property(space, 'key'), personal: false, labels: content.labels(space), grants: []};
+    const spacePermissions = [...(permissions.bySpace.get(space.id)?.values() ?? [])];
+    return {sourceId, sourceIdentityKind: 'native', name, key: property(space, 'key'), personal: false, labels: content.labels(space),
+      grants: xmlSpaceGrants(spacePermissions), ...(permissions.supplied ? {spacePermissions} : {})};
   });
   const history = xmlHistory(allEntities, report);
   const restrictions = xmlRestrictions(allEntities, report);
@@ -54,6 +58,12 @@ export function parseConfluenceXmlSpace(files: Map<string, Uint8Array>, source: 
     reportCreated(report, 'version', `Version ${ordinal ?? entity.id}`, sourceId);
     return {sourceId, sourceIdentityKind: 'native', ordinal, title: property(entity, 'title'), labels: content.labels(entity), label: property(entity, 'title'), status: property(entity, 'contentStatus', 'status'), comment: property(entity, 'versionComment', 'comment', 'message'), createdAt: property(entity, 'lastModificationDate', 'creationDate', 'created'), origin: 'publish', blocks: blocksFor(entity, sourceId, owner)};
   };
+  const spaceIds = new Set(spaces.map(space => space.id));
+  const spaceOf = new Map(history.pages.map(entity => {
+    const refs = propertyIds(entity, 'spaceId', 'space');
+    const id = refs.length === 1 && spaceIds.has(refs[0]!) ? refs[0] : undefined;
+    return [history.aliases.get(entity.id), id ?? (!entity.properties.has('spaceId') && !entity.properties.has('space') && spaces.length === 1 ? spaces[0]!.id : undefined)];
+  }));
   const pages: ImportedPage[] = history.pages.map(entity => {
     const isFolder = nameMatches(entity, 'Folder');
     const sourceId = history.aliases.get(entity.id)!;
@@ -61,23 +71,26 @@ export function parseConfluenceXmlSpace(files: Map<string, Uint8Array>, source: 
     const previous = history.revisions.get(entity.id) ?? [];
     const parents = propertyIds(entity, 'parentId', 'parent');
     const parent = parents.length ? history.aliases.get(parents[0]!) : undefined;
-    const invalidParent = parents.length > 0 && (!parent || parents.some(id => history.aliases.get(id) !== parent));
+    const space = spaceOf.get(sourceId);
+    const invalidParent = parents.length > 0 && (!parent || spaceOf.get(parent) !== space || parents.some(id => history.aliases.get(id) !== parent));
     if (invalidParent) reportUnmapped(report, 'Confluence parent reference could not resolve to a current page; access remains closed', sourceId, parents.map(id => `confluence-page:${id}`).join(', '));
+    if (!space) reportUnmapped(report, 'Confluence page has no unambiguous space; access remains closed', sourceId);
     const page: ImportedPage = {
       sourceId, sourceIdentityKind: 'native', title,
       parentSourceId: invalidParent ? undefined : parent,
-      containerSourceId: `confluence-space:${propertyId(entity, 'spaceId', 'space') ?? spaces[0]!.id}`,
+      containerSourceId: `confluence-space:${space ?? spaces[0]!.id}`,
       blocks: isFolder ? [] : blocksFor(entity, sourceId, sourceId), lifecycle: pageLifecycle(entity),
       labels: content.labels(entity), properties: {}, status: property(entity, 'contentStatus', 'status'),
       ...historicalRestrictions(entity, previous, restrictions, report),
       revisions: previous.map(revision => revisionFor(revision, sourceId)),
     };
-    if (invalidParent) { page.restricted = true; page.grants = []; }
+    if (invalidParent || !space) { page.restricted = true; page.grants = []; }
     if (isFolder) reportUnmapped(report, 'Confluence folder imported as an empty-body page', sourceId);
     reportCreated(report, 'page', title, sourceId); return page;
   });
   for (const page of pages) page.revisions.sort((a, b) => (a.ordinal ?? Number.MAX_SAFE_INTEGER) - (b.ordinal ?? Number.MAX_SAFE_INTEGER) || a.sourceId.localeCompare(b.sourceId));
   for (const entity of allEntities) if (['Whiteboard', 'BlogPost', 'Calendar'].some(name => nameMatches(entity, name))) reportUnmapped(report, `Unsupported Confluence ${entity.className.split('.').at(-1)}`, `confluence:${entity.id}`);
   if (pages.some(page => page.restricted)) reportWarning(report, 'Restrictions remain closed unless explicitly mapped to existing workspace members or groups; the importing member retains recovery access');
-  return {format: 'confluence-space', sourceName: source.name, containers, members: restrictions.members, pages, databases: [], records: [], media, report};
+  const members = new Map([...restrictions.members, ...permissions.members].map(member => [member.sourceId, member]));
+  return {format: 'confluence-space', sourceName: source.name, containers, members: [...members.values()], pages, databases: [], records: [], media, report};
 }

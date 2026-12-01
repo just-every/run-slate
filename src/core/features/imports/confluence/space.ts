@@ -363,6 +363,7 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
   if (tableRows(tables, "spacepermissions").length || tableRows(tables, "spacerole_assignments").length) {
     reportWarning(report, "Confluence space permissions and role assignments were not imported; every restriction stays container-scoped", defaultContainer);
   }
+  reportWarning(report, "Cloud CSV does not supply importable space permissions. The new container starts private with its importing member as administrator.", defaultContainer);
   if (!content.some((row) => row.versioncomment)) {
     reportWarning(report, "No content row in this export carries a version comment, so no revision arrived with one", defaultContainer);
   }

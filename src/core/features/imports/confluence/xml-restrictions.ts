@@ -1,41 +1,6 @@
-import {nameMatches, property, propertyIds, propertyValues, type ConfluenceEntity} from './xml-entities';
+import {identityIndex, nameMatches, xmlPermissionPrincipal, property, propertyIds, propertyValues, type ConfluenceEntity} from './xml-entities';
 import {reportUnmapped} from '../report';
 import type {ImportedGrant, ImportedMember, ImportReport} from '../types';
-
-function identityIndex(entities: ConfluenceEntity[], kind: string) {
-  const index = new Map<string, ConfluenceEntity[]>();
-  for (const entity of entities.filter(item => nameMatches(item, kind))) {
-    const values = index.get(entity.id) ?? []; values.push(entity); index.set(entity.id, values);
-  }
-  return index;
-}
-
-/** Source keys and usernames are archive identities, never destination account
- * lookups. Multiple authority assertions must agree before a grant is emitted. */
-type RestrictionPrincipal = {kind: 'group'; sourceId: string} | {kind: 'member'; sourceId: string; displayName: string} | {reason: string};
-function restrictionPrincipal(permission: ConfluenceEntity, users: Map<string, ConfluenceEntity[]>): RestrictionPrincipal {
-  const groups = propertyValues(permission, 'groupName', 'groupname');
-  const names = propertyValues(permission, 'userName', 'username');
-  const refs = propertyIds(permission, 'userSubject', 'user');
-  if (groups.length > 1 || names.length > 1 || refs.length > 1) return {reason: 'conflicting user or group identity assertions'};
-  if (groups.length && (names.length || refs.length)) return {reason: 'both user and group identities are asserted'};
-  if (groups.length) return {kind: 'group' as const, sourceId: `confluence-group:${groups[0]}`};
-  const matches = refs.length ? users.get(refs[0]!) : undefined;
-  if (matches && matches.length !== 1) return {reason: `duplicate user identity ${refs[0]}`};
-  const user = matches?.[0];
-  if (refs.length && !user && names.length && names[0] !== refs[0]) return {reason: 'unresolved user reference conflicts with explicit username'};
-  let key = names[0] ?? refs[0];
-  if (user) {
-    const keys = propertyValues(user, 'key'), usernames = propertyValues(user, 'name'), lowerNames = propertyValues(user, 'lowerName');
-    if (keys.length > 1 || usernames.length > 1 || lowerNames.length > 1) return {reason: `conflicting identity properties on user ${user.id}`};
-    // key is canonical; name/lowerName are explicit source aliases. They need
-    // not equal the opaque key, but a supplied username must match an alias.
-    key = keys[0] ?? usernames[0] ?? lowerNames[0] ?? user.id;
-    if (names.length && ![key, ...usernames, ...lowerNames].includes(names[0]!)) return {reason: `username conflicts with referenced user ${user.id}`};
-  }
-  if (!key) return {reason: 'missing user or group identity'};
-  return {kind: 'member' as const, sourceId: `confluence-member:${key}`, displayName: user ? property(user, 'name', 'displayName') ?? key : key};
-}
 
 /** Server/DC permission sets are restrictions, including empty sets. Preserve
  * every record of duplicate identities before deriving content or principals. */
@@ -76,7 +41,7 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
     if (types.length > 1) { close(contents, `confluence-permission:${id}`, 'conflicting permission types', types); continue; }
     const type = types[0] ?? '';
     const level = ({VIEW:'view',EDIT:'edit',COMMENT:'comment',FULL:'full'} as const)[type as 'VIEW'|'EDIT'|'COMMENT'|'FULL'];
-    const principal = restrictionPrincipal(permission, users);
+    const principal = xmlPermissionPrincipal(permission, users);
     if ('reason' in principal) { close(contents, `confluence-permission:${id}`, principal.reason, propertyIds(permission, 'userSubject', 'user')); continue; }
     if (!level) {
       reportUnmapped(report, 'Unmapped Confluence restriction remains closed', `confluence-page:${content}`, `Permission ${permission.id}; type ${type || '(missing)'}`);

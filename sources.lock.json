@@ -7708,7 +7708,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/space.ts": {
-      "sha256": "14e18cc1d1f2b90877a1c7c9aa02efd68e94b4bd0a474e8fc0140ecd2fcc7807",
+      "sha256": "5e5244cd4697f6955df10596259455d10758455ef425163bc7b092ca709a9944",
       "executable": false
     },
     "src/core/features/imports/confluence/storage.ts": {
@@ -7724,7 +7724,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/xml-entities.ts": {
-      "sha256": "9584e629a3660ac44606dd266356844410471aee15c8308acf8cc37439ffc40f",
+      "sha256": "c7325492d206da2b86223f5286e18caee89d4192a2dbe3799491e981c735e5ff",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-history.ts": {
@@ -7740,11 +7740,15 @@
       "executable": false
     },
     "src/core/features/imports/confluence/xml-restrictions.ts": {
-      "sha256": "1f1f187ed4872fbd5e4866e2e386a2b50ac14e100146279a7b5170287e478e6b",
+      "sha256": "6dfc3b18e9886f775698a96989e5d24d17d210a96783280b72fc1efca7b59d5a",
+      "executable": false
+    },
+    "src/core/features/imports/confluence/xml-space-permissions.ts": {
+      "sha256": "18b63cca5590e5c257baa1f775eec98aa3e1af027b0bbe4615b4d96922e1ffe7",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-space.ts": {
-      "sha256": "7f914a0cb919f9670398b037a924907ed3eb6d132203215f89c0c39420880074",
+      "sha256": "76e5cb907c9e63e1c7a48643016a1fa3ea95b3b0aedf6baff04ead8ebc383230",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-storage.ts": {
@@ -7924,7 +7928,7 @@
       "executable": false
     },
     "src/core/features/imports/persist.ts": {
-      "sha256": "dbe6ee4808f7e25cd62d6029ad37d64f4a6caae9e58d69dc64ee2c56e7ff5749",
+      "sha256": "18591a65714aba1cac16903c48be74a3cdbe54aa751d86e851b8e5e903338de3",
       "executable": false
     },
     "src/core/features/imports/portable-blocks.ts": {
@@ -7932,7 +7936,7 @@
       "executable": false
     },
     "src/core/features/imports/preview.ts": {
-      "sha256": "f4d5c0e0e34daa1556ca570f96929d5c31d971df1da55750d5bb3220f2dffe1c",
+      "sha256": "10fc33067bbe1a27f6c135c7425857041b6ecc20b9290b9063496aa3e68fdf81",
       "executable": false
     },
     "src/core/features/imports/principal-mapping.ts": {
@@ -7940,7 +7944,7 @@
       "executable": false
     },
     "src/core/features/imports/principals.ts": {
-      "sha256": "c2869f09abba246fe18c40cb314a1e785486b7ba7d4ef022f4482e50a4d33439",
+      "sha256": "ee069720a68035d4e4055a0e7c63404fa257101c5381109cfb87c5dee89d63c7",
       "executable": false
     },
     "src/core/features/imports/provider-folders/connections.ts": {
@@ -8028,7 +8032,7 @@
       "executable": false
     },
     "src/core/features/imports/review-report.ts": {
-      "sha256": "ffb34512ad1d1a28250ade6378673cf8da859a526dfbbaa63195f056be53a6de",
+      "sha256": "48ee940df858dfc0f82590087206203819aae1dd30414f78983c5f38fedda3ba",
       "executable": false
     },
     "src/core/features/imports/routes.ts": {
@@ -8060,7 +8064,7 @@
       "executable": false
     },
     "src/core/features/imports/types.ts": {
-      "sha256": "e91e44d8b24fd20665a0fc8b59083e2bea3de0784ab72d0d05cbe2f12f787fbe",
+      "sha256": "fbbbd60274e2488d0371077136c300c33b6c2fd73835dd9e8d449cb4593301a0",
       "executable": false
     },
     "src/core/features/imports/upload-stream.ts": {
@@ -9740,11 +9744,11 @@
       "executable": false
     },
     "src/core/features/settings/ui/workspace/ImportReportSection.tsx": {
-      "sha256": "72ea2b32f4f77388ffcc55f158a88f6ccd56cc48e20cefb88c6115466570219e",
+      "sha256": "24e5db6aa0cef8cdfed3280a14bcfbf06dd8aa82cf90566fd33ded2440e99926",
       "executable": false
     },
     "src/core/features/settings/ui/workspace/ImportReview.tsx": {
-      "sha256": "64002d78fa0249455f282a1cee4a1dd14958a8f644a85c283b98759a829dc030",
+      "sha256": "cd8db1d7dddd23068a5aeb6ccd79d31fc27239abb311e6685a717b72c58eb80f",
       "executable": false
     },
     "src/core/features/settings/ui/workspace/MailDeliveryPanel.tsx": {
@@ -11049,6 +11053,10 @@
     },
     "tests/e2e/imports/scheduled-backup-journey.ts": {
       "sha256": "79ccda0c98afd0bae6e38aa797980a767749738a563ad44eecf603c78f01ebf4",
+      "executable": false
+    },
+    "tests/e2e/imports/space-permissions.test.ts": {
+      "sha256": "e6e64730cc44051661e84aca86f2f3bc3803cdd6e093b9675f72099463429825",
       "executable": false
     },
     "tests/e2e/imports/undo-cross-references.test.ts": {

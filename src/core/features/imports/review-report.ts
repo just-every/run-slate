@@ -1,5 +1,5 @@
 import type {NativeUnit} from './native-plan';
-import type {NormalizedImport,ImportReportEntry,ImportReportEntryKind} from './types';
+import type {NormalizedImport,ImportedGrant,ImportReportEntry,ImportReportEntryKind} from './types';
 import type {PrincipalMapping} from './principal-mapping';
 
 /** Physical native rows are the creation ledger. Source counts remain separate
@@ -17,17 +17,35 @@ export function nativeCreationReport(units:NativeUnit[],parsed:NormalizedImport)
  }
  return {created,counts,physicalRows,sourceCounts:{pages:parsed.pages.length,databases:parsed.databases.length,records:parsed.records.length,files:parsed.media.length,versions:parsed.pages.reduce((count,page)=>count+page.revisions.length,0)}};
 }
-export function restrictionReport(parsed:NormalizedImport,mappings:PrincipalMapping[]) {
+export function spacePermissionReport(parsed: NormalizedImport, mappings: PrincipalMapping[], createsContainers: boolean) {
+ const mapped = new Set(mappings.map(item => `${item.kind}:${item.sourceId}`));
+ return parsed.containers.flatMap(container => (container.spacePermissions ?? []).map(permission => {
+  const {principalKind, principalSourceId, label, roles, level, unmappedRoles} = permission;
+  const audience = {member:'member',group:'group',licensed:'licensed users',anonymous:'anonymous'}[principalKind];
+  const proposal = level === 'full' ? 'full with container administration' : level;
+  const decision = principalKind === 'anonymous' ? 'Anonymous access is omitted.'
+    : !proposal ? 'No Slate grant is proposed.'
+    : `Proposed Slate grant ${proposal}. ${!createsContainers ? 'Space grants require a new container.'
+      : principalKind === 'licensed' ? 'Applies only inside this container.'
+      : mapped.has(`${principalKind}:${principalSourceId}`) ? 'Uses the reviewed mapping.' : 'Requires a reviewed mapping.'}`;
+  const loss = unmappedRoles.length ? ` No additional Slate rights for ${unmappedRoles.join(', ')}.` : '';
+  return {kind:'container' as const, sourceId:container.sourceId, principalKind, principalSourceId, roles, level,
+   label:`${container.name} · ${label}${principalKind === 'member' || principalKind === 'group' ? ` (${audience})` : ''}`,
+   detail:`Confluence permissions ${roles.join(', ')}. ${decision}${loss}`};
+ }));
+}
+
+export function restrictionReport(parsed:NormalizedImport,mappings:PrincipalMapping[],appliedPageGrants:Map<string,ImportedGrant[]>) {
  const mapped=new Set(mappings.map(item=>`${item.kind}:${item.sourceId}`));
  let restrictedPages=0,sourceNamedGrants=0,mappedLiveGrants=0,unresolvedRestrictedPages=0;
  for(const page of parsed.pages){
   const named=page.grants.filter(grant=>!grant.general);
-  const restricted=page.restricted||named.length>0;if(!restricted)continue;
+  const restricted=page.restricted||named.length>0||appliedPageGrants.has(page.sourceId);if(!restricted)continue;
   restrictedPages++;sourceNamedGrants+=named.length;
-  const live=named.filter(grant=>mapped.has(`${grant.principalKind}:${grant.principalSourceId}`));mappedLiveGrants+=live.length;
+  const live=appliedPageGrants.get(page.sourceId)??named.filter(grant=>mapped.has(`${grant.principalKind}:${grant.principalSourceId}`));mappedLiveGrants+=live.length;
   if(live.length!==named.length||named.length===0){
    unresolvedRestrictedPages++;
-   parsed.report.unmapped.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:'Some source restrictions have no reviewed active principal mapping. Unmapped principals remain historical; the importing member retains recovery access. Restriction inheritance stays closed.'});
+   parsed.report.unmapped.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:'Some source restrictions have no applicable reviewed grant. The importing member retains recovery access and restriction inheritance stays closed.'});
   }
  }
  if(parsed.format==='confluence-space'&&parsed.pages.some(page=>page.grants.some(grant=>!grant.general&&grant.level==='edit')))parsed.report.warnings.push({kind:'construct',label:'Source edit restrictions',detail:'Source edit restrictions conservatively close native page inheritance. Explicitly mapped members or groups receive the source edit grant; the importing member retains recovery access.'});
