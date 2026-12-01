@@ -56,7 +56,7 @@ export async function databaseEmbedJourney(state, width) {
       });
     }
     assert.equal((await call(bob.context, origin, 'GET', `/api/pages/${privateRecord.pageId}`)).status, 404);
-    await page.goto(origin + hostPath, { waitUntil: 'networkidle' });
+    await page.goto(origin + hostPath, { waitUntil: 'domcontentloaded' });
     await editable(page, paragraphId).click();
     await page.keyboard.press('/');
     const menu = page.getByRole('option', { name: 'Database', exact: true });
@@ -91,7 +91,8 @@ export async function databaseEmbedJourney(state, width) {
       sorts: [{ field: score.id, direction: 'desc' }, { field: '$title', direction: 'desc' }] };
     await expect.poll(async () => (await api(`/api/pages/${host.pageId}`)).blocks
       .find(block => block.blockType === 'database-view')?.content).toEqual({ definition });
-    await page.reload({ waitUntil: 'networkidle' });
+    // The live view polls after navigation. The settings button is the readiness signal.
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await region(page).getByRole('button', { name: 'Edit database embed' }).click();
     await expect(firstSort.getByLabel('Sort by', { exact: true })).toHaveValue(score.id);
     await expect(secondSort.getByLabel('Sort by', { exact: true })).toHaveValue('$title');
@@ -106,7 +107,7 @@ export async function databaseEmbedJourney(state, width) {
 
     const queryPath = viewPath + '/query';
     const response = bob.page.waitForResponse(http => new URL(http.url()).pathname === queryPath && http.request().method() === 'POST');
-    await bob.page.goto(origin + hostPath, { waitUntil: 'networkidle' });
+    await bob.page.goto(origin + hostPath, { waitUntil: 'domcontentloaded' });
     const result = await response;
     assert.equal(result.status(), 200);
     const body = await result.text();
