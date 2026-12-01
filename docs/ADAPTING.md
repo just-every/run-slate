@@ -53,11 +53,13 @@ cover and body can carry the customer identity without a shell customization.
    rer install
    rer run integration:sync
    git add <resolved-and-generated-paths>
-   rer run source:lock
+   rer run source:lock > /dev/null
    git add sources.lock.json
    rer run source:check
    rer run test:release-source
    rer verify
+   git commit
+   git rev-parse HEAD
    ```
 
 6. Rehearse the actual migration on a disposable copy of local state. Before
@@ -86,19 +88,22 @@ shared with the workspace. Use a **guest** for a seasonal worker or partner who
 needs one page. Keep internal material in a private space and give only the
 handoff page to the guest.
 
-- On a hosted wiki, sign in as the owner. Open **Settings → Members → Invite a
+- On a hosted wiki, sign in as the owner. Open **Settings → People → Invite a
   guest** and choose the handoff page, or open that page's **Share → Invite by
   email** and choose **View**. The guest must accept the invitation. The
   workspace and the space both have guest-access switches, and the workspace
   can enforce expiry or allowed email domains.
-- On local `rer dev`, email is suppressed. Leave the owner signed in and run
-  `rer dev --as guest` from the same checkout in a second terminal. Open its
-  private `RER_OPEN` link in a separate browser profile to create the local guest
-  `guest@dev.localhost` with no grants. In the owner profile, share the handoff
-  page with that guest at **View**.
-  The Saltmarsh drill uses these same local identities and the native sharing
-  API. Use `rer dev --as editor` for a local full member. The role shortcuts
-  require the local dev key and are confined to the dev runtime.
+- On local `rer dev`, email is suppressed. Open its private owner `RER_OPEN`
+  link in a second browser profile that you control. In that profile, visit
+  `/auth/dev/enter?as=guest` on the same loopback origin to create the local
+  guest `guest@dev.localhost` with no grants. For a full member, use `as=editor`.
+  In the original owner profile, open the handoff page's **Share** menu, choose
+  **Dev guest** under **Invite someone**, choose **View**, and select
+  **Share page**. Keep the owner entry private.
+  The Saltmarsh drill uses the same native identities and grants.
+  Slate's pinned local gate currently supports the owner link and the
+  subsequent role switch. The scoped link from `rer dev --as guest` requires
+  a newer gate and stalls during browser verification on this version.
 - In the guest profile, open the handoff and search for a word in its title.
   Try opening an unshared page by its exact URL and search for words unique to
   it. Confirm the guest cannot edit or manage workspace backups. Check readable

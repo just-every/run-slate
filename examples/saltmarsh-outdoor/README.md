@@ -16,7 +16,7 @@ company's live configuration in Slate.
 Start with a fresh, disposable checkout using the [repository setup
 instructions](../../README.md#run-it-on-your-computer). Run
 `rer setup --owner-email owner@saltmarsh.example` and start `rer dev` on loopback.
-Leave Slate's first-run screen untouched. Install Chromium using
+Wait for `RER_READY` and leave Slate's first-run screen untouched. Install Chromium using
 `node_modules/.bin/playwright install chromium`. From the checkout root, run:
 
 ```sh

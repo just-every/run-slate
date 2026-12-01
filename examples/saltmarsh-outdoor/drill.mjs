@@ -143,7 +143,7 @@ async function check(owner, guest) {
   assert.ok(has((await search(owner, station)).items, record.pageId), 'Search finds a term present only in the field.');
 
   const table = await owner.newPage();
-  await table.goto('/app/databases/' + database.id);
+  await table.goto('/app/databases/' + database.id, { waitUntil: 'networkidle' });
   const row = table.getByRole('row').filter({ has: table.getByRole('link', { name: recordTitle, exact: true }) });
   await expect(row.getByRole('textbox', { name: fieldName, exact: true })).toHaveValue(station);
   const downloaded = table.waitForEvent('download');
@@ -157,7 +157,7 @@ async function check(owner, guest) {
   const readable = await call(owner, '/api/exports/readable', 'POST', {
     scope: 'workspace', id: workspace.id, format: 'markdown', includeComments: true,
   });
-  const entries = unzipSync(new Uint8Array(await readable.arrayBuffer()));
+  const entries = unzipSync(await readable.body());
   assert.ok(Buffer.from(entries['pages/' + customer.id + '.md']).includes(customerCopy[0]));
   assert.ok(Buffer.from(entries['records/' + record.pageId + '.csv']).includes(station));
 
@@ -195,6 +195,12 @@ async function check(owner, guest) {
   assert.ok(has((await search(guest, 'receiving')).items, handoff.id));
   assert.ok(!has((await search(guest, 'receiving')).items, privatePage.id));
   assert.ok(!has((await search(guest, station)).items, record.pageId));
+  const handoffExport = await call(guest, '/api/exports/readable', 'POST', {
+    scope: 'page', id: handoff.id, format: 'markdown',
+  });
+  const handoffFiles = unzipSync(await handoffExport.body());
+  assert.ok(handoffFiles['pages/' + handoff.id + '.md']);
+  assert.ok(!handoffFiles['pages/' + privatePage.id + '.md']);
 }
 
 const browser = await chromium.launch();
