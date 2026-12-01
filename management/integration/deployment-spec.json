@@ -416,6 +416,12 @@
       "name": "0070_content_governance.sql",
       "sha256": "c594232007611d15b1323901820fe5cf988deeb58a64f4dcbb8b4fcb4b332835",
       "sql": "ALTER TABLE workspaces ADD COLUMN public_publishing_roles TEXT NOT NULL DEFAULT 'members' CHECK (public_publishing_roles IN ('members','owners'));\nALTER TABLE workspaces ADD COLUMN readable_export_roles TEXT NOT NULL DEFAULT 'members' CHECK (readable_export_roles IN ('members','owners'));\nALTER TABLE workspaces ADD COLUMN ai_roles TEXT NOT NULL DEFAULT 'members' CHECK (ai_roles IN ('members','owners'));\nALTER TABLE workspaces ADD COLUMN guest_invitation_roles TEXT NOT NULL DEFAULT 'members' CHECK (guest_invitation_roles IN ('members','owners'));\n\nALTER TABLE containers ADD COLUMN classification TEXT NOT NULL DEFAULT 'standard' CHECK (classification IN ('standard','confidential'));\nALTER TABLE containers ADD COLUMN confidential_public_links INTEGER NOT NULL DEFAULT 0 CHECK (confidential_public_links IN (0,1));\nALTER TABLE containers ADD COLUMN confidential_ai INTEGER NOT NULL DEFAULT 0 CHECK (confidential_ai IN (0,1));\n\nCREATE TRIGGER core_acl_container_governance_update\nAFTER UPDATE OF classification,confidential_public_links,confidential_ai ON containers\nBEGIN UPDATE core_acl_epoch SET epoch=epoch+1 WHERE id=1; END;\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0071_confidential_relocation.sql",
+      "sha256": "5c5b9425a23557d45de0be16cc92e517e9a3b150784e0f75ad4f4b54bf5eedf4",
+      "sql": "-- A move into a blocked space revokes the address, including for archived\n-- pages. A later exception or move cannot silently republish that address.\nCREATE TRIGGER confidential_relocation_revoke_public_link\nAFTER UPDATE OF container_id ON pages\nWHEN OLD.container_id <> NEW.container_id AND EXISTS (\n  SELECT 1 FROM containers\n  WHERE id=NEW.container_id AND workspace_id=NEW.workspace_id\n    AND classification='confidential' AND confidential_public_links=0\n)\nBEGIN\n  UPDATE public_exposures SET revoked_at=NEW.updated_at\n  WHERE page_id=NEW.id AND revoked_at IS NULL;\nEND;\n"
     }
   ],
   "compatibilityDate": "2026-09-08",

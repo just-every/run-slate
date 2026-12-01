@@ -3,6 +3,7 @@ import type {FeatureContext} from '../../app/feature-context';
 import {ApiProblem} from '../../app/problems';
 import {resolveEvidence} from '../ai/evidence';
 import {requirePageLevel} from '../sharing/current-access';
+import {requireAiPagePolicy} from '../governance/policy';
 import {skillDefinitionSchema} from './definition';
 
 type EvidenceOptions = {current?:boolean;cutoff?:string;extraRefs?:EvidenceInput[]};
@@ -13,10 +14,11 @@ export async function requireSkillDefinitionDisclosure(ctx:FeatureContext,defini
  await resolveEvidence(ctx,[...def.refs,...options.extraRefs??[]],audience,options);
  return def;
 }
-export async function requireSkillRevisionDisclosure(ctx:FeatureContext,revisionId:string,audience:string[]=[ctx.actor.id],options:EvidenceOptions={}){
+export async function requireSkillRevisionDisclosure(ctx:FeatureContext,revisionId:string,audience:string[]=[ctx.actor.id],options:EvidenceOptions & {forAi?:boolean}={}){
  const row=await ctx.db.prepare('SELECT v.definition_json,s.page_id FROM intelligence_skill_versions v JOIN intelligence_skills s ON s.id=v.skill_id WHERE v.id=? AND s.workspace_id=?').bind(revisionId,ctx.actor.workspaceId).first<{definition_json:string;page_id:string}>();
  if(!row)throw new ApiProblem(404,'NOT_FOUND','Not found.');
- await requirePageLevel(ctx,row.page_id,'view');
+ const access=await requirePageLevel(ctx,row.page_id,'view');
+ if(options.forAi)requireAiPagePolicy(access.context);
  return requireSkillDefinitionDisclosure(ctx,JSON.parse(row.definition_json),audience,options);
 }
 /** An all-versions response is indivisible: an unreadable older version cannot leak through it. */

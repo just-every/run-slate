@@ -1,6 +1,7 @@
 import {zipSync,strToU8} from 'fflate';
 import type {FeatureContext} from '../../app/feature-context';
 import {ApiProblem} from '../../app/problems';
+import {requireGovernanceRole} from '../governance/policy';
 import {resolveEvidence} from '../ai/evidence';
 import {requireSkillRevisionDisclosure,readSkill} from './disclosure';
 import {bodyReferencesFile,propertyReferencesFile} from '../media/references';
@@ -8,6 +9,7 @@ import type {PageProperties} from '../pages/types';
 import type {BlockView} from '../../shared/api/content';
 /** A labelled immutable handoff, without live authority or implicit synchronization. */
 export async function exportSkillSnapshot(ctx:FeatureContext,revisionId:string){
+ await requireGovernanceRole(ctx,'readableExport');
  const definition=await requireSkillRevisionDisclosure(ctx,revisionId),packets=await resolveEvidence(ctx,definition.refs,[ctx.actor.id]);
  const row=await ctx.db.prepare('SELECT s.id,s.name,s.owner_id,v.state,v.created_at FROM intelligence_skills s JOIN intelligence_skill_versions v ON v.skill_id=s.id WHERE v.id=? AND s.workspace_id=?').bind(revisionId,ctx.actor.workspaceId).first<{id:string;name:string;owner_id:string;state:string;created_at:string}>();
  if(!row)throw new ApiProblem(404,'NOT_FOUND','Not found.');
@@ -27,5 +29,6 @@ export async function exportSkillSnapshot(ctx:FeatureContext,revisionId:string){
  entries['attachments.json']=strToU8(JSON.stringify(attachments,null,2));
  // Access can change during R2 reads; resolve the full closure again before disclosure.
  await requireSkillRevisionDisclosure(ctx,revisionId);
+ await requireGovernanceRole(ctx,'readableExport');
  return {filename:`skill-${row.id}-${revisionId}.zip`,bytes:zipSync(entries,{level:1})};
 }

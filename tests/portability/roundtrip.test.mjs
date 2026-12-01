@@ -29,6 +29,16 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     }
     await api(source,sourceCookie,'/api/publishing/archive-root',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationKey:randomUUID(),expectedRevisionId:'archive-root-current',host:new URL(source.origin).host,slug:'research/portable',theme:'dark',indexable:false,socialPreview:{title:'Portable knowledge',description:'Retain publication settings'}})});
     const published=await fetch(source.origin+'/p/research/portable');assert.equal(published.status,200);assert.match(await published.text(),/Restorable research/);
+    const policy = {containerCreation:'owners',publicPublishing:'owners',readableExport:'owners',aiUse:'owners',guestInvitations:'owners'};
+    const classification = {classification:'confidential',publicLinksException:true,aiException:true};
+    const edit = (value, expectedRevisionId) => ({
+      method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...value,expectedRevisionId,operationKey:randomUUID()}),
+    });
+    const settings = await (await api(source,sourceCookie,'/api/governance/workspace')).json();
+    await api(source,sourceCookie,'/api/governance/workspace',edit(policy,settings.revisionId));
+    const space = await (await api(source,sourceCookie,'/api/containers/archive-private')).json();
+    await api(source,sourceCookie,'/api/governance/spaces/archive-private',edit(classification,space.revisionId));
     const first=path.join(scratch,'source.zip'),second=path.join(scratch,'restored.zip');
     const exportReceipt=await source.cli('export',first,sourceCookie);const before=unpack(await readFile(first));
     assert.equal(exportReceipt.counts.pages,3);assert.equal(before.manifest.tables.containers.length,2);assert.equal(before.manifest.tables.page_revisions.length,6);assert.equal(before.manifest.tables.comments.length,2);assert.equal(before.manifest.tables.files.length,2);assert.equal(before.manifest.tables.groups.length,1);assert.equal(before.manifest.tables.members.length,3);assert.equal(before.manifest.tables.public_exposures.length,1);assert.equal(before.manifest.tables.public_exposures[0].revoked_at,null);
@@ -94,6 +104,8 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     const [index]=await target.sql('SELECT (SELECT COUNT(DISTINCT page_id) FROM search_text WHERE page_id IS NOT NULL) AS indexed,(SELECT COUNT(*) FROM search_dirty) AS pending');
     assert.deepEqual(index.results,[{indexed:3,pending:0}],'Search is already rebuilt before a page or search request can repair it.');
     await target.start();const targetCookie=await signIn(target);
+    assert.deepEqual((await (await api(target,targetCookie,'/api/governance/workspace')).json()).policy,policy);
+    assert.deepEqual((await (await api(target,targetCookie,'/api/containers/archive-private')).json()).governance,classification);
     const outboxBefore=await inbox(target.origin);
     for(const email of ['archive-member@example.invalid','archive-guest@example.invalid']){
       const inactive=await fetch(target.origin+'/api/auth/magic',{method:'POST',headers:{Origin:target.origin,'Content-Type':'application/json'},body:JSON.stringify({email,requestKey:randomUUID()})});

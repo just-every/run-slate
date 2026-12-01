@@ -15,11 +15,11 @@ export async function requireRun(ctx:FeatureContext,runId:string,control=false):
  const run=await ctx.db.prepare('SELECT * FROM intelligence_runs WHERE id=? AND workspace_id=?').bind(runId,ctx.actor.workspaceId).first<RunRow>();
  if(!run)throw new ApiProblem(404,'NOT_FOUND','Not found.');
  if(control&&run.requester_id!==ctx.actor.id)throw new ApiProblem(404,'NOT_FOUND','Not found.');
- if(run.page_id)requireAiPagePolicy((await requirePageLevel(ctx,run.page_id,'view')).context);
  const audience=JSON.parse(run.audience_json) as string[];
  if(run.requester_id!==ctx.actor.id&&!audience.includes(ctx.actor.id))throw new ApiProblem(404,'NOT_FOUND','Not found.');
+ if(run.page_id)requireAiPagePolicy((await requirePageLevel(ctx,run.page_id,'view')).context);
  const readers=[...new Set([run.requester_id,...audience,ctx.actor.id])];
- if(run.skill_revision_id)await requireSkillRevisionDisclosure(ctx,run.skill_revision_id,readers,{extraRefs:JSON.parse(run.refs_json)});else await resolveEvidence(ctx,JSON.parse(run.refs_json) as EvidenceInput[],readers);
+ if(run.skill_revision_id)await requireSkillRevisionDisclosure(ctx,run.skill_revision_id,readers,{extraRefs:JSON.parse(run.refs_json),forAi:true});else await resolveEvidence(ctx,JSON.parse(run.refs_json) as EvidenceInput[],readers);
  return run;
 }
 export function requiresFreshRunAuthority(run:RunRow):boolean{
@@ -41,7 +41,7 @@ export async function reauthorizeRun(ctx:FeatureContext,run:RunRow,current=true)
  if(run.provider!=='deterministic'){const stored=JSON.parse(run.input_json);const route=policy?JSON.parse(policy.policy_json).routes.find((r:ModelRoute)=>r.provider===run.provider&&r.model===run.model&&r.evaluationId===stored.route?.evaluationId&&r.tasks.includes(run.kind)):null;if(!route||!await qualifiedRoute(ctx,route,run.kind))throw new ApiProblem(403,'MODEL_ROUTE_REVOKED','The measured route is no longer qualified.');if(current)await recheckBudget(ctx,run,route);if(current&&stored.selection)await requireWritingSelection(ctx,stored.selection);}
  if(run.agent_credential_id){const credential=await ctx.db.prepare('SELECT id FROM intelligence_agent_credentials WHERE id=? AND subject_id=? AND revoked_at IS NULL AND expires_at>?').bind(run.agent_credential_id,run.requester_id,ctx.now).first();if(!credential)throw new ApiProblem(403,'AGENT_CREDENTIAL_REVOKED','The originating agent credential is no longer valid.');}
  const refs=JSON.parse(run.refs_json) as EvidenceInput[],audience=JSON.parse(run.audience_json) as string[];
- const def=run.skill_revision_id?await requireSkillRevisionDisclosure(ctx,run.skill_revision_id,audience,{extraRefs:refs,current}):null;
+ const def=run.skill_revision_id?await requireSkillRevisionDisclosure(ctx,run.skill_revision_id,audience,{extraRefs:refs,current,forAi:true}):null;
  const packet=await resolveEvidence(ctx,def?[...def.refs,...refs]:refs,audience,{current});
  if(ctx.authorizationEpoch!==epoch)throw new ApiProblem(409,'AUTHORIZATION_CHANGED','Authorization changed while preparing the run.');
  return def?packet.slice(def.refs.length).map((item,index)=>({...item,id:`E${index+1}` })):packet;

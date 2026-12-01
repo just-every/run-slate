@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/flagship/intelligence/content-governance.test.ts",
+      "testName": "Confidential methods stop queued AI dispatch and readable exports honor the owner policy",
+      "kind": "supporting-regression",
+      "clauses": [
+        "ADMIN-006"
+      ],
+      "reason": "Queued AI work rechecks a pinned method’s space before provider dispatch, and the readable export role also applies to method snapshots."
+    },
+    {
       "file": "tests/qualification/ui-convergence/journeys.test.mjs",
       "testName": "Ask shows the Confidential refusal to a permitted page reader",
       "kind": "supporting-regression",
@@ -17,7 +26,7 @@
       "clauses": [
         "ADMIN-006"
       ],
-      "reason": "Core browser proof of owner settings, member public publishing and readable export refusals, Confidential classification, anonymous link revocation, and attributed Activity."
+      "reason": "Core browser proof of owner settings, member public publishing and readable export refusals, Confidential classification, anonymous link revocation on classification and relocation, and attributed Activity."
     },
     {
       "file": "tests/flagship/intelligence/content-governance.test.ts",

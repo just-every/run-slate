@@ -3,6 +3,8 @@ import { beforeEach, expect, test } from 'vitest';
 import { createApi } from '../../../src/core/app/hono';
 import { resetDeployment } from '../../e2e/setup/reset-deployment';
 import { seedWorkspace, seedMember, seedContainer, seedContainerGrant, sessionFor } from '../../e2e/setup/fixtures';
+import { consumeIntelligenceJob } from '../../../src/core/features/runs/worker';
+import { fixture as measuredFixture } from './measured-fixture';
 
 beforeEach(resetDeployment);
 
@@ -36,6 +38,17 @@ test('AI admission refuses Confidential anchors and pinned evidence until the ow
     return { containerId, pageId, ref: { kind: 'page', sourceId: pageId, revisionId: document.workingRevisionId } };
   };
   const secret = await createPage('Confidential notes'), standard = await createPage('Standard notes', secret.pageId);
+  const { workspaceId: otherWorkspaceId } = await seedWorkspace();
+  const { memberId: otherOwner } = await seedMember(otherWorkspaceId, { role: 'owner', email: 'owner@other.test' });
+  const otherCookie = await sessionFor(otherOwner, { freshProof: true });
+  const otherSpace = await api.request('https://slate.test/api/governance/spaces/' + secret.containerId, {
+    method: 'PUT', headers: { cookie: otherCookie, origin: 'https://slate.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ operationKey: crypto.randomUUID(), expectedRevisionId: 'other-company',
+      classification: 'confidential', publicLinksException: true, aiException: true }),
+  }, { ...env, SLATE_PROFILE: 'flagship', RER_DEMO: '1' });
+  expect(otherSpace.status).toBe(404);
+  const untouched = await ok('GET', '/containers/' + secret.containerId);
+  expect(untouched.governance).toEqual({ classification: 'standard', publicLinksException: false, aiException: false });
   const editSpace = async (aiException: boolean) => {
     const space = await ok('GET', '/containers/' + secret.containerId);
     return ok('PUT', '/governance/spaces/' + secret.containerId, {
@@ -72,4 +85,66 @@ test('AI admission refuses Confidential anchors and pinned evidence until the ow
   });
   expect(forbidden.status).toBe(403);
   expect(await forbidden.json()).toMatchObject({ code: 'AI_OWNER_REQUIRED' });
+});
+
+test('Confidential methods stop queued AI dispatch and readable exports honor the owner policy', async () => {
+  const { workspaceId, owner, reader, page, refs, ask } = await measuredFixture();
+  const { containerId } = await seedContainer(workspaceId, { ownerMemberId: owner, visibility: 'closed' });
+  for (const member of [owner, reader]) {
+    await seedContainerGrant(containerId, { principalKind: 'member', principalId: member, level: 'full' });
+  }
+  const cookies = { owner: await sessionFor(owner, { freshProof: true }), reader: await sessionFor(reader) };
+  const api = createApi();
+  const request = (actor: keyof typeof cookies, method: string, path: string, body?: unknown) =>
+    api.request('https://slate.test/api' + path, {
+      method, headers: { cookie: cookies[actor], origin: 'https://slate.test', 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }, { ...env, SLATE_PROFILE: 'flagship', RER_DEMO: '1' });
+  const ownerJson = async (method: string, path: string, body?: unknown) => {
+    const response = await request('owner', method, path, body);
+    const result = await response.json<any>();
+    expect(response.status, JSON.stringify(result)).toBe(200);
+    return result;
+  };
+  const { value: { pageId: methodPage } } = await ownerJson('POST', '/pages', {
+    operationKey: crypto.randomUUID(), containerId, title: 'Operations method',
+  });
+  const { value: method } = await ownerJson('POST', '/skills', {
+    operationKey: crypto.randomUUID(), pageId: methodPage, name: 'Operations method',
+    definition: { instructions: 'Review the current readiness notes.', refs, audience: [owner, reader],
+      tools: ['read-evidence'], effects: [], preconditions: [], successTests: ['Cite source.'], escalations: [], maxCostMicros: 1000000 },
+  });
+  // This test isolates governance from the measured activation workflow.
+  await env.DB.prepare("UPDATE intelligence_skill_versions SET state='active',authority_id=? WHERE id=?")
+    .bind(`member:${owner}`, method.revisionId).run();
+  const pinned = { ...ask, pageId: page.pageId, skillRevisionId: method.revisionId };
+  const queued = await ownerJson('POST', '/ai/ask', pinned);
+  expect(queued.value.status).toBe('queued');
+  const snapshotPath = `/skills/versions/${method.revisionId}/export`;
+  expect((await request('reader', 'GET', snapshotPath)).status).toBe(200);
+
+  const { revisionId } = await ownerJson('GET', '/containers/' + containerId);
+  await ownerJson('PUT', '/governance/spaces/' + containerId, {
+    operationKey: crypto.randomUUID(), expectedRevisionId: revisionId,
+    classification: 'confidential', publicLinksException: false, aiException: false,
+  });
+  expect((await request('reader', 'GET', '/skills/' + method.id)).status).toBe(200);
+  const blocked = await request('owner', 'POST', '/ai/ask', { ...pinned, operationKey: crypto.randomUUID() });
+  expect(blocked.status).toBe(403);
+  expect(await blocked.json()).toMatchObject({ code: 'CONFIDENTIAL_AI_FORBIDDEN' });
+  await consumeIntelligenceJob(env, { kind: 'intelligence.run', runId: queued.value.id, workspaceId });
+  const run = await env.DB.prepare('SELECT status,failure_reason,output_json FROM intelligence_runs WHERE id=?').bind(queued.value.id).first();
+  expect(run).toMatchObject({ status: 'failed', failure_reason: 'CONFIDENTIAL_AI_FORBIDDEN', output_json: null });
+  const stage = await env.DB.prepare("SELECT json_extract(result_json,'$.dispatchStartedAt') AS dispatch FROM intelligence_stages WHERE run_id=?")
+    .bind(queued.value.id).first();
+  expect(stage).toEqual({ dispatch: null });
+
+  const workspace = await ownerJson('GET', '/governance/workspace');
+  await ownerJson('PUT', '/governance/workspace', {
+    ...workspace.policy, readableExport: 'owners', operationKey: crypto.randomUUID(), expectedRevisionId: workspace.revisionId,
+  });
+  const denied = await request('reader', 'GET', snapshotPath);
+  expect(denied.status).toBe(403);
+  expect(await denied.json()).toMatchObject({ code: 'EXPORT_OWNER_REQUIRED' });
+  expect((await request('owner', 'GET', snapshotPath)).status).toBe(200);
 });

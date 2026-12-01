@@ -35,12 +35,24 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
   const policyDialog = page.getByRole('dialog', { name: 'Content governance' });
   await policyDialog.getByLabel('Publish public links').selectOption('owners');
   await policyDialog.getByLabel('Export readable content').selectOption('owners');
+  await policyDialog.getByLabel('Create spaces').selectOption('owners');
+  await policyDialog.getByLabel('Invite guests').selectOption('owners');
   await policyDialog.getByRole('button', { name: 'Save governance' }).click();
   await expect(policyDialog).toBeHidden();
   assert.equal((await api('/api/governance/workspace')).policy.publicPublishing, 'owners');
   assert.equal((await fetch(publicUrl)).status, 200, 'An owner-only rule leaves an existing publication available.');
 
   await switchIdentity('reader');
+  const spaceDenied = await call(context, origin, 'POST', '/api/containers', {
+    operationKey: randomUUID(), name: 'Member space',
+  });
+  assert.equal(spaceDenied.status, 403);
+  assert.match(spaceDenied.body.message, /limited to workspace owners/);
+  const guestDenied = await call(context, origin, 'POST', '/api/invitations', {
+    operationKey: randomUUID(), kind: 'guest', pageId: memberId, email: 'governance-guest@example.invalid',
+  });
+  assert.equal(guestDenied.status, 403);
+  assert.equal(guestDenied.body.code, 'GUEST_INVITATION_OWNER_REQUIRED');
   await page.goto(origin + docPath(memberId), { waitUntil: 'networkidle' });
   const menu = async name => {
     await page.getByRole('button', { name: 'More', exact: true }).click();
@@ -113,12 +125,36 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
   const blocked = await publish(memberId);
   assert.equal(blocked.status, 403);
   assert.equal(blocked.body.code, 'CONFIDENTIAL_PUBLICATION_FORBIDDEN');
+
+  const { value: { id: standardSpace } } = await ok(context, origin, 'POST', '/api/containers', {
+    operationKey: randomUUID(), name: 'Standard guides', key: 'GUIDES', visibility: 'open',
+  });
+  const { value: { pageId: movingPage } } = await ok(context, origin, 'POST', '/api/pages', {
+    operationKey: randomUUID(), containerId: standardSpace, title: 'Relocated guide',
+  });
+  const movingDoc = await api(`/api/pages/${movingPage}`);
+  const movedUrl = origin + '/p/governance-relocated-guide';
+  await ok(context, origin, 'POST', `/api/publishing/${movingPage}`, {
+    operationKey: randomUUID(), expectedRevisionId: movingDoc.page.revisionId,
+    host: new URL(origin).host, slug: 'governance-relocated-guide',
+  });
+  assert.equal((await fetch(movedUrl)).status, 200);
+  const destination = { containerId: space.id, treePosition: 'z-governance' };
+  const preview = await ok(context, origin, 'POST', `/api/pages/${movingPage}/move-preview`, destination);
+  await ok(context, origin, 'POST', `/api/pages/${movingPage}/move`, {
+    ...destination, operationKey: randomUUID(), expectedRevisionId: movingDoc.page.revisionId,
+    accessPreviewHash: preview.accessPreviewHash,
+  });
+  assert.equal((await fetch(movedUrl)).status, 404);
+  assert.ok((await api(`/api/publishing/${movingPage}`)).exposure.revokedAt);
+
   await settings();
   await page.getByRole('button', { name: 'Edit classification' }).click();
   await classificationDialog.getByLabel('Allow public links in this Confidential space').check();
   await classificationDialog.getByRole('button', { name: 'Save classification' }).click();
   await expect(classificationDialog).toBeHidden();
   assert.equal((await fetch(publicUrl)).status, 404, 'An exception alone does not reactivate revoked links.');
+  assert.equal((await fetch(movedUrl)).status, 404, 'An exception does not reactivate links revoked by a move.');
   assert.equal((await publish(memberId)).status, 200);
   assert.equal((await fetch(origin + '/p/owner-exception')).status, 200);
 }
