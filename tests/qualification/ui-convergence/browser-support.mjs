@@ -180,9 +180,11 @@ export async function withWorkspace(viewport, profile, run, overrides = {}, { sc
         child.send({type:'fixture.sql',id,statements},error=>{if(error)finish(error);});
       });
     };
-    const runScheduled = async () => {
+    const runScheduled = async (time) => {
       assert.ok(scheduled, 'This workspace was started without the scheduled trigger.');
-      const response = await fetch(`${runtime.baseUrl}/cdn-cgi/local/scheduled`, { headers: { connection: 'close' } });
+      const trigger = new URL('/cdn-cgi/local/scheduled', runtime.baseUrl);
+      if (time !== undefined) trigger.searchParams.set('time', String(time));
+      const response = await fetch(trigger, { headers: { connection: 'close' } });
       assert.equal(response.status, 200, await response.text());
     };
     try {

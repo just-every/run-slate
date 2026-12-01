@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 59 | 239 | 34 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 59 | 239 | 40 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3687,15 +3687,15 @@ Core · target · **missing**
 
 #### CARD-003 — Required reading and announcements
 
-Core · target · **missing**
+Core · target · **partial**
 
 **Requirement.** An owner can send a page or card to a group as required reading. Each member gets an inbox item and a reminder after a set number of days, and their acknowledgment is recorded. The sender sees who has acknowledged. Slate records no reading time and no scroll depth, and acknowledgments are visible only to the sender and workspace owners.
 
 **Acceptance.**
 1. a browser journey sends a page to a group, two members acknowledge, one is reminded once, and the sender's report lists exactly those states with no reading-time data.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "CARD-003 — required reading sends one reminder and restricts acknowledgment reports"; `tests/e2e/notifications/required-reading.test.ts` — "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access" (supporting Workers regression)
+**Gap.** The reading flow handles native pages. A first-class knowledge card needs the page kind and creation door tracked by CARD-001.
 
 ### Structured knowledge
 

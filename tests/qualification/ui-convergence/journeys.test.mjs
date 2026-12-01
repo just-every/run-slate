@@ -64,6 +64,7 @@ import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
 import { reviewRequestJourney } from './review-request-journey.mjs';
+import { requiredReadingJourney } from './required-reading-journey.mjs';
 import { hubJourney } from './hub-journey.mjs';
 import { blogJourney } from './blog-journey.mjs';
 import { followingJourney } from './following-journey.mjs';
@@ -501,3 +502,10 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('CARD-003 — required reading sends one reminder and restricts acknowledgment reports', { timeout: 180000 }, async () => {
+  const width = 1440;
+  await withWorkspace({ width, height: 1000 }, 'core-wiki', async state => {
+    await requiredReadingJourney(state, width);
+  }, {}, { scheduled: true });
+});

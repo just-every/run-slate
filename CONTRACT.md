@@ -4009,8 +4009,8 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 43 | 183 | 1 | 227 |
-| Target and push further | 16 | 55 | 40 | 111 |
-| All | 59 | 238 | 41 | 338 |
+| Target and push further | 16 | 56 | 39 | 111 |
+| All | 59 | 239 | 40 | 338 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
@@ -4276,7 +4276,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `STAT-007` | Verification rules | target | partial | `tests/e2e/review/verification-rules.test.ts`, `tests/qualification/ui-convergence/review-request-journey.mjs` | Missing the cited-source-change journey for SOURCE-003 and SOURCE-004; the cited Workers and browser journeys cover page citations, flags, nightly receipts and notices, with no connected-source change. |
 | `CARD-001` | Knowledge cards and collections | target | partial | `src/core/features/containers/service.ts` | Missing a complete public-door journey for knowledge cards and collections; the cited material shows only part of the capability. |
 | `CARD-002` | Browser extension | target | missing | — | not implemented |
-| `CARD-003` | Required reading and announcements | target | missing | — | not implemented |
+| `CARD-003` | Required reading and announcements | target | partial | `tests/qualification/ui-convergence/journeys.test.mjs` — "CARD-003 — required reading sends one reminder and restricts acknowledgment reports"; `tests/e2e/notifications/required-reading.test.ts` — "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access" (supporting Workers regression) | The reading flow handles native pages. A first-class knowledge card needs the page kind and creation door tracked by CARD-001. |
 | `DB-013` | Database forms | target | missing | — | not implemented |
 | `DB-014` | Dashboards | target | partial | `src/core/features/databases/ui/workspace/DatabaseChart.tsx` | No validated CI-run proof for this acceptance point: "a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values." |
 | `DB-015` | Record templates and recurring records | target | partial | `tests/e2e/databases/record-templates.test.ts` | Missing a browser journey through the Templates tab showing the last saver before and after another member re-saves; the cited HTTP journey covers recurrence, revocation and returned last-saver names only. |

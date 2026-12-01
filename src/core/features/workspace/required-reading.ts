@@ -7,6 +7,7 @@ import { currentSubject, requirePageLevel, requireWorkspaceOwner } from '../shar
 
 interface Recipient {
   pageId: string;
+  dueAt: string;
   acknowledgmentRevisionId: string | null;
 }
 
@@ -44,8 +45,8 @@ export async function assignRequiredReading(
         entity: { id, kind: 'required-reading', revisionId: id },
         value: { id, dueAt },
         statements: [
-          db.prepare('INSERT INTO required_reading_assignments(id,workspace_id,page_id,sender_member_id,group_name,due_at) VALUES (?,?,?,?,?,?)')
-            .bind(id, actor.workspaceId, input.pageId, actor.id, group.name, dueAt),
+          db.prepare('INSERT INTO required_reading_assignments(id,workspace_id,page_id,sender_member_id,group_id,group_name,due_at) VALUES (?,?,?,?,?,?,?)')
+            .bind(id, actor.workspaceId, input.pageId, actor.id, input.groupId, group.name, dueAt),
           db.prepare('INSERT INTO required_reading_recipients(assignment_id,member_id) SELECT ?,value FROM json_each(?)')
             .bind(id, JSON.stringify(members.results.map(member => member.id))),
           // Inbox items and the roster share the same commit as the assignment.
@@ -62,7 +63,7 @@ export async function assignRequiredReading(
 
 export function readingRecipient(ctx: FeatureContext, id: string) {
   return ctx.db.prepare(`
-    SELECT a.page_id AS pageId, r.acknowledgment_revision_id AS acknowledgmentRevisionId
+    SELECT a.page_id AS pageId, a.due_at AS dueAt, r.acknowledgment_revision_id AS acknowledgmentRevisionId
     FROM required_reading_assignments a JOIN required_reading_recipients r ON r.assignment_id=a.id
     WHERE a.workspace_id=? AND a.id=? AND r.member_id=?
   `).bind(ctx.actor.workspaceId, id, ctx.actor.id).first<Recipient>();

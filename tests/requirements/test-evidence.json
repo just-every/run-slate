@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/notifications/required-reading.test.ts",
+      "testName": "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access",
+      "kind": "supporting-regression",
+      "clauses": [
+        "CARD-003"
+      ],
+      "reason": "The native Workers routes cover idempotent assignment and acknowledgment, owner and recipient authority, and withholding a reminder when page access is revoked at the deadline. The browser journey supplies the three-recipient workflow and restricted report evidence."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

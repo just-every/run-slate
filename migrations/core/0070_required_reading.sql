@@ -3,6 +3,7 @@ CREATE TABLE required_reading_assignments (
   workspace_id TEXT NOT NULL REFERENCES workspaces(id),
   page_id TEXT NOT NULL REFERENCES pages(id),
   sender_member_id TEXT REFERENCES members(id),
+  group_id TEXT NOT NULL,
   group_name TEXT NOT NULL,
   due_at TEXT NOT NULL,
   reminders_paused INTEGER NOT NULL DEFAULT 0 CHECK (reminders_paused IN (0, 1))

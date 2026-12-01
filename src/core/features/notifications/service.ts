@@ -9,16 +9,17 @@ import { eventReadable } from './outbox';
 import type { InboxEvent } from './events';
 import { readingRecipient } from '../workspace/required-reading';
 export interface NotificationRow {id:string;event:InboxEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
-export interface NotificationView {id:string;event:InboxEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string;reading?:{id:string;acknowledged:boolean}}
+export interface NotificationView {id:string;event:InboxEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string;reading?:{id:string;dueAt:string;acknowledged:boolean}}
 export async function visibleNotification(ctx:FeatureContext,row:NotificationRow):Promise<NotificationView|undefined>{
  if(!await eventReadable(ctx,{event:row.event,page_id:row.source_page_id,container_id:row.source_container_id,detail_json:row.detail_json}))return;
  const title=row.event==='saml-domain-failed'?'SAML domain verification failed':row.event==='backup-failed'?'Scheduled backup failed':row.source_page_id?await currentPageTitle(ctx,row.source_page_id,{includeTrashed:row.event==='page-trashed'}):row.source_container_id?(await ctx.db.prepare('SELECT name AS title FROM containers WHERE id=?').bind(row.source_container_id).first<{title:string}>())?.title??null:null;
  const detail=JSON.parse(row.detail_json);
  let reading:NotificationView['reading'];
  if(row.event==='required-reading'||row.event==='required-reading-reminder'){
+  if(typeof detail.readingAssignmentId!=='string')return;
   const recipient=await readingRecipient(ctx,detail.readingAssignmentId);
   if(!recipient||recipient.pageId!==row.source_page_id)return;
-  reading={id:detail.readingAssignmentId,acknowledged:!!recipient.acknowledgmentRevisionId};
+  reading={id:detail.readingAssignmentId,dueAt:recipient.dueAt,acknowledged:!!recipient.acknowledgmentRevisionId};
  }
  return {reading,id:row.id,event:row.event,pageId:row.source_page_id,containerId:row.source_container_id,commentId:row.comment_id,title,detail,createdAt:row.created_at,readAt:row.read_at,audience:row.audience,href:row.event==='maintenance'&&detail.runId?`/app/runs/${encodeURIComponent(detail.runId)}`:row.event==='saml-domain-failed'?'/app/settings?section=saml':row.event==='backup-failed'?'/app/settings?section=portability':row.event==='page-trashed'?'/app/archive':row.source_page_id?`/app/pages/${row.source_page_id}${row.comment_id?`?comment=${row.comment_id}`:detail.blockId?`#block-${encodeURIComponent(detail.blockId)}`:''}`:row.source_container_id?`/app/containers/${row.source_container_id}`:'/app',period:row.created_at.slice(0,10)};
 }

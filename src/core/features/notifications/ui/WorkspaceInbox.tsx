@@ -15,7 +15,7 @@ interface Notice {
   createdAt: string;
   period: string;
   readAt: string | null;
-  reading?: { id: string; acknowledged: boolean };
+  reading?: { id: string; dueAt: string; acknowledged: boolean };
   detail?: { outcome?: string; verificationRules?: { unverified: number; flagged: number; pages: { id: string; title: string; change: string }[] } };
 }
 /** STAT-007: one coalesced notice per owner and run, counts and titles only. */
@@ -121,12 +121,15 @@ export function WorkspaceInbox() {
                       <h3>{item.title ?? (item.detail?.verificationRules ? rulesSummary(item.detail.verificationRules) : "Workspace update")}</h3>
                       {item.detail?.verificationRules ? <p>{item.detail.verificationRules.pages.map(page => `${page.title} (${page.change})`).join(", ")}</p> : null}
                       {localDevelopment && item.detail?.outcome ? <p>{item.detail.outcome}</p> : null}
+                      {item.reading && !item.reading.acknowledged ? (
+                        <p>Acknowledge by {displayDate(item.reading.dueAt, true)}</p>
+                      ) : null}
                       <time dateTime={item.createdAt}>{displayDate(item.createdAt, true)}</time>
                     </a>
                     {item.reading ? item.reading.acknowledged ? (
                       <p>Acknowledged</p>
                     ) : (
-                      <button type="button" disabled={acknowledging !== undefined}
+                      <button type="button" className="text-button" disabled={acknowledging !== undefined}
                         onClick={() => void acknowledge(item.reading!.id)}>
                         {acknowledging === item.reading.id ? "Acknowledging…" : "Acknowledge reading"}
                       </button>
