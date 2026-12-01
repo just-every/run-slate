@@ -638,7 +638,7 @@
       "id": "SHARE-007",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The separate browser registration SHARE-007 — idle page, tree, search and inbox follow grant changes without a reload in tests/qualification/ui-convergence/journeys.test.mjs measures the core-wiki idle-tab behavior for direct-grant downgrade and revocation, including local draft recovery and next-write refusal. The supporting Workers registrations below do not establish full SHARE-007 acceptance. AI-answer withdrawal, the general grant-narrowing scope and full profile and runtime evidence remain open.",
+      "unmetReason": "The separate browser registration SHARE-007 — idle page, tree, search and inbox follow grant changes without a reload in tests/qualification/ui-convergence/journeys.test.mjs measures the core-wiki idle-tab behavior for direct-grant downgrade and revocation, including local draft recovery, next-write refusal and a foreground recheck while the periodic timer is paused. The supporting Workers registrations below do not establish full SHARE-007 acceptance. AI-answer withdrawal, the general grant-narrowing scope and full profile and runtime evidence remain open.",
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",

@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "ff82acc1c6530c2338db509915398caf7f8b8cfd42bd1e0cbe8aff357a027225",
+      "sha256": "36af6203f9c0b6a39a7ecc011080409917857715b8d123f484aa2f187de14336",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "321b6d8fb054222cf1293a2a9ce0abb115535c3e541f6eddc6a67b7bbdd66dba",
+      "sha256": "e2570665c943374c492fc8fd14692cf5cb9bec79f3bfdb1192a101c99826d248",
       "executable": false
     },
     "DEMO.md": {
@@ -6080,7 +6080,7 @@
       "executable": false
     },
     "src/core/client/useAccessRecheck.ts": {
-      "sha256": "170c080eca4c907058c8ae8059a7ae726f8411ad1e25156275a65b9fee536301",
+      "sha256": "fe9ac9175ca1a8f4aa39746f3ec415db670c136463dd5fa142154256d8b4e117",
       "executable": false
     },
     "src/core/client/useAppearance.ts": {
@@ -6088,7 +6088,7 @@
       "executable": false
     },
     "src/core/client/useCollaboration.ts": {
-      "sha256": "e3fea5fafad423bd81def056ec4c896d3ac50aed9bb2ce824aca667d9b6ecd55",
+      "sha256": "c8b2ee1d551dacb0cb18414239200c05a16f791698e6548d5a31b5e225437ac7",
       "executable": false
     },
     "src/core/client/usePageEditor.ts": {
@@ -12928,7 +12928,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-access.mjs": {
-      "sha256": "a5115cdc5e85acae1a08d530aa648bcb3c9dba215e2bd7c45ca6114727490587",
+      "sha256": "2dc04467c3668d28ec59ecef8baa8b69df8f6ae99973cf46d4adb6b84929582e",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-editing.mjs": {
@@ -12996,7 +12996,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "3161a6283b729f8d5894176c9ded394c0f76d6017f5dad510ca88949cd14ce81",
+      "sha256": "fa19f8a9617ebd9dd3618f6aa822a05a0e494d8c913356cfd78a918811aa0a3f",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {

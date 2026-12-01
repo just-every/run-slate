@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { request, mutate, operationKey } from "./transport";
 import type { DocumentView } from "./content";
 import type { Resource } from "./useResource";
-import { ACCESS_RECHECK_MS } from "./useAccessRecheck";
+import { startAccessRecheck } from "./useAccessRecheck";
 
 /** Collaboration reads share the page's authoritative access and response ordering boundary. */
 export function useCollaboration(pageId: string, read: Resource<DocumentView>["read"]) {
@@ -15,11 +15,9 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
   >([...new Map((snapshot.current?.presence??[]).map(person=>[person.id,person])).values()]);
   useEffect(() => {
     let alive = true;
-    let timer: ReturnType<typeof setTimeout>;
     const sessionId = opened.current?.sessionId ?? operationKey();
     let sequence = Math.max(0,...(snapshot.current?.events.map(event=>event.sequence)??[])), lastPresence = opened.current ? Date.now() : 0;
     async function update() {
-      const started = Date.now();
       await read(async signal => {
         const current = () => {
           if (!alive || signal.aborted) throw new DOMException("Collaboration read retired", "AbortError");
@@ -43,14 +41,11 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
         }
         return result.document;
       });
-      // Keep the three-second dispatch cadence without overlapping reads.
-      // Waiting three seconds after completion adds transport time each turn.
-      if (alive) timer = setTimeout(update, Math.max(0, ACCESS_RECHECK_MS - (Date.now() - started)));
     }
     // The SSR snapshot already read the current document and presence. Start
     // the ordinary polling cadence from that read, rather than repeat it.
-    if(snapshot.current)timer=setTimeout(update,ACCESS_RECHECK_MS);else void update();
-    return () => { alive = false; clearTimeout(timer); };
+    const stopRecheck = startAccessRecheck(update, !snapshot.current);
+    return () => { alive = false; stopRecheck(); };
   }, [pageId,read]);
   return { presence };
 }

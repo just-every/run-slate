@@ -27,6 +27,7 @@ export async function idleAccessChangeJourney({ origin }, { alice, bob, record }
   const search = await bob.context.newPage();
   const inbox = await bob.context.newPage();
   const path = `/app/pages/${pageId}`;
+  await bob.page.clock.install();
   await search.goto(`${origin}/app/search?q=${marker}`, { waitUntil: 'networkidle' });
   await inbox.goto(`${origin}/app/inbox`, { waitUntil: 'networkidle' });
   await bob.page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
@@ -73,12 +74,27 @@ export async function idleAccessChangeJourney({ origin }, { alice, bob, record }
       await readOnly.isVisible() && await editable(bob.page, first).count() === 0 && await draft.isVisible());
     await expect(draft).toContainText(unsaved.trim());
     await expect(bob.page.getByRole('textbox', { name: 'Page title' })).toHaveValue(title);
+    await Promise.all([[search, '/api/pages'], [search, '/api/search'], [inbox, '/api/notifications']].map(([tab, pathname]) =>
+      tab.waitForResponse(response => response.ok() && response.request().method() === 'GET' && new URL(response.url()).pathname === pathname)));
     for (const link of [treeLink(pageId), result(pageId), notice(pageId).first()]) await expect(link).toBeVisible();
 
     const refused = await heldSave.fetch({ maxRetries: 0 });
     assert.ok([403, 404].includes(refused.status()), 'The same reader session may no longer save.');
     await heldSave.fulfill({ response: refused });
     heldSave = undefined;
+
+    // Simulate the browser suspending an idle tab's timers. On return the page
+    // must re-read the real grant even though its scheduled poll cannot run.
+    await bob.page.clock.pauseAt(new Date(await bob.page.evaluate(() => Date.now()) + 1000));
+    try {
+      await changeGrant(() => controls.getByRole('combobox').selectOption('edit'));
+      await expect(editable(bob.page, first)).toHaveCount(0);
+      await bob.page.bringToFront();
+      await bob.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await expect(editable(bob.page, first)).toContainText(unsaved.trim());
+    } finally {
+      await bob.page.clock.resume();
+    }
 
     await controls.locator('summary').filter({ hasText: 'Expiry & removal' }).click();
     const revokedAt = await changeGrant(() => controls.getByRole('button', { name: 'Remove access', exact: true }).click());
