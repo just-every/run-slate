@@ -66,16 +66,20 @@ async function openAction(cdp, tab, extensionId) {
   };
 }
 
-function assertOutboundRequests(log, origin, fixtureOrigin) {
+function assertOutboundRequests(log, origin, fixtureOrigin, extensionId) {
   const starts = log.events.filter(event => event.type === log.constants.logEventTypes.URL_REQUEST_START_JOB && event.params?.url);
   const activationIndex = starts.findIndex(event => event.params.url === fixtureOrigin + '/before-activation');
   assert.ok(activationIndex >= 0);
-  const sent = starts.entries().filter(([, event]) => event.params.url.startsWith(origin + endpoint + '/')
-    && /\/(settings|results)$/.test(new URL(event.params.url).pathname) && event.params.method === 'GET').toArray();
-  assert.equal(sent.length, 6);
+  const extensionOrigin = `chrome-extension://${extensionId}`;
+  const sent = starts.entries().filter(([, { params }]) => params.initiator === extensionOrigin && !params.url.startsWith(extensionOrigin + '/')).toArray();
   assert.ok(sent.every(([index]) => index > activationIndex), 'Opening the fixture tab sends no request to Slate Search.');
-  assert.deepEqual(sent.map(([, event]) => [...new URL(event.params.url).searchParams]), [
-    [], [], [['title', recordTitle]], [['q', 'Quasar']], [], [['q', 'Quasar']],
+  assert.deepEqual(sent.map(([, { params }]) => [params.method, params.url]), [
+    ['GET', origin + endpoint + '/settings'],
+    ['GET', origin + endpoint + '/settings'],
+    ['GET', origin + endpoint + '/results?' + new URLSearchParams({ title: recordTitle })],
+    ['GET', origin + endpoint + '/results?q=Quasar'],
+    ['GET', origin + endpoint + '/settings'],
+    ['GET', origin + endpoint + '/results?q=Quasar'],
   ]);
   const ids = new Set(sent.map(([, event]) => event.source.id));
   const traffic = log.events.filter(event => ids.has(event.source.id));
@@ -191,7 +195,7 @@ test('Downloaded Slate Search runs from the Chromium toolbar with native sign-in
     await denied.close();
     await context.close();
     context = undefined;
-    assertOutboundRequests(JSON.parse(await readFile(logPath, 'utf8')), origin, fixtureOrigin);
+    assertOutboundRequests(JSON.parse(await readFile(logPath, 'utf8')), origin, fixtureOrigin, id);
   } finally {
     await context?.close();
     if (runtime) await stop(runtime.child);

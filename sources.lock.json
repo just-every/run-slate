@@ -11284,7 +11284,7 @@
       "executable": false
     },
     "tests/e2e/search/browser-extension.test.mjs": {
-      "sha256": "e37927cd022f1b01cf7fe138c5275d9ca87b4c3ed3c62fa44cc31852329f58f5",
+      "sha256": "192b789abfbabb79be48a5323ffbfd8824faea9fa73c6b5886748dbbb0b19a3e",
       "executable": false
     },
     "tests/e2e/search/discovery-journey.ts": {
