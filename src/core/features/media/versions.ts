@@ -44,8 +44,8 @@ export function attachmentFile(db: D1Database, workspaceId: string, pageId: stri
         .bind(id, workspaceId, pageId, version ?? null, version ?? null).first<MediaRow>();
 }
 
-function attachmentDisplay(id: string, file: MediaRow, url: string, historical: boolean): AttachmentDisplay {
-    return { id, name: file.original_name, contentType: file.content_type, sizeBytes: file.size_bytes, version: file.attachment_version, url, historical };
+function attachmentDisplay(id: string, file: MediaRow, url: string, historical: boolean, currentVersion: number): AttachmentDisplay {
+    return { id, name: file.original_name, contentType: file.content_type, sizeBytes: file.size_bytes, version: file.attachment_version, url, historical, currentVersion };
 }
 
 export async function fileHash(files: R2Bucket, file: MediaRow) {
@@ -69,10 +69,21 @@ export function storedSource(block: BlockView) {
     if (block.blockType !== 'media') return undefined;
     const source = (block.content as { source?: { url?: string; fileId?: string } | null }).source;
     const local = /^\/api\/media\/([^/?#]+)(?:\?version=([1-9]\d*))?$/.exec(source?.url ?? '');
-    if (!local || (source?.fileId && source.fileId !== local[1])) return undefined;
+    if (!local) return undefined;
+    let id: string;
+    try { id = decodeURIComponent(local[1]!); } catch { return undefined; }
+    if (source?.fileId && source.fileId !== id) return undefined;
     const pin = local[2] ? Number(local[2]) : undefined;
     if (pin !== undefined && !Number.isSafeInteger(pin)) return undefined;
-    return { id: local[1]!, pin };
+    return { id, pin };
+}
+
+export function bodyExposesVersion(blocks: BlockView[], id: string, selected: number, version: number) {
+    if (version > selected) return false;
+    return blocks.some(block => {
+        const source = storedSource(block);
+        return source?.id === id && (source.pin ?? selected) === version;
+    });
 }
 
 /** Add presentation metadata without modifying the canonical block or its write token. */
@@ -94,6 +105,6 @@ export async function projectAttachmentVersions(db: D1Database, workspaceId: str
         const file = files.get(block.id);
         if (!file) return block;
         const source = storedSource(block)!;
-        return { ...block, attachment: attachmentDisplay(source.id, file, versionUrl(source.id, file.attachment_version, revision), !!revision) };
+        return { ...block, attachment: attachmentDisplay(source.id, file, versionUrl(source.id, file.attachment_version, revision), !!revision, versions[source.id] ?? 1) };
     });
 }

@@ -29,6 +29,24 @@
       "reason": "Exports and restores a native ZIP into a fresh deployment, then checks all three versions, metadata, hashes, original bytes and the earlier revision."
     },
     {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — readable exports re-import the selected and pinned bytes and report history omissions",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Readable export and import preserve the names, types and bytes selected by live and pinned blocks and report omitted attachment history."
+    },
+    {
+      "file": "tests/e2e/imports/parsers.test.ts",
+      "testName": "Confluence XML reports older attachment files it cannot import as versions",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Accounts for older attachment version files retained only in a Confluence Server/DC XML source archive. This does not establish versioned import acceptance."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

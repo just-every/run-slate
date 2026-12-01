@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { storeImportedSource, sanitizedImportBytes } from './import-source';
-import { attachmentFile, attachmentRoot, fileHash, storedSource, versionUrl, type AttachmentVersions, type MediaRow } from './versions';
+import { attachmentFile, attachmentRoot, bodyExposesVersion, fileHash, storedSource, versionUrl, type AttachmentVersions, type MediaRow } from './versions';
 import { visibleRevisionRow } from '../versions/service';
 import type { PageProperties, RevisionRow } from '../pages/types';
 import type { BlockView } from '../../shared/api/content';
@@ -202,10 +202,7 @@ function selectedVersion(revision: RevisionRow, id: string) {
 async function snapshotExposesVersion(ctx: FeatureContext, pageId: string, revision: RevisionRow, id: string, version: number) {
     const selected = selectedVersion(revision, id);
     const blocks = JSON.parse(revision.body_json) as BlockView[];
-    if (blocks.some(block => {
-        const source = storedSource(block);
-        return source?.id === id && (source.pin ?? selected) === version && version <= selected;
-    })) return true;
+    if (bodyExposesVersion(blocks, id, selected, version)) return true;
     if (version !== selected) return false;
     const properties = JSON.parse(revision.properties_json) as PageProperties;
     return properties.coverFileId === id || properties.icon === `file:${id}` || await propertyReferencesFile(ctx, pageId, properties, id);

@@ -95,6 +95,21 @@ export async function attachmentVersionsJourney(state) {
   await expect(block).toContainText('Version 4');
   await expect(block).toContainText('renamed-policy.pdf');
 
+  await block.getByRole('button', { name: 'Attachment history', exact: true }).click();
+  await expect(history.getByRole('listitem').first()).toContainText('Version 4 · Latest');
+  await block.locator('figure').evaluate((figure, bytes) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File([new Uint8Array(bytes)], 'policy.pdf', { type: 'application/pdf' }));
+    figure.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+  }, Array.from(first));
+  const drop = page.getByRole('dialog', { name: 'Replace file', exact: true });
+  await expect(drop).toContainText('policy.pdf');
+  await drop.getByRole('button', { name: 'Replace file', exact: true }).click();
+  await expect(drop).not.toBeVisible();
+  await expect(block).toContainText('Version 5');
+  await expect(history.getByRole('listitem').first()).toContainText('Version 5 · Latest');
+
+
   await state.switchIdentity('reader');
   assert.equal((await context.request.get(origin + deniedPath)).status(), 404);
   assert.equal((await context.request.get(origin + historicalPath)).status(), 404);

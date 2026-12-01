@@ -81,3 +81,23 @@ test("explicit import formats preserve their content and relationships", async (
     catch (cause) { throw new Error(`Case ${scenario.name} failed`, { cause }); }
   }
 });
+
+test("Confluence XML reports older attachment files it cannot import as versions", () => {
+  const archive = unzipSync(syntheticConfluenceArchive());
+  const path = Object.keys(archive).find(path => path.endsWith("entities.xml"))!;
+  const xml = new TextDecoder().decode(archive[path]);
+  archive[path] = strToU8(xml.replace(
+    '<property name="fileName">diagram.png</property>',
+    '<property name="fileName">diagram.png</property><property name="version">2</property>',
+  ));
+  archive["attachments/page-1/attachment-1/1"] = strToU8("older bytes");
+  archive["attachments/page-1/attachment-1/2"] = strToU8("current bytes");
+  const parsed = parseImport("confluence-space", { name: "versioned-confluence.zip", bytes: zipSync(archive) });
+  expect(parsed.media).toHaveLength(1);
+  expect(new TextDecoder().decode(parsed.media[0]!.bytes)).toBe("current bytes");
+  expect(parsed.report.unmapped).toContainEqual(expect.objectContaining({
+    sourceId: "confluence-attachment:attachment-1",
+    label: "Confluence attachment history was retained only in the source archive",
+    detail: expect.stringContaining("attachments/page-1/attachment-1/1"),
+  }));
+});

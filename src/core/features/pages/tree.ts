@@ -5,6 +5,7 @@ import { authorScheduleProjections } from '../lifecycle/schedule-view';
 import { contentPolicy } from './policy';
 import { isPrivateLifecycle } from '../sharing/access';
 import { publicPage } from '../publishing/service';
+import { storedSource, versionUrl, type AttachmentVersions, type MediaRow } from '../media/versions';
 import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation, mutationGuard, requestHash } from '../../app/operations';
 import { contentLimits } from '../editor/limits';
@@ -160,13 +161,30 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                             ? current.publishedRevisionId ?? current.workingRevisionId : current.workingRevisionId;
                         return (await revisionRow(ctx, p.id, visible)).attachment_versions_json;
                     })();
-                    const files = (await ctx.db.prepare(`SELECT f.*,COALESCE(f.attachment_id,f.id) AS root_id
-                        FROM files f LEFT JOIN json_each(?) v ON v.key=COALESCE(f.attachment_id,f.id)
-                        WHERE f.page_id=? AND f.deleted_at IS NULL AND f.attachment_version=COALESCE(v.value,1)`)
-                        .bind(fileVersions, p.id).all<{ root_id: string; size_bytes: number; storage_key: string; content_type: string; original_name: string; content_sha256: string | null }>()).results;
+                    const versions = JSON.parse(fileVersions) as AttachmentVersions;
+                    const pinnedUrls = new Map<string, string>();
                     const fileIds = new Map<string, string>();
+                    const references = new Map<string, { root: string; version: number }>();
+                    function addReference(root: string, pin?: number) {
+                        const selected = versions[root] ?? 1;
+                        const version = pin ?? selected;
+                        if (version > selected) return;
+                        references.set(versionUrl(root, version), { root, version });
+                    }
+                    for (const block of s.blocks) {
+                        const source = storedSource(block);
+                        if (source) addReference(source.id, source.pin);
+                    }
+                    if (s.properties.coverFileId) addReference(s.properties.coverFileId);
+                    if (s.properties.icon?.startsWith('file:')) addReference(s.properties.icon.slice(5));
+                    const requested = [...references.values()];
+                    const files = requested.length ? (await ctx.db.prepare(`SELECT f.*,COALESCE(f.attachment_id,f.id) AS root_id
+                        FROM json_each(?) target JOIN files f ON COALESCE(f.attachment_id,f.id)=json_extract(target.value,'$.root')
+                        AND f.attachment_version=json_extract(target.value,'$.version')
+                        WHERE f.workspace_id=? AND f.page_id=? AND f.deleted_at IS NULL`)
+                        .bind(JSON.stringify(requested), ctx.actor.workspaceId, p.id).all<MediaRow & { root_id: string }>()).results : [];
                     const fileStatements: D1PreparedStatement[] = [];
-                    for (const file of files.filter(file => s.properties.coverFileId === file.root_id || s.properties.icon === `file:${file.root_id}` || s.blocks.some(b => JSON.stringify(b.content).includes(file.root_id)))) {
+                    for (const file of files) {
                         copied += file.size_bytes;
                         if (used + copied > contentLimits.attachmentStorageBytesPerDeployment)
                             throw new ApiProblem(429, 'STORAGE_LIMIT', 'Attachment storage is full.');
@@ -175,7 +193,8 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                             throw new ApiProblem(409, 'MISSING_ATTACHMENT', 'A source attachment is unavailable.');
                         staged.push(key);
                         await ctx.files.put(key, blob.body, { httpMetadata: { contentType: file.content_type } });
-                        fileIds.set(file.root_id, newId);
+                        if (file.attachment_version === (versions[file.root_id] ?? 1)) fileIds.set(file.root_id, newId);
+                        pinnedUrls.set(versionUrl(file.root_id, file.attachment_version), newId);
                         fileStatements.push(ctx.db.prepare('INSERT INTO files (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at,content_sha256,uploaded_by_member_id) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(newId, ctx.actor.workspaceId, ids.get(p.id)!, key, file.original_name, file.content_type, file.size_bytes, ctx.now, file.content_sha256, ctx.actor.id));
                     }
                     function remap(value: any): any {
@@ -185,7 +204,16 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                             return Object.fromEntries(Object.entries(value).map(([key, val]) => [key, key === 'fileId' && typeof val === 'string' ? fileIds.get(val) ?? val : key === 'url' && typeof val === 'string' && val.startsWith('/api/media/') ? `/api/media/${fileIds.get(val.slice(11)) ?? val.slice(11)}` : key === 'commentAnchorId' ? undefined : remap(val)]));
                         return value;
                     }
-                    const plan = await prepareCreatePage(ctx, { operationKey: input.operationKey, id: ids.get(p.id)!, containerId: input.containerId, parentPageId: p.id === id ? input.parentPageId : ids.get(p.parent_page_id!) ?? null, title: s.properties.title, properties: { ...s.properties, statusKey: null, ownerMemberId: ctx.actor.id, icon: s.properties.icon?.startsWith('file:') ? `file:${fileIds.get(s.properties.icon.slice(5))}` : s.properties.icon, coverFileId: s.properties.coverFileId ? fileIds.get(s.properties.coverFileId) ?? null : null }, blocks: s.blocks.map(b => ({ ...b, content: remap(b.content), id: bid.get(b.id)!, parentBlockId: b.parentBlockId ? bid.get(b.parentBlockId) : null })) }, p.id === id ? revisionId : createUlid());
+                    const blocks = s.blocks.map(({ attachment: _attachment, ...block }) => {
+                        const content = remap(block.content);
+                        const source = storedSource(block);
+                        if (source && content.source) {
+                            const copy = source.pin === undefined ? fileIds.get(source.id) : pinnedUrls.get(versionUrl(source.id, source.pin));
+                            if (copy) content.source = { ...content.source, url: `/api/media/${copy}`, fileId: copy };
+                        }
+                        return { ...block, content, id: bid.get(block.id)!, parentBlockId: block.parentBlockId ? bid.get(block.parentBlockId) : null };
+                    });
+                    const plan = await prepareCreatePage(ctx, { operationKey: input.operationKey, id: ids.get(p.id)!, containerId: input.containerId, parentPageId: p.id === id ? input.parentPageId : ids.get(p.parent_page_id!) ?? null, title: s.properties.title, properties: { ...s.properties, statusKey: null, ownerMemberId: ctx.actor.id, icon: s.properties.icon?.startsWith('file:') ? (fileIds.has(s.properties.icon.slice(5)) ? `file:${fileIds.get(s.properties.icon.slice(5))}` : null) : s.properties.icon, coverFileId: s.properties.coverFileId ? fileIds.get(s.properties.coverFileId) ?? null : null }, blocks }, p.id === id ? revisionId : createUlid());
                     statements.push(...plan.statements, ...fileStatements);
                 }
                 if (copied)

@@ -3139,6 +3139,14 @@
         {
           "file": "tests/e2e/media/attachment-versions.test.ts",
           "testName": "BLOCK-022 — restores workspace attachment bytes, metadata and revision pins"
+        },
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — readable exports re-import the selected and pinned bytes and report history omissions"
+        },
+        {
+          "file": "tests/e2e/imports/parsers.test.ts",
+          "testName": "Confluence XML reports older attachment files it cannot import as versions"
         }
       ]
     },

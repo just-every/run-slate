@@ -253,7 +253,7 @@ export function MediaBlock({
       ) : null}
       {managed && historyOpen ? (
         <section id={historyId} aria-label="Attachment history">
-          <AttachmentHistory key={fileId} fileId={fileId!} restore={canEdit ? actions?.onRestoreFile : undefined} />
+          <AttachmentHistory key={`${fileId}:${block.attachment?.currentVersion}`} fileId={fileId!} restore={canEdit ? actions?.onRestoreFile : undefined} />
         </section>
       ) : null}
 

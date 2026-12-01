@@ -1,3 +1,4 @@
+import { storedSource } from '../media/versions';
 import {layoutStyles} from '../editor/layout';
 import {renderTable} from '../editor/tables/render';
 import type {TableContent} from '../editor/tables/model';
@@ -51,12 +52,13 @@ function renderBlock(b: BlockView, slug: string, links: Record<string, string>, 
     }
     case 'table': return renderTable(c as TableContent, b.id);
     case 'media': {
-        if (!c.source?.fileId)
+        const source = storedSource(b);
+        if (!source)
             return `<p>${html(c.caption || c.source?.name || '')}</p>`;
         const query = new URLSearchParams();
         if (revisionId) query.set('revision', revisionId);
-        if (b.attachment && c.source.url.includes('?version=')) query.set('version', String(b.attachment.version));
-        const route = `/p/${encodeURIComponent(slug)}/media/${encodeURIComponent(c.source.fileId)}`;
+        if (source.pin !== undefined) query.set('version', String(source.pin));
+        const route = `/p/${encodeURIComponent(slug)}/media/${encodeURIComponent(source.id)}`;
         const base = query.size ? `${route}?${html(query.toString())}` : route;
         query.set('display', b.id);
         const url = `${route}?${html(query.toString())}`, name = b.attachment?.name ?? c.source.name;

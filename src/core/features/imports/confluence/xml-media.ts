@@ -33,6 +33,11 @@ export function xmlMedia(entities: ConfluenceEntity[], files: Map<string, Uint8A
     if (versions.length > 1 || candidates.length > 1 || sharedFilename) { reportUnmapped(report, 'Confluence attachment archive path is ambiguous', sourceId, `Filename ${name}; version ${versions.join(', ') || '(unspecified)'}; paths ${candidates.join(', ') || '(none)'}.`); continue; }
     const archivePath = candidates[0];
     if (!archivePath) { reportMissingArchiveFile(report, numeric.length ? `attachments/${owners[0]}/${attachment.id}/${versions[0] ?? '(unspecified)'}` : name, sourceId); continue; }
+    const omitted = numeric.filter(path => path !== archivePath);
+    if (omitted.length) {
+      reportUnmapped(report, 'Confluence attachment history was retained only in the source archive', sourceId,
+        `Imported ${name} version ${archivePath.split('/').at(-1)}. Omitted version files: ${omitted.join(', ')}.`);
+    }
     media.push({sourceId, sourceIdentityKind: 'native', ownerPageSourceId: owner, name, archivePath, mediaType: property(attachment, 'contentType', 'mediaType', 'mimeType') ?? archiveMediaType(name), source: archiveMediaSource(files, archivePath), get bytes() { return files.get(archivePath)!; }});
     reportCreated(report, 'file', name, sourceId);
   }

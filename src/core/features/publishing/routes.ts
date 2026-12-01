@@ -17,8 +17,8 @@ import { publicDocumentHeaders, renderUnavailablePublicDocument } from './docume
 import { ApiProblem } from '../../app/problems';
 import { requirePageLevel } from '../sharing/current-access';
 import { mediaResponse } from '../media/service';
-import { bodyReferencesFile, snapshotDisplayAllowed } from '../media/references';
-import { attachmentFile, mediaVersion, projectAttachmentVersions } from '../media/versions';
+import { snapshotDisplayAllowed } from '../media/references';
+import { attachmentFile, bodyExposesVersion, mediaVersion, projectAttachmentVersions } from '../media/versions';
 async function authorizePublic(c: import('hono').Context<AppEnvironment>, p: Record<string, any>) {
     if (c.env.RER_DEMO === '1' && !c.get('member'))
         throw new ApiProblem(404, 'NOT_FOUND', 'This link is no longer available.');
@@ -52,13 +52,12 @@ export function createPublicPagesRoutes() {
         await authorizePublic(c, p);
         const id = c.req.param('id'), version = mediaVersion(c.req.query('version'));
         const blocks = JSON.parse(p.body_json), props = JSON.parse(p.properties_json);
-        if (!(props.coverFileId === id || props.icon === `file:${id}` || bodyReferencesFile(blocks, id)))
+        const selected = JSON.parse(p.attachment_versions_json)[id] ?? 1;
+        const requested = version ?? selected;
+        const appearance = requested === selected && (props.coverFileId === id || props.icon === `file:${id}`);
+        if (!appearance && !bodyExposesVersion(blocks, id, selected, requested))
             throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-        const ceiling = JSON.parse(p.attachment_versions_json)[id] ?? 1;
-        if (version !== undefined && version !== ceiling && !blocks.some((block: import('../../shared/api/content').BlockView) =>
-            block.blockType === 'media' && (block.content as { source?: { url?: string } }).source?.url === `/api/media/${id}?version=${version}` && version < ceiling))
-            throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-        const f = await attachmentFile(c.env.DB, p.workspace_id, p.page_id, id, version ?? ceiling);
+        const f = await attachmentFile(c.env.DB, p.workspace_id, p.page_id, id, requested);
         if (!f) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
         const inline = snapshotDisplayAllowed(props, blocks, id, f.content_type, c.req.query('display'));
         return mediaResponse(c.env.FILES, f, inline);

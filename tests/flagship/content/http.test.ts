@@ -373,6 +373,28 @@ it("publication, human verification and media enforce current reader authority",
  const latest=await f.app.request(media,{},env);expect(latest.status).toBe(200);expect(await latest.text()).toBe('updated bytes');
  expect((await f.app.request(media+'?version=1',{},env)).status).toBe(404);
  const exact=await f.app.request(media+`?revision=${write.data.value.revisionId}`,{},env);expect(exact.status).toBe(200);expect(await exact.text()).toBe('secret bytes');
+ const pinned = await f.request('PUT', `/api/pages/${p.pageId}/blocks`, {
+   operationKey: createUlid(), expectedRevisionId: (await f.request('GET', `/api/pages/${p.pageId}`)).data.page.revisionId,
+   blocks: [{id: createUlid(), blockType: 'media', treePosition: '1', content: {
+     kind: 'file', source: {url: visible.downloadUrl, fileId: visible.id, name: 'private.txt'}, caption: '', alt: '',
+   }}],
+ });
+ expect(pinned.status).toBe(200);
+ expect((await f.app.request(media, {}, env)).status).toBe(404);
+ expect((await f.app.request(media + '?version=2', {}, env)).status).toBe(404);
+ const sharedPin = await f.app.request(media + '?version=1', {}, env);
+ expect(sharedPin.status).toBe(200);
+ expect(await sharedPin.text()).toBe('secret bytes');
+ const copy = await f.request('POST', `/api/pages/${p.pageId}/duplicate`, { operationKey: createUlid(), containerId: f.containerId });
+ expect(copy.status).toBe(200);
+ const copiedPage = await f.request('GET', `/api/pages/${copy.data.value.pageId}`);
+ const copiedFile = copiedPage.data.blocks[0].attachment;
+ expect(copiedFile).toMatchObject({version: 1, name: 'private.txt'});
+ expect(copiedFile.id).not.toBe(visible.id);
+ const copiedBytes = await f.app.request(`https://local.test${copiedFile.url}`, { headers: {'x-test-actor': f.a} }, env);
+ expect(copiedBytes.status).toBe(200);
+ expect(await copiedBytes.text()).toBe('secret bytes');
+ expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM files WHERE page_id=?').bind(copy.data.value.pageId).first('n')).toBe(1);
 }}
  ]);
 }}

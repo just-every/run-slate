@@ -127,6 +127,20 @@ it('BLOCK-022 — retains same-name uploads and restores through the native atta
     for (const [index, result] of simultaneous.entries()) await download(result.value.downloadUrl, [first, second][index]!);
     const concurrentObjects = await env.FILES.list({ prefix: `pages/${workspaceId}/${concurrentPage}/` });
     expect(concurrentObjects.objects).toHaveLength(2);
+
+    const archive = `/api/archive/${pageId}`;
+    await ok(archive, 'POST', { operationKey: key(), action: 'trash', expectedRevisionId: (await ok(page)).page.revisionId });
+    await ok(archive + '/permanent-delete', 'POST', { operationKey: key(), confirmedPageIds: [pageId] },
+        await sessionFor(owner, { freshProof: true }));
+    expect((await env.FILES.list({ prefix: `pages/${workspaceId}/${pageId}/` })).objects).toHaveLength(0);
+    expect((await env.FILES.list({ prefix: `pages/${workspaceId}/${concurrentPage}/` })).objects).toHaveLength(2);
+    const retained = await env.DB.prepare('SELECT attachment_version, original_name, content_sha256, uploaded_by_member_id, version_note FROM files WHERE page_id=? ORDER BY attachment_version')
+        .bind(pageId).all();
+    expect(retained.results).toEqual([1, 2, 3, 4].map(version => ({
+        attachment_version: version, original_name: 'Deleted file', content_sha256: null, uploaded_by_member_id: null, version_note: null,
+    })));
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM operation_receipts WHERE target_kind='file' AND target_id=?").bind(v1.id).first('n')).toBe(0);
+
 });
 
 it('BLOCK-022 — keeps discarded and unpublished attachment bytes out of published history', async () => {
@@ -239,4 +253,52 @@ it('BLOCK-022 — restores workspace attachment bytes, metadata and revision pin
         expect(response.status).toBe(200);
         expect(new Uint8Array(await response.arrayBuffer())).toEqual(expected);
     }
+});
+
+it('BLOCK-022 — readable exports re-import the selected and pinned bytes and report history omissions', async () => {
+    const { workspaceId } = await seedWorkspace();
+    const { memberId } = await seedMember(workspaceId, {
+        role: 'owner', email: 'owner@readable.test', displayName: 'Readable owner',
+    });
+    const { request, ok } = httpFor(await sessionFor(memberId));
+    const containerId = (await ok('/api/containers', 'POST', { operationKey: key(), name: 'Readable' })).value.id;
+    const { pageId } = (await ok('/api/pages', 'POST', { operationKey: key(), containerId, title: 'Byte selections' })).value;
+    const page = `/api/pages/${pageId}`;
+    async function upload(text: string, contentType: string, filename: string, attachmentId?: string) {
+        const form = new FormData();
+        form.set('operationKey', key());
+        form.set('pageId', pageId);
+        form.set('file', new File([text], filename, { type: contentType }));
+        if (attachmentId) form.set('attachmentId', attachmentId);
+        return (await ok('/api/media', 'POST', form)).value;
+    }
+    const first = await upload('original bytes', 'text/plain', 'policy.txt');
+    const second = await upload('policy,updated', 'text/csv', 'updated.csv', first.id);
+    expect(second.id).toBe(first.id);
+    await ok(page + '/blocks', 'PUT', {
+        operationKey: key(), expectedRevisionId: (await ok(page)).page.revisionId,
+        blocks: [first.downloadUrl, second.url].map((url, index) => ({
+            id: key(), blockType: 'media', treePosition: String(index), content: {
+                kind: 'file', source: { fileId: first.id, url, name: first.name }, caption: '', alt: '',
+            },
+        })),
+    });
+    const exported = await request('/api/exports/readable', 'POST', { scope: 'page', id: pageId, format: 'html' });
+    expect(exported.status).toBe(200);
+    const form = new FormData();
+    form.set('operationKey', key());
+    form.set('format', 'slate-readable');
+    form.set('file', new File([await exported.arrayBuffer()], 'readable.zip', { type: 'application/zip' }));
+    const job = await ok('/api/imports', 'POST', form);
+    const imported = await ok(`/api/imports/${job.id}/run`, 'POST', {});
+    expect(imported.state).toBe('completed');
+    expect(imported.report.warnings).toContainEqual(expect.objectContaining({
+        detail: expect.stringContaining('Retain a workspace backup for the full attachment history.'),
+    }));
+    const copy = (await ok('/api/pages')).items.find((item: { id: string; title: string }) => item.id !== pageId && item.title === 'Byte selections');
+    const blocks = (await ok(`/api/pages/${copy.id}`)).blocks;
+    expect(blocks.map((block: { attachment: { name: string; contentType: string } }) => [block.attachment.name, block.attachment.contentType]))
+        .toEqual([['policy.txt', 'text/plain'], ['updated.csv', 'text/csv']]);
+    expect(await (await request(blocks[0].attachment.url)).text()).toBe('original bytes');
+    expect(await (await request(blocks[1].attachment.url)).text()).toBe('policy,updated');
 });
