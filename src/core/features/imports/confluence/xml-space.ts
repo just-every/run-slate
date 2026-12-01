@@ -1,5 +1,5 @@
 import {xmlContent} from './xml-content';
-import {entities, nameMatches, property, propertyIds, type ConfluenceEntity} from './xml-entities';
+import {entities, nameMatches, property, propertyIds, propertyValues, type ConfluenceEntity} from './xml-entities';
 import {xmlHistory} from './xml-history';
 import {xmlMedia} from './xml-media';
 import {xmlStorageBlocks} from './xml-storage';
@@ -27,13 +27,17 @@ export function parseConfluenceXmlSpace(files: Map<string, Uint8Array>, source: 
   const content = xmlContent(allEntities, report);
   const spaces = allEntities.filter(entity => nameMatches(entity, 'Space'));
   if (!spaces.length) throw new ImportError('IMPORT_FORMAT_INVALID', 'The Confluence archive has no space entity.');
+  const spaceIds = new Set(spaces.map(space => space.id));
+  if (spaceIds.size !== spaces.length) throw new ImportError('IMPORT_FORMAT_INVALID', 'The Confluence archive has duplicate space identities.');
   const permissions = xmlSpacePermissions(allEntities, spaces, report);
+  if (!permissions.supplied) reportWarning(report, 'The XML archive does not supply space permissions. New containers start private.');
   const containers: ImportedContainer[] = spaces.map(space => {
     const sourceId = `confluence-space:${space.id}`;
     const name = property(space, 'name', 'key') ?? `Confluence space ${space.id}`;
     reportCreated(report, 'container', name, sourceId);
     const spacePermissions = [...(permissions.bySpace.get(space.id)?.values() ?? [])];
-    return {sourceId, sourceIdentityKind: 'native', name, key: property(space, 'key'), personal: false, labels: content.labels(space),
+    const personal = propertyValues(space, 'spaceType', 'type').some(value => value.toLowerCase() === 'personal');
+    return {sourceId, sourceIdentityKind: 'native', name, key: property(space, 'key'), personal, labels: content.labels(space),
       grants: xmlSpaceGrants(spacePermissions), ...(permissions.supplied ? {spacePermissions} : {})};
   });
   const history = xmlHistory(allEntities, report);
@@ -58,7 +62,6 @@ export function parseConfluenceXmlSpace(files: Map<string, Uint8Array>, source: 
     reportCreated(report, 'version', `Version ${ordinal ?? entity.id}`, sourceId);
     return {sourceId, sourceIdentityKind: 'native', ordinal, title: property(entity, 'title'), labels: content.labels(entity), label: property(entity, 'title'), status: property(entity, 'contentStatus', 'status'), comment: property(entity, 'versionComment', 'comment', 'message'), createdAt: property(entity, 'lastModificationDate', 'creationDate', 'created'), origin: 'publish', blocks: blocksFor(entity, sourceId, owner)};
   };
-  const spaceIds = new Set(spaces.map(space => space.id));
   const spaceOf = new Map(history.pages.map(entity => {
     const refs = propertyIds(entity, 'spaceId', 'space');
     const id = refs.length === 1 && spaceIds.has(refs[0]!) ? refs[0] : undefined;

@@ -3285,7 +3285,7 @@
       "id": "IMP-011",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The native HTTP journey covers the Server and Data Center XML archive path with synthetic data. Page grants requiring distinct space and page principals are retained for review. The Cloud REST import and recorded provider evidence remain pending.",
+      "unmetReason": "The native HTTP journey covers the Server and Data Center XML archive path with synthetic data. The loss report names grants requiring intersections across distinct principals in space or page restrictions. The Cloud REST import and recorded provider evidence remain pending.",
       "supportingTests": [
         {
           "file": "tests/e2e/imports/space-permissions.test.ts",

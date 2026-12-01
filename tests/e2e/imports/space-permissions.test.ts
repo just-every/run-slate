@@ -23,22 +23,35 @@ function serverArchive() {
    <collection name="permissions"><element class="SpacePermission"><id name="id">31</id></element><element class="SpacePermission"><id name="id">39</id></element></collection>
   </object>
   <object class="Space"><id name="id">11</id><property name="name">Handbook</property></object>
+  <object class="Space"><id name="id">12</id><property name="name">Personal notes</property><property name="spaceType">personal</property></object>
   <object class="ConfluenceUserImpl"><id name="key">source-admin</id><property name="name">Confluence administrator</property></object>
-  ${permission(31, 'VIEWSPACE', group('source-readers'))}
+  ${permission(31, 'VIEWSPACE', group('source-readers') + '<property name="group"><id name="name">source-readers</id></property>')}
   ${permission(32, 'VIEWSPACE', group('source-editors'), space(10))}
   ${permission(33, 'EDITSPACE', group('source-editors'), space(10))}
   ${permission(34, 'SETSPACEPERMISSIONS', user, space(10))}
   ${permission(35, 'VIEWSPACE', '', space(10))}
-  ${permission(36, 'EXPORTSPACE', group('source-readers'), space(10))}
+  ${permission(36, 'EXPORTSPACE', group('source-readers'), space(10) + '<property name="creationDate">2024-01-01</property>')}
   ${permission(37, 'VIEWSPACE', group('confluence-users'), space(11))}
   ${permission(38, 'COMMENT', group('confluence-users'), space(11))}
   ${permission(39, 'ADDPAGE', group('source-outsiders'), space(11))}
+  ${permission(50, 'VIEWSPACE', group('confluence-users'), space(12))}
   ${page(20, 'Operations guide', 10)}
   ${page(21, 'Restricted runbook', 10, 20)}
   ${page(22, 'Licensed handbook', 11)}
+  ${page(23, 'Runbook section', 10, 21)}
+  ${page(24, 'Restricted nested notes', 10, 23)}
+  ${page(25, 'Personal page', 12)}
+  ${page(26, 'Separate view and edit restrictions', 10)}
   <object class="ContentPermissionSet"><id name="id">40</id><property name="contentId">21</property><property name="type">EDIT</property></object>
   <object class="ContentPermission"><id name="id">41</id><property name="owningSet"><id name="id">40</id></property><property name="groupName">source-readers</property></object>
   <object class="ContentPermission"><id name="id">42</id><property name="owningSet"><id name="id">40</id></property><property name="groupName">source-outsiders</property></object>
+  <object class="ContentPermissionSet"><id name="id">43</id><property name="contentId">24</property><property name="type">VIEW</property></object>
+  <object class="ContentPermission"><id name="id">44</id><property name="owningSet"><id name="id">43</id></property><property name="groupName">source-editors</property></object>
+  <object class="ContentPermission"><id name="id">45</id><property name="owningSet"><id name="id">43</id></property><property name="groupName">source-readers</property></object>
+  <object class="ContentPermissionSet"><id name="id">46</id><property name="contentId">26</property><property name="type">VIEW</property></object>
+  <object class="ContentPermission"><id name="id">47</id><property name="owningSet"><id name="id">46</id></property><property name="groupName">source-readers</property></object>
+  <object class="ContentPermissionSet"><id name="id">48</id><property name="contentId">26</property><property name="type">EDIT</property></object>
+  <object class="ContentPermission"><id name="id">49</id><property name="owningSet"><id name="id">48</id></property><property name="groupName">source-editors</property></object>
  </hibernate-generic>`;
  return zipSync({'entities.xml': strToU8(xml)});
 }
@@ -80,18 +93,21 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
  job = await step('preview');
  expect(job.state).toBe('preview');
  expect(job.report.mappings).toEqual([]);
- expect(job.report.physicalRows.container_grants).toBe(3);
+ expect(job.report.physicalRows.container_grants).toBe(4);
  const permissions = job.report.spacePermissions;
- expect(permissions).toHaveLength(5);
+ expect(permissions).toHaveLength(6);
  expect(permissions).toEqual(expect.arrayContaining([
   expect.objectContaining({sourceId:'confluence-space:10', principalSourceId:'confluence-group:source-readers', roles:['VIEWSPACE','EXPORTSPACE'], level:'view', detail:expect.stringContaining('No additional Slate rights for EXPORTSPACE')}),
   expect.objectContaining({sourceId:'confluence-space:10', principalSourceId:'confluence-group:source-editors', roles:['VIEWSPACE','EDITSPACE'], level:'edit'}),
   expect.objectContaining({sourceId:'confluence-space:10', principalSourceId:'confluence-member:source-admin', level:'full', detail:expect.stringContaining('container administration')}),
   expect.objectContaining({sourceId:'confluence-space:10', principalKind:'anonymous', detail:expect.stringContaining('Anonymous access is omitted')}),
   expect.objectContaining({sourceId:'confluence-space:11', principalKind:'licensed', level:'comment'}),
+  expect.objectContaining({sourceId:'confluence-space:12', principalKind:'licensed', detail:expect.stringContaining('General access is omitted')}),
  ]));
  expect((await read(`${base}/report/spacePermissions`)).items).toEqual(permissions);
  expect(job.report.unmapped).toContainEqual(expect.objectContaining({sourceId:'confluence-space-permission:39'}));
+ expect(job.report.unmapped).toContainEqual(expect.objectContaining({sourceId:'confluence-space-permission:36', detail:'creationDate'}));
+ expect(job.report.unmapped).toContainEqual(expect.objectContaining({sourceId:'confluence-page:26', detail:expect.stringContaining('no matching source view grant')}));
  expect(await env.DB.prepare('SELECT COUNT(*) AS count FROM container_grants').first('count')).toBe(0);
  const groupMapping = (name: string, targetId: string) => ({kind:'group', sourceId:`confluence-group:${name}`, targetId});
  const mappings = [
@@ -103,12 +119,15 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
  expect(invalid.status).toBe(409);
  job = await step('preview', {mappings});
  expect(job.report.mappings).toEqual(mappings);
- expect(job.report.physicalRows.container_grants).toBe(6);
+ expect(job.report.physicalRows.container_grants).toBe(7);
  expect(job.report.spacePermissions.find((item: {principalSourceId:string}) => item.principalSourceId === mappings[0]!.sourceId).detail).toContain('Uses the reviewed mapping');
  expect(job.report.unmapped).toContainEqual(expect.objectContaining({label:'Restricted runbook', detail:expect.stringContaining('confluence-group:source-outsiders')}));
+ expect(job.report.unmapped).toContainEqual(expect.objectContaining({label:'Restricted nested notes', detail:expect.stringContaining('restricted Confluence ancestor')}));
  expect(job.report.warnings).toContainEqual(expect.objectContaining({label:'Restricted runbook', detail:expect.stringContaining('capped at the reviewed space grant (view)')}));
  const idFor = (label: string) => job.report.wouldCreate.find((entry: {label:string}) => entry.label === label).targetId as string;
  const operations = idFor('Operations'), guide = idFor('Operations guide'), restricted = idFor('Restricted runbook'), handbook = idFor('Licensed handbook');
+ const nested = idFor('Restricted nested notes'), personal = idFor('Personal page');
+ const separatelyRestricted = idFor('Separate view and edit restrictions');
  expect((await request(`/api/pages/${guide}`, {as:viewerCookie})).status).toBe(404);
 
  job = await step('apply', {fingerprint:job.report.fingerprint});
@@ -125,7 +144,10 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
   [guide, viewerCookie, 200], [guide, editorCookie, 200], [guide, adminCookie, 200],
   [guide, outsiderCookie, 404], [guide, foreignCookie, 401], [restricted, viewerCookie, 200],
   [restricted, editorCookie, 404], [restricted, adminCookie, 404], [restricted, outsiderCookie, 404],
+  [nested, viewerCookie, 200], [nested, editorCookie, 404], [nested, cookie, 200],
+  [separatelyRestricted, viewerCookie, 200], [separatelyRestricted, editorCookie, 404],
   [handbook, outsiderCookie, 200], [handbook, foreignCookie, 401],
+  [personal, outsiderCookie, 404], [personal, cookie, 200],
  ] as const) {
   expect((await request(`/api/pages/${id}`, {as})).status, `access to ${id}`).toBe(status);
  }
@@ -137,7 +159,7 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
  expect((await edit(guide, editorCookie, page.revisionId)).status).toBe(200);
  const runbook = await read(`/api/pages/${restricted}`, {as:viewerCookie});
  expect((await edit(restricted, viewerCookie, runbook.page.revisionId)).status).toBe(404);
- for (const id of [guide, restricted, handbook]) {
+ for (const id of [guide, restricted, handbook, nested, personal]) {
   expect((await request(`/api/pages/${id}`, {as:''})).status).toBe(401);
   expect((await request(`/p/${id}`, {as:''})).status).toBe(404);
  }

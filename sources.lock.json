@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "1a0e523b5a8bb62777e6500360307eccac373d93f7bfbf411f7c1e2f3d67ed40",
+      "sha256": "bb3a3ac6413f42ce9e963ccc6e3191378d4bed26352b325d122cbd96ea062592",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "750640df80c765eee830a2c83458a427def0ed86c99fd27665c84492f2cfc679",
+      "sha256": "7ace63aa613cf6407287395e264f998e17383fd667a7aa81dec24b75f78d84eb",
       "executable": false
     },
     "DEMO.md": {
@@ -7724,7 +7724,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/xml-entities.ts": {
-      "sha256": "c7325492d206da2b86223f5286e18caee89d4192a2dbe3799491e981c735e5ff",
+      "sha256": "e9561bcd870c074d804405197d3d9499981ee395707d402f7896afb025867f91",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-history.ts": {
@@ -7740,15 +7740,15 @@
       "executable": false
     },
     "src/core/features/imports/confluence/xml-restrictions.ts": {
-      "sha256": "6dfc3b18e9886f775698a96989e5d24d17d210a96783280b72fc1efca7b59d5a",
+      "sha256": "902909c75da3afe2a672c6fca2506e12b186746be419ec639a1e00288128a68d",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-space-permissions.ts": {
-      "sha256": "18b63cca5590e5c257baa1f775eec98aa3e1af027b0bbe4615b4d96922e1ffe7",
+      "sha256": "6efbbfc0a0fab7a813481df51fb661df66fdb391a44811dd64f4cc9656b59758",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-space.ts": {
-      "sha256": "76e5cb907c9e63e1c7a48643016a1fa3ea95b3b0aedf6baff04ead8ebc383230",
+      "sha256": "73da1e8cd65ca8ea70c7e1af7fa6709354f8b3df28553aef5658a2a6c7e330e1",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-storage.ts": {
@@ -7928,7 +7928,7 @@
       "executable": false
     },
     "src/core/features/imports/persist.ts": {
-      "sha256": "18591a65714aba1cac16903c48be74a3cdbe54aa751d86e851b8e5e903338de3",
+      "sha256": "1f35e8f0805c15d9e0e1679c5ac8aaff890c4e437aacf7e326e1d98347c31ca1",
       "executable": false
     },
     "src/core/features/imports/portable-blocks.ts": {
@@ -8032,7 +8032,7 @@
       "executable": false
     },
     "src/core/features/imports/review-report.ts": {
-      "sha256": "48ee940df858dfc0f82590087206203819aae1dd30414f78983c5f38fedda3ba",
+      "sha256": "db4b00182dfd11c870b1844061ec7815f3c0fe5f4ac23a98720e2de1ed929c9c",
       "executable": false
     },
     "src/core/features/imports/routes.ts": {
@@ -11056,7 +11056,7 @@
       "executable": false
     },
     "tests/e2e/imports/space-permissions.test.ts": {
-      "sha256": "c1120975d7e6527d6c283d362f181e297ce55c4f82d1900b41f15116146b3af3",
+      "sha256": "19454151de110798139564b7c45d9bbdfcd32555f4b3e9003a3d9a4c17e89b1b",
       "executable": false
     },
     "tests/e2e/imports/undo-cross-references.test.ts": {
@@ -13000,7 +13000,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "349c4f21df181128287aca3fa06203c11f72e296ef7a53236788f6ecb64c5ffe",
+      "sha256": "ab49ec5e7648cfc732250af1a7760718a321d1263ee4f875eb7b036dc9a62bda",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13016,7 +13016,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "fedb23dc880da7ae0a12359b95eabd8b960175ecf4cf423c2ed449278202c494",
+      "sha256": "212d66abd2ca9f81e6777ce51658bd29838345ffecf5ed3171002b96a9d36ea2",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

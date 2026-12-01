@@ -6,6 +6,10 @@ const adminRoles = ['SETSPACEPERMISSIONS', 'SPACEADMIN'];
 const editRoles = ['EDITSPACE', 'ADDPAGE'];
 const commentRoles = ['COMMENT', 'ADDCOMMENT'];
 const mappedRoles = new Set(['VIEWSPACE', ...commentRoles, ...editRoles, ...adminRoles]);
+const spaceFields = ['space', 'spaceId'];
+const roleFields = ['type', 'permissionType', 'permType'];
+const principalFields = ['groupName', 'groupname', 'permGroupName', 'group', 'userName', 'username', 'permUsername', 'userSubject', 'user'];
+const mappedFields = new Set(['id', ...spaceFields, ...roleFields, ...principalFields]);
 
 export function xmlSpacePermissions(entities: ConfluenceEntity[], spaces: ConfluenceEntity[], report: ImportReport) {
   const permissions = identityIndex(entities, 'SpacePermission');
@@ -25,15 +29,18 @@ export function xmlSpacePermissions(entities: ConfluenceEntity[], spaces: Conflu
   for (const [id, rows] of permissions) {
     const sourceId = `confluence-space-permission:${id}`;
     const permission = rows[0]!;
-    const refs = new Set([...propertyIds(permission, 'space', 'spaceId'), ...(owners.get(id) ?? [])]);
+    const refs = new Set([...propertyIds(permission, ...spaceFields), ...(owners.get(id) ?? [])]);
     const space = [...refs][0];
-    const roles = [...new Set(propertyValues(permission, 'type', 'permissionType').map(value => value.toUpperCase()))];
+    const roles = [...new Set(propertyValues(permission, ...roleFields).map(value => value.toUpperCase()))];
+    const unsupportedFields = [...new Set(rows.flatMap(row => [...row.properties.keys()].filter(field => !mappedFields.has(field))))];
+    if (unsupportedFields.length) reportUnmapped(report, 'Confluence space permission fields remain in the original archive', sourceId, unsupportedFields.join(', '));
     if (rows.length !== 1 || refs.size !== 1 || !space || !spaceIds.has(space) || roles.length !== 1) {
-      reportUnmapped(report, 'Confluence space permission has ambiguous space, record, or role data', sourceId);
+      reportUnmapped(report, 'Confluence space permission has ambiguous space, record, or role data', sourceId,
+        JSON.stringify({records: rows.length, spaces: [...refs], roles}));
       continue;
     }
 
-    const named = propertyValues(permission, 'groupName', 'groupname', 'group', 'userName', 'username', 'userSubject', 'user').length
+    const named = propertyValues(permission, ...principalFields).length
       || propertyIds(permission, 'userSubject', 'user', 'group').length;
     const principal = named ? xmlPermissionPrincipal(permission, users, 'group') : undefined;
     if (principal && 'reason' in principal) {
@@ -48,7 +55,7 @@ export function xmlSpacePermissions(entities: ConfluenceEntity[], spaces: Conflu
       label = key.slice('confluence-group:'.length);
       if (label === 'confluence-users') {
         kind = 'licensed';
-        label = 'All licensed users (confluence-users)';
+        label = `All licensed users (${label})`;
       }
     } else if (principal?.kind === 'member') {
       label = principal.displayName;
@@ -75,6 +82,8 @@ export function xmlSpacePermissions(entities: ConfluenceEntity[], spaces: Conflu
     else if (editRoles.some(role => item.roles.includes(role))) item.level = 'edit';
     else if (view) item.level = comment ? 'comment' : 'view';
     else if (comment) item.unmappedRoles.push(...item.roles.filter(role => commentRoles.includes(role)));
+    if (item.unmappedRoles.length) reportUnmapped(report, 'Confluence space permissions with no additional Slate rights',
+      `confluence-space:${space}`, `${item.principalSourceId}: ${item.unmappedRoles.join(', ')}`);
   }
 
   const supplied = permissions.size > 0 || spaces.some(space => space.properties.has('permissions') || space.properties.has('spacePermissions'));

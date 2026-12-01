@@ -3951,7 +3951,7 @@ Core · target · **partial** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPU
 4. A member in neither group cannot open any page, a member of group A can read but not edit, and a page restriction inside the space still narrows access.
 
 **Evidence.** `tests/e2e/imports/space-permissions.test.ts`
-**Gap.** Server and Data Center XML archive Preview and Apply are exercised through native HTTP with synthetic data. Page grants require a matching reviewed space principal when the archive supplies space permissions. Cloud REST permissions, role assignments and recorded provider evidence remain pending.
+**Gap.** Server and Data Center XML archive Preview and Apply are exercised through native HTTP with synthetic data. Page grants that require intersections across different source or destination principals are listed in the loss report. Cloud REST permissions, role assignments and recorded provider evidence remain pending.
 
 #### IMP-012 — Confluence personal spaces become personal containers
 

@@ -8,7 +8,7 @@
       "clauses": [
         "IMP-011"
       ],
-      "reason": "Uploads a synthetic entities.xml archive through native HTTP and exercises Preview, reviewed source-ID mapping, Apply and Resume. Checks the proposed and retained roles, foreign-workspace mapping refusal, exact container grants, administrator access, viewer edit denial, an editor's successful edit, restricted page access and zero public exposures. The Cloud REST path and recorded provider evidence remain pending."
+      "reason": "Uploads a synthetic entities.xml archive through native HTTP and exercises Preview, reviewed source-ID mapping, Apply and Resume. Checks the proposed and retained roles, foreign-workspace mapping refusal, exact container grants, administrator access, viewer edit denial, an editor's successful edit, independent view and edit restrictions, restriction inheritance across ancestors, omitted personal-space general access, retained permission-field omissions and zero public exposures. The Cloud REST path and recorded provider evidence remain pending."
     },
     {
       "file": "tests/flagship/content/http.test.ts",

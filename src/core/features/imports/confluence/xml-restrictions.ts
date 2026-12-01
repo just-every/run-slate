@@ -9,6 +9,7 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
   const grants = new Map<string, ImportedGrant[]>();
   const members = new Map<string, ImportedMember>();
   const closed = new Set<string>();
+  const viewRestricted = new Set<string>();
   const sets = identityIndex(entities, 'ContentPermissionSet');
   const users = identityIndex(entities, 'ConfluenceUserImpl');
   const permissions = identityIndex(entities, 'ContentPermission');
@@ -20,6 +21,9 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
   for (const [id, records] of sets) {
     const contents = [...new Set(records.flatMap(set => propertyIds(set, 'contentId', 'content')))];
     for (const content of contents) restricted.add(content);
+    if (records.some(set => propertyValues(set, 'type', 'permissionType').some(type => type.toUpperCase() === 'VIEW'))) {
+      for (const content of contents) viewRestricted.add(content);
+    }
     for (const set of records) for (const permission of propertyIds(set, 'permissions')) {
       const owners = reverseSets.get(permission) ?? new Set<string>(); owners.add(id); reverseSets.set(permission, owners);
     }
@@ -40,6 +44,7 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
     const types = [...new Set([permission, ...referencedSets].flatMap(entity => propertyValues(entity, 'type', 'permissionType')).map(type => type.toUpperCase()))];
     if (types.length > 1) { close(contents, `confluence-permission:${id}`, 'conflicting permission types', types); continue; }
     const type = types[0] ?? '';
+    if (type === 'VIEW') viewRestricted.add(content);
     const level = ({VIEW:'view',EDIT:'edit',COMMENT:'comment',FULL:'full'} as const)[type as 'VIEW'|'EDIT'|'COMMENT'|'FULL'];
     const principal = xmlPermissionPrincipal(permission, users);
     if ('reason' in principal) { close(contents, `confluence-permission:${id}`, principal.reason, propertyIds(permission, 'userSubject', 'user')); continue; }
@@ -54,6 +59,16 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
     grants.set(content,list);
   }
   for (const content of closed) grants.delete(content);
+  for (const content of viewRestricted) {
+    const list = grants.get(content) ?? [];
+    const viewers = new Set(list.filter(grant => grant.level === 'view').map(grant => grant.principalSourceId));
+    const allowed = list.filter(grant => viewers.has(grant.principalSourceId));
+    for (const grant of list) if (!viewers.has(grant.principalSourceId)) {
+      reportUnmapped(report, 'Confluence page grant could not be combined with its view restriction', `confluence-page:${content}`,
+        `${grant.principalSourceId} (${grant.level}) has no matching source view grant.`);
+    }
+    grants.set(content, allowed);
+  }
   return {restricted,grants,members:[...members.values()]};
 }
 

@@ -110,12 +110,16 @@ export function identityIndex(entities: ConfluenceEntity[], kind: string) {
  * lookups. Multiple authority assertions must agree before a grant is emitted. */
 type RestrictionPrincipal = {kind: 'group'; sourceId: string} | {kind: 'member'; sourceId: string; displayName: string} | {reason: string};
 export function xmlPermissionPrincipal(permission: ConfluenceEntity, users: Map<string, ConfluenceEntity[]>, ...groupAliases: string[]): RestrictionPrincipal {
-  const groups = [...new Set([...propertyValues(permission, 'groupName', 'groupname', ...groupAliases), ...propertyIds(permission, ...groupAliases)])];
-  const names = propertyValues(permission, 'userName', 'username');
+  const groups = new Set(propertyValues(permission, 'groupName', 'groupname', 'permGroupName'));
+  for (const alias of groupAliases) for (const value of asArray(permission.properties.get(alias))) {
+    const refs = referenceIds(value);
+    for (const id of refs.length ? refs : [xmlText(value).trim()]) if (id) groups.add(id);
+  }
+  const names = propertyValues(permission, 'userName', 'username', 'permUsername');
   const refs = propertyIds(permission, 'userSubject', 'user');
-  if (groups.length > 1 || names.length > 1 || refs.length > 1) return {reason: 'conflicting user or group identity assertions'};
-  if (groups.length && (names.length || refs.length)) return {reason: 'both user and group identities are asserted'};
-  if (groups.length) return {kind: 'group' as const, sourceId: `confluence-group:${groups[0]}`};
+  if (groups.size > 1 || names.length > 1 || refs.length > 1) return {reason: 'conflicting user or group identity assertions'};
+  if (groups.size && (names.length || refs.length)) return {reason: 'both user and group identities are asserted'};
+  if (groups.size) return {kind: 'group', sourceId: `confluence-group:${groups.values().next().value}`};
   const matches = refs.length ? users.get(refs[0]!) : undefined;
   if (matches && matches.length !== 1) return {reason: `duplicate user identity ${refs[0]}`};
   const user = matches?.[0];

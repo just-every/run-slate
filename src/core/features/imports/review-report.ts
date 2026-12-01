@@ -24,6 +24,7 @@ export function spacePermissionReport(parsed: NormalizedImport, mappings: Princi
   const audience = {member:'member',group:'group',licensed:'licensed users',anonymous:'anonymous'}[principalKind];
   const proposal = level === 'full' ? 'full with container administration' : level;
   const decision = principalKind === 'anonymous' ? 'Anonymous access is omitted.'
+    : principalKind === 'licensed' && container.personal ? 'General access is omitted for personal spaces.'
     : !proposal ? 'No Slate grant is proposed.'
     : `Proposed Slate grant ${proposal}. ${!createsContainers ? 'Space grants require a new container.'
       : principalKind === 'licensed' ? 'Applies only inside this container.'
@@ -48,6 +49,6 @@ export function restrictionReport(parsed:NormalizedImport,mappings:PrincipalMapp
    parsed.report.unmapped.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:'Some source restrictions have no applicable reviewed grant. The importing member retains recovery access and restriction inheritance stays closed.'});
   }
  }
- if(parsed.format==='confluence-space'&&parsed.pages.some(page=>page.grants.some(grant=>!grant.general&&grant.level==='edit')))parsed.report.warnings.push({kind:'construct',label:'Source edit restrictions',detail:'Source edit restrictions conservatively close native page inheritance. Explicitly mapped members or groups receive the source edit grant; the importing member retains recovery access.'});
+ if(parsed.format==='confluence-space'&&parsed.pages.some(page=>page.grants.some(grant=>!grant.general&&grant.level==='edit')))parsed.report.warnings.push({kind:'construct',label:'Source edit restrictions',detail:'Source edit restrictions conservatively close native page inheritance. Reviewed grants are limited by applicable source access boundaries. The importing member retains recovery access.'});
  return {restrictedPages,sourceNamedGrants,mappedLiveGrants,unresolvedRestrictedPages,recoveryGrants:restrictedPages};
 }
