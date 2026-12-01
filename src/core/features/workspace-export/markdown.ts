@@ -1,5 +1,5 @@
 import {layoutRoots} from '../editor/layout';
-import {htmlBlock} from './html';
+import {htmlBlock, htmlSource} from './html';
 import type { BlockView } from '../../shared/api/content';
 import { plainContent } from '../editor/validation';
 import { headingAnchor, tocEntries, type TableOfContentsSettings } from '../editor/table-of-contents';
@@ -17,13 +17,18 @@ export function markdownBlock(block: BlockView, blocks: BlockView[]): string {
     case 'column': return '';
     case 'table-of-contents': return `<!-- slate:table-of-contents ${JSON.stringify(c)} -->\n${tocEntries(blocks, c as TableOfContentsSettings).map(entry => `${'  '.repeat(entry.depth)}- [${escapeMarkdown(entry.text)}](${entry.href})`).join('\n')}\n<!-- /slate:table-of-contents -->`;
     case 'heading': return `<a id="${headingAnchor(block.id).replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></a>\n${'#'.repeat(Number(c.level ?? 1))} ${text}`;
-    case 'code': return `\`\`\`${c.language ?? ''}\n${c.code ?? ''}\n\`\`\``;
+    case 'code': return fencedSource(c.language ?? '', c.code ?? '');
     case 'divider': return '---';
-    case 'equation': return fencedSource('latex', c.source);
-    case 'mermaid': return fencedSource('mermaid', c.source);
+    case 'equation':
+    case 'mermaid':
+      return c.source.includes('\r') ? htmlSource(block.blockType, c.source)
+        : `<!-- slate:source -->\n${fencedSource(block.blockType === 'equation' ? 'latex' : 'mermaid', c.source)}`;
     case 'quote': return `> ${text}`;
     case 'task': return `- [${c.done ? 'x' : ' '}] ${text}`;
-    case 'list': return (c.items ?? []).map((item: any, index: number) => `${c.variant === 'numbered' ? `${index + 1}.` : '-'} ${markdownText(item.text)}`).join('\n');
+    case 'list': return (c.items ?? []).map((item: any, index: number) => {
+      const detail = c.variant === 'toggle' && item.detail?.length ? `\n\n${markdownText(item.detail)}\n` : '';
+      return `${c.variant === 'numbered' ? `${index + 1}.` : '-'} ${markdownText(item.text)}${detail}`;
+    }).join('\n');
     case 'media': return c.source?.fileId ? `[${escapeMarkdown(c.source.name ?? 'Attachment')}](../media/${c.source.fileId})` : plainContent(block.content);
     case 'file-card': return `[${escapeMarkdown(c.provider)} file](${c.url})`;
     case 'link-card': return `[${c.url ?? ''}](${c.url ?? ''})`;

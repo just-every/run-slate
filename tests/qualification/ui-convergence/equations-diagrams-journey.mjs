@@ -44,6 +44,7 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
   const inlineMath = prose.locator('[data-slate-equation]');
   await expect(inlineMath.locator('.katex')).toBeVisible();
   await expect(inlineMath.locator('annotation')).toHaveText(inlineSource);
+  assert.equal(await page.evaluate(async () => (await document.fonts.load('16px KaTeX_Main')).length), 1);
 
   async function add(name) {
     await page.getByRole('button', {name: /Add block/}).click();
@@ -71,7 +72,7 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
   assert.match(svg, /<(polyline|path) /);
   assert.doesNotMatch(svg, /external\.invalid|<style|<script|<foreignObject|<image|\shref=/i);
   assert.deepEqual(external, []);
-  assert.ok(blockedAssets.every(path => /\/KaTeX_[^/]+\.woff2?$/.test(path)), blockedAssets.join(', '));
+  assert.deepEqual(blockedAssets, []);
 
   const readBlocks = async id => (await api(`/api/pages/${id}`)).blocks;
   await expect.poll(async () => {

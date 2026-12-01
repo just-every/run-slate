@@ -16,6 +16,7 @@ function officeMath(node: Tree.Element): string {
   const part = (i: number) => items[i] ? officeMath(items[i]) : '';
   const element = (tag: string, content: string) => `<m:${tag}>${content}</m:${tag}>`;
   const args = (...tags: string[]) => tags.map((tag, index) => element(tag, part(index))).join('');
+  const bar = (position: 'top' | 'bot') => element('bar', `<m:barPr><m:pos m:val="${position}"/></m:barPr>` + args('e'));
   switch (node.tagName) {
     case 'annotation':
     case 'annotation-xml':
@@ -44,8 +45,10 @@ function officeMath(node: Tree.Element): string {
     case 'msubsup':
       return element('sSubSup', args('e', 'sub', 'sup'));
     case 'munder':
+      if (attr('accentunder') === 'true' && items[1] && valueOf(items[1]) === '‾') return bar('bot');
       return element('limLow', args('e', 'lim'));
     case 'mover':
+      if (attr('accent') === 'true' && items[1] && valueOf(items[1]) === '‾') return bar('top');
       return attr('accent') === 'true' && items[1]
         ? element('acc', `<m:accPr><m:chr m:val="${xml(valueOf(items[1]))}"/></m:accPr>` + element('e', part(0)))
         : element('limUpp', args('e', 'lim'));
@@ -61,6 +64,20 @@ function officeMath(node: Tree.Element): string {
     }
     case 'mphantom':
       return element('phant', '<m:phantPr><m:show m:val="0"/></m:phantPr>' + element('e', items.map(officeMath).join('')));
+    case 'menclose': {
+      const notation = attr('notation')?.split(/\s+/) ?? [];
+      const contents = element('e', items.map(officeMath).join(''));
+      const strike = [
+        ['horizontalstrike', 'strikeH'], ['verticalstrike', 'strikeV'],
+        ['updiagonalstrike', 'strikeBLTR'], ['downdiagonalstrike', 'strikeTLBR'],
+      ].filter(([name]) => notation.includes(name!)).map(([, tag]) => `<m:${tag} m:val="1"/>`).join('');
+      if (notation.includes('box') || notation.includes('roundedbox')) return element('borderBox', contents);
+      if (strike) {
+        const hidden = ['hideTop', 'hideBot', 'hideLeft', 'hideRight'].map(tag => `<m:${tag} m:val="1"/>`).join('');
+        return element('borderBox', element('borderBoxPr', hidden + strike) + contents);
+      }
+      return items.map(officeMath).join('');
+    }
     default:
       return items.map(officeMath).join('');
   }

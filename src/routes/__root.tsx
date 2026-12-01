@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { ExtensionSlotProvider } from "../core/app/ext-client";
 import appCss from "../core/app/styles.css?url";
+import equationCss from "katex/dist/katex.min.css?url";
 import {privateAppCss,privateFontCss,isWorkspacePath} from "../core/app/private-styles";
 import { fontLinks } from "../core/app/font-head";
 import { introCss, introGuardScript } from "../base/runtime/hydration/intro-guard";
@@ -65,7 +66,7 @@ function Document({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" data-slate-preview={preview ? "" : undefined}>
       <head>
-        {privateDocument ? <style>{privateAppCss}</style> : fontLinks.map(link => <link key={link.href} {...link} />)}
+        {privateDocument ? <><style>{privateAppCss}</style><link rel="stylesheet" href={equationCss} /></> : fontLinks.map(link => <link key={link.href} {...link} />)}
         <HeadContent />
         {preview ? <link rel="stylesheet" href={previewStylesheet} /> : null}
         {privateDocument ? <style>{privateFontCss}</style> : null}

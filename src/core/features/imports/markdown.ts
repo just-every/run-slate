@@ -11,6 +11,9 @@ const marker = /^\s*(#{1,6})\s+(.+)$/;
 const bullet = /^\s*[-*+]\s+(.+)$/;
 const ordered = /^\s*\d+[.)]\s+(.+)$/;
 const task = /^\s*[-*+]\s+\[([ xX])\]\s+(.+)$/;
+const fencedCode = /^(`{3,})([^`]*)$/;
+const sourceMarker = '<!-- slate:source -->';
+const portableSource = /^<pre><code data-slate-source="(?:equation|mermaid)">[^<]*<\/code><\/pre>$/;
 
 const inlineTokens = new RegExp([
   /\\./,
@@ -104,7 +107,13 @@ export function markdownBlocks(markdown: string, sourceId: string): ImportedBloc
     }
     if (/^<a id="block-[^"\n]*"><\/a>$/.test(line.trim())) continue;
 
-    const fence = /^(`{3,})([^`]*)$/.exec(line.trim());
+    if (portableSource.test(line.trim())) {
+      blocks.push(...htmlBlocks(line.trim(), `${sourceId}#source-${index++}`, createImportReport()));
+      continue;
+    }
+    const marked = line.trim() === sourceMarker && fencedCode.test(lines[cursor + 1]?.trim() ?? '');
+    if (marked) cursor++;
+    const fence = fencedCode.exec(lines[cursor]!.trim());
     if (fence) {
       const language = fence[2]!.trim();
       const code: string[] = [];
@@ -112,7 +121,7 @@ export function markdownBlocks(markdown: string, sourceId: string): ImportedBloc
       cursor += 1;
       while (cursor < lines.length && !closes(lines[cursor]!)) code.push(lines[cursor++]!);
       const source = code.join("\n");
-      const kind = sourceBlockKind(language, source) ?? "code";
+      const kind = (marked ? sourceBlockKind(language, source) : undefined) ?? "code";
       const next = block(sourceId, index++, kind, source);
       if (kind === "code") next.language = language || undefined;
       blocks.push(next);
@@ -160,7 +169,7 @@ export function markdownBlocks(markdown: string, sourceId: string): ImportedBloc
     }
 
     const paragraph = [line.trim()];
-    while (cursor + 1 < lines.length && lines[cursor + 1]!.trim() && !marker.test(lines[cursor + 1]!) && !bullet.test(lines[cursor + 1]!) && !ordered.test(lines[cursor + 1]!) && !task.test(lines[cursor + 1]!) && !/^>\s?/.test(lines[cursor + 1]!) && !/^```/.test(lines[cursor + 1]!) && !/^\s*(---+|\*\*\*+|___+)\s*$/.test(lines[cursor + 1]!)) {
+    while (cursor + 1 < lines.length && lines[cursor + 1]!.trim() && !marker.test(lines[cursor + 1]!) && !bullet.test(lines[cursor + 1]!) && !ordered.test(lines[cursor + 1]!) && !task.test(lines[cursor + 1]!) && !/^>\s?/.test(lines[cursor + 1]!) && !fencedCode.test(lines[cursor + 1]!.trim()) && lines[cursor + 1]!.trim() !== sourceMarker && !portableSource.test(lines[cursor + 1]!.trim()) && !/^\s*(---+|\*\*\*+|___+)\s*$/.test(lines[cursor + 1]!)) {
       paragraph.push(lines[++cursor]!.trim());
     }
     const rawParagraph = paragraph.join(" ");

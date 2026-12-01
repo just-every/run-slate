@@ -151,6 +151,8 @@ export function parseDocx(source: ImportSourceFile, format: Extract<ImportFormat
   const document = orderedXml(documentXml, "word/document.xml").find((entry) => "document" in entry);
   const body = document ? childEntries(valueFor(document, "document"), "body")[0] : undefined;
   if (!body) throw new ImportError("IMPORT_FORMAT_INVALID", "word/document.xml has no document body.");
+  const mathCount = descendants(valueFor(body, "body"), "oMath").length;
+  if (mathCount) reportUnmapped(report, "Word equations were imported as text; their mathematical structure was dropped", id, String(mathCount));
   const blocks: ImportedBlock[] = [];
   let blockIndex = 0;
   for (const entry of valueFor(body, "body")) {

@@ -39,6 +39,11 @@ export default defineConfig(async ({ command, isPreview }) => {
     return value ? [[name, value]] : [];
   }));
   return {
+  build: {
+    // KaTeX selects fonts on first render. Keep the compressed fonts with its
+    // stylesheet so the editor can render a new equation without a request.
+    assetsInlineLimit: (file: string) => /\/katex\/dist\/fonts\/[^/]+\.woff2$/.test(file) || undefined,
+  },
   environments: { client: { build: { rolldownOptions: { preserveEntrySignatures: false as const, output: { strictExecutionOrder: true, codeSplitting: { groups: [
     // The main workspace's static graphs arrive in one download. Closed
     // dialogs and specialist routes retain their dynamic boundaries.
