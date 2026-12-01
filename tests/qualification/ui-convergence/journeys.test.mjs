@@ -1,3 +1,4 @@
+import { shareMessageJourney } from "./share-message-journey.mjs";
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -501,3 +502,11 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('page share messages reach each inbox only after access and survive retry at 1440px', { timeout: 240000 }, async () => {
+  const width = 1440;
+  await withWorkspace({ width, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await withSecondPerson(state, width, people => shareMessageJourney(state, people));
+  });
+});

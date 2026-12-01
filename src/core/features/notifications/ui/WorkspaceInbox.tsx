@@ -10,11 +10,12 @@ interface Notice {
   id: string;
   title: string | null;
   event: string;
+  sender?: string;
   href: string;
   createdAt: string;
   period: string;
   readAt: string | null;
-  detail?: { outcome?: string; verificationRules?: { unverified: number; flagged: number; pages: { id: string; title: string; change: string }[] } };
+  detail?: { shareNote?: string; outcome?: string; verificationRules?: { unverified: number; flagged: number; pages: { id: string; title: string; change: string }[] } };
 }
 /** STAT-007: one coalesced notice per owner and run, counts and titles only. */
 function rulesSummary(rules: { unverified: number; flagged: number }) {
@@ -103,6 +104,8 @@ export function WorkspaceInbox() {
                         {!item.readAt ? " · Unread" : ""}
                       </span>
                       <h3>{item.title ?? (item.detail?.verificationRules ? rulesSummary(item.detail.verificationRules) : "Workspace update")}</h3>
+                      {item.event === "page-shared" ? <p>{item.sender ?? "A workspace member"} shared this page with you.</p> : null}
+                      {item.event === "page-shared" && item.detail?.shareNote ? <p className="share-note">{item.detail.shareNote}</p> : null}
                       {item.detail?.verificationRules ? <p>{item.detail.verificationRules.pages.map(page => `${page.title} (${page.change})`).join(", ")}</p> : null}
                       {localDevelopment && item.detail?.outcome ? <p>{item.detail.outcome}</p> : null}
                       <time dateTime={item.createdAt}>{displayDate(item.createdAt, true)}</time>

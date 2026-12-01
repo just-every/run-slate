@@ -1166,6 +1166,7 @@
     "auditExportRows": 10000,
     "publicRequestsPerIpPerMinute": 120,
     "groupMentionSize": 50,
+    "shareNoteCharacters": 1000,
     "tableColumns": 50,
     "tableRows": 500
   },

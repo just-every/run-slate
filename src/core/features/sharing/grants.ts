@@ -1,5 +1,6 @@
 import { requireConfiguredLevel } from './configuration';
 import { grantRecipients } from './recipients';
+import { pendingPageShare } from './page-shares';
 import { identityRevision } from '../workspace/revisions';
 import { notificationStatements } from '../notifications/events';
 import type { FeatureContext } from '../../app/feature-context';
@@ -8,7 +9,7 @@ import { ApiProblem } from '../../app/problems';
 import { currentSubject,requirePageLevel,requireContainerAdministration } from './current-access';
 import { createUlid } from '../../shared/ulid';
 import type { AccessLevel,GrantPrincipalKind } from '../../shared/knowledge/model';
-export async function saveGrant(ctx:FeatureContext,input:{operationKey:string;targetKind:'page'|'container';targetId:string;id?:string;principalKind:GrantPrincipalKind;principalId:string;level:AccessLevel;expiresAt?:string|null;revoke?:boolean}){
+export async function saveGrant(ctx:FeatureContext,input:{operationKey:string;targetKind:'page'|'container';targetId:string;id?:string;principalKind:GrantPrincipalKind;principalId:string;level:AccessLevel;expiresAt?:string|null;revoke?:boolean;shareOperationKey?:string}){
   return commitOperation(ctx,{operationKey:input.operationKey,action:'sharing.grant',request:input,authorize:async()=>{if(input.targetKind==='page')await requirePageLevel(ctx,input.targetId,'full');else await requireContainerAdministration(ctx,input.targetId);},prepare:async({revisionId})=>{
     if(!input.revoke)await requireConfiguredLevel(ctx,input.level);
     const id=input.id??createUlid(),table=input.targetKind==='page'?'page_grants':'container_grants',key=input.targetKind==='page'?'page_id':'container_id';
@@ -25,6 +26,18 @@ export async function saveGrant(ctx:FeatureContext,input:{operationKey:string;ta
     else if((input.principalKind==='workspace'&&input.principalId!==ctx.actor.workspaceId)||(input.principalKind==='container'&&input.principalId!==container.id))throw new ApiProblem(400,'PRINCIPAL_INVALID','General grants must name their own scope.');
     }
     const statements:D1PreparedStatement[]=[];
+    let share: { id: string; note: string } | undefined;
+    if (input.shareOperationKey) {
+      if (input.targetKind !== 'page' || input.principalKind !== 'member' || input.revoke || input.id) {
+        throw new ApiProblem(400, 'INVALID_SHARE_GRANT', 'Confirm access for one offered recipient.');
+      }
+      const offer = await pendingPageShare(ctx, input.targetId, input.shareOperationKey);
+      if (!offer.needsAccess.some(recipient => recipient.id === input.principalId)) {
+        throw new ApiProblem(400, 'INVALID_SHARE_GRANT', 'This share did not offer access for that recipient.');
+      }
+      share = { id: `${offer.id}:${input.principalId}`, note: offer.note };
+      statements.push(mutationGuard(ctx.db, 'SELECT NOT EXISTS (SELECT 1 FROM notification_outbox WHERE id=?)', [share.id]));
+    }
     if(input.id)statements.push(mutationGuard(ctx.db,`SELECT ${key}=? FROM ${table} WHERE id=?`,[input.targetId,id]));
     if(input.revoke)statements.push(ctx.db.prepare(`UPDATE ${table} SET revoked_at=?,updated_at=? WHERE id=? AND ${key}=?`).bind(ctx.now,ctx.now,id,input.targetId));
     else {
@@ -32,7 +45,12 @@ export async function saveGrant(ctx:FeatureContext,input:{operationKey:string;ta
       statements.push(ctx.db.prepare(`INSERT INTO ${table} (id,${key},principal_kind,principal_id,level,expires_at,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET principal_kind=excluded.principal_kind,principal_id=excluded.principal_id,level=excluded.level,expires_at=excluded.expires_at,revoked_at=NULL,updated_at=excluded.updated_at`).bind(id,input.targetId,input.principalKind,input.principalId,input.level,input.expiresAt??null,ctx.now,ctx.now));
     }
     if(pending&&input.revoke)statements.push(ctx.db.prepare('UPDATE invitations SET revoked_at=? WHERE id=?').bind(ctx.now,pending.id),ctx.db.prepare("UPDATE mail_deliveries SET payload_ciphertext=NULL,next_attempt_at=NULL,lease_until=NULL,state=CASE WHEN state='sent' THEN state ELSE 'failed' END,delivery_phase=CASE WHEN state='sent' THEN delivery_phase ELSE 'cancelled' END,updated_at=? WHERE invitation_id=?").bind(ctx.now,pending.id));
-    if(!input.revoke) { const recipientIds=await grantRecipients(ctx,input.principalKind,input.principalId); if(recipientIds.length)statements.push(...notificationStatements(ctx,{id:createUlid(),event:'access-granted',...(input.targetKind==='page'?{pageId:input.targetId}:{containerId:input.targetId}),recipientIds})); }
+    if (share) {
+      statements.push(...notificationStatements(ctx, {
+        id: share.id, event: 'page-shared', pageId: input.targetId, recipientIds: [input.principalId],
+        detail: { shareNote: share.note },
+      }));
+    } else if(!input.revoke) { const recipientIds=await grantRecipients(ctx,input.principalKind,input.principalId); if(recipientIds.length)statements.push(...notificationStatements(ctx,{id:createUlid(),event:'access-granted',...(input.targetKind==='page'?{pageId:input.targetId}:{containerId:input.targetId}),recipientIds})); }
     statements.push(await identityRevision(ctx,revisionId,`${input.targetKind}-grant`,id,{targetId:input.targetId,principalKind:input.principalKind,principalId:input.principalId,level:input.level,expiresAt:input.expiresAt??null,revoked:!!input.revoke}));
     return {entity:{id:input.targetId,kind:input.targetKind,revisionId},value:{id,revoked:!!input.revoke},detail:{grantId:id},statements};
   }});

@@ -340,3 +340,8 @@
 }
 
 .folio-dialog header > button, .folio-dialog footer > button:not(.primary) { border: 1px solid var(--slate-line); background: var(--slate-surface); color: var(--slate-ink); }
+
+.share-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
