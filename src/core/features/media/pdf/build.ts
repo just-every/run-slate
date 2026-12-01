@@ -10,7 +10,7 @@ export async function pdfPreviewAssets(): Promise<Plugin> {
   const distribution = dirname(require.resolve('pdfjs-dist/package.json'));
   const viewer = new URL('./viewer.ts', import.meta.url);
   const files = new Map([
-    ['LICENSE', 'LICENSE'],
+    ['LICENSE.txt', 'LICENSE'],
     ['pdf.mjs', 'build/pdf.min.mjs'],
     ['pdf.worker.mjs', 'build/pdf.worker.min.mjs'],
     ['pdf_viewer.css', 'web/pdf_viewer.css'],
@@ -20,7 +20,7 @@ export async function pdfPreviewAssets(): Promise<Plugin> {
       // The viewer never instantiates PDF.js's JavaScript scripting engine.
       if (name.startsWith('quickjs-eval')) continue;
       const path = directory + '/' + name;
-      files.set(path, path);
+      files.set(name.startsWith('LICENSE') ? path + '.txt' : path, path);
     }
   }
   const viewerSource = async () =>
@@ -35,7 +35,8 @@ export async function pdfPreviewAssets(): Promise<Plugin> {
         try {
           const type = name?.endsWith('.mjs') || name?.endsWith('.js') ? 'text/javascript'
             : name?.endsWith('.css') ? 'text/css'
-            : name?.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+            : name?.endsWith('.wasm') ? 'application/wasm'
+            : name?.endsWith('.txt') ? 'text/plain; charset=utf-8' : 'application/octet-stream';
           res.setHeader('Content-Type', type);
           res.end(path ? await readFile(join(distribution, path)) : await viewerSource());
         } catch (error) {

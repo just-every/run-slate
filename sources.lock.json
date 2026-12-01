@@ -8412,7 +8412,7 @@
       "executable": false
     },
     "src/core/features/media/pdf/build.ts": {
-      "sha256": "6ad632ba1dfd5ef78da0966b8f4fa044b5d7068d81fee2fa3ff93d4988ba1c69",
+      "sha256": "57c769921daca7bf2393ded6c6f4d40ed003f99c205d950bc1c1a42a073fc9cd",
       "executable": false
     },
     "src/core/features/media/pdf/document.ts": {
