@@ -1,6 +1,6 @@
 # Adapt Slate for your business
 
-Start with a local checkout and finish first-run setup before entering real data. Keep your business's page copy, images and setup recipe on a business branch. A [worked example](../examples/harbour-and-vine/README.md) shows a customer page, a staff database and a recurring workflow. None of its data is installed with Slate.
+Follow the [local setup instructions](../README.md#run-it-on-your-computer) and finish first-run setup before entering real data. Keep your business's page copy, images and setup recipe on a business branch. A [worked example](../examples/harbour-and-vine/README.md) shows a customer page, a staff database and a recurring workflow. None of its data is installed with Slate.
 
 ## Change what customers see
 
@@ -14,7 +14,7 @@ Create a database in the relevant space. In **Fields → Add field**, choose **T
 
 **Find in this view** matches the record name or a visible text field by case-insensitive substring, within the saved view's filters. Global search is separate. Other types can use the saved view's filters where supported.
 
-**Export view CSV** re-reads the current records under your access, applies that view and the current Find text, and writes the record name and visible fields. Check the header and row count before sharing it. Use the [archive instructions](BACKUP.md) to recover field definitions, saved views, schedules, history and attachments.
+**Export view CSV** re-reads the current records under your access, applies that view and the current Find text, and writes the record name and visible fields. Text resembling a spreadsheet formula gets a leading apostrophe. Check the header and row count before sharing the CSV. Use the [archive instructions](BACKUP.md) to recover field definitions, saved views, schedules, history and attachments.
 
 ## Set who owns a recurring workflow
 
@@ -31,7 +31,7 @@ Integrate upstream changes on a candidate branch. Use a fast-forward when possib
 For a local rehearsal, restore into a fresh Git worktree at the recorded adapted revision. The following steps assume the archive has one active owner. For multiple owners, follow the owner-selection instructions in the [README](../README.md#back-up-restore-and-reset).
 
 1. Stop the source dev or preview and confirm that your recovery revision is committed. Run `rer export --output exports/before-update.rer` before switching revisions. The command applies any pending local migrations from its checkout and reports archive progress. Wait for it to succeed before using the archive.
-2. Run `git worktree add --detach ../slate-upgrade-rehearsal <backup-source-revision>` from the existing checkout. In the new worktree, run `rer install`, copy the archive to `exports/before-update.rer`, run `rer import --input exports/before-update.rer --yes`, then run `rer setup --owner-email you@example.test` with the archived address. Start dev and sign in.
+2. Run `git worktree add --detach ../slate-upgrade-rehearsal <backup-source-revision>` from the existing checkout. In the new worktree, run `rer install` and `mkdir -p exports`. Copy the archive to `exports/before-update.rer` with mode 0600. Run `rer import --input exports/before-update.rer --yes`, then run `rer setup --owner-email you@example.test` with the archived address. Start dev and sign in.
 3. Check the restored data first. Record the database's visible field values and a Find-filtered CSV, open the customer page and its uploaded cover as the owner, and confirm that the old public exposure and recurring schedule are inactive. Re-publish and resume only if you intend that separate installation to run them.
 4. Stop the rehearsal server. In the same worktree, run `git switch --detach <candidate-revision>`, `rer install` and `rer dev` to start the candidate over those restored rows. Dev applies pending local migrations. Check the records, export, media and workflow again, including signed-out access. A schema or archive refusal is a stop condition. Keep the archive and its recorded source revision for recovery.
 5. For a hosted update, also use the [deployment checklist](INSTALL.md#update-your-existing-wiki) with your account and environment. An in-place upgrade keeps current public exposures and schedules. A recovery restore requires review before renewing their authority.

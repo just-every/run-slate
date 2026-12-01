@@ -13,7 +13,10 @@ async function transfer(context, direction) {
     env: { ...process.env, RER_LOCAL_OPERATION: operationToken, WRANGLER_SEND_METRICS: 'false' } });
   const child = store.spawn('Moving Slate installation data', process.execPath,
     ['--import', 'tsx', 'scripts/installer/portability-worker.mjs', direction, path, ...(context.journal ? [context.journal] : [])], { cwd: root, signal,
-      env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+  child.on('message', message => {
+    if (typeof message?.progress === 'string') store.report(message.progress);
+  });
   let output = '';
   child.stdout.on('data', bytes => { output = (output + bytes).slice(-1024 * 1024); });
   const status = await new Promise(resolve => { child.once('error', () => resolve(1)); child.once('close', resolve); });

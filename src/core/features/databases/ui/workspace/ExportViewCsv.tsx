@@ -2,11 +2,11 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import type { FieldDto, QueryDto, ViewDto } from "../../../../client/records";
 import { request } from "../../../../client/transport";
+import { csvCell } from "../../../../shared/csv";
 import { findViewRecords, visibleViewFields } from "./view-records";
 
 function cell(value: unknown): string {
-  const text = value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
-  return `"${text.replaceAll('"', '""')}"`;
+  return csvCell(value == null ? null : typeof value === "number" ? value : typeof value === "object" ? JSON.stringify(value) : String(value));
 }
 
 /** Re-read through the authorized view endpoint before downloading its visible records and fields. */

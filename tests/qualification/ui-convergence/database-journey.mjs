@@ -49,6 +49,7 @@ export async function databaseJourney(state) {
   await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);
   await find.fill('Do not export hidden details');
   await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);
+  await expect(page.getByText('No records match this view.', { exact: true })).toBeVisible();
   await find.fill('Selected');
   await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   await find.fill('');
@@ -88,7 +89,7 @@ export async function databaseJourney(state) {
   await find.fill('export');
   await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   const current = await api(base + '/records/' + record.pageId);
-  const note = 'Fresh, "quoted"\nsecond line';
+  const note = '=Fresh, "quoted"\nsecond line';
   await mutate(base + '/records/' + record.pageId, {
     expectedRevisionId: current.revisionId, values: { [keep.id]: note },
   }, 'PATCH');
@@ -101,6 +102,6 @@ export async function databaseJourney(state) {
   const chunks = [];
   for await (const chunk of stream) chunks.push(chunk);
   const csv = Buffer.concat(chunks).toString('utf8');
-  assert.equal(csv, '"Name","Notes"\r\n"Selected, ""quoted"" record","Fresh, ""quoted""\nsecond line"\r\n');
+  assert.equal(csv, `"Name","Notes"\r\n"Selected, ""quoted"" record","'=Fresh, ""quoted""\nsecond line"\r\n`);
   assert.equal((await api(base + '/records/' + record.pageId)).values[keep.id], note);
 }

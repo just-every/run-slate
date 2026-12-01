@@ -13,6 +13,7 @@ import { normaliseImported, dropRemovedMemberAccess } from './restore-normalise.
 import { installationMigrations } from './portability-migrations.mjs';
 const [direction, path, journalPath] = process.argv.slice(2);
 const root = process.cwd(), require = createRequire(join(root, 'package.json'));
+const progress = transferProgress(line => process.send?.({ progress: line }));
 // Symbolic codes stay in the message so a report can be matched; the sentence says what happened.
 const damaged = ['archive_json', 'archive_format', 'content_checksum', 'archive_checksum', 'part_checksum', 'binary_checksum', 'part_order', 'part_count', 'closing_missing', 'data_after_closing', 'row_order', 'rows_missing', 'archive_incomplete'];
 function plainReason(code) {
@@ -26,6 +27,7 @@ try {
   // Validate the complete input, and who will own the restore, before opening resource bindings.
   let owner;
   if (direction === 'import') {
+    progress({ phase: 'checking', direction });
     for (const file of [path, journalPath].filter(Boolean)) for await (const record of fileRecords(file)) {}
     owner = await restoreOwner(path, await configuredOwner(root));
   }
@@ -38,8 +40,6 @@ try {
   const service = await createPortability({ ...target, buckets: { FILES: files },
     migrations: () => installationMigrations(root, target, require('wrangler').unstable_splitSqlQuery) });
   const transient = ['queue delivery attempts', 'collaboration presence and runtime caches', 'derived ZIP exports and deleted or unreferenced FILES objects'];
-  // Stdout carries only the final JSON receipt to the installer.
-  const progress = transferProgress(message => console.error(message));
   // Base owns temporary archive files and job cleanup, including failed imports.
   // Its importer carries the validated later archive's journal into finalization.
   const receipt = direction === 'export'

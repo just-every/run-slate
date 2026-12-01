@@ -109,7 +109,7 @@ export function DatabaseList({
               onCalculation={(fieldId, kind) => void list.saveView({ ...view, calculations: { ...view.calculations, [fieldId]: kind } }).catch(onError)}
             />
           ) : null}
-          {query.data?.records.length === 0 ? <p className="muted">No records match this view.</p> : null}
+          {query.data && list.records.length === 0 ? <p className="muted">No records match this view.</p> : null}
         </RequestState> : null}
       </>}
     </>

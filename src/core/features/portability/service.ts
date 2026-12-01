@@ -13,5 +13,5 @@ export async function restoreWorkspace(ctx:FeatureContext,bytes:Uint8Array){
  const staged=await stagePortabilityJob(ctx,'restore',`restore:${createUlid()}`,bytes);
  const result=staged.state==='queued'?await runPortabilityJob(ctx,staged.id):staged;
  if(result.state!=='completed')throw new ApiProblem(409,result.report.code??'RESTORE_FAILED',result.report.message??'Restore failed.');
- return {state:'completed',restoreId:result.restoreId!,counts:result.counts,reconnect:result.reconnect!};
+ return {state:'completed',restoreId:result.restoreId!,counts:result.counts,reconnect:result.reconnect!,...(result.report.message?{report:result.report}:{})};
 }
