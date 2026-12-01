@@ -53,11 +53,11 @@ rer dev
 
 Use your own email address. Setup prepares the local app, database and private settings, then exits with no app running. Running setup again preserves your settings, workspace and owner. Changing a saved owner or address requires explicit recovery or reset.
 
-When Slate is ready, dev prints an `RER_OPEN` link. Use `rer dev --foreground` in a shell without an interactive terminal so you can wait for that output. Open the printed link to sign in as the local owner. Keep the link private. On first use, name the workspace and create its first space and page at `/setup`; later visits open your existing workspace. Local data lives in `.wrangler/state`; credentials stay out of production builds.
+When Slate is ready, dev prints the local origin as `RER_READY` and a private `RER_OPEN` link. Use `rer dev --foreground` in a shell without an interactive terminal so you can wait for that output. Open the private link to sign in as the local owner. On first use, name the workspace and create its first space and page at `/setup`; later visits open your existing workspace. Local data lives in `.wrangler/state`; credentials stay out of production builds.
 
 Local mail is silently suppressed; there is no local email outbox. A signed-in local owner can use Settings → Import & export → **Export workspace** without email confirmation. Hosted workspace export still requires a fresh email confirmation. Other sensitive operations retain their email confirmation requirement; use the CLI below for local backup and restore.
 
-In a second terminal, stop dev before running the checks:
+Stop dev before running the checks. Use Ctrl-C in its foreground terminal or run the stop command below in a second terminal. If the stop command exits with an error, check whether `/health` on the `RER_READY` origin still responds before retrying.
 
 ```sh
 rer dev --stop
@@ -80,6 +80,12 @@ npm exec --yes --package=node@22.20.0 -- sh
 ```
 
 In that shell, `node --version` should report `v22.20.0` and `pnpm --version` should report `10.12.4`. Retry `rer install` and keep using this shell for setup, dev and checks. After installation, `rer run <script>` also runs a project script with the pinned pnpm.
+
+Look for `RER_SETUP_READY` and exit code 0 when setup finishes. If setup exits with an error after the owner claim, retry with `rer setup --owner-email you@example.test --non-interactive --json` and look for the `setup-ready` event. The retry preserves an already claimed owner. You can run the installed CLI directly with `node node_modules/@runeditrun/rer/bin/rer.mjs` followed by the same arguments if the launcher is the problem.
+
+## Adapt Slate for your business
+
+Follow the [adaptation guide](docs/ADAPTING.md) to brand published pages, add business fields to a database, and set defaults with a record template. The [Saltmarsh Outdoor Co. example](examples/saltmarsh-outdoor/README.md) walks through customer returns and warehouse intake.
 
 ## Back up, restore and reset
 

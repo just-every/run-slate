@@ -40,6 +40,9 @@ providers, sample data, mock services or fallback application behaviour.
 
 ## Make it fit
 
+See [Adapting Slate](docs/ADAPTING.md) for the owner-editable branding
+files and the database field, search, export and record template workflows.
+
 The owner may edit all source, including base code, family domain, modules,
 schema, application UI, framework, infrastructure, configuration and tests for
 new owner requirements. This is a

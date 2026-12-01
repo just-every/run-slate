@@ -968,11 +968,11 @@
       "executable": false
     },
     "AGENTS.consumer.md": {
-      "sha256": "7346609b43e38a23b060a03476eb2ac08fdc55c47c284d50a378d0e2d173cc30",
+      "sha256": "ee754b24b6c11c86eb74259bae0bd693a3fc59572efd2a5a5f8842a850881884",
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "bb46e4c44b1ceb549d7c3c0b8fefff5949f5c09fcc82e3a76da2017988e00de7",
+      "sha256": "76af162f492cb06a20cac72f764fa2be788f4bc556a84db47d25c9111463e146",
       "executable": false
     },
     "base-copies.json": {
@@ -1025,6 +1025,10 @@
     },
     "DIVERGENCE.md": {
       "sha256": "6640f42969b9baa7b5b0d99d03a661cd3b8121557a50732847dedeb35a2633e4",
+      "executable": false
+    },
+    "docs/ADAPTING.md": {
+      "sha256": "73e473f8751eed0e0cdcf71fb3dfeb46e46dd3df0348fbed1671fb89859fd7e5",
       "executable": false
     },
     "docs/AGENT-ACCESS.md": {
@@ -1116,7 +1120,7 @@
       "executable": false
     },
     "docs/site.json": {
-      "sha256": "7ee0db618600e8c6fe4e3175b177c7337b660687ff3ee09083c2cd48d6406e0d",
+      "sha256": "cc6f51929cd0ba93ea0f1e9bb4cd859afd05204564893f8227f82d0be4cf111a",
       "executable": false
     },
     "docs/TRUSTWORTHY-HANDBOOK.md": {
@@ -1809,6 +1813,14 @@
     },
     "evidence/touch-client/touch-390-touch-drag-persists-block-order.png": {
       "sha256": "d3f5e6dd1e2bd82f1cee17658d3a1ac751f6de6d278f016bd6a518893cd8f61d",
+      "executable": false
+    },
+    "examples/saltmarsh-outdoor/public-reader-brand.json": {
+      "sha256": "d4476ea7575076913381acccfbefddd7483de08bfd0431a2827a61cce3dd5170",
+      "executable": false
+    },
+    "examples/saltmarsh-outdoor/README.md": {
+      "sha256": "3a5f43d0c948cf02a67cc20468cb8e9bd218215e77df5db76342d6a0bbbefe59",
       "executable": false
     },
     "FLAGSHIP-DELIVERY.md": {
@@ -5144,7 +5156,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "30ed2415f2c0e17541955f11b1b08d9d866bb30c7f8b73721a0fdc0113c87864",
+      "sha256": "fab0dc9b43c3e566a4e04b51c947ee03657861a3eced206e3c81f28ca6510699",
       "executable": false
     },
     "RELEASE.json": {
@@ -5516,7 +5528,7 @@
       "executable": false
     },
     "scripts/installer/setup-completion.mjs": {
-      "sha256": "12da53658619b024c5ed7c67d4cfa118f204933d14edbb3d07a7aae289db3146",
+      "sha256": "53691917f60cef2c4ae7b2ca437bff5733f47009560ae724aa63f669ab1a8d2f",
       "executable": false
     },
     "scripts/operations-config.mjs": {
@@ -9156,11 +9168,11 @@
       "executable": false
     },
     "src/core/features/publishing/document-shell.ts": {
-      "sha256": "13a7be1239b173c40d70b388f61583bac32896d56e3e96201fb74c7ce52ac9ca",
+      "sha256": "d8fcbf8cc7b5f8ff8f6307701ffac264a157dc1ea4f1da90e12bba8745f2265c",
       "executable": false
     },
     "src/core/features/publishing/document-styles.ts": {
-      "sha256": "9146812b03991030b6e291c4f7b0907633eae2296eafcde00bedbf35dfd62162",
+      "sha256": "1aee86e5040bc5a6279246c2c0520e02fc1695e7568486dd16bf4518f81b2ab5",
       "executable": false
     },
     "src/core/features/publishing/embed-activation.ts": {
@@ -10697,6 +10709,10 @@
     },
     "src/ext/index.client.tsx": {
       "sha256": "9d88cab1a1cce384184be774b091509ca82052f66a30acca615d407efcd09623",
+      "executable": false
+    },
+    "src/ext/public-reader-brand.json": {
+      "sha256": "efe9125a2aa0634410b8459bb57af2b9e3b479e3abacddb8aca2bd3888a640c7",
       "executable": false
     },
     "src/identity.ts": {

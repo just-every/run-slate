@@ -1,0 +1,10 @@
+{
+  "name": "Saltmarsh Outdoor Co.",
+  "homePath": "/p/returns",
+  "accent": {
+    "light": "#245868",
+    "dark": "#9dd1db"
+  },
+  "footer": "Gear support from our Maine warehouse.",
+  "signInLabel": "Staff sign-in"
+}

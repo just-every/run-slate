@@ -73,6 +73,14 @@
   ],
   "githubOnly": [
     {
+      "source": "docs/ADAPTING.md",
+      "reason": "Source customization guide for agents working on a checkout"
+    },
+    {
+      "source": "examples/saltmarsh-outdoor/README.md",
+      "reason": "Runnable business adaptation alongside its branding configuration"
+    },
+    {
       "source": "ACCEPTANCE.md",
       "reason": "Release evidence gates for the contract clauses, for maintainers"
     },

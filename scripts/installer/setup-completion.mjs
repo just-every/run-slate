@@ -1,7 +1,7 @@
 import { labels } from '@runeditrun/rer/local-installer';
 
-// Base's browser installer keeps its app alive; the CLI's setup command stops
-// its temporary app. Give that preparation step its own truthful status.
+// The CLI still needs to close its temporary app and save setup answers after
+// this step. Let the outer command announce readiness after those finish.
 export function preparationLifecycle(lifecycle) {
   return {
     ...lifecycle,
@@ -9,7 +9,7 @@ export function preparationLifecycle(lifecycle) {
       if (options.verb !== 'setup') return lifecycle.run(root, input, store, onApp, signal, options);
       const setupStore = Object.create(store);
       setupStore.step = label => store.step(label === labels.complete
-        ? 'Local setup is prepared. Run rer dev to start Slate.'
+        ? 'Finalizing local setup'
         : label);
       return lifecycle.run(root, input, setupStore, onApp, signal, options);
     },

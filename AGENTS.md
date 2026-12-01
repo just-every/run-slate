@@ -26,6 +26,8 @@ Export before a destructive reset. Import requires an empty destination, then se
 
 Slate is a self-hosted team wiki. Public source is `just-every/run-slate`. Read README.md, CONTRACT.md, BASELINE.md, OPERATIONS.md and HANDOVER.md for requirements and evidence.
 
+For a business adaptation, start with [Adapting Slate](docs/ADAPTING.md) and the [Saltmarsh example](examples/saltmarsh-outdoor/README.md). Use the workspace and database settings for changes specific to one installation.
+
 Keep production behavior real: no mock application code, semantic fallbacks, hidden failures or disabled obsolete implementations. Mocks belong only in tests. Preserve owner data and applied migrations. Owners may modify every source layer; integration may use merges, reapplication or a rewrite, with the resulting requirements verified.
 
 One Cloudflare Worker serves Hono APIs and TanStack Start documents. Hono owns `/auth/confirm`, `/health`, `/api`, `/api/*` and `/p/*`; the native anonymous `/app` preflight precedes Start. Server functions revalidate sessions independently. Keep secrets and server dependencies out of browser bundles, enforce authorization server-side, and use durable storage for authoritative state.
