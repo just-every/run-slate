@@ -9,6 +9,7 @@ import { requirePageLevel } from '../sharing/current-access';
 import { pageRow, writable, pageGuard } from '../pages/repository';
 import { readPage } from '../pages/service';
 import { sanitizeSvg, fileDisposition } from './sanitize';
+import { pdfPreviewDocument } from './pdf/document';
 export interface MediaInput {
     operationKey: string;
     pageId: string;
@@ -56,8 +57,17 @@ export async function fileVisibility(ctx: FeatureContext, pageId: string) {
     const visible = await readPage(ctx, pageId), limited = access.decision.level === 'view' || access.decision.level === 'comment';
     return { visible, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
 }
-export async function serveMedia(ctx: FeatureContext, id: string, display?: string) {
-    const f = await ctx.db.prepare('SELECT * FROM files WHERE id=? AND workspace_id=? AND deleted_at IS NULL').bind(id, ctx.actor.workspaceId).first<Record<string, any>>();
+export interface MediaFileRow {
+    id: string;
+    page_id: string | null;
+    storage_key: string;
+    original_name: string;
+    content_type: string;
+    size_bytes: number;
+}
+
+export async function serveMedia(ctx: FeatureContext, id: string, options: { display?: string; pdfOrigin?: string } = {}) {
+    const f = await ctx.db.prepare('SELECT * FROM files WHERE id=? AND workspace_id=? AND deleted_at IS NULL').bind(id, ctx.actor.workspaceId).first<MediaFileRow>();
     if (!f?.page_id)
         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
     const files = await fileVisibility(ctx, f.page_id), visible = files.visible;
@@ -66,9 +76,10 @@ export async function serveMedia(ctx: FeatureContext, id: string, display?: stri
     const p = await pageRow(ctx, f.page_id);
     if (p.trashed_at)
         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    return mediaResponse(ctx.files, f, snapshotDisplayAllowed(visible.properties,visible.blocks,id,f.content_type,display));
+    if (options.pdfOrigin) return pdfPreviewDocument(ctx.files, f, options.pdfOrigin);
+    return mediaResponse(ctx.files, f, snapshotDisplayAllowed(visible.properties,visible.blocks,id,f.content_type,options.display));
 }
-export async function mediaResponse(files: R2Bucket, f: Record<string, any>, inline: boolean) {
+export async function mediaResponse(files: R2Bucket, f: MediaFileRow, inline: boolean) {
     const object = await files.get(f.storage_key);
     if (!object)
         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');

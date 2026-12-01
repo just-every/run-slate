@@ -1,3 +1,4 @@
+import { pdfPreviewJourney } from './pdf-preview-journey.mjs';
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -498,6 +499,15 @@ for (const width of [390, 1440]) {
       const detail = performance.now();
       try { await recordDetailJourney(state, width); }
       finally { t.diagnostic(`Record detail at ${width}px: ${Math.round(performance.now() - detail)} ms`); }
+    });
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`BLOCK-021 PDF preview through member and published pages at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await pdfPreviewJourney(state);
     });
   });
 }

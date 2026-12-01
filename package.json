@@ -112,6 +112,7 @@
     "lucide-react": "1.38.0",
     "parse5": "8.0.1",
     "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "tailwind-merge": "3.6.0",

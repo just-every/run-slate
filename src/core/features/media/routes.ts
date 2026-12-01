@@ -9,5 +9,8 @@ export function createMediaRoutes() {
         if (!(file instanceof File))
             throw new ApiProblem(400, 'FILE_REQUIRED', 'Choose a file.');
         return c.json(await uploadMedia(featureContext(c), { operationKey: String(form.get('operationKey') ?? ''), pageId: String(form.get('pageId') ?? ''), name: file.name, contentType: file.type || 'application/octet-stream', bytes: new Uint8Array(await file.arrayBuffer()) }));
-    }).get('/:id', async (c) => serveMedia(featureContext(c), c.req.param('id'), c.req.query('display')));
+    }).get('/:id', async (c) => serveMedia(featureContext(c), c.req.param('id'), {
+        display: c.req.query('display'),
+        pdfOrigin: c.req.query('preview') === 'pdf' ? new URL(c.req.url).origin : undefined,
+    }));
 }

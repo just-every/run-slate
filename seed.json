@@ -1129,6 +1129,8 @@
       "activityEntriesPerDeployment": 5000000
     },
     "attachmentStorageBytesPerDeployment": 8589934592,
+    "attachmentPreviewBytes": 20971520,
+    "attachmentPreviewPages": 200,
     "uploadBytesPerFile": 104857600,
     "uploadTypes": [
       "application/pdf",

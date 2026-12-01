@@ -1,6 +1,7 @@
 import {statusLabelStyles} from './block-styles';
 /** The anonymous reader uses Slate's paper, sage palette and reading geometry. */
-export const publicDocumentStyles = `
+export const publicDocumentStyles = `.pdf-preview{margin-block:.5rem}.pdf-preview summary{cursor:pointer}.pdf-preview iframe{display:block;width:100%;height:28rem;border:1px solid #d3d6dc}
+
 :root{color-scheme:light;--canvas:#f9faf8;--paper:#fdfefd;--ink:#2d3a37;--strong:#15221e;--muted:#4d5955;--line:#e0e5e1;--accent:#46694d;--wash:#e6eee4}
 ${statusLabelStyles}
 .table-of-contents{border:1px solid var(--line);border-radius:6px;padding:12px 18px;margin:24px 0}.table-of-contents ul{padding-left:22px;margin:0}.table-of-contents>ul{padding-left:18px}.page-body h1[id],.page-body h2[id],.page-body h3[id]{scroll-margin-top:24px}

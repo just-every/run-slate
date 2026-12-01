@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/pdf-preview.test.ts",
+      "testName": "PDF preview routes enforce the existing file and publication grants",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-021"
+      ],
+      "reason": "Native HTTP coverage for the PDF subset. Checks current page grants, snapshot references, protected viewer HTML, the preview size refusal, byte-exact original downloads and publication withdrawal. Responsive browser coverage is registered in journeys.test.mjs."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

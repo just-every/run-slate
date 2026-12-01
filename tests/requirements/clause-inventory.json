@@ -3119,8 +3119,13 @@
       "id": "BLOCK-021",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "No validated CI-run proof for this acceptance point: \"A browser journey at 1440 and 390 attaches a PDF, a `.docx`, an `.xlsx`, a `.pptx`, a `.doc`, an `.xls`, a `.ppt` and an `.odt`.\"<br>No validated CI-run proof for this acceptance point: \"It opens each in the in-page and the full-screen viewer, moves to its second page, sheet or slide, and finds a word in it.\"<br>No validated CI-run proof for this acceptance point: \"Throughout, the request log shows no request leaving the deployment's origin (the `BLOCK-019` pattern).\"<br>No validated CI-run proof for this acceptance point: \"A `.docx` with a remote image and a remote template, and a PDF with embedded JavaScript, produce no outbound request and run no script.\"<br>No validated CI-run proof for this acceptance point: \"Downloading each raw file still returns a download disposition and `nosniff`.\"<br>No validated CI-run proof for this acceptance point: \"A member without page access gets 404 for both the rendition and the file.\"<br>No validated CI-run proof for this acceptance point: \"The anonymous view of a published page shows the preview.\"<br>No validated CI-run proof for this acceptance point: \"A file over the size limit and a password-protected PDF show the no-preview state with its reason.\"<br>No validated CI-run proof for this acceptance point: \"The `IMP-010` fixture's Attachments and View File macros import as file blocks that preview.\"",
-      "supportingTests": []
+      "unmetReason": "The PDF subset has local HTTP and responsive browser coverage. Office, OpenDocument and text viewers, stored sanitized renditions, exact attachment-version resolution and the incumbent macro journey remain unproven.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/pdf-preview.test.ts",
+          "testName": "PDF preview routes enforce the existing file and publication grants"
+        }
+      ]
     },
     {
       "id": "BLOCK-022",

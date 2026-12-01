@@ -11,6 +11,7 @@ import { defineConfig, type Plugin } from "vite";
 import { loadLocalSettings, localPaths } from "./scripts/installer/settings.mjs";
 import { archiveOutputGuard } from "@runeditrun/rer/archive-output";
 import { docsSite } from "./src/core/features/docs/build/plugin.ts";
+import { pdfPreviewAssets } from "./src/core/features/media/pdf/build.ts";
 
 export default defineConfig(async ({ command, isPreview }) => {
   const paths = localPaths();
@@ -72,6 +73,7 @@ export default defineConfig(async ({ command, isPreview }) => {
     }),
     // /docs: the repository's Markdown rendered when Vite loads it (DOCS-001), never in the Worker or the browser.
     docsSite(),
+    await pdfPreviewAssets(),
     // Prerendering is configured and off. This seed has no deployment-invariant
     // document: `/` renders the buyer's owner identity, `/signin` reports the
     // deployment's configured capabilities, and `/app` is a session surface.

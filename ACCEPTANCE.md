@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 59 | 239 | 34 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 59 | 239 | 40 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3431,7 +3431,7 @@ Core · target · **partial**
 
 #### BLOCK-021 — Attachment previews
 
-Core · target · **missing**
+Core · target · **partial**
 
 **Requirement.** Every file attachment (`BLOCK-008`) of a supported preview type opens in an in-page viewer inside its file block and in a full-screen viewer. Both viewers offer page or sheet navigation, zoom, find-in-file and a download button. The supported preview types are: - PDF; - Word `.docx` and `.doc`, Excel `.xlsx`, `.xls` and `.csv`, and PowerPoint `.pptx` and `.ppt`; - OpenDocument `.odt`, `.ods` and `.odp`; - plain text, Markdown, JSON and source code; - every image, video and audio type `BLOCK-008` already displays. Slate renders each preview itself after upload, as a sanitized rendition stored beside the file. PDF pages render through a PDF renderer served from the deployment's own origin, and Office and OpenDocument files convert to sanitized HTML or page images. Sheets keep their tabs, and slides keep their order and speaker notes. A rendition runs no script or macro from the file and fetches no external reference (linked images, remote templates, OLE links). It is served same-origin in a sandboxed frame under a content security policy that allows no third-party request. The raw file keeps `BLOCK-008`'s download disposition with its declared type and `nosniff`; only the rendition is served inline, with exactly the page's access, or through its public link (`WEB-003`). Some files get no preview: an unsupported type, a password-protected or corrupt file, a file larger than `seed.json → limits.attachmentPreviewBytes`, or a file with more pages than `seed.json → limits.attachmentPreviewPages`. Each shows its name, type, size, a download button and the reason. A preview always shows the attachment version its block shows (`BLOCK-022`).
 
@@ -3441,8 +3441,8 @@ Core · target · **missing**
 3. Throughout, the request log shows no request leaving the deployment's origin (the `BLOCK-019` pattern). - A `.docx` with a remote image and a remote template, and a PDF with embedded JavaScript, produce no outbound request and run no script. - Downloading each raw file still returns a download disposition and `nosniff`. - A member without page access gets 404 for both the rendition and the file.
 4. The anonymous view of a published page shows the preview. - A file over the size limit and a password-protected PDF show the no-preview state with its reason. - The `IMP-010` fixture's Attachments and View File macros import as file blocks that preview.
 
-**Evidence.** —
-**Gap.** No validated CI-run proof for this acceptance point: "A browser journey at 1440 and 390 attaches a PDF, a `.docx`, an `.xlsx`, a `.pptx`, a `.doc`, an `.xls`, a `.ppt` and an `.odt`."<br>No validated CI-run proof for this acceptance point: "It opens each in the in-page and the full-screen viewer, moves to its second page, sheet or slide, and finds a word in it."<br>No validated CI-run proof for this acceptance point: "Throughout, the request log shows no request leaving the deployment's origin (the `BLOCK-019` pattern)."<br>No validated CI-run proof for this acceptance point: "A `.docx` with a remote image and a remote template, and a PDF with embedded JavaScript, produce no outbound request and run no script."<br>No validated CI-run proof for this acceptance point: "Downloading each raw file still returns a download disposition and `nosniff`."<br>No validated CI-run proof for this acceptance point: "A member without page access gets 404 for both the rendition and the file."<br>No validated CI-run proof for this acceptance point: "The anonymous view of a published page shows the preview."<br>No validated CI-run proof for this acceptance point: "A file over the size limit and a password-protected PDF show the no-preview state with its reason."<br>No validated CI-run proof for this acceptance point: "The `IMP-010` fixture's Attachments and View File macros import as file blocks that preview."
+**Evidence.** `tests/e2e/pdf-preview.test.ts` — "PDF preview routes enforce the existing file and publication grants"; `tests/qualification/ui-convergence/journeys.test.mjs` — "BLOCK-021 PDF preview through member and published pages at 1440px" and "BLOCK-021 PDF preview through member and published pages at 390px". The journeys cover the PDF subset through a native upload, navigation, zoom, find, full screen, download, anonymous publication, reader refusals and inactive embedded scripts.
+**Gap.** The PDF subset has local HTTP and responsive browser coverage. Office, OpenDocument and text viewers, stored sanitized renditions, exact attachment-version resolution and the incumbent macro journey remain unproven.
 
 #### BLOCK-022 — Attachment versions
 

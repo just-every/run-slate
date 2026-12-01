@@ -1,3 +1,4 @@
+import { pdfPermissions, pdfSandbox, pdfSourceId } from '../media/pdf/source';
 import {layoutStyles} from '../editor/layout';
 import {renderTable} from '../editor/tables/render';
 import type {TableContent} from '../editor/tables/model';
@@ -51,6 +52,15 @@ function renderBlock(b: BlockView, slug: string, links: Record<string, string>, 
     }
     case 'table': return renderTable(c as TableContent, b.id);
     case 'media': {
+        const pdfId = c.kind === 'file' && c.source ? pdfSourceId(c.source) : undefined;
+        if (pdfId) {
+            const base = `/p/${encodeURIComponent(slug)}/media/${encodeURIComponent(pdfId)}`;
+            const revision = revisionId ? `revision=${encodeURIComponent(revisionId)}` : '';
+            const raw = revision ? `${base}?${revision}` : base;
+            const preview = `${base}?${revision ? revision + '&amp;' : ''}preview=pdf`;
+            const name = html(c.source.name);
+            return `<figure><a href="${raw}" download>Download ${name}</a><details class="pdf-preview"><summary>Preview PDF</summary><iframe title="PDF preview · ${name}" src="${preview}" sandbox="${pdfSandbox}" allow="${pdfPermissions}" allowfullscreen loading="lazy" referrerpolicy="no-referrer"></iframe></details><figcaption>${html(c.caption)}</figcaption></figure>`;
+        }
         if (!c.source?.fileId)
             return `<p>${html(c.caption || c.source?.name || '')}</p>`;
         const base = `/p/${encodeURIComponent(slug)}/media/${encodeURIComponent(c.source.fileId)}${revisionId ? `?revision=${encodeURIComponent(revisionId)}` : ''}`, url = `${base}${revisionId ? '&amp;' : '?'}display=${encodeURIComponent(b.id)}`;

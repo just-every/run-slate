@@ -16,7 +16,8 @@ import { renderPublicDocument } from './render';
 import { publicDocumentHeaders, renderUnavailablePublicDocument } from './document-shell';
 import { ApiProblem } from '../../app/problems';
 import { requirePageLevel } from '../sharing/current-access';
-import { mediaResponse } from '../media/service';
+import { mediaResponse, type MediaFileRow } from '../media/service';
+import { pdfPreviewDocument } from '../media/pdf/document';
 import { snapshotDisplayAllowed } from '../media/references';
 async function authorizePublic(c: import('hono').Context<AppEnvironment>, p: Record<string, any>) {
     if (c.env.RER_DEMO === '1' && !c.get('member'))
@@ -49,12 +50,13 @@ export function createPublicPagesRoutes() {
     }).get('/:slug/media/:id', async (c) => {
         const p = await publicPage(c.env.DB, new URL(c.req.url).host, c.req.param('slug'), c.req.query('revision'));
         await authorizePublic(c, p);
-        const f = await c.env.DB.prepare('SELECT * FROM files WHERE id=? AND page_id=? AND deleted_at IS NULL').bind(c.req.param('id'), p.page_id).first<Record<string, any>>();
+        const f = await c.env.DB.prepare('SELECT * FROM files WHERE id=? AND page_id=? AND workspace_id=? AND deleted_at IS NULL').bind(c.req.param('id'), p.page_id, p.workspace_id).first<MediaFileRow>();
         if (!f)
             throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
         const blocks = JSON.parse(p.body_json), props = JSON.parse(p.properties_json);
         if (!(props.coverFileId === f.id || props.icon === `file:${f.id}` || blocks.some((b: any) => b.blockType === 'media' && (b.content.source?.fileId === f.id || b.content.source?.url === `/api/media/${f.id}`))))
             throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+        if (c.req.query('preview') === 'pdf') return pdfPreviewDocument(c.env.FILES, f, new URL(c.req.url).origin);
         const inline = snapshotDisplayAllowed(props, blocks, f.id, f.content_type, c.req.query('display'));
         return mediaResponse(c.env.FILES, f, inline);
     }).get('/*', async (c) => { try { const p = await publicPage(c.env.DB, new URL(c.req.url).host, decodeURIComponent(new URL(c.req.url).pathname.slice(3)),c.req.query('revision')); await authorizePublic(c, p); if (!c.get('member'))

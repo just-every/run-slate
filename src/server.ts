@@ -3,6 +3,7 @@ import {editorHeaders} from "./core/app/editor-config";
 import type { AppBindings } from "./core/app/types";
 import { staticAssetResponse } from "./base/runtime/static-assets";
 import { healthResponse } from "./core/app/health-response";
+import { pdfAssetRoot } from "./core/features/media/pdf/assets";
 
 /**
  * One Worker. Base deploys it with `run_worker_first`, so the Worker receives
@@ -60,6 +61,13 @@ async function handleRequest(request: Request, bindings: AppBindings, execution:
     }
     const asset = import.meta.env.DEV ? await developmentAsset(request, bindings) : await staticAssetResponse(request, bindings);
     if (asset) {
+      if (url.pathname.startsWith(pdfAssetRoot)) {
+        // Only the public renderer assets are readable by the opaque preview frame.
+        const headers = new Headers(asset.headers);
+        headers.set("Access-Control-Allow-Origin", "*");
+        headers.set("X-Content-Type-Options", "nosniff");
+        return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
+      }
       // Vite's content-addressed files change URL when their bytes change.
       // Documents and data keep their existing freshness rules.
       if (/^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(url.pathname) && [200,304].includes(asset.status)) {

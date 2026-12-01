@@ -4009,8 +4009,8 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 43 | 183 | 1 | 227 |
-| Target and push further | 16 | 55 | 40 | 111 |
-| All | 59 | 238 | 41 | 338 |
+| Target and push further | 16 | 56 | 39 | 111 |
+| All | 59 | 239 | 40 | 338 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
@@ -4257,7 +4257,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `BLOCK-018` | Status labels | target | partial | `tests/profile/body-blocks-journey.ts` | Confluence status color in plain-string table cells is reported as loss; genuine incumbent macro-fixture acceptance remains unproven. |
 | `BLOCK-019` | Diagrams.net diagrams | target | missing | — | not implemented |
 | `BLOCK-020` | Group mentions | target | partial | `tests/flagship/discovery/group-mentions.test.ts`, `tests/qualification/ui-convergence/group-mentions-journey.mjs` | Native mentions implemented; Confluence team import remains unproven. |
-| `BLOCK-021` | Attachment previews | target | missing | — | No validated CI-run proof for this acceptance point: "A browser journey at 1440 and 390 attaches a PDF, a `.docx`, an `.xlsx`, a `.pptx`, a `.doc`, an `.xls`, a `.ppt` and an `.odt`."<br>No validated CI-run proof for this acceptance point: "It opens each in the in-page and the full-screen viewer, moves to its second page, sheet or slide, and finds a word in it."<br>No validated CI-run proof for this acceptance point: "Throughout, the request log shows no request leaving the deployment's origin (the `BLOCK-019` pattern)."<br>No validated CI-run proof for this acceptance point: "A `.docx` with a remote image and a remote template, and a PDF with embedded JavaScript, produce no outbound request and run no script."<br>No validated CI-run proof for this acceptance point: "Downloading each raw file still returns a download disposition and `nosniff`."<br>No validated CI-run proof for this acceptance point: "A member without page access gets 404 for both the rendition and the file."<br>No validated CI-run proof for this acceptance point: "The anonymous view of a published page shows the preview."<br>No validated CI-run proof for this acceptance point: "A file over the size limit and a password-protected PDF show the no-preview state with its reason."<br>No validated CI-run proof for this acceptance point: "The `IMP-010` fixture's Attachments and View File macros import as file blocks that preview." |
+| `BLOCK-021` | Attachment previews | target | partial | `tests/e2e/pdf-preview.test.ts` — "PDF preview routes enforce the existing file and publication grants"; `tests/qualification/ui-convergence/journeys.test.mjs` — "BLOCK-021 PDF preview through member and published pages at 1440px" and "BLOCK-021 PDF preview through member and published pages at 390px". The journeys cover the PDF subset through a native upload, navigation, zoom, find, full screen, download, anonymous publication, reader refusals and inactive embedded scripts. | The PDF subset has local HTTP and responsive browser coverage. Office, OpenDocument and text viewers, stored sanitized renditions, exact attachment-version resolution and the incumbent macro journey remain unproven. |
 | `BLOCK-022` | Attachment versions | target | missing | — | not implemented |
 | `CONT-010` | Space blog and announcements | target | partial | `tests/qualification/ui-convergence/blog-journey.mjs` | Native posts, permission-aware feeds, follower notices and Home are proven at 1440/390; Cloud blog import is proven only on a derived export, Server/DC XML blog posts remain unmapped, and email delivery waits on NOTIF-005. |
 | `CONT-011` | Space home and company hub | target | done | `tests/qualification/ui-convergence/hub-journey.mjs` — "hubJourney" |  |

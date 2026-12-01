@@ -14,6 +14,7 @@ import type {
   MediaSource,
 } from "../types";
 import { EditableLine } from "./Editable";
+import { pdfPermissions, pdfSandbox, pdfSourceId } from "../../../media/pdf/source";
 
 const kindLabel: Record<MediaKind, string> = {
   image: "Image",
@@ -159,6 +160,7 @@ export function MediaBlock({
   actions,
 }: BlockRenderProps<MediaBlockData>) {
   const altId = useId();
+  const pdfId = block.kind === "file" && block.source ? pdfSourceId(block.source) : undefined;
 
   return (
     <figure className="my-2 flex flex-col gap-2">
@@ -169,6 +171,22 @@ export function MediaBlock({
       ) : (
         <Rendered block={block} source={block.source} />
       )}
+
+      {pdfId && block.source ? (
+        <details className="rounded-card border border-line bg-surface">
+          <summary className="cursor-pointer px-3 py-2 text-ui text-ink">Preview PDF</summary>
+          <iframe
+            allow={pdfPermissions}
+            allowFullScreen
+            className="block h-[28rem] w-full border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            sandbox={pdfSandbox}
+            src={`/api/media/${encodeURIComponent(pdfId)}?preview=pdf`}
+            title={`PDF preview · ${block.source.name}`}
+          />
+        </details>
+      ) : null}
 
       <figcaption>
         <EditableLine
