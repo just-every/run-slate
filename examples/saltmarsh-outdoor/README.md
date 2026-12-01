@@ -15,8 +15,9 @@ company's live configuration in Slate.
 
 Start with a fresh, disposable checkout using the [repository setup
 instructions](../../README.md#run-it-on-your-computer). Run
-`rer setup --owner-email owner@saltmarsh.example` and start `rer dev` on loopback.
-Wait for `RER_READY` and leave Slate's first-run screen untouched. Install Chromium using
+`rer setup --owner-email owner@saltmarsh.example` and start
+`rer dev --foreground` on loopback. Wait for `RER_READY` and leave Slate's
+first-run screen untouched. In a second terminal, install Chromium using
 `node_modules/.bin/playwright install chromium`. From the checkout root, run:
 
 ```sh
@@ -36,7 +37,8 @@ names. Use workspace **Search** for the station value `Breakwater`, or a view
 filter when you want the selection reflected in CSV. **Export view CSV**
 includes the visible station column. The drill checks record creation, table
 display, workspace search, the actual CSV download, and Markdown workspace
-export.
+export. The [backup guide](../../docs/BACKUP.md) explains what the readable
+import carries into another workspace.
 
 ## Take it out and bring it back
 

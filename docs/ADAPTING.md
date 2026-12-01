@@ -69,7 +69,10 @@ cover and body can carry the customer identity without a shell customization.
    port. First confirm the copied state works on the recorded revision. Stop
    dev, move that checkout to the merged candidate, then run `rer install` and
    `rer setup` against the existing copy to apply the new migrations. Use
-   `rer dev` on that checkout and repeat your business checks. Keep the original
+   `rer dev` on that checkout and repeat your business checks. In a headless
+   terminal use `rer dev --foreground` and stop it with Ctrl-C. If setup exits
+   after claiming the owner, repeat setup with the same owner email and confirm
+   it reports that the owner and database are ready. Keep the original
    state, the original revision and the original archive available for recovery.
    A restore into newer code is a separate compatibility check, and may refuse
    an older archive whose migration history does not match.

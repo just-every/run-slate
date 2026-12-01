@@ -163,9 +163,15 @@ async function check(owner, guest) {
 
   const page = await read(owner, '/api/pages/' + customer.id);
   const fileId = page.properties.coverFileId;
+  const manifest = JSON.parse(Buffer.from(entries['slate-readable.json']).toString());
+  const archivedFile = named(manifest.media, 'id', fileId);
+  assert.equal(archivedFile.pageId, customer.id);
+  assert.ok(Buffer.from(entries[archivedFile.entry]).equals(cover), 'The readable archive contains the original cover bytes.');
+  assert.equal(named(manifest.records, 'pageId', record.pageId).values[field.id], station);
   const file = await call(owner, '/api/media/' + fileId);
   assert.ok((await file.body()).equals(cover), 'The private media download matches the original bytes.');
   const exposure = (await read(owner, '/api/publishing/' + customer.id)).exposure;
+  assert.equal(exposure.slug, publicPath.slice(3));
   if (mode === 'restored') {
     assert.ok(exposure.revokedAt, 'The restored exposure was revoked regardless of the destination host.');
     await call(guest, publicPath, 'GET', undefined, 404);
@@ -176,7 +182,10 @@ async function check(owner, guest) {
 
   assert.equal(exposure.indexable, false);
   const publicPage = await call(guest, publicPath);
+  assert.equal(publicPage.headers()['x-robots-tag'], 'noindex,nofollow');
+  assert.equal(publicPage.headers()['set-cookie'], undefined);
   const html = await publicPage.text();
+  assert.ok(html.includes('<meta name="robots" content="noindex,nofollow">'));
   for (const copy of [customerTitle, ...customerCopy]) assert.ok(html.includes(copy));
   const publicCover = await call(guest, publicPath + '/media/' + fileId + '?display=cover');
   assert.ok((await publicCover.body()).equals(cover), 'Anonymous customer cover matches the original bytes.');
@@ -201,6 +210,9 @@ async function check(owner, guest) {
   const handoffFiles = unzipSync(await handoffExport.body());
   assert.ok(handoffFiles['pages/' + handoff.id + '.md']);
   assert.ok(!handoffFiles['pages/' + privatePage.id + '.md']);
+  await call(guest, '/api/exports/readable', 'POST', {
+    scope: 'page', id: privatePage.id, format: 'markdown',
+  }, 404);
 }
 
 const browser = await chromium.launch();

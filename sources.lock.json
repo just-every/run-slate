@@ -972,7 +972,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "68e565157ad2c7f1293995b36528dafec136b01710d30b63f3c65d330cc2bfb1",
+      "sha256": "77f5effdbd5b16a0ce44fcee0d19ffc42203d4535b5d01d30bf6927dd6a1fcfd",
       "executable": false
     },
     "base-copies.json": {
@@ -1028,7 +1028,7 @@
       "executable": false
     },
     "docs/ADAPTING.md": {
-      "sha256": "b2438b163dbca92e4dbfac811d0aa550ada7f193e64ba5a385b9cff42bfe7c9f",
+      "sha256": "53c534d9866883b745ebf30efc3f1c701f62b914a05f4325f64542ac4be189fa",
       "executable": false
     },
     "docs/AGENT-ACCESS.md": {
@@ -1040,7 +1040,7 @@
       "executable": false
     },
     "docs/BACKUP.md": {
-      "sha256": "63e2c9859451557d3bd206dba395c8822bf5b6f7754c80cdae7c22cb14ca444c",
+      "sha256": "58c907815cad89d45f7f6ca46afc0b09b8fabc6ef4b468c4ad242d4021af82ff",
       "executable": false
     },
     "docs/CHAT-NOTIFICATIONS.md": {
@@ -1820,11 +1820,11 @@
       "executable": false
     },
     "examples/saltmarsh-outdoor/drill.mjs": {
-      "sha256": "c391d6f6a3eaac906386b080f6a1e38837f577e410fb94d9dc5698b967be5579",
+      "sha256": "525ae2df9ea31d5fb861141125839e1ca7b56c6606580081a27e9d05bafa435c",
       "executable": false
     },
     "examples/saltmarsh-outdoor/README.md": {
-      "sha256": "b06b58642132d21ecbe5400fb9a2341247935ac487bc1557d01624293fe9cd9d",
+      "sha256": "c6b0e4507e3511e71d30373dab9f8a513e495944d2268ecdfb22063c30d4de81",
       "executable": false
     },
     "FLAGSHIP-DELIVERY.md": {
@@ -7940,7 +7940,7 @@
       "executable": false
     },
     "src/core/features/imports/persist.ts": {
-      "sha256": "dbe6ee4808f7e25cd62d6029ad37d64f4a6caae9e58d69dc64ee2c56e7ff5749",
+      "sha256": "5fd298b425d71f701f2567a92ac3ad470d76208c3546d88a2a6c0b2f7af58a16",
       "executable": false
     },
     "src/core/features/imports/portable-blocks.ts": {
@@ -8020,7 +8020,7 @@
       "executable": false
     },
     "src/core/features/imports/readable.ts": {
-      "sha256": "bf982f5c11189293fdd4699b21ddc65f95f9b64afcab3eb1500d291ba7d39e21",
+      "sha256": "19bbae4dde124874d1fab5ba76196ea05817c3f3cd964ee5cf9e44b4a4415d3c",
       "executable": false
     },
     "src/core/features/imports/report-store.ts": {
@@ -11049,6 +11049,10 @@
     },
     "tests/e2e/imports/readable-comments.test.ts": {
       "sha256": "628dae8ef76911d7564abbaf23621f1e5fd3f69fc3e0fafd6959efc70f23582e",
+      "executable": false
+    },
+    "tests/e2e/imports/readable-records.test.ts": {
+      "sha256": "d725424eeff0ac36c3365665f4278606583ddd7288e4a9c48ab439f1b6f503be",
       "executable": false
     },
     "tests/e2e/imports/real-exports.test.ts": {

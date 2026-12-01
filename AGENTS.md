@@ -2,7 +2,7 @@
 
 ## Run it locally
 
-Use Node.js 22.20.0 and pnpm 10.12.4, with `rer` installed (`npm install -g @runeditrun/rer`; the checkout pins its own `@runeditrun/rer` 0.2.73 in package mode, so change the pin with `pnpm add -D -E @runeditrun/rer@X` then `rer install`). From the checkout root:
+Use Node.js 22.20.0 and pnpm 10.12.4, with `rer` installed (`npm install -g @runeditrun/rer`; the checkout pins its own `@runeditrun/rer` in `package.json`, so change the pin with `pnpm add -D -E @runeditrun/rer@X` then `rer install`). From the checkout root:
 
 ```sh
 rer install
@@ -10,9 +10,10 @@ rer setup --owner-email owner@example.test
 rer dev
 ```
 
-Use your own email. Setup leaves no server running; dev starts the app with Vite HMR and prints a one-click `RER_OPEN` link. Mail is silently suppressed locally. Stop dev with Ctrl-C before checks or data movement.
+Use your own email. Setup leaves no server running; dev starts the app with Vite HMR and prints a one-click `RER_OPEN` link. Mail is silently suppressed locally. In a headless terminal, use `rer dev --foreground` to keep the server attached. Stop dev with Ctrl-C before checks or data movement. Install the Chromium build for this checkout before running browser checks.
 
 ```sh
+node_modules/.bin/playwright install chromium
 rer verify
 rer export --output exports/installation.rer
 rer reset --yes

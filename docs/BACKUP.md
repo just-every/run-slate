@@ -4,12 +4,14 @@ Choose the archive by what you need to do with the data.
 
 | Goal | Export | Next step |
 | --- | --- | --- |
-| Read or move content outside Slate | **Export readable workspace** in **Settings → Import & export**, or export one page or space. The archive contains content and media you can read, plus structured record values and optional comments. Use **Export view CSV** in a database for a table you can open in a spreadsheet. | Open the files directly, or import a readable archive into an existing Slate wiki as content. |
+| Read or move content outside Slate | **Export readable workspace** in **Settings → Import & export**, or export one page or space. A readable ZIP contains content and media you can read, plus structured record values and optional comments. Use **Export view CSV** in a database for a table you can open in a spreadsheet. | Open the files directly, or select **Slate readable archive** in the import screen and review the import report when it finishes. |
 | Recover a workspace through the app | **Export workspace** in **Settings → Import & export** creates a native workspace ZIP. The owner needs complete read coverage. | Set up an empty deployment on the source revision and choose **Restore an existing workspace**. |
 | Recover a stopped local installation | `rer export --output exports/installation.rer` creates an installation archive from local D1 and retained FILES objects. | Copy it into a fresh checkout of the adapted revision, then use `rer import` before first setup. See the [local CLI steps](../README.md#back-up-restore-and-reset). |
 | Recover deployed Cloudflare resources | Take a matching deployed D1 and FILES R2 snapshot. | Follow [Hosted backups](../OPERATIONS.md#hosted-backups) for provider recovery. |
 
 The steps below cover the native workspace ZIP. Only workspace owners with complete read coverage can make one, and only the owner named in `SLATE_SETUP_OWNER_EMAIL` can restore one.
+
+A readable ZIP brings the content into a private space. Export the space or workspace with the database itself to bring over typed values such as text and numbers. A single record exported without its database becomes a page, and its field values remain in the original ZIP. The import report also identifies values that need destination references or fresh calculations. Use a native workspace ZIP or an installation archive to retain instance settings, views, grants and page cover assignments.
 
 ## What a backup holds
 
