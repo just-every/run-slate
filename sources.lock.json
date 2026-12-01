@@ -12932,7 +12932,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-editing.mjs": {
-      "sha256": "0265f20aa80afcaaa5294459ddb7040231be761f0b8844af191d74dd20823850",
+      "sha256": "533bf2150e92b2b66afd2f8511314ef48b5c30029ea4c435458a0bfd6e95405b",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-history.mjs": {
