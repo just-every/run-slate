@@ -62,7 +62,7 @@ export async function pdfPreviewDocument(
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'X-Robots-Tag': 'noindex, nofollow',
-      'Content-Security-Policy': `sandbox allow-scripts allow-downloads; default-src 'none'; script-src ${assetSource} 'wasm-unsafe-eval'; worker-src blob:; connect-src ${assetSource}; style-src 'unsafe-inline' ${assetSource}; font-src blob: data:; img-src blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`,
+      'Content-Security-Policy': `sandbox allow-scripts allow-downloads; default-src 'none'; script-src ${assetSource} 'wasm-unsafe-eval'; worker-src blob:; connect-src ${assetSource}; style-src 'unsafe-inline' ${assetSource}; font-src ${assetSource} blob: data:; img-src blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`,
     },
   });
 }

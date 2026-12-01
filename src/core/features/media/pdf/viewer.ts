@@ -49,11 +49,34 @@ async function start() {
   });
 
   const workerModule = new URL('pdf.worker.mjs', import.meta.url).href;
-  // A module worker started directly from an opaque document would fail the
-  // same-origin worker check. Import the public renderer from a local blob.
-  const workerUrl = URL.createObjectURL(new Blob([`import ${JSON.stringify(workerModule)};`], { type: 'text/javascript' }));
-  const worker = new Worker(workerUrl, { type: 'module' });
-  URL.revokeObjectURL(workerUrl);
+  // The opaque frame can start a classic blob worker. Wait for the trusted
+  // PDF.js worker module to install its message handler before sending bytes.
+  const bootstrap = `import(${JSON.stringify(workerModule)}).then(
+    () => self.postMessage('slate-pdf-ready'),
+    () => self.postMessage('slate-pdf-failed'),
+  );`;
+  const workerUrl = URL.createObjectURL(new Blob([bootstrap], { type: 'text/javascript' }));
+  const worker = new Worker(workerUrl);
+  const workerFailure = new Promise<never>((_, reject) => {
+    worker.addEventListener('error', () => reject(new Error('The PDF renderer could not be started.')), { once: true });
+  });
+  const workerReady = new Promise<void>((resolve, reject) => {
+    function ready(event: MessageEvent) {
+      if (event.data === 'slate-pdf-ready') resolve();
+      else if (event.data === 'slate-pdf-failed') reject(new Error('The PDF renderer could not be loaded.'));
+      else return;
+      worker.removeEventListener('message', ready);
+    }
+    worker.addEventListener('message', ready);
+  });
+  try {
+    await Promise.race([workerReady, workerFailure]);
+  } catch (error) {
+    worker.terminate();
+    throw error;
+  } finally {
+    URL.revokeObjectURL(workerUrl);
+  }
   pdf.GlobalWorkerOptions.workerPort = worker;
   const task = pdf.getDocument({
     data,
@@ -64,9 +87,6 @@ async function start() {
     wasmUrl: new URL('wasm/', import.meta.url).href,
     enableXfa: false,
     stopAtErrors: true,
-  });
-  const workerFailure = new Promise<never>((_, reject) => {
-    worker.addEventListener('error', () => reject(new Error('The PDF renderer could not be started.')), { once: true });
   });
   const loaded = await Promise.race([task.promise, workerFailure]).catch(error => {
     worker.terminate();
