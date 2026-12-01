@@ -13,7 +13,7 @@ import { RecordTemplates } from "./RecordTemplates";
 import { ViewCriteria } from "./ViewCriteria";
 import type { DatabaseList as List } from "./useDatabaseList";
 
-export type DatabaseDialog = { kind: "new" } | { kind: "view" } | { kind: "delete-view" } | { kind: "field"; field: FieldDto } | { kind: "remove-field"; field: FieldDto } | { kind: "value"; recordId: string; field: FieldDto };
+export type DatabaseDialog = { kind: "new"; group?: { field: string; value: unknown } } | { kind: "view" } | { kind: "delete-view" } | { kind: "field"; field: FieldDto } | { kind: "remove-field"; field: FieldDto } | { kind: "value"; recordId: string; field: FieldDto };
 
 /** The database's view tabs, toolbar and records, as they are at its address; the dialogs they open live beside them. */
 export function DatabaseList({
@@ -102,6 +102,8 @@ export function DatabaseList({
                 onOpenLink,
                 onNewRecord: () => onDialog({ kind: "new" }),
               }}
+              references={list.references}
+              onNewInGroup={(field, value) => onDialog({ kind: "new", group: { field, value } })}
               onGroupMove={(recordId, value) => {
                 const record = list.records.find((item) => item.pageId === recordId), field = fields.find((item) => item.id === view.groups[0]?.field);
                 if (record && field) void list.saveValue(record, field, value).catch(onError);

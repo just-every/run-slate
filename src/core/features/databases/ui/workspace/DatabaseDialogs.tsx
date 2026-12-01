@@ -55,9 +55,10 @@ export function DatabaseDialogs({ list, dialog, onDialog }: { list: DatabaseList
     const textFields = list.shown.filter(field => field.type === "text" && !field.readOnly);
     return (
       <ActionDialog title="New record" action="Create record" onClose={onClose} onSubmit={async (form) => {
-        const values = Object.fromEntries(textFields
+        const values: Record<string, unknown> = Object.fromEntries(textFields
           .map(field => [field.id, String(form.get(`field-${field.id}`) ?? "")])
           .filter(([, value]) => value.trim()));
+        if (dialog.group) values[dialog.group.field] = dialog.group.value;
         await mutate(`${list.path}/records`, { operationKey: operationKey(), title: String(form.get("title")), values });
         await list.query.reload();
       }}>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { displayDate } from "../../../../app/ui/displayDate";
 import { recordDate, recordDateTime } from "../../../../client/recordDates";
 import { TableView } from "../views/TableView";
 import { ListView } from "../views/ListView";
@@ -22,6 +21,8 @@ export function RecordLayouts({
   rawFields,
   rawRecords,
   props,
+  onNewInGroup,
+  references,
   onGroupMove,
   onHideEmpty,
   onCalculation,
@@ -33,6 +34,8 @@ export function RecordLayouts({
   rawFields: FieldDto[];
   rawRecords: RecordDto[];
   props: RecordViewProps;
+  onNewInGroup?: (field: string, value: unknown) => void;
+  references?: ReadonlyMap<string, { label: string }>;
   onGroupMove: (recordId: string, value: unknown) => void;
   onHideEmpty: (hide: boolean) => void;
   onCreateRequiredField:(kind:"select"|"date")=>void;
@@ -51,18 +54,14 @@ export function RecordLayouts({
       );
     return (
       <BoardView
-        groups={grouped.groups.map((group, index) => ({
-          id: String(index),
-          label: group.value == null ? "No value"
-            : groupField?.type === "date" ? recordDate(String(group.value))
-            : groupField && ["created-at", "updated-at"].includes(groupField.type)
-              ? displayDate(String(group.value), true) : String(group.value),
-          colour: "neutral",
-          count: group.count,
-          records: props.records.filter((record) =>
-            group.pageIds.includes(record.id),
-          ),
-        }))}
+        groups={grouped.groups.map((group, index) => {
+          const members = new Set(group.pageIds);
+          const records = props.records.filter(record => members.has(record.id));
+          let label = group.value == null ? "No value" : String(group.value);
+          if (group.value != null && groupField?.type === "date") label = recordDate(String(group.value));
+          if (group.value != null && groupField?.type === "person") label = references?.get(String(group.value))?.label ?? "Unavailable member";
+          return { id: String(index), label, colour: "neutral", count: records.length, records };
+        })}
         groupFieldName={
           rawFields.find((field) => field.id === fieldId)?.name ?? "Group"
         }
@@ -79,10 +78,18 @@ export function RecordLayouts({
         onHideEmptyGroupsChange={onHideEmpty}
         recordLink={props.recordLink}
         onOpenLink={props.onOpenLink}
-        onMoveRecord={(id, index) =>
-          onGroupMove(id, grouped.groups[Number(index)].value)
-        }
-        onNewRecordInGroup={props.onNewRecord}
+        onMoveRecord={(id, from, to) => {
+          const target = grouped.groups[Number(to)].value;
+          if (groupField?.type !== "person") return onGroupMove(id, target);
+          const current = rawRecords.find(record => record.pageId === id)?.values[groupField.id];
+          const source = grouped.groups[Number(from)].value;
+          const others = Array.isArray(current) ? current.filter(person => person !== source) : [];
+          onGroupMove(id, target == null ? [] : [...new Set([...others, target])]);
+        }}
+        onNewRecordInGroup={onNewInGroup && groupField ? index => {
+          const value = grouped.groups[Number(index)].value;
+          onNewInGroup(groupField.id, groupField.type === "person" ? (value == null ? [] : [value]) : value);
+        } : undefined}
       />
     );
   }

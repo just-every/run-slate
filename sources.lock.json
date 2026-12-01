@@ -6920,7 +6920,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/views/BoardView.tsx": {
-      "sha256": "65d768d26b46fd0685209f6d545200a256fd43671c2ce0cd01795ffda6be7f34",
+      "sha256": "7f3ef1cdc24ff11ce2a84d80e7eb85848432cff1396df2f79704e628978faea6",
       "executable": false
     },
     "src/core/features/databases/ui/views/CalculationFooterCell.tsx": {
@@ -6968,7 +6968,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseDialogs.tsx": {
-      "sha256": "aa5095333d1c31973b20f9cfb516b0ea99444e346811558ba824cc48ce529860",
+      "sha256": "3de186053f6d4a3be9cf32348cb9ef09d62dcd20141f3e877b7dd7a8365938a0",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseForms.tsx": {
@@ -6976,7 +6976,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseList.tsx": {
-      "sha256": "3255bb78b1edf89814b7d34a2f7d8a2cb433866cc63f2ae654e56dfb0dee8fd9",
+      "sha256": "6a5ad95811ca965f9e2e7736a6fdea52ab7e10647a2b172c07148e8e303f9b43",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseMenus.tsx": {
@@ -7020,7 +7020,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/RecordLayouts.tsx": {
-      "sha256": "a2013e2534e37127a3539f2d660fc1de723cdaa93f42267c902e2434fccf2863",
+      "sha256": "4f1a86684fc99c59bf007bef31811d5333d33a02404034b06cb5716d9e84571b",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/RecordPrint.tsx": {
@@ -7064,7 +7064,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewDialog.tsx": {
-      "sha256": "d73d2e7d0d24a628d06f4dda056caaf2ec9ea8400f44e326a078295246f2e69f",
+      "sha256": "992358d7cd74ee178e848b499617bfb95a7b400cbf66dda2aec1b84af2b75e7c",
       "executable": false
     },
     "src/core/features/databases/validation.ts": {
@@ -7076,7 +7076,7 @@
       "executable": false
     },
     "src/core/features/databases/views.ts": {
-      "sha256": "262eb73590bda5ea6a9cfc2be8818461002049b85596136f9de3af6ad9245bf0",
+      "sha256": "b66986171a02bde71b35071a89b80613dea20f9b40e61f4c95847ed8e1a4240c",
       "executable": false
     },
     "src/core/features/decisions/evidence-guards.ts": {
@@ -7392,7 +7392,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DatabaseViewBlock.tsx": {
-      "sha256": "625a77d4bd1c68588fe9e6e278ab59099c45e9f2800a467f538df0fc68c265f0",
+      "sha256": "f4c01eff64287480c84d4be7c2d2b29182171b228ee202e213fac4c1aa74cc9e",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DatabaseViewDialog.tsx": {
@@ -12639,6 +12639,10 @@
       "sha256": "8d9675eba014d8d70e270057244d0a11a1542d271bf2c4b9df7a6a4fb6e88796",
       "executable": false
     },
+    "tests/qualification/ui-convergence/board-groups-journey.mjs": {
+      "sha256": "311576451c8fe1e7cdbb3b36d0240f606fe5fa6dccb531146edfb3183eb1b185",
+      "executable": false
+    },
     "tests/qualification/ui-convergence/browser-evidence.mjs": {
       "sha256": "7b8b303783df2c36a512ef13a6e5aec8d4266f002b19a720d79788529f4c3769",
       "executable": false
@@ -12700,7 +12704,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
-      "sha256": "fc2b29fb17374fb5273d69a6401e0bfd580d5e6d9b87cc78e48420951169cefe",
+      "sha256": "44c2c49c3c61a3eedfdfcd84bd5529edf5744cb8ed2d4e3ba35d990812193e83",
       "executable": false
     },
     "tests/qualification/ui-convergence/decision-edit-journey.mjs": {

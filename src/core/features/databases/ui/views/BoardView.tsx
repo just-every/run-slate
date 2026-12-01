@@ -39,7 +39,7 @@ export function BoardView({
   hideEmptyGroups: boolean;
   onHideEmptyGroupsChange: (next: boolean) => void;
   recordLink: RecordAnchor;
-  onMoveRecord: (recordId: string, groupId: string) => void;
+  onMoveRecord: (recordId: string, fromId: string, groupId: string) => void;
   onOpenLink: (linkId: string) => void;
   onNewRecordInGroup?: (groupId: string) => void;
   className?: string;
@@ -85,7 +85,7 @@ export function BoardView({
                             .map((target) => ({ id: target.id, label: target.label }))
                         : []
                     }
-                    onMove={(groupId) => onMoveRecord(record.id, groupId)}
+                    onMove={(groupId) => onMoveRecord(record.id, group.id, groupId)}
                     link={recordLink(record.id)}
                     onOpenLink={onOpenLink}
                     record={record}

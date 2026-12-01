@@ -1,3 +1,4 @@
+import { boardGroupsJourney } from './board-groups-journey.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
@@ -139,4 +140,5 @@ export async function databaseJourney(state) {
   const saved = (await api(base)).views.find(item => item.id === view.id);
   assert.deepEqual(saved.sorts, []);
   assert.deepEqual(saved.filters, []);
+  await boardGroupsJourney(state);
 }

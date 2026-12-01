@@ -61,7 +61,7 @@ function DatabaseViewResults({ definition, result }: { definition: DatabaseViewD
   const { view, fields, records } = result;
   const visible = fields.filter(field =>
     !Array.isArray(view.display.visibleFieldIds) || view.display.visibleFieldIds.includes(field.id));
-  const references = useRecordReferences(visible, records);
+  const references = useRecordReferences(fields, records);
   return <>
     <div className="px-3 py-2">
       <a className="font-medium underline" href={databaseAddress(databaseId, viewId)}>{view.name}</a>
@@ -72,7 +72,7 @@ function DatabaseViewResults({ definition, result }: { definition: DatabaseViewD
     </div>
     {records.length === 0 ? <p className="px-3 pb-2 text-small text-ink-muted">No records match this view.</p> : null}
     <RecordLayouts
-      view={view} query={result} rawFields={fields} rawRecords={records} canEditStructure={false}
+      references={references} view={view} query={result} rawFields={fields} rawRecords={records} canEditStructure={false}
       props={{
         fields: visible.map(fieldView),
         records: records.map(record => recordView(record, visible, references)),

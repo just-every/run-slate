@@ -293,7 +293,7 @@ export async function queryView(
     const buckets = new Map<string, typeof records>();
     for (const r of records) {
       const value = r.values[g.field] ?? null;
-      for (const key of Array.isArray(value) ? value : [value]) {
+      for (const key of Array.isArray(value) ? (value.length ? value : [null]) : [value]) {
         const k = JSON.stringify(key);
         buckets.set(k, [...(buckets.get(k) ?? []), r]);
       }
