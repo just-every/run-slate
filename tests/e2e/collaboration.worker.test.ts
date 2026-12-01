@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, expect, it } from 'vitest';
 import { createApi } from '../../src/core/app/hono';
-import { seedContainer, seedContainerGrant, seedMember, seedWorkspace, sessionFor } from '../e2e/setup/fixtures';
-import { resetDeployment } from '../e2e/setup/reset-deployment';
+import { seedContainer, seedContainerGrant, seedMember, seedWorkspace, sessionFor } from './setup/fixtures';
+import { resetDeployment } from './setup/reset-deployment';
 
 beforeEach(resetDeployment);
 
@@ -14,21 +14,23 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
     const { containerId } = await seedContainer(workspaceId, { ownerMemberId: alice.memberId, visibility: 'private' });
     await seedContainerGrant(containerId, { principalKind: 'member', principalId: alice.memberId, level: 'full' });
     const origin = new URL(String(env.APP_URL)).origin;
+    const bindings = { ...env, SLATE_PROFILE: 'core-wiki' };
     const api = createApi();
     const request = (cookie: string, path: string, body?: unknown) => api.request(origin + path, {
         method: body ? 'POST' : 'GET',
         headers: { cookie, origin, ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
-    }, env);
+    }, bindings);
     const ok = async (path: string, input?: unknown) => {
         const result = await request(aliceCookie, path, input);
         expect(result.status, await result.clone().text()).toBe(200);
         return result.json<any>();
     };
     const blockId = crypto.randomUUID();
+    const styled = { text: 'handover', marks: ['bold'] };
     const pageId = (await ok('/api/pages', {
         operationKey: crypto.randomUUID(), containerId, title: 'Live editing',
-        blocks: [{ id: blockId, blockType: 'paragraph', treePosition: 'a', content: { text: [{ text: 'handover' }] } }],
+        blocks: [{ id: blockId, blockType: 'paragraph', treePosition: 'a', content: { text: [styled] } }],
     })).value.pageId;
     await ok('/api/sharing', {
         operationKey: crypto.randomUUID(), targetKind: 'page', targetId: pageId,
@@ -38,16 +40,16 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
     const path = `/api/collaboration/${pageId}/socket?mode=edit`;
     const sockets: WebSocket[] = [];
     async function connect(cookie: string) {
-        const response = await api.request(origin + path, { headers: { cookie, origin, Upgrade: 'websocket' } }, env);
+        const response = await api.request(origin + path, { headers: { cookie, origin, Upgrade: 'websocket' } }, bindings);
         expect(response.status).toBe(101);
         const socket = response.webSocket!;
         socket.accept();
         sockets.push(socket);
         return socket;
     }
-    const input = (text: string) => ({
+    const input = (text: {text: string; marks?: string[]}[]) => ({
         type: 'edit', blockId, operationKey: crypto.randomUUID(),
-        expectedRevisionId: base, mergeText: true, content: { text: [{ text }] },
+        expectedRevisionId: base, mergeText: true, content: { text },
     });
     function send(socket: WebSocket, edit: ReturnType<typeof input>) {
         return new Promise<any>((resolve, reject) => {
@@ -64,7 +66,7 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
     }
     try {
         const [a, b] = await Promise.all([connect(aliceCookie), connect(bobCookie)]);
-        const editA = input('Start handover'), editB = input('handover complete');
+        const editA = input([{ text: 'Start ' }, styled]), editB = input([{ text: 'handover complete' }]);
         const [first, second] = await Promise.all([send(a, editA), send(b, editB)]);
         expect(first).toMatchObject({ type: 'committed', receipt: { operationKey: editA.operationKey } });
         expect(second).toMatchObject({ type: 'committed', receipt: { operationKey: editB.operationKey } });

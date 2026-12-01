@@ -261,7 +261,6 @@ for (const width of [1440]) {
 for (const width of [1440, 390]) {
   test(`COLLAB-001 — two editors merge one paragraph, reconnect and keep revoked drafts local at ${width}px`, { timeout: 180000 }, async () => {
     await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
-      await setupWorkspace(state);
       await withSecondPerson(state, width, people => liveCollaborationJourney(state, people));
     });
   });

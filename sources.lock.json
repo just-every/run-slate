@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "afe2ffba8351eb7d4e6868d45036ae277b7eac5e8e873e353dc3d52a4903859f",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "9ae0e3a52a09b1dd293131f7a06de695778b97e8260b177b46eb2f2508bc6440",
       "executable": false
     },
     "DEMO.md": {
@@ -1128,7 +1128,7 @@
       "executable": false
     },
     "docs/verify.md": {
-      "sha256": "394e1e1d5f4b7171b403dc5d4dc1eb7086e21ea4b699d1034e8ad5f2e2896c51",
+      "sha256": "10f1ba0b2b8aaa804f6d1bcafd5b49803f5228b256bdbe8fac957432c243c7be",
       "executable": false
     },
     "docs/wiki-doors.md": {
@@ -6084,11 +6084,11 @@
       "executable": false
     },
     "src/core/client/useCollaboration.ts": {
-      "sha256": "b12ddcc725de69c8f7174c4fdde434b935a82cb6fb811be53895f709d51d2bc2",
+      "sha256": "183ce63d373faea42b8b0f5ce81fee6c6ca31c7e6d2280b7571daa54d4e82655",
       "executable": false
     },
     "src/core/client/usePageEditor.ts": {
-      "sha256": "a32fe27c743b19acbd81941881aff16bd718a0bfcae2f18b19fca2e12b50ee27",
+      "sha256": "fe482e3df2877c55f2decc2e42b791cd443ebea6aa78a92175a18c91b6de222d",
       "executable": false
     },
     "src/core/client/useRecordReferences.ts": {
@@ -7208,7 +7208,7 @@
       "executable": false
     },
     "src/core/features/editor/merge-paragraph.ts": {
-      "sha256": "c5783ae3d68e4385bc1b23c2b26138f5f89560c8d06f8687e1ed5fb424fd093d",
+      "sha256": "5fad1b2180e655179d233852b1583a01bfee2c26b499d84b54dec70247a7f7dd",
       "executable": false
     },
     "src/core/features/editor/query-definition.ts": {
@@ -7320,11 +7320,11 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/EditableElement.tsx": {
-      "sha256": "b888cd2dc30630dff915f1094139e1d0e4a1529dc78eacd7365bcf8fc7b57462",
+      "sha256": "d17c0a49d178a86a41c09121d2cf5f17f189102a0fa1ab4e4fddfa390efb7058",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/editableSelection.ts": {
-      "sha256": "43c8d5c06f5e7a51aa40a4264c50c5c18a9f61cb7310800fb25784b6e43ed8fd",
+      "sha256": "a27fa1131d05e1650f1dc2d625c840722ab1af9f2fba65e11d156f2319779bdf",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/EditableToolbar.tsx": {
@@ -7480,7 +7480,7 @@
       "executable": false
     },
     "src/core/features/editor/validation.ts": {
-      "sha256": "b75c9443cff512f83aead5393a1480efe858d65da08fbd50c2cf6e2d8a2536b3",
+      "sha256": "35d2ab1a04353274b3373a5c8da9bff341c56306cd5d13e4dc009b839327916b",
       "executable": false
     },
     "src/core/features/effects/authority.ts": {
@@ -10632,7 +10632,7 @@
       "executable": false
     },
     "src/dev/server.ts": {
-      "sha256": "6ad4db37b2f05ece91780d4eb7f13b55d7a7c4f80352676b6c5124b6be2c7ee9",
+      "sha256": "a06ccb43d3c713f24ffaecec7466a2fe969edbb8e08df5f8c340fdd420a1e2cc",
       "executable": false
     },
     "src/editor-init.ts": {
@@ -10877,6 +10877,10 @@
     },
     "tests/e2e/auth-paths.test.js": {
       "sha256": "8bf20f9390d16defa992ff6883b552e3476b1476a2ff36b2c9f0c09b14b799ce",
+      "executable": false
+    },
+    "tests/e2e/collaboration.worker.test.ts": {
+      "sha256": "a7475daefa80a772011c40dcdda6ba8b54e701e9c513ca45ba5569636ba61ead",
       "executable": false
     },
     "tests/e2e/confirmation-flow.mjs": {
@@ -11967,10 +11971,6 @@
       "sha256": "f73b8a002fd4d6b5941d924c9cc4aac2bfaba77d81b9fb4f2201f4f13e0c33de",
       "executable": false
     },
-    "tests/profile/collaboration.worker.test.ts": {
-      "sha256": "6b36a20d6edbcf9967aaeda18aadb281d219fb66ae34dfee375fbba46f5de50d",
-      "executable": false
-    },
     "tests/profile/decision-edit-journey.ts": {
       "sha256": "c64495a91be9ca171e202e0c5002f8734577d14598175f58656003e8f2ce97ec",
       "executable": false
@@ -12680,7 +12680,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "01badfd87f8be8811355accb652d2dd57b8de041f1354c482dbb2e4d9d85b7bb",
+      "sha256": "8b290304e0c61faa7f0c7b7afdfe60e6c0b18b2e5eb24586d7323eb6f335604e",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -12688,7 +12688,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/live-collaboration.mjs": {
-      "sha256": "fb47c7d4f4f6ef68a29ff91383877155b5f74cec7cc4e38ca7e29727b96de2bd",
+      "sha256": "993c5e7c2915a76a16d66f8b4354e3c9c23a02ad32501316c0ba40879821401c",
       "executable": false
     },
     "tests/qualification/ui-convergence/media-blocks-journey.mjs": {
@@ -12936,11 +12936,11 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-access.mjs": {
-      "sha256": "122551fb67cb4c10de27a2f449b0b094839b167aed6996ecd103fe84635f52e7",
+      "sha256": "72d5faa52e08982a23c5f66ee5c3bc1472e755c88332a6f7dc8be431dfd2ea1c",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-editing.mjs": {
-      "sha256": "2c730e1a920504ac2a461c90211f0b73131f501cbaa1815ffa60dc52eb5c5c9e",
+      "sha256": "5517d108ac6142d058975315336e0287a4252798f025c5490af5d5c6f1006a8b",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-history.mjs": {
@@ -13004,7 +13004,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "856d263707d4e894d3c622ff1d1420f7e295d301999af94cfecd26d982b904ad",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13020,7 +13020,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "77b045e9fafee7918c76fbf99db745348c78d1415150b49f6ad95af788efd483",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

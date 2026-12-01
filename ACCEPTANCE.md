@@ -329,7 +329,7 @@ Core · published · **partial**
 6. Two members edit different blocks concurrently; committed blocks refresh within 10 seconds without replacing unsaved text; presence shows who has the page open.
 
 **Evidence.** `tests/qualification/ui-convergence/two-people-editing.mjs`
-**Gap.** live co-editing only under the flagship opt-in; see COLLAB-001
+**Gap.** Default paragraph co-editing is covered by COLLAB-001. Shared cursors and presence acceptance remains under COLLAB-002.
 
 ### The page
 
@@ -3225,8 +3225,8 @@ Core · target · **partial**
 2. It also covers a dropped connection that reconnects with no lost or duplicated characters, and a grant revoked mid-typing that closes the editor within 5 seconds, keeps the draft unsaved and lists no revision for it.
 3. A Workers journey sends interleaved operations to the collaboration route and reads back one revision history.
 
-**Evidence.** `src/core/features/collaboration/durable-object.ts`
-**Gap.** Missing a complete public-door journey for live co-editing by default; the cited material shows only part of the capability.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs`, `tests/e2e/collaboration.worker.test.ts`
+**Gap.** Covers default paragraph co-editing, duplicate-safe reconnect, and local drafts after edit access is removed. Restoring a block deleted by a concurrent editor and co-editing other block types remain open.
 
 #### COLLAB-002 — Presence, cursors and following
 

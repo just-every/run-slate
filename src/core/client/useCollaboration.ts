@@ -18,13 +18,18 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
     let retry: ReturnType<typeof setTimeout>;
+    let notification: ReturnType<typeof setTimeout>;
+    let notificationNumber = 0;
     let socket: WebSocket | undefined;
-    let reconnecting = false;
+    let reconnecting = !navigator.onLine;
     let retryDelay = 500;
     const sessionId = opened.current?.sessionId ?? operationKey();
     let sequence = Math.max(0,...(snapshot.current?.events.map(event=>event.sequence)??[])), lastPresence = opened.current ? Date.now() : 0;
-    function refresh(renewPresence = false) {
-      return read(async signal => {
+    async function refresh(renewPresence = false) {
+      let readSignal: AbortSignal | undefined;
+      let stillEditing = false;
+      const installed = await read(async signal => {
+        readSignal = signal;
         const current = () => {
           if (!alive || signal.aborted) throw new DOMException("Collaboration read retired", "AbortError");
         };
@@ -45,8 +50,22 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
           setPresence([...new Map(result.presence.map(person=>[person.id,person])).values()]);
           sequence = Math.max(sequence, ...result.events.map(event=>event.sequence));
         }
+        stillEditing = result.document.permissions.canEdit;
         return result.document;
       });
+      if (alive && installed && stillEditing && reconnecting && socket?.readyState === WebSocket.OPEN) {
+        reconnecting = false;
+        resume.current();
+      }
+      return readSignal?.aborted;
+    }
+    function refreshSoon(retries = 2) {
+      const number = ++notificationNumber;
+      clearTimeout(notification);
+      notification = setTimeout(async () => {
+        const retired = await refresh();
+        if (alive && retired && retries && number === notificationNumber) refreshSoon(retries - 1);
+      }, 50);
     }
     async function update() {
       const started = Date.now();
@@ -62,29 +81,20 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       const connection = new WebSocket(url);
       socket = connection;
-      connection.addEventListener("open", async () => {
+      connection.addEventListener("open", () => {
         if (!alive || socket !== connection) return;
         retryDelay = 500;
-        if (!reconnecting) return;
-        let stillEditing = false;
-        const installed = await read(async () => {
-          const document = await request<DocumentView>(`/api/pages/${encodeURIComponent(pageId)}`);
-          stillEditing = document.permissions.canEdit;
-          return document;
-        });
-        if (alive && socket === connection && installed && stillEditing) {
-          reconnecting = false;
-          resume.current();
-        }
+        refreshSoon();
       });
       connection.addEventListener("message", () => {
-        if (alive && socket === connection) void refresh();
+        if (alive && socket === connection) refreshSoon();
       });
       connection.addEventListener("close", event => {
         if (!alive || socket !== connection) return;
         socket = undefined;
         reconnecting = true;
         if (event.code === 1008) {
+          clearTimeout(notification);
           void refresh();
           return;
         }
@@ -105,6 +115,7 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
       alive = false;
       clearTimeout(timer);
       clearTimeout(retry);
+      clearTimeout(notification);
       socket?.close();
       window.removeEventListener("online", connect);
       window.removeEventListener("offline", offline);

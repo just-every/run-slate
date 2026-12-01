@@ -2,6 +2,13 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/collaboration.worker.test.ts",
+      "testName": "COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one durable revision history",
+      "kind": "supporting-regression",
+      "clauses": ["COLLAB-001", "SAVE-006"],
+      "reason": "Two native sessions send interleaved paragraph edits through the default collaboration route, replay a receipt after reconnecting, and read back the exact durable revisions."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

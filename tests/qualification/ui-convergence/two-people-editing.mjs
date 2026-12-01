@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { accessible } from './browser-evidence.mjs';
-import { blockText, call, caretAtEnd, editable, elapsedUntil, grant, ok, restrictedPage, savedAfterCommit, typeAtEnd } from './two-people-support.mjs';
+import { blockText, call, caretAtEnd, editable, elapsedUntil, grant, ok, restrictedPage, savedAfterCommit } from './two-people-support.mjs';
 
 const text = async (page, blockId) => (await blockText(page, blockId).innerText()).replace(/\s+/g, ' ');
 const savedBlock = async (context, origin, pageId, blockId) => JSON.stringify((await ok(context, origin, 'GET', `/api/pages/${pageId}`)).blocks.find(block => block.id === blockId).content);
@@ -50,7 +50,8 @@ export async function concurrentEditingJourney(state, people) {
   const { alice, bob, record, shot } = people, { origin } = state;
   const tag = randomBytes(4).toString('hex');
   const refreshes = await refreshGate(alice.page);
-  const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, ['Alpha line.', { text: 'Beta line.', blockType: 'quote' }, 'Gamma line.']);
+  const quotes = ['Alpha line.', 'Beta line.', 'Gamma line.'].map(text => ({ text, blockType: 'quote' }));
+  const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, quotes);
   const { pageId, blockIds: [first, second, third] } = page;
   await grant(alice.context, origin, pageId, bob.id, 'edit');
   const opened = Date.now();
@@ -152,18 +153,33 @@ export async function concurrentEditingJourney(state, people) {
   const title = alice.page.getByRole('textbox', { name: 'Page title', exact: true });
   let bobTitleRevision;
   const titleConflict = async (bobTitle, aliceSuffix) => {
-    await title.click();
-    await alice.page.keyboard.press('End');
-    await alice.page.keyboard.type(aliceSuffix);
-    const bobTitleBox = bob.page.getByRole('textbox', { name: 'Page title', exact: true });
-    const bobSave = await savedAfterCommit(bob.page, undefined, async () => {
-      await bobTitleBox.fill(bobTitle);
-      await bobTitleBox.blur();
-    });
-    bobTitleRevision = bobSave.revisionId;
-    const refused = alice.page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === `/api/pages/${pageId}`);
-    await title.blur();
-    assert.equal((await refused).status(), 409, 'A title saved against a superseded page revision is rejected with 409.');
+    const pagePath = url => url.pathname === `/api/pages/${pageId}`;
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const hold = async route => {
+      if (route.request().method() === 'PATCH') await gate;
+      await route.continue();
+    };
+    // Keep the order explicit even when Alice's autosave fires before Bob is ready.
+    await alice.page.route(pagePath, hold);
+    try {
+      await title.click();
+      await alice.page.keyboard.press('End');
+      await alice.page.keyboard.type(aliceSuffix);
+      const bobTitleBox = bob.page.getByRole('textbox', { name: 'Page title', exact: true });
+      const bobSave = await savedAfterCommit(bob.page, undefined, async () => {
+        await bobTitleBox.fill(bobTitle);
+        await bobTitleBox.blur();
+      });
+      bobTitleRevision = bobSave.revisionId;
+      const refused = alice.page.waitForResponse(response => response.request().method() === 'PATCH' && pagePath(new URL(response.url())));
+      await title.blur();
+      release();
+      assert.equal((await refused).status(), 409, 'A title saved against a superseded page revision is rejected with 409.');
+    } finally {
+      release();
+      await alice.page.unroute(pagePath, hold);
+    }
     const alert = alice.page.locator('.page-document [role="alert"]').filter({ hasText: /Compare saved title/ });
     await expect(alert.getByRole('button', { name: 'Keep my title', exact: true })).toBeVisible();
     await expect(alert.getByRole('button', { name: 'Reload saved title', exact: true })).toBeVisible();
@@ -231,14 +247,18 @@ export async function concurrentEditingJourney(state, people) {
   await Promise.all([alice, bob].map(person => person.page.goto(`${origin}/app/pages/${rota}`, { waitUntil: 'networkidle' })));
   const structured = alice.page.waitForResponse.bind(alice.page, response => response.request().method() === 'PUT' && new URL(response.url()).pathname === `/api/pages/${rota}/blocks`);
   const bobWrote = [];
+  const insertAtEnd = async (page, blockId, words) => {
+    await caretAtEnd(page, blockId);
+    await page.keyboard.insertText(words);
+  };
   const afterOwnSave = async (variant, act) => {
     const words = ` Bob wrote ${tag} ${variant}.`;
     const before = (await ok(alice.context, origin, 'GET', `/api/pages/${rota}`)).blocks.find(block => block.id === b);
     const resume = refreshes.hold(rota);
     try {
-      await savedAfterCommit(bob.page, b, () => typeAtEnd(bob.page, b, words));
+      await savedAfterCommit(bob.page, b, () => insertAtEnd(bob.page, b, words));
       bobWrote.push(words.trim());
-      await savedAfterCommit(alice.page, a, () => typeAtEnd(alice.page, a, ` Alice ${variant}.`));
+      await savedAfterCommit(alice.page, a, () => insertAtEnd(alice.page, a, ` Alice ${variant}.`));
       assert.ok(!(await text(alice.page, b)).includes(words.trim()), `${variant}: Alice's copy of Bob's block predates his commit.`);
       const response = structured();
       await act();

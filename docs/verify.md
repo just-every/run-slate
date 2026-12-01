@@ -4,10 +4,11 @@ Acceptance text and current status are generated from CONTRACT.md. The dated pro
 
 ## Core-wiki launch gate (6 October 2026 amendment, 6 October 2026)
 
-The release scope is a separately labeled core-wiki candidate. The default
-`SLATE_PROFILE=core-wiki` disables flagship UI/API entry points, co-editing sockets
-and intelligence/federation dispatch; it preserves stored data and migration
-history. The precise scope is in CONTRACT.md. All eight content policies and
+The release scope was a separately labeled core-wiki candidate. At the time,
+`SLATE_PROFILE=core-wiki` disabled flagship UI/API entry points, co-editing sockets
+and intelligence/federation dispatch while preserving stored data and migration
+history. Paragraph co-editing now runs in the default profile under `COLLAB-001`.
+The precise scope is in CONTRACT.md. All eight content policies and
 all applicable baseline requirements remain binding. `flagship` is an explicit
 configuration opt-in, not evidence of acceptance or a release recommendation.
 

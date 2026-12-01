@@ -71,6 +71,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
   );
   const busy = useRef(new Set<string>());
   const disconnected = useRef(new Set<string>());
+  const connectionVersion = useRef(0);
   const saving = useRef(new Map<string, Promise<void>>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const alive = useRef(true);
@@ -132,9 +133,14 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     if (!edit) return;
     busy.current.add(id);
     disconnected.current.delete(id);
+    const connection = connectionVersion.current;
     status(id, { status: "saving" });
     try {
       await pendingTitle?.();
+      if (!alive.current || !canEdit.current) {
+        busy.current.delete(id);
+        return false;
+      }
       const receipt = edit.structure || blockTypes.current.get(id) !== edit.block.type
         ? await saveBlockType(pageId, edit, persistDraft)
         : await contentApi.block(
@@ -179,7 +185,10 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
           status: "saved",
         });
     } catch (error) {
-      if (edit.mergeText && error instanceof TransportError) disconnected.current.add(id);
+      if (edit.mergeText && error instanceof TransportError) {
+        disconnected.current.add(id);
+        if (connection !== connectionVersion.current) setTimeout(() => void save(id), 0);
+      }
       status(
         id,
         error instanceof ApiError && error.status === 409
@@ -214,7 +223,9 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     );
     current.current = next;
     setBlocks(next);
-    clearTimeout(timers.current.get(id));
+    const paragraph = block.type === "paragraph" && blockTypes.current.get(id) === "paragraph";
+    const scheduled = timers.current.get(id);
+    if (!paragraph) clearTimeout(scheduled);
     // A dispatched operation keeps its original payload and key until reconciled.
     if (
       !busy.current.has(id) &&
@@ -227,20 +238,23 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         block,
         key: operationKey(),
         revision: expectedRevision ?? revisions.current.get(id)!,
-        mergeText: block.type === "paragraph" && blockTypes.current.get(id) === "paragraph" ? true : undefined,
+        mergeText: paragraph ? true : undefined,
       });
     persistDraft();
     if (
+      !busy.current.has(id) &&
       saveState[id]?.status !== "conflict" &&
       saveState[id]?.status !== "failed" &&
       saveState[id]?.status !== "offline" &&
       saveState[id]?.status !== "unsaved"
     ) {
       status(id, { status: "idle" });
-      timers.current.set(
-        id,
-        setTimeout(() => void save(id), 650),
-      );
+      if (!paragraph || !scheduled) {
+        timers.current.set(id, setTimeout(() => {
+          timers.current.delete(id);
+          void save(id);
+        }, paragraph ? 400 : 650));
+      }
     }
   }
   /** Takes the server's blocks, keeping this tab's unsaved or in-flight edits. */
@@ -406,6 +420,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
   return {
     receive,
     reconnect() {
+      connectionVersion.current++;
       for (const id of disconnected.current) void save(id);
     },
     blockRevisions: () => Object.fromEntries(revisions.current),

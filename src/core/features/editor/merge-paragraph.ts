@@ -1,34 +1,35 @@
 import { diffArrays } from "diff";
 import type { InlineSpan, RichText } from "./ui/types";
 
-type Token = { text: string; style: Omit<InlineSpan, "text">; key: string; atomic: boolean };
+type Token = { text: string; style: Omit<InlineSpan, "text">; styleKey: string; key: string; atomic: boolean };
 
 function tokens(text: RichText): Token[] {
   return text.flatMap(({ text, ...style }) => {
     const { mention, status, commentAnchorId, marks, colour, link } = style;
-    const atomic = !!(mention || status || commentAnchorId);
+    const atomic = !!(mention || status);
+    const styleKey = JSON.stringify([mention?.kind, mention?.id, status?.colour, commentAnchorId, marks, colour, link?.href]);
     return (atomic ? [text] : Array.from(text)).map(char => ({
       text: char,
       style,
+      styleKey,
       atomic,
       // Page and group labels can differ between readers of the same mention.
-      key: JSON.stringify([
-        mention?.id ? null : char,
-        mention?.kind, mention?.id, status?.colour, commentAnchorId,
-        marks, colour, link?.href,
-      ]),
+      key: mention?.id ? JSON.stringify([mention.kind, mention.id]) : atomic ? JSON.stringify([mention?.kind ?? "status", char]) : char,
     }));
   });
 }
 
 function changes(base: Token[], next: Token[]) {
-  const kept = new Set<number>();
+  const kept = new Map<number, Token>();
   const inserted = new Map<number, Token[]>();
-  let offset = 0;
+  let offset = 0, nextOffset = 0;
   for (const part of diffArrays(base, next, { comparator: (a, b) => a.key === b.key })) {
-    if (part.added) inserted.set(offset, part.value);
+    if (part.added) {
+      inserted.set(offset, part.value);
+      nextOffset += part.count;
+    }
     else if (part.removed) offset += part.count;
-    else for (const _ of part.value) kept.add(offset++);
+    else for (let i = 0; i < part.count; i++) kept.set(offset++, next[nextOffset++]!);
   }
   return { kept, inserted };
 }
@@ -42,7 +43,7 @@ export function mergeParagraph(baseText: RichText, savedText: RichText, editedTe
   const result: RichText = [];
   let previous: Token | undefined;
   function append(token: Token) {
-    if (previous && !previous.atomic && !token.atomic && JSON.stringify(previous.style) === JSON.stringify(token.style))
+    if (previous && !previous.atomic && !token.atomic && previous.styleKey === token.styleKey)
       result[result.length - 1]!.text += token.text;
     else
       result.push({ text: token.text, ...token.style });
@@ -51,7 +52,9 @@ export function mergeParagraph(baseText: RichText, savedText: RichText, editedTe
   for (let index = 0; index <= base.length; index++) {
     saved.inserted.get(index)?.forEach(append);
     edited.inserted.get(index)?.forEach(append);
-    if (saved.kept.has(index) && edited.kept.has(index)) append(base[index]!);
+    const savedToken = saved.kept.get(index), editedToken = edited.kept.get(index);
+    if (savedToken && editedToken)
+      append(editedToken.styleKey === base[index]!.styleKey ? savedToken : editedToken);
   }
   return result;
 }

@@ -1,6 +1,26 @@
 import { isPlaceholderBreak } from "./readRichText";
+import { diffChars } from "diff";
 /** DOM text offsets survive React replacing a marked run's text node. */
 export interface EditableSelection { anchor: number; focus: number }
+
+/** Keep a local caret beside the same text when a peer's edit changes its offset. */
+export function moveEditableSelection(selection: EditableSelection, before: string, after: string): EditableSelection {
+  const changes = diffChars(before, after);
+  function move(offset: number) {
+    let next = 0;
+    for (const { added, removed, value } of changes) {
+      const length = value.length;
+      if (added) next += length;
+      else if (offset < length) return next + (removed ? 0 : offset);
+      else {
+        offset -= length;
+        if (!removed) next += length;
+      }
+    }
+    return next;
+  }
+  return { anchor: move(selection.anchor), focus: move(selection.focus) };
+}
 export function readEditableSelection(root: HTMLElement): EditableSelection | null {
   const selection = root.ownerDocument.getSelection();
   if (!selection?.anchorNode || !selection.focusNode || !root.contains(selection.anchorNode) || !root.contains(selection.focusNode)) return null;

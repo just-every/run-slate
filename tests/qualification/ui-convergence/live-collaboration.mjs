@@ -4,6 +4,9 @@ import { expect } from '@playwright/test';
 import { blockText, editable, grant, ok, restrictedPage, typeAtEnd } from './two-people-support.mjs';
 
 export async function liveCollaborationJourney({ origin }, { alice, bob }) {
+  await ok(alice.context, origin, 'POST', '/api/workspace/first-run', {
+    operationKey: randomUUID(), workspaceName: 'Handover wiki', containerName: 'Handbook', pageTitle: 'Welcome',
+  });
   const { pageId, blockIds: [blockId] } = await restrictedPage({ context: alice.context, origin }, 'Live handover', ['Handover']);
   const bobGrant = await grant(alice.context, origin, pageId, bob.id, 'edit');
   const pathname = `/api/pages/${pageId}/blocks/${blockId}`;
@@ -56,7 +59,7 @@ export async function liveCollaborationJourney({ origin }, { alice, bob }) {
   }, { times: 1 });
   const firstSocket = await bobSocket;
   const disconnected = firstSocket.waitForEvent('close', { timeout: 5000 });
-  await typeAtEnd(bob.page, blockId, ' once');
+  await bob.page.keyboard.insertText(' once');
   const { sent, receipt } = await lost;
   await disconnected;
   await expect(blockText(bob.page, blockId).getByRole('status')).toContainText('Offline');
@@ -69,7 +72,7 @@ export async function liveCollaborationJourney({ origin }, { alice, bob }) {
   assert.equal(replayed.status(), 200);
   assert.deepEqual(replayed.request().postDataJSON(), sent);
   assert.deepEqual(await replayed.json(), receipt);
-  await expect(blockText(bob.page, blockId).getByRole('status')).toHaveText('Saved');
+  await expect(bob.page.locator('.editor-save-status')).toHaveText('Saved');
   await expect(editable(bob.page, blockId)).toHaveText(`${merged} once`);
   const savedHistory = await history();
   assert.equal(savedHistory.items.length, initialHistory.items.length + 3);
@@ -79,13 +82,15 @@ export async function liveCollaborationJourney({ origin }, { alice, bob }) {
   let staged;
   const browserWrite = new Promise(resolve => { staged = resolve; });
   await bob.page.route(`**${pathname}`, route => { staged(route); }, { times: 1 });
-  await typeAtEnd(bob.page, blockId, marker);
+  await typeAtEnd(bob.page, blockId, ' local');
   const unsent = await browserWrite;
+  await bob.page.keyboard.insertText(' draft');
+  await expect(blockText(bob.page, blockId).getByRole('status')).toHaveText('Saving');
   const closed = reconnected.waitForEvent('close', { timeout: 5000 });
-  await grant(alice.context, origin, pageId, bob.id, 'view', { id: bobGrant.value.id, operationKey: randomUUID() });
+  await grant(alice.context, origin, pageId, bob.id, 'view', { id: bobGrant.value.id });
   await closed;
   await expect(editable(bob.page, blockId)).toHaveCount(0, { timeout: 5000 });
-  await expect(bob.page.getByText('Unsaved draft', { exact: true })).toBeVisible();
+  await expect(bob.page.getByRole('heading', { name: 'Your unsaved text' })).toBeVisible();
   await expect(bob.page.getByText(`${merged} once${marker}`, { exact: true })).toBeVisible();
   const refusal = bob.page.waitForResponse(response => isEdit(response.request()));
   await unsent.continue();
