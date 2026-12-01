@@ -63,6 +63,8 @@ export async function syncedJourney(state,width){
    }
   }
   await state.page.goto(`${origin}/app/pages/${copies[1]}`,{waitUntil:'networkidle'});
+  await expect(liveCopies(state.page)).toHaveCount(variants.length);
+  const ordinaryCopyIds=await liveCopies(state.page).evaluateAll(copies=>copies.map(copy=>copy.closest('[data-block-id]').dataset.blockId));
   await page.goto(`${origin}/app/pages/${copies[0]}`,{waitUntil:'networkidle'});
   for(const [index,variant] of variants.entries()){
    const copy=liveCopies(page).nth(index),other=liveCopies(state.page).nth(index);
@@ -114,7 +116,7 @@ export async function syncedJourney(state,width){
    await checkpoint(page,`synced static copies after deletion on page ${index+1}`);
   }
   const ordinary=await api(`/api/pages/${copies[1]}`);
-  assert.deepEqual(ordinary.blocks.map(block=>block.blockType),variants.map(variant=>variant.kind));
+  assert.deepEqual(ordinaryCopyIds.map(id=>ordinary.blocks.find(block=>block.id===id)?.blockType),variants.map(variant=>variant.kind));
   assert.deepEqual(errors,[],'Synced screens have no failed request, browser error or hydration mismatch.');
  }finally{await owner.close();await reader.close();}
  console.log(`BLOCK-011 synced paragraphs, headings and quotes, live copies, access needed and static deletion passed at ${width}px`);

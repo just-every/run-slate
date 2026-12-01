@@ -3077,8 +3077,17 @@
       "id": "BLOCK-011",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "Paragraphs only. Other block kinds and incumbent synced-block imports (Notion synced blocks; Confluence Excerpt, Excerpt Include and Include Page under IMP-010) are not implemented, and the access-needed state offers no LINK-004 access request. Adopted defaults: Copy editing requires edit access to both pages; otherwise the reason is shown. A trashed source shows no content, copies resume on restore, and nothing turns static before permanent deletion. A published copy shows source content anonymously only while the source is published to the same anonymous audience. Export, duplication and templates produce static paragraphs from what the acting reader can read, and re-import stays static.",
-      "supportingTests": []
+      "unmetReason": "Paragraphs, headings and quotes can be synced. Other block kinds, incumbent synced-block imports (Notion synced blocks and Confluence Excerpt, Excerpt Include and Include Page under IMP-010), and LINK-004 access requests remain open. Copy editing requires edit access to both pages and retains the source formatting. A trashed source hides its content and copies resume on restore. Permanent deletion preserves formatting in static copies for readers who could access the source, with the audience frozen where required. A published copy shows live source content anonymously only while the source is published to the same anonymous audience. Export, duplication and templates produce independent blocks with the formatting the acting reader can access, and re-import stays static.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/editor/tables.test.ts",
+          "testName": "BLOCK-014 — tables, columns and synced blocks preserve structured content through editing, validation, exports and access"
+        },
+        {
+          "file": "tests/flagship/release-clauses/portability/profile-retention.test.ts",
+          "testName": "FLAG-001 — core profile gates preserve pages, portable history and disabled restored execution"
+        }
+      ]
     },
     {
       "id": "BLOCK-012",

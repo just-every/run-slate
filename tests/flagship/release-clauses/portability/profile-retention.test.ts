@@ -17,6 +17,7 @@ let skillTrial:SkillTrialSet;
 let connectionId:string;
 let staticCopyId:string;
 const staticText='Retained archive source content';
+const staticFormat={type:'quote',attribution:'Harbor Dispatch'};
 let imported:{importId:string;importArchiveKey:string};
 beforeAll(async()=>{
   await resetNative();
@@ -36,12 +37,12 @@ beforeAll(async()=>{
   const profileCookie=await setupOwnerCookie(source);const profile=await apiRequest(`/api/people/${source.ownerId}`,profileCookie,'core-wiki');expect(profile.status).toBe(200);const beforeProfile=await profile.json<any>();const saved=await apiRequest(`/api/people/${source.ownerId}`,profileCookie,'core-wiki',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({operationKey:randomOperationKey('directory-archive'),expectedRevisionId:beforeProfile.revisionId,title:'Response coordinator',timezone:'Australia/Brisbane',tags:[{tag:'Private restore choice',hidden:true,custom:true}]})});expect(saved.status,await saved.text()).toBe(200);
   const call=async(method:string,path:string,body?:unknown)=>{const response=await apiRequest(path,profileCookie,'core-wiki',{method,headers:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const data=await response.json<any>();expect(response.status,JSON.stringify(data)).toBe(200);return data;};
   const privateContainer=(await call('POST','/api/containers',{operationKey:randomOperationKey('static-container'),name:'Static archive source',visibility:'private'})).value.id;
-  const blockId=crypto.randomUUID(),sourceId=(await call('POST','/api/pages',{operationKey:randomOperationKey('static-source'),containerId:privateContainer,title:'Restricted archive source',blocks:[{id:blockId,blockType:'synced-source',content:{text:[{text:staticText}]},treePosition:'0'}]})).value.pageId;
+  const blockId=crypto.randomUUID(),sourceId=(await call('POST','/api/pages',{operationKey:randomOperationKey('static-source'),containerId:privateContainer,title:'Restricted archive source',blocks:[{id:blockId,blockType:'synced-source',content:{text:[{text:staticText}],format:staticFormat},treePosition:'0'}]})).value.pageId;
   staticCopyId=(await call('POST','/api/pages',{operationKey:randomOperationKey('static-copy'),containerId:privateContainer,title:'Static archive copy',blocks:[{id:crypto.randomUUID(),blockType:'synced-reference',content:{sourcePageId:sourceId,sourceBlockId:blockId},treePosition:'0'}]})).value.pageId;
   await call('POST','/api/sharing',{operationKey:randomOperationKey('static-share'),targetKind:'page',targetId:staticCopyId,principalKind:'member',principalId:source.readerId,level:'view'});
   const document=await call('GET',`/api/pages/${sourceId}`);await call('POST',`/api/archive/${sourceId}`,{operationKey:randomOperationKey('static-trash'),expectedRevisionId:document.page.revisionId,action:'trash'});
   await call('POST',`/api/archive/${sourceId}/permanent-delete`,{operationKey:randomOperationKey('static-delete'),confirmedPageIds:[sourceId]});
-  expect((await call('GET',`/api/pages/${staticCopyId}`)).blocks[0].synced).toMatchObject({static:true,text:[{text:staticText}]});
+  expect((await call('GET',`/api/pages/${staticCopyId}`)).blocks[0].synced).toMatchObject({static:true,text:[{text:staticText}],format:staticFormat});
   // Complete native backups must not widen a restricted static copy's frozen audience.
   const readerCookie=await sessionFor(source.readerId!,{freshProof:true});
   const readerCall=async(method:string,path:string,body?:unknown)=>{const response=await apiRequest(path,readerCookie,'core-wiki',{method,headers:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const data=await response.json<any>();expect(response.status,JSON.stringify(data)).toBe(200);return data;};
@@ -160,7 +161,7 @@ try {
   const owner=await env.DB.prepare('SELECT id,email,role,status,is_setup_owner FROM members WHERE id=?').bind(source.ownerId).first<{id:string;email:string;role:string;status:string;is_setup_owner:number}>();
   expect(owner).toEqual({id:source.ownerId,email:source.ownerEmail,role:'owner',status:'active',is_setup_owner:1});
   const cookie=await sessionFor(source.ownerId,{freshProof:true});
-  const staticRead=await (await apiRequest(`/api/pages/${staticCopyId}`,cookie,'')).json<any>();expect(staticRead.blocks[0].synced).toMatchObject({static:true,text:[{text:staticText}]});
+  const staticRead=await (await apiRequest(`/api/pages/${staticCopyId}`,cookie,'')).json<any>();expect(staticRead.blocks[0].synced).toMatchObject({static:true,text:[{text:staticText}],format:staticFormat});
   expect((await env.DB.prepare('SELECT * FROM synced_static_content ORDER BY id').all()).results).toEqual([...sourceArchive.manifest.tables.synced_static_content!].sort((a,b)=>String(a.id).localeCompare(String(b.id))));
   const inactive=await apiRequest(`/api/pages/${staticCopyId}`,await sessionFor(source.readerId!),'' );expect(inactive.status).toBe(401);expect(await inactive.text()).not.toContain(staticText);
   const {memberId:newReader}=await seedMember(source.workspaceId,{role:'member',email:'synthetic-slate-60@example.invalid',displayName:'New archive reader'});

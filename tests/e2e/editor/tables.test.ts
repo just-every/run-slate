@@ -8,7 +8,7 @@ import {resetDeployment} from '../setup/reset-deployment';
 import {seedWorkspace,seedMember,seedContainer,seedContainerGrant,sessionFor} from '../setup/fixtures';
 
 beforeEach(resetDeployment);
-contract('BLOCK-014','tables, columns and synced paragraphs preserve structured content through editing, validation, exports and access',async()=>{
+contract('BLOCK-014','tables, columns and synced blocks preserve structured content through editing, validation, exports and access',async()=>{
   const {workspaceId}=await seedWorkspace();
   const {memberId:owner}=await seedMember(workspaceId,{role:'owner',email:'owner@slate.test',displayName:'Alex Owner',isSetupOwner:true});
   const {memberId:reader}=await seedMember(workspaceId,{role:'member',email:'reader@slate.test',displayName:'Morgan Reader'});

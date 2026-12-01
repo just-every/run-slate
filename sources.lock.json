@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "32e6cdfc9f1701b1e8f4b665ecac020ce6dad4f8294899212c4f71070bf056c6",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "80da1752e41cebbc59453ac878b20bbd76184929f3261adcc81488a4b52d07a8",
       "executable": false
     },
     "DEMO.md": {
@@ -10928,11 +10928,11 @@
       "executable": false
     },
     "tests/e2e/editor/synced-case.ts": {
-      "sha256": "7e24d3dbd833060f5d2047628e759d8a1ef70ddac59694565d50128e687f25cd",
+      "sha256": "adcb90c3716b11c6e80b73c1e2596d2cdb5b5476ddba07fbe944dc5750811d95",
       "executable": false
     },
     "tests/e2e/editor/tables.test.ts": {
-      "sha256": "133d6d9187f17e449b92013899c4be2b18d82508c3a8871753f2b5059e50a42e",
+      "sha256": "94a6217fec67fa47f1895c0deaeb916181cc7c8fcab22e212e24df7d7fe67dff",
       "executable": false
     },
     "tests/e2e/emitted-runtime-config.mjs": {
@@ -11724,7 +11724,7 @@
       "executable": false
     },
     "tests/flagship/release-clauses/portability/profile-retention.test.ts": {
-      "sha256": "971cc5611b6f5c1bfd25fde9936d778c27775823c8687e5c72397504a81429bb",
+      "sha256": "266cd69278c51a33f191e76d9b34bc22ee2ce0f66bd77566f0c1602fef0b21f1",
       "executable": false
     },
     "tests/flagship/release-clauses/portability/staged-recovery.test.ts": {
@@ -12840,7 +12840,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/synced-journey.mjs": {
-      "sha256": "3fb873a99277341c4749553300d5d0cd9b4700c6d5ea3aff349c1516687f71e3",
+      "sha256": "96cd147c05e945e09501af97c5f755bbc693c90fbc72bdb00fb1a7dbdef9d292",
       "executable": false
     },
     "tests/qualification/ui-convergence/synced-refresh.mjs": {
@@ -12996,7 +12996,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "d354264db2e6b2a5921ad220c774128acdd1b331b319bacbc466b737b2e5641c",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13012,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "0445d38dd23c797b129d1910a18c3dcd7c52daccf0cdd4bdb1055069760df500",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

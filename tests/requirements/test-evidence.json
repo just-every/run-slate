@@ -705,9 +705,10 @@
       "file": "tests/flagship/release-clauses/portability/profile-retention.test.ts",
       "testName": "FLAG-001 — core profile gates preserve pages, portable history and disabled restored execution",
       "clauses": [
-        "FLAG-001"
+        "FLAG-001",
+        "BLOCK-011"
       ],
-      "reason": "Exercises default and empty profile bindings against real API routes, counts intercepted outbound provider requests, snapshots native D1/R2 history, and verifies core page read/edit/export behavior. It does not prove every flagship surface or release profile journey. Uses native export/restore and actual records to check history remains exportable after core-profile restore while trial execution is stopped and provider authority is cleared. It does not establish complete flagship acceptance. Populated member profile fields and a hidden expertise override survive the same archive restore.",
+      "reason": "Exercises default and empty profile bindings against real API routes, counts intercepted outbound provider requests, snapshots native D1/R2 history, and verifies core page read/edit/export behavior. It does not prove every flagship surface or release profile journey. Uses native export/restore and actual records to check history remains exportable after core-profile restore while trial execution is stopped and provider authority is cleared. It does not establish complete flagship acceptance. Populated member profile fields, a hidden expertise override and the attribution and frozen audience of a restricted static quote survive the same archive restore.",
       "kind": "supporting-regression"
     },
     {
@@ -954,12 +955,13 @@
     },
     {
       "file": "tests/e2e/editor/tables.test.ts",
-      "testName": "BLOCK-014 — tables, columns and synced paragraphs preserve structured content through editing, validation, exports and access",
+      "testName": "BLOCK-014 — tables, columns and synced blocks preserve structured content through editing, validation, exports and access",
       "kind": "supporting-regression",
       "clauses": [
-        "BLOCK-014"
+        "BLOCK-014",
+        "BLOCK-011"
       ],
-      "reason": "Structured tables remain covered; the same HTTP case also proves column bounds, round trips, incumbent layout imports and reader-safe page operations. Side-by-side PDF and Word layout remain open."
+      "reason": "Covers structured tables, column bounds, round trips and incumbent layout imports. Synced block regressions cover public source access, rendered heading levels and quote attribution, and readable export and re-import as independent formatted blocks. Side-by-side PDF and Word layout remain open."
     },
     {
       "file": "tests/e2e/notifications/destinations.test.ts",
