@@ -105,9 +105,9 @@ export function parseGuruArchive(source: ImportSourceFile, options?: ImportParse
 export function parseGuruFiles(files: Map<string, Uint8Array>, source: Pick<ImportSourceFile, 'name'>): NormalizedImport {
   const paths = [...files.keys()];
   const report = createImportReport();
-  const { Name, Title, Items, Version: _version, ...extraCollection } = files.has(collectionPath) ? yaml(files, collectionPath, collectionYaml) : {};
+  const { Name, Title, Items, Version, ...extraCollection } = files.has(collectionPath) ? yaml(files, collectionPath, collectionYaml) : {};
   if (Name && Title && Name !== Title) reportFields(report, collectionPath, ['Title']);
-  reportFields(report, collectionPath, Object.keys(extraCollection));
+  reportFields(report, collectionPath, [...(Version === undefined ? [] : ['Version']), ...Object.keys(extraCollection)]);
   const details = cardDetails(files, paths, report);
   const containerSourceId = 'guru:collection';
   const pages = new Map<string, ImportedPage>();

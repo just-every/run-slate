@@ -7896,7 +7896,7 @@
       "executable": false
     },
     "src/core/features/imports/guru/archive.ts": {
-      "sha256": "2f88aee524dac437e78130cc564f285d0ef0046d0f01722a90e02f7a1e1a94f6",
+      "sha256": "db654b5e9f7119c434d2f5cbd04010b75b3d08b1ce867fbc47176a59bbb5c6bc",
       "executable": false
     },
     "src/core/features/imports/HANDOVER.md": {
@@ -11196,7 +11196,7 @@
       "executable": false
     },
     "tests/e2e/imports/guru-collection.test.ts": {
-      "sha256": "baa29dafb4fdba61117eff4f80e423e4792b29dbefee3bd72675b936b520392e",
+      "sha256": "933309ac87579bf4f1135decac768d744edf455e33fa8e68995aa248d0291cf1",
       "executable": false
     },
     "tests/e2e/imports/inflate-bounds.test.ts": {

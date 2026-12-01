@@ -50,6 +50,7 @@ it('IMP-008 — reviews a Guru collection ZIP and verifies a card only on its op
         expect.objectContaining({ label: 'Where are the escalation forms?', detail: expect.stringContaining('No Card Manager CSV row matched') }),
       ]),
       unmapped: expect.arrayContaining([
+        expect.objectContaining({ sourceId: 'collection.yaml', detail: 'Version, Tags' }),
         expect.objectContaining({ sourceId: 'card-manager.csv', detail: expect.stringContaining('Times Viewed') }),
         expect.objectContaining({ sourceId: 'cards/handoff.yaml', detail: 'ExternalId' }),
         expect.objectContaining({ label: 'On call', detail: expect.stringContaining('section heading') }),
