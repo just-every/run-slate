@@ -44,10 +44,14 @@ test('Existing verifications and member profiles upgrade in place without losing
   const populatedC30=await retained();
   expect(await db.prepare("SELECT name FROM sqlite_master WHERE name='provider_embed_observations'").first()).toBeNull();
   await applyD1Migrations(db, env.TEST_MIGRATIONS);
-  const withGuruMetadata = (rows: typeof populatedC30) => ({ ...rows, pages: rows.pages!.map((row: Record<string, unknown>) => ({ ...row, guru_card_json: null })) });
-  expect(await retained()).toEqual(withGuruMetadata(populatedC30));
+  const withIntegrationDefaults = (rows: typeof populatedC30) => ({
+    ...rows,
+    pages: rows.pages!.map(row => ({ ...row, guru_card_json: null })),
+    page_revisions: rows.page_revisions!.map(row => ({ ...row, attachment_versions_json: '{}' })),
+  });
+  expect(await retained()).toEqual(withIntegrationDefaults(populatedC30));
   expect((await db.prepare('SELECT * FROM provider_embed_observations').all()).results).toEqual([]);
-  expect(await retained()).toEqual(withGuruMetadata(c24));
+  expect(await retained()).toEqual(withIntegrationDefaults(c24));
   expect((await db.prepare('SELECT * FROM synced_static_content').all()).results).toEqual([]);
   const upgradedCopy=await request('owner','GET','/api/pages/prior-synced-copy');expect(upgradedCopy.status).toBe(200);expect(upgradedCopy.data.blocks[0].synced).toMatchObject({state:'ready',text:[{text:'Existing c24 synced content'}]});expect(upgradedCopy.data.blocks[0].content).toEqual(copyBlock.content);
   const indexes = (await db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='page_verifications'").all<{ name: string }>()).results.map(r => r.name);
