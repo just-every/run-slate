@@ -4,9 +4,9 @@ Follow the [local setup instructions](../README.md#run-it-on-your-computer) and 
 
 ## Change what customers see
 
-Set the workspace name during first-run setup, or in **Settings → Workspace → Edit workspace & policies**. On a customer page, set its title and body and use **More → Add cover → Cover source → Upload** for a branded cover on the public page. Gallery covers and cover links appear in the editor only. The public shell retains Slate's own marks and theme.
+Set the workspace name during first-run setup, or in **Settings → Workspace → Edit workspace & policies**. On a customer page, set its title and body. In **More → Add cover**, choose **Upload** as the **Cover source**, select your image and click **Save appearance**. Gallery covers and linked covers are available on workspace pages. The public page uses an uploaded cover and Slate's standard layout and branding.
 
-With **Public pages** set to **Published site** in workspace settings, use the page's **More → Public access → Set up public page** to set its address and optional social preview. Public links and anonymous access must be allowed for the workspace and customer space. Check the result in a signed-out browser. Keep private records in a separate space and publish customer pages individually. This changes workspace facts and uploaded media.
+With **Public pages** set to **Published site** in workspace settings, allow **Public links** and **Anonymous access** for the workspace and customer space. If the page is a draft, publish its workspace revision first. Then use **More → Public access → Set up public page** to set its address and optional social preview. Click **Save public page** and check the result in a signed-out browser. Keep private records in a separate space and publish customer pages individually.
 
 ## Enter, find and export a custom value
 
@@ -20,7 +20,7 @@ Create a database in the relevant space. In **Fields → Add field**, choose **T
 
 Open **Settings → Preferences**, set **Timezone** to the site’s IANA name and save it. In the database open **Templates → New template**. Set the record name, add instructions in **Body** and choose a repeat pattern and local time. Save it and check the displayed next occurrence and last saver. Use **Use template** for an immediate test record.
 
-Slate runs a schedule as the member who last saved it, in the time zone captured at save time. Changing a personal time zone does not change an existing schedule. Save it again after changing the zone or handing off to a new editor. Loss of membership or database edit access pauses the schedule when next due. A normal running schedule catches up on missed occurrences when the runner returns. A restored schedule is paused. Review its settings and choose **Edit → Save and resume** with an authorized editor to start from the next future occurrence.
+Slate runs a schedule as the member who last saved it, in the time zone captured at save time. Changing a personal time zone does not change an existing schedule. Save it again after changing the zone or handing off to a new editor. Loss of membership or database edit access pauses the schedule when next due. A normal running schedule catches up on missed occurrences when the runner returns. A restored schedule is paused. Have an authorized editor choose **Edit and resume**, review the settings, then click **Save and resume** to start from the next future occurrence.
 
 ## Back up and rehearse an upgrade
 

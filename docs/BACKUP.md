@@ -85,7 +85,7 @@ From the command line, `node src/core/features/portability/command.mjs restore b
 - **Only the owner is active.** Other members come back as inactive until you invite them again.
 - **Give yourself the spaces you need.** As workspace owner you manage every space's access, but reading a space comes from a grant. Share each space you need with yourself; a page restricted to a former member opens to that person again when you invite them back.
 - **Nothing is published to the web.** Pages that were public are private again until a member publishes them.
-- **Automations are off.** Switch on the ones you still want. Recurring record templates also come back paused. In the database's **Templates** tab, have an authorized editor review the schedule and choose **Edit → Save and resume** to start from the next future occurrence in their configured time zone.
+- **Automations are off.** Switch on the ones you still want. Recurring record templates also come back paused. In the database's **Templates** tab, have an authorized editor choose **Edit and resume**, review the schedule, then click **Save and resume** to start from the next future occurrence in their configured time zone.
 - **Reconnect anything external.** Provider credentials are not in the archive.
 
 Restore into a separate, empty deployment first and check permissions, attachments and public pages before you point your team at it.

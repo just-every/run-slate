@@ -1028,7 +1028,7 @@
       "executable": false
     },
     "docs/ADAPTING.md": {
-      "sha256": "97660e271a9a380518559c5f31e1c93dbe5d831b01214a8a84a406118b59d7ef",
+      "sha256": "a96875120dc7b61af73e9102727d2a341e062744a6b3cda5ea6ea6f7deb9c512",
       "executable": false
     },
     "docs/AGENT-ACCESS.md": {
@@ -1040,7 +1040,7 @@
       "executable": false
     },
     "docs/BACKUP.md": {
-      "sha256": "e6d2ca57b9c5cff2634d34f527bee4c39d8f73ca8251b996b09e7eac8b55d41b",
+      "sha256": "31f17f31ff95a2c3b96fcff8bc7c3a9a7964ffac992b04d9b6ec92f44ba21877",
       "executable": false
     },
     "docs/CHAT-NOTIFICATIONS.md": {
