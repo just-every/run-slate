@@ -87,5 +87,9 @@ export async function readRunHistory(ctx: FeatureContext, rule: RuleRow) {
       receipts,
     };
   });
-  return {items};
+  if (JSON.parse(rule.trigger_json).event !== "webhook") return { items };
+  const { results: webhookRejections } = await ctx.db.prepare(
+    "SELECT hour,reason,last_at AS lastAt,count FROM automation_webhook_rejections WHERE rule_id=? ORDER BY last_at DESC,reason LIMIT 100",
+  ).bind(rule.id).all<{ hour: string; reason: string; lastAt: string; count: number }>();
+  return { items, webhookRejections };
 }

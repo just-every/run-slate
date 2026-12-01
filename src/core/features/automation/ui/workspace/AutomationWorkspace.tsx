@@ -3,6 +3,7 @@ import {useWorkspace} from "../../../../app/ui/WorkspaceContext";
 import { useEffect, useState } from "react";
 import { useResource } from "../../../../client/useResource";
 import { RequestState } from "../../../../app/ui/RequestState";
+import { errorMessage, request } from "../../../../client/transport";
 import { RuleForm } from "./RuleForm";
 import type { RuleRow } from "./automationTypes";
 export function AutomationWorkspace({sourceId}:{sourceId?:string}={}) {
@@ -36,6 +37,7 @@ export function AutomationWorkspace({sourceId}:{sourceId?:string}={}) {
                     : rule.scope === "container"
                       ? "Space"
                       : "Workspace"}
+                  {JSON.parse(rule.trigger_json).event === "webhook" ? " · Signed webhook" : ""}
                 </p>
                 {rule.disabled_reason ? <p role="status">{rule.disabled_reason}</p> : null}
                 {rule.latestFailure ? <p role="status">
@@ -44,6 +46,8 @@ export function AutomationWorkspace({sourceId}:{sourceId?:string}={}) {
                   {rule.latestFailure.message ? ` · ${rule.latestFailure.message}` : ""}
                 </p> : null}
               </div>
+              {JSON.parse(rule.trigger_json).event === "webhook"
+                ? <WebhookConnection key={rule.revision_id} id={rule.id} /> : null}
               <button onClick={() => setEditing(rule)}>Edit</button>
               <button
                 onClick={() =>
@@ -74,6 +78,45 @@ export function AutomationWorkspace({sourceId}:{sourceId?:string}={}) {
     </section>
   );
 }
+
+function WebhookConnection({ id }: { id: string }) {
+  const [credential, setCredential] = useState<{ url: string; secret: string }>();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<unknown>();
+  return credential ? (
+    <div>
+      <label>Webhook URL<input readOnly value={credential.url} /></label>
+      <label>Signing secret<input readOnly autoComplete="off" value={credential.secret} /></label>
+      <p>Update the sender’s secret after saving changes to this rule.</p>
+      <button type="button" onClick={() => setCredential(undefined)}>Hide webhook connection</button>
+    </div>
+  ) : (
+    <div>
+      <button type="button" disabled={loading} onClick={async () => {
+        setLoading(true);
+        setError(undefined);
+        try {
+          const { path, secret } = await request<{ path: string; secret: string }>(
+            `/api/automation/${id}/webhook-credentials`, { method: "POST" },
+          );
+          setCredential({ url: new URL(path, window.location.origin).href, secret });
+        } catch (cause) {
+          setError(cause);
+        } finally {
+          setLoading(false);
+        }
+      }}>Show webhook connection</button>
+      {error ? <p role="alert">{errorMessage(error)}</p> : null}
+    </div>
+  );
+}
+
+const webhookRejectionLabel = {
+  unsigned: "Missing signature",
+  "invalid-signature": "Invalid signature",
+  replayed: "Replayed delivery",
+};
+
 function AutomationRunLog({ id }: { id: string }) {
   const { localDevelopment } = useWorkspace();
   const resource = useResource<{
@@ -90,6 +133,7 @@ function AutomationRunLog({ id }: { id: string }) {
       finished_at?: string;
       receipts?: { actionIndex: number; targetId: string; state: string }[];
     }[];
+    webhookRejections?: { hour: string; reason: keyof typeof webhookRejectionLabel; lastAt: string; count: number }[];
   }>(`/api/automation/${id}/runs`);
   useEffect(() => {
     // A new run may be enqueued after this log first opens.
@@ -147,6 +191,18 @@ function AutomationRunLog({ id }: { id: string }) {
         </ol>
         {resource.data?.items.length === 0 ? (
           <p>No recorded runs for this automation.</p>
+        ) : null}
+        {resource.data?.webhookRejections?.length ? (
+          <section>
+            <h4>Rejected webhook deliveries</h4>
+            <ul>
+              {resource.data.webhookRejections.map(entry => (
+                <li key={`${entry.hour}:${entry.reason}`}>
+                  {webhookRejectionLabel[entry.reason]} · {entry.count} · Last seen {new Date(entry.lastAt).toLocaleString()}
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
       </RequestState>
     </section>

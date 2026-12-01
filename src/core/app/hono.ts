@@ -17,6 +17,7 @@ import { SESSION_AUTH_PATHS } from "../features/session/paths";
 import { RuntimeConfigurationError } from "../platform/config/runtime";
 import { error } from "../shared/errors";
 import { mountFeatures } from "./mount-features";
+import { isAutomationWebhook } from "../features/automation/webhook-path";
 import { runtimeConfigFor, assertStoredConfiguration } from "./runtime-gate";
 import type { AppEnvironment } from "./types";
 
@@ -28,17 +29,17 @@ const publicApiPaths = new Set(["/api/auth/saml/public", "/api/auth/capabilities
 export function createApi() {
   const app = new Hono<AppEnvironment>()
     .use("*", async (context, next) => {
-      context.set("runtimeConfig", runtimeConfigFor(context.env, new URL(context.req.url).hostname));
-      if(new URL(context.req.url).pathname!=="/health")await assertStoredConfiguration(context.env);
+      const { hostname, pathname: path } = new URL(context.req.url);
+      context.set("runtimeConfig", runtimeConfigFor(context.env, hostname));
+      if(path!=="/health")await assertStoredConfiguration(context.env);
       assertRequestOrigin(context);
-      if(!['GET','HEAD','OPTIONS'].includes(context.req.method)&&context.req.header('content-type')?.includes('application/json')) {
+      if(!isAutomationWebhook(context.req.method, path) && !['GET','HEAD','OPTIONS'].includes(context.req.method)&&context.req.header('content-type')?.includes('application/json')) {
         // A clone, so Base operator-auth's own routes can still read the body (the owner claim posts JSON).
         try { await context.req.raw.clone().json(); } catch { throw new ApiProblem(400,'INVALID_REQUEST','The request must contain valid JSON.'); }
       }
       context.header('X-Content-Type-Options','nosniff');
       context.header('Referrer-Policy','same-origin');
       context.header('Cache-Control','no-store');
-      const path=new URL(context.req.url).pathname;
       if(path.startsWith('/api/auth/')||SESSION_AUTH_PATHS.has(path)) await enforceRateLimit(context,'auth',120);
       else if(path.startsWith('/p/')) await enforceRateLimit(context,'public-page',120);
       await next();
@@ -50,13 +51,14 @@ export function createApi() {
     // matching, so an anonymous unknown member keeps the native 401 and only a
     // valid session reaches the Hono 404.
     .use("/api/*", async (context, next) => {
+      const pathname=new URL(context.req.url).pathname;
+      if (isAutomationWebhook(context.req.method, pathname)) return next();
       const current = await createSessionService(context.env.DB, sessionOptions(context.get("runtimeConfig"))).current(context.req.raw);
       if (current) context.set("sessionId", current.session.id);
       let member = current?.member ?? null;
-      const pathname=new URL(context.req.url).pathname;
       if(!member&&(pathname==="/api/agent"||pathname.startsWith("/api/agent/")))member=await authenticateExternalAgent(context.env.DB,context.req.raw.headers);
       if (member) { context.set("member", member); await enforceRateLimit(context,`operator:${member.id}`,600); }
-      if (!member && !publicApiPaths.has(new URL(context.req.url).pathname)) {
+      if (!member && !publicApiPaths.has(pathname)) {
         return context.json(error("UNAUTHENTICATED", "A valid session is required."), 401);
       }
       await next();

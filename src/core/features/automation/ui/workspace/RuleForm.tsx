@@ -7,6 +7,7 @@ import type { DatabaseDto } from "../../../../client/records";
 import { FilterBuilder } from "../../../databases/ui/workspace/FilterBuilder";
 import { RuleActionsEditor } from "./RuleActionsEditor";
 import { ruleDraft, type RuleRow } from "./automationTypes";
+import { newReviewAction, WebhookRuleFields } from "./WebhookRuleFields";
 export function RuleForm({
   rule,
   sourceId,
@@ -29,8 +30,13 @@ export function RuleForm({
     "/api/databases",
   );
   const source = useResource<DatabaseDto>(
-    draft.sourceDatabaseId ? `/api/databases/${draft.sourceDatabaseId}` : null,
+    draft.sourceDatabaseId && !draft.trigger.webhook ? `/api/databases/${draft.sourceDatabaseId}` : null,
   );
+  const webhook = draft.trigger.webhook;
+  const resetWebhookTarget = webhook ? {
+    trigger: { event: "webhook", webhook: { ...webhook, pageId: "" } },
+    actions: [{ ...draft.actions[0], assigneeKind: undefined, assigneeId: undefined }],
+  } : {};
   return (
     <ActionDialog
       title={rule ? "Edit automation" : "Create automation"}
@@ -67,6 +73,7 @@ export function RuleForm({
               containerId: undefined,
               conditions: [],
               branch: undefined,
+              ...resetWebhookTarget,
             })
           }
         >
@@ -88,6 +95,7 @@ export function RuleForm({
                 sourceDatabaseId: event.target.value,
                 conditions: [],
                 branch: undefined,
+                ...resetWebhookTarget,
               })
             }
           >
@@ -108,7 +116,7 @@ export function RuleForm({
             required
             value={draft.containerId ?? ""}
             onChange={(event) =>
-              setDraft({ ...draft, containerId: event.target.value })
+              setDraft({ ...draft, containerId: event.target.value, ...resetWebhookTarget })
             }
           >
             <option value="" disabled>
@@ -126,17 +134,17 @@ export function RuleForm({
         When
         <select
           value={draft.trigger.event}
-          onChange={(event) =>
+          onChange={(event) => {
+            const kind = event.target.value;
             setDraft({
               ...draft,
-              trigger: {
-                event: event.target.value,
-                ...(event.target.value === "schedule"
-                  ? { intervalMinutes: 60 }
-                  : {}),
-              },
-            })
-          }
+              trigger: kind === "webhook"
+                ? { event: kind, webhook: { pageId: "", eventName: "pull-request-merged" } }
+                : { event: kind, ...(kind === "schedule" ? { intervalMinutes: 60 } : {}) },
+              ...(kind === "webhook" ? { conditions: [], branch: undefined, actions: [newReviewAction] }
+                : webhook ? { actions: [] } : {}),
+            });
+          }}
         >
           {[
             ["created", "Page created"],
@@ -146,6 +154,7 @@ export function RuleForm({
             ["record-created", "Record created"],
             ["record-updated", "Record fields changed"],
             ["schedule", "On a schedule"],
+            ["webhook", "Signed webhook"],
           ].map(([value, label]) => (
             <option key={value} value={value}>
               {label}
@@ -197,6 +206,7 @@ export function RuleForm({
           </label>
         </>
       ) : null}
+      {webhook ? <WebhookRuleFields draft={draft} onChange={setDraft} /> : <>
       <h3>Only when</h3>
       <FilterBuilder
         filters={draft.conditions}
@@ -238,6 +248,7 @@ export function RuleForm({
         sourceId={draft.sourceDatabaseId}
         onChange={(actions) => setDraft({ ...draft, actions })}
       />
+      </>}
       <label>
         <input
           type="checkbox"

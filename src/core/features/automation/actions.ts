@@ -6,6 +6,7 @@ import { previewMove, movePage } from "../pages/tree";
 import { createComment } from "../comments/service";
 import { createRecord } from "../databases/service";
 import { updateRecord } from "../databases/records";
+import { createReviewRequest } from "../page-status/requests";
 import type { RuleAction } from "./types";
 export interface AutomationAdapters {
   archive: (
@@ -34,6 +35,7 @@ export interface PreparedAction {
   expectedRevisionId?: string;
   accessPreviewHash?: string;
   treePosition?: string;
+  reviewDueAt?: string;
 }
 export async function prepareAction(
   ctx: FeatureContext,
@@ -52,6 +54,9 @@ export async function prepareAction(
     const preview = await previewMove(ctx, pageId, action);
     prepared.accessPreviewHash = preview.accessPreviewHash;
     prepared.treePosition = `${ctx.now}:${pageId}`;
+  }
+  if (action.type === "request-review") {
+    prepared.reviewDueAt = new Date(Date.parse(ctx.now) + action.dueInDays * 86_400_000).toISOString();
   }
   return prepared;
 }
@@ -109,6 +114,17 @@ export async function executeAction(
         sourcePageId: p.pageId,
         recipientMemberIds: a.recipientMemberIds,
         message: a.message,
+      });
+    case "request-review":
+      return createReviewRequest(ctx, p.pageId, {
+        operationKey: p.operationKey,
+        expectedRevisionId: p.expectedRevisionId!,
+        assigneeKind: a.assigneeKind,
+        assigneeId: a.assigneeId,
+        date: p.reviewDueAt!.slice(0, 10),
+        time: p.reviewDueAt!.slice(11, 16),
+        timezone: "UTC",
+        note: a.note,
       });
     default:
       throw new ApiProblem(

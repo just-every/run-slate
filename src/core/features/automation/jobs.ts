@@ -68,134 +68,80 @@ export async function enqueueAutomationEvent(
       (r.scope === "container" && r.container_id !== event.containerId)
     )
       continue;
-    const prior = await ctx.db
-      .prepare("SELECT id FROM automation_jobs WHERE rule_id=? AND event_key=?")
-      .bind(r.id, event.key)
-      .first();
-    if (prior) continue;
-    let state = "queued",
-      reason: string | null = null;
-    if (r.disabled_at) {
-      state = "disabled";
-      reason = r.disabled_reason ?? "Rule is disabled.";
-    } else if (
-      event.chainRuleIds?.includes(r.id) ||
-      (event.depth ?? 0) >= limits.chainDepth
-    ) {
-      state = "throttled";
-      reason = "Automation chain limit reached.";
-    }
-    const runId = createUlid(),
-      jobId = createUlid();
-    const count = await ctx.db
-      .prepare(
-        "SELECT COUNT(*) AS n FROM automation_runs WHERE workspace_id=? AND created_at>=? AND state NOT IN ('configuration-changed','throttled','disabled')",
-      )
-      .bind(
-        ctx.actor.workspaceId,
-        new Date(Date.parse(ctx.now) - 60000).toISOString(),
-      )
-      .first<{
-        n: number;
-      }>();
-    if (state === "queued" && count!.n >= limits.runsPerMinute) {
-      state = "throttled";
-      reason = "Workspace automation rate limit reached.";
-    }
-    try {
-      await ctx.db.batch([
-        ...(state === "queued"
-          ? [
-              mutationGuard(
-                ctx.db,
-                "SELECT COUNT(*)<? FROM automation_runs WHERE workspace_id=? AND created_at>=? AND state NOT IN ('configuration-changed','throttled','disabled')",
-                [
-                  limits.runsPerMinute,
-                  ctx.actor.workspaceId,
-                  new Date(Date.parse(ctx.now) - 60000).toISOString(),
-                ],
-              ),
-            ]
-          : []),
-        ctx.db
-          .prepare(
-            "INSERT INTO automation_runs (id,rule_id,workspace_id,actor_member_id,state,trigger_json,detail_json,parent_run_id,chain_depth,queued_at,finished_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-          )
-          .bind(
-            runId,
-            r.id,
-            ctx.actor.workspaceId,
-            r.actor_member_id,
-            state,
-            JSON.stringify(event),
-            JSON.stringify({ reason, ruleRevisionId: r.revision_id }),
-            event.parentRunId ?? null,
-            event.depth ?? 0,
-            ctx.now,
-            state === "queued" ? null : ctx.now,
-            ctx.now,
-          ),
-        ctx.db
-          .prepare(
-            "INSERT INTO automation_jobs (id,run_id,event_key,rule_id,payload_json,state,created_at) VALUES (?,?,?,?,?,?,?)",
-          )
-          .bind(
-            jobId,
-            runId,
-            event.key,
-            r.id,
-            JSON.stringify({ event, ruleRevisionId: r.revision_id }),
-            state,
-            ctx.now,
-          ),
-        automationActivity(ctx, runId, r.actor_member_id, state),
-      ]);
-      if (state === "queued") queued.push(jobId);
-    } catch (e) {
-      if (String(e).includes("UNIQUE constraint")) continue;
-      if (
-        String(e).includes("core_write_guards") ||
-        String(e).includes("CHECK constraint")
-      ) {
-        await ctx.db.batch([
-          ctx.db
-            .prepare(
-              "INSERT INTO automation_runs (id,rule_id,workspace_id,actor_member_id,state,trigger_json,detail_json,parent_run_id,chain_depth,finished_at,created_at) VALUES (?,?,?,?,'throttled',?,?,?,?,?,?)",
-            )
-            .bind(
-              runId,
-              r.id,
-              ctx.actor.workspaceId,
-              r.actor_member_id,
-              JSON.stringify(event),
-              JSON.stringify({
-                reason: "Workspace automation rate limit reached.",
-              }),
-              event.parentRunId ?? null,
-              event.depth ?? 0,
-              ctx.now,
-              ctx.now,
-            ),
-          ctx.db
-            .prepare(
-              "INSERT INTO automation_jobs (id,run_id,event_key,rule_id,payload_json,state,created_at) VALUES (?,?,?,?,?,'throttled',?)",
-            )
-            .bind(
-              jobId,
-              runId,
-              event.key,
-              r.id,
-              JSON.stringify({ event, ruleRevisionId: r.revision_id }),
-              ctx.now,
-            ),
-          automationActivity(ctx, runId, r.actor_member_id, "throttled"),
-        ]);
-        continue;
-      }
-      throw e;
-    }
+    const admitted = await admitAutomationEvent(ctx, r, event, limits);
+    if (admitted.jobId) queued.push(admitted.jobId);
   }
   return { jobIds: queued };
+}
+
+type AdmissionContext = Pick<FeatureContext, "db" | "now"> & { actor: { workspaceId: string } };
+
+/** Internal admission for one resolved rule. The job's unique key protects concurrent deliveries. */
+export async function admitAutomationEvent(
+  ctx: AdmissionContext,
+  rule: RuleRow,
+  event: AutomationEvent,
+  limits = defaultAutomationLimits,
+): Promise<{ duplicate: boolean; jobId?: string }> {
+  const { db, now } = ctx;
+  const workspaceId = ctx.actor.workspaceId;
+  const prior = () => db.prepare("SELECT id FROM automation_jobs WHERE rule_id=? AND event_key=?")
+    .bind(rule.id, event.key).first();
+  if (await prior()) return { duplicate: true };
+
+  const windowStart = new Date(Date.parse(now) - 60_000).toISOString();
+  const rateReason = "Workspace automation rate limit reached.";
+  const rateQuery = "FROM automation_runs WHERE workspace_id=? AND created_at>=? AND state NOT IN ('configuration-changed','throttled','disabled')";
+  let state = "queued";
+  let reason: string | null = null;
+  if (rule.disabled_at) {
+    state = "disabled";
+    reason = rule.disabled_reason ?? "Rule is disabled.";
+  } else if (event.chainRuleIds?.includes(rule.id) || (event.depth ?? 0) >= limits.chainDepth) {
+    state = "throttled";
+    reason = "Automation chain limit reached.";
+  } else {
+    const n = await db.prepare(`SELECT COUNT(*) AS n ${rateQuery}`).bind(workspaceId, windowStart).first<number>("n");
+    if ((n ?? 0) >= limits.runsPerMinute) {
+      state = "throttled";
+      reason = rateReason;
+    }
+  }
+
+  const runId = createUlid();
+  const jobId = createUlid();
+  const insert = async () => {
+    try {
+      await db.batch([
+        ...(state === "queued" ? [
+          mutationGuard(db, `SELECT COUNT(*)<? ${rateQuery}`, [limits.runsPerMinute, workspaceId, windowStart]),
+        ] : []),
+        db.prepare(
+          "INSERT INTO automation_runs (id,rule_id,workspace_id,actor_member_id,state,trigger_json,detail_json,parent_run_id,chain_depth,queued_at,finished_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        ).bind(runId, rule.id, workspaceId, rule.actor_member_id, state, JSON.stringify(event),
+          JSON.stringify({ reason, ruleRevisionId: rule.revision_id }), event.parentRunId ?? null,
+          event.depth ?? 0, state === "queued" ? now : null, state === "queued" ? null : now, now),
+        db.prepare(
+          "INSERT INTO automation_jobs (id,run_id,event_key,rule_id,payload_json,state,created_at) VALUES (?,?,?,?,?,?,?)",
+        ).bind(jobId, runId, event.key, rule.id, JSON.stringify({ event, ruleRevisionId: rule.revision_id }), state, now),
+        automationActivity(ctx, runId, rule.actor_member_id, state),
+      ]);
+    } catch (error) {
+      if (await prior()) return { duplicate: true };
+      throw error;
+    }
+    return { duplicate: false, ...(state === "queued" ? { jobId } : {}) };
+  };
+
+  try {
+    return await insert();
+  } catch (error) {
+    if (state !== "queued" || !/core_write_guards|CHECK constraint failed: accepted/.test(String(error))) throw error;
+    // A competing admission filled the rate window before our batch committed.
+    state = "throttled";
+    reason = rateReason;
+    return insert();
+  }
 }
 export async function runAutomationSchedule(
   ctx: FeatureContext,

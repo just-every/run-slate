@@ -1,4 +1,4 @@
-import { assertActionScope, validateRuleScope } from "./scope";
+import { assertActionScope, assertPageScope, validateRuleScope } from "./scope";
 import type { FeatureContext } from "../../app/feature-context";
 import { ApiProblem } from "../../app/problems";
 import { commitOperation, mutationGuard } from "../../app/operations";
@@ -11,6 +11,7 @@ import { database, revision } from "../databases/repository";
 import { createUlid } from "../../shared/ulid";
 import { readRunHistory } from "./run-log";
 import type { RuleDefinition, RuleRow } from "./types";
+import { automationEvents, reviewAction, webhookTrigger } from "./validation";
 export async function authorizeRule(
   ctx: FeatureContext,
   rule: Pick<RuleRow, "scope" | "source_database_id" | "container_id">,
@@ -46,17 +47,7 @@ export function validateRule(rule: RuleDefinition) {
     rule.actions.length > 50
   )
     throw new ApiProblem(400, "INVALID_RULE", "Invalid rule configuration.");
-  if (
-    ![
-      "created",
-      "properties",
-      "blocks",
-      "published",
-      "record-created",
-      "record-updated",
-      "schedule",
-    ].includes(rule.trigger?.event)
-  )
+  if (!automationEvents.some(event => event === rule.trigger?.event))
     throw new ApiProblem(400, "INVALID_TRIGGER", "Unsupported trigger.");
   if (
     rule.trigger.event === "schedule" &&
@@ -70,6 +61,13 @@ export function validateRule(rule: RuleDefinition) {
       "INVALID_SCHEDULE",
       "Choose a valid start and positive interval in minutes.",
     );
+  if (rule.trigger.event === "webhook") {
+    if (!webhookTrigger.safeParse(rule.trigger.webhook).success || rule.conditions.length || rule.branch ||
+        rule.actions.length !== 1 || !reviewAction.safeParse(rule.actions[0]).success)
+      throw new ApiProblem(400, "INVALID_WEBHOOK_RULE", "Choose a webhook event, a page and one review request action.");
+  } else if (rule.trigger.webhook || rule.actions.some(action => action.type === "request-review")) {
+    throw new ApiProblem(400, "INVALID_WEBHOOK_RULE", "A review request action requires a signed webhook trigger.");
+  }
   for (const a of rule.actions) {
     if ((rule.scope === "source" && (a.type === "create-page" || a.type === "create-record" && a.databaseId !== rule.sourceDatabaseId)) ||
         (rule.scope === "container" && (a.type === "create-page" || a.type === "move") && a.containerId !== rule.containerId))
@@ -83,6 +81,7 @@ export function validateRule(rule: RuleDefinition) {
         "archive",
         "comment",
         "notify",
+        "request-review",
       ].includes(a.type)
     )
       throw new ApiProblem(
@@ -213,5 +212,7 @@ export async function runLog(ctx: FeatureContext, id: string) {
 /** Delegated literal payloads belong to the actor, and remain gated by current destinations. */
 export async function authorizeDefinition(ctx: FeatureContext, rule: RuleRow) {
   if (rule.actor_member_id !== ctx.actor.id) throw new ApiProblem(403,"RULE_AUDIENCE","Rule definitions are private to their delegated actor.");
+  const trigger = JSON.parse(rule.trigger_json) as RuleDefinition["trigger"];
+  if (trigger.event === "webhook" && trigger.webhook) await assertPageScope(ctx, rule, trigger.webhook.pageId);
   for (const action of JSON.parse(rule.actions_json)) await assertActionScope(ctx,rule,action);
 }

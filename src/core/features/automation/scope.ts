@@ -3,6 +3,8 @@ import type { FeatureContext } from "../../app/feature-context";
 import { ApiProblem } from "../../app/problems";
 import { database, fields } from "../databases/repository";
 import { requirePageLevel, requireContainerLevel } from "../sharing/current-access";
+import { assignmentRecipients, requireRequestManager, reviewablePage } from "../page-status/request-access";
+import { unlocked } from "../pages/repository";
 import type { RuleRow, RuleAction, RuleDefinition } from "./types";
 type Scope = Pick<RuleRow,"scope"|"source_database_id"|"container_id">;
 const denied = () => { throw new ApiProblem(403,"AUTOMATION_SCOPE","Action target is outside the rule's current scope."); };
@@ -35,6 +37,15 @@ export async function assertActionScope(ctx: FeatureContext, scope: Scope, actio
 }
 export async function validateRuleScope(ctx: FeatureContext, rule: RuleDefinition) {
   const scope = {scope:rule.scope,source_database_id:rule.sourceDatabaseId??null,container_id:rule.containerId??null};
+  const webhook = rule.trigger.webhook;
+  if (webhook) {
+    await assertPageScope(ctx, scope, webhook.pageId);
+    unlocked(await requireRequestManager(ctx, webhook.pageId));
+    await reviewablePage(ctx, webhook.pageId);
+    for (const action of rule.actions) {
+      if (action.type === "request-review") await assignmentRecipients(ctx, webhook.pageId, action);
+    }
+  }
   for (const action of rule.actions) await assertActionScope(ctx,scope,action);
   if (rule.branch && rule.scope === "source") {
     const relation = (await fields(ctx,rule.sourceDatabaseId!)).find(f=>f.id === rule.branch!.relationField && f.type === "relation");
@@ -45,13 +56,16 @@ export async function validateRuleScope(ctx: FeatureContext, rule: RuleDefinitio
 }
 
 /** Bind scope checks to the semantic action's atomic D1 batch, including moves racing preparation. */
-export function scopedActionContext(ctx: FeatureContext, scope: Scope, action: RuleAction, target: string) {
+export function scopedActionContext(ctx: FeatureContext, scope: RuleRow, action: RuleAction, target: string) {
   const guards: D1PreparedStatement[] = [];
   const page = (id:string) => {
     if (scope.scope === "source") guards.push(mutationGuard(ctx.db,"SELECT database_id=? FROM database_records WHERE page_id=?",[scope.source_database_id,id]));
     if (scope.scope === "container") guards.push(mutationGuard(ctx.db,"SELECT container_id=? FROM pages WHERE id=? AND deleted_at IS NULL",[scope.container_id,id]));
   };
   if (target) page(target);
+  if (action.type === "request-review") guards.push(mutationGuard(ctx.db,
+    "SELECT revision_id=? AND disabled_at IS NULL FROM automation_rules WHERE id=? AND workspace_id=?",
+    [scope.revision_id, scope.id, ctx.actor.workspaceId]));
   if (action.type === "create-record" && scope.scope === "container") guards.push(mutationGuard(ctx.db,"SELECT p.container_id=? FROM databases d JOIN pages p ON p.id=d.page_id WHERE d.id=?",[scope.container_id,action.databaseId]));
   if ((action.type === "create-page" || action.type === "move") && action.parentPageId) guards.push(mutationGuard(ctx.db,"SELECT container_id=? FROM pages WHERE id=? AND deleted_at IS NULL",[action.containerId,action.parentPageId]));
   const db = new Proxy(ctx.db,{get(target,key){

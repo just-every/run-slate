@@ -73,6 +73,7 @@
     "migrations/core/0066_agent_door.sql": "sha256:fd53bc564af6272965dcefbb1e48df69c350a4b42062689901b8a948f5865f96",
     "migrations/core/0067_agent_door_replay_aliases.sql": "sha256:8ad6104039ba8ae3c07793e32d5ce4974bf440d56902c3b21d15d61bdfff27a8",
     "migrations/core/0068_business_retired.sql": "sha256:1bfc79bfe6432e03a4eba9843ab10fae6a501e7ac5b9fd98caf42054c9f36c0c",
-    "migrations/core/0069_portability_object_inventory.sql": "sha256:a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685"
+    "migrations/core/0069_portability_object_inventory.sql": "sha256:a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
+    "migrations/core/0070_automation_webhook_rejections.sql": "sha256:a3e5f70464da1af234f1237f159a642944d1cf85ac088cc62623e39a3b83df4e"
   }
 }

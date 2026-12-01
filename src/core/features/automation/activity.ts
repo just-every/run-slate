@@ -4,7 +4,7 @@ import { ApiProblem } from "../../app/problems";
 import type { FeatureContext } from "../../app/feature-context";
 import { createUlid } from "../../shared/ulid";
 export function automationActivity(
-  ctx: FeatureContext,
+  ctx: Pick<FeatureContext, "db" | "now"> & { actor: { workspaceId: string } },
   runId: string,
   actorId: string,
   state: string,

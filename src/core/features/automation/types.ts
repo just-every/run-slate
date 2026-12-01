@@ -1,5 +1,11 @@
 import type { Filter, Values } from "../databases/values";
 import type { JsonValue } from "../../shared/api/common";
+import type { ReviewAssignment } from "../page-status/request-types";
+
+export interface WebhookTrigger {
+  pageId: string;
+  eventName: string;
+}
 export type RuleAction =
   | {
       type: "edit-fields";
@@ -34,7 +40,12 @@ export type RuleAction =
       type: "notify";
       recipientMemberIds: string[];
       message: string;
-    };
+    }
+  | (ReviewAssignment & {
+      type: "request-review";
+      dueInDays: number;
+      note: string;
+    });
 export interface RuleDefinition {
   id?: string;
   name: string;
@@ -45,6 +56,7 @@ export interface RuleDefinition {
     event: string;
     intervalMinutes?: number;
     startsAt?: string;
+    webhook?: WebhookTrigger;
   };
   conditions: Filter[];
   branch?: {

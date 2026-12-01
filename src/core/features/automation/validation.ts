@@ -3,6 +3,20 @@ import type { JsonValue } from "../../shared/api/common";
 import type { Filter } from "../databases/values";
 const id = z.string().min(1).max(160),
   values = z.record(z.string(), z.unknown());
+export const webhookTrigger = z.object({
+  pageId: id,
+  eventName: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,79}$/),
+});
+export const automationEvents = [
+  "created", "properties", "blocks", "published", "record-created", "record-updated", "schedule", "webhook",
+] as const;
+const reviewAction = z.object({
+  type: z.literal("request-review"),
+  assigneeKind: z.enum(["member", "group"]),
+  assigneeId: id,
+  dueInDays: z.number().int().min(1).max(365),
+  note: z.string().max(4000),
+});
 const action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("edit-fields"), values }),
   z.object({
@@ -35,7 +49,9 @@ const action = z.discriminatedUnion("type", [
     recipientMemberIds: z.array(id).min(1).max(100),
     message: z.string().min(1).max(2000),
   }),
+  reviewAction,
 ]);
+export { reviewAction };
 export const ruleInput = z.object({
   operationKey: z.string().min(8).max(160),
   expectedRevisionId: id.optional(),
@@ -45,17 +61,10 @@ export const ruleInput = z.object({
   sourceDatabaseId: id.optional(),
   containerId: id.optional(),
   trigger: z.object({
-    event: z.enum([
-      "created",
-      "properties",
-      "blocks",
-      "published",
-      "record-created",
-      "record-updated",
-      "schedule",
-    ]),
+    event: z.enum(automationEvents),
     intervalMinutes: z.number().int().min(1).optional(),
     startsAt: z.string().optional(),
+    webhook: webhookTrigger.optional(),
   }),
   conditions: z
     .array(z.custom<Filter>((v) => !!v && typeof v === "object"))

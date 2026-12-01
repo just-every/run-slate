@@ -1876,7 +1876,7 @@
       "executable": false
     },
     "management/integration/deployment-spec.json": {
-      "sha256": "f11903fa1a7f52cdfdd5aae4695d992c856421cd433c90452deae1e036887b20",
+      "sha256": "105fc8becbd718712296c6988f56d38f6c66e51e14a4889418a2e1af4680fb73",
       "executable": false
     },
     "management/integration/index.d.mts": {
@@ -1900,7 +1900,7 @@
       "executable": false
     },
     "management/integration/source-provenance.json": {
-      "sha256": "b5be1613432a670f532fe02f53c46a7c5c035f9a13297cd6b3a56c670c56508e",
+      "sha256": "292ca88af3553e68e5f882836e3e8745ef6026e8b8a90337f0990dbec3670cd2",
       "executable": false
     },
     "migrations/core/0001_knowledge_foundation.sql": {
@@ -2165,6 +2165,10 @@
     },
     "migrations/core/0069_portability_object_inventory.sql": {
       "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
+      "executable": false
+    },
+    "migrations/core/0070_automation_webhook_rejections.sql": {
+      "sha256": "a3e5f70464da1af234f1237f159a642944d1cf85ac088cc62623e39a3b83df4e",
       "executable": false
     },
     "modules/agent-door/admission.ts": {
@@ -5148,7 +5152,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "9bcd1afd41631ff136fd261fdda9496239726072d3dc9c5bc1a45e655f99fa2f",
+      "sha256": "ee562d1bb391f9763f3d359d1bda30861708b8a29fe22004d5d8d2b688bf83ee",
       "executable": false
     },
     "rer-project.json": {
@@ -5684,7 +5688,7 @@
       "executable": false
     },
     "src/core/app/background.ts": {
-      "sha256": "684af54176dccb5e408f5b30f2b34e96307d8c222588df20d68b6f9a038a3232",
+      "sha256": "91195be9380fb28a3ad8b1ed87c58d7ba17f8de703fc52c385f2e263561ff7ec",
       "executable": false
     },
     "src/core/app/editor-config.ts": {
@@ -5716,7 +5720,7 @@
       "executable": false
     },
     "src/core/app/hono.ts": {
-      "sha256": "71e0e98361b85dd5fdecce63a9ca82fed8a2586fbda0c88fb6e6953b71f475ea",
+      "sha256": "6a32e0ac457f9699874a79c0818a916658b916d4af345c2950cab520d1fe089f",
       "executable": false
     },
     "src/core/app/http-security.ts": {
@@ -6340,11 +6344,11 @@
       "executable": false
     },
     "src/core/features/automation/actions.ts": {
-      "sha256": "c2e0525708a6a9710cea155c1141132303d1ce61aa4e3134c8e92914664aaf22",
+      "sha256": "afcc9c38ad726f946a8ef03b31ed074a1da348cf642b9830cb2d5f33f4953f73",
       "executable": false
     },
     "src/core/features/automation/activity.ts": {
-      "sha256": "01403100b64f584bec977bd41506d2f2ef62a6331002333b5ce140c8d9d14251",
+      "sha256": "a3997b2f10dc20c4c62039f56bf6265050cb9c12401c1cdefb6045b57e3af29b",
       "executable": false
     },
     "src/core/features/automation/adapters.ts": {
@@ -6356,27 +6360,27 @@
       "executable": false
     },
     "src/core/features/automation/jobs.ts": {
-      "sha256": "9a0dcb64faf2971fc224a07d61e28015c2f846fa2306cbac12b0ebf47b065e4b",
+      "sha256": "1311f89fab9818aa40d28625df1e376a166715b934c81e5233636a8fb193c21f",
       "executable": false
     },
     "src/core/features/automation/routes.ts": {
-      "sha256": "8b35643a8095de94c5bf121abe9cf440e9d5a67597d66619816ab509a34c7d14",
+      "sha256": "a1383089a3a848ab3b8a941f590eee35a5378666171ddad38f3a2ff8174d63f2",
       "executable": false
     },
     "src/core/features/automation/run-log.ts": {
-      "sha256": "b88ae634cf2130b79e5cc490da56a90b536039eab50b39803bcebffeafb64c0a",
+      "sha256": "8cc553d22ca92bff342df76fb512475cfaa749c8d7a2ca4bdd21b97b971277cf",
       "executable": false
     },
     "src/core/features/automation/scope.ts": {
-      "sha256": "110a11c878b7f83d5d0660266f0c3790ead437e2445cc95bbe2ee9fda766e133",
+      "sha256": "e06098bd00edd0bd4b42eb25bab71db95a9f4d0bf0fe0b9b140b770b8842707f",
       "executable": false
     },
     "src/core/features/automation/service.ts": {
-      "sha256": "606ec22404d26e4527ab89eabf2917519914a36eddd3a8646fd36b6193839417",
+      "sha256": "2e30290b57cdc0d521bfc3d06273c72d58af4b79bd6da697da3d02e154010f7f",
       "executable": false
     },
     "src/core/features/automation/types.ts": {
-      "sha256": "1d0018ca264a8257d163a0264371541c79500151c1882546f95ca08aa76ae822",
+      "sha256": "73615bbfbbbe1f8d59c2b4100b620ceb44c3fae8bc64fdbf05d05fdef19c6e2e",
       "executable": false
     },
     "src/core/features/automation/ui/nouns.ts": {
@@ -6388,11 +6392,11 @@
       "executable": false
     },
     "src/core/features/automation/ui/workspace/automationTypes.ts": {
-      "sha256": "86da82f4ade9444117f9a034399f6c0b97dcfae8d98dbe7b07d6e9bc18e19214",
+      "sha256": "d7687cc880b4c64f2154a2a6b9af60c86eeed0f3c189a7bc5938ed125fb7c46b",
       "executable": false
     },
     "src/core/features/automation/ui/workspace/AutomationWorkspace.tsx": {
-      "sha256": "ecc60292be259925de93ef80d21a5adff31f46a69da5518b379ecd9c4b490403",
+      "sha256": "78d9e37662693a710c232f56a12c3148f0bee0fbdb83daab60e4773d098dc14a",
       "executable": false
     },
     "src/core/features/automation/ui/workspace/RuleActionsEditor.tsx": {
@@ -6400,11 +6404,23 @@
       "executable": false
     },
     "src/core/features/automation/ui/workspace/RuleForm.tsx": {
-      "sha256": "e29728fd3f4525a8ec2b8445f0f80a76fd8c17821695f41d2cfc963a9f7bc3cd",
+      "sha256": "ad26382cbebf6d5adf094fde75b34013d5566c622c6ee35bc113f2a87b84d14e",
+      "executable": false
+    },
+    "src/core/features/automation/ui/workspace/WebhookRuleFields.tsx": {
+      "sha256": "aefb925bf2b9771ac58c30953c8bf549fc80fe15cf29f2eefb770524c7d2ebe7",
       "executable": false
     },
     "src/core/features/automation/validation.ts": {
-      "sha256": "82ff0cb3abc9887a94d29e83954f54451af79e4f72ba8ec1b77a8a77af9af49c",
+      "sha256": "838977c1b17fd39ab7a113a3ce2927c30181d12e536ace08b78c28e7146d3743",
+      "executable": false
+    },
+    "src/core/features/automation/webhook-path.ts": {
+      "sha256": "f7f4db9ac3b6f38dde7a2ceb433d2f5402dab31a8eb15e9e44bcc7b6f4215a4d",
+      "executable": false
+    },
+    "src/core/features/automation/webhooks.ts": {
+      "sha256": "e42058f6d77b6c6bd33ba0900f63e58c80cad23ca8ad83ecd89ad478dca3317a",
       "executable": false
     },
     "src/core/features/automation/worker.ts": {
@@ -9112,7 +9128,7 @@
       "executable": false
     },
     "src/core/features/portability/tables.ts": {
-      "sha256": "edbf8481c6dc7d695901f8bf492e73ca55785402c252c96cdd52afed21d0eed0",
+      "sha256": "33bc7c3fca579309df12e66965591d87cf32efa2c0d0ba774c4ee8d4f8cf3239",
       "executable": false
     },
     "src/core/features/public-api/authentication.ts": {
@@ -11309,6 +11325,10 @@
     },
     "tests/e2e/typescript-extension-loader.mjs": {
       "sha256": "bfa2de88a5bad16c493e43896fffbb1bd7ec868603a6033e01aa8f9a8e758d64",
+      "executable": false
+    },
+    "tests/e2e/webhooks/automation-inbound.test.ts": {
+      "sha256": "ee714d44b36cd513a1b75c31f69ac946d44b4879dde3e7991001f0c8f91857aa",
       "executable": false
     },
     "tests/e2e/webhooks/deliveries.test.ts": {

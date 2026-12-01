@@ -7,6 +7,7 @@ import { ApiProblem } from "./problems";
 import { scheduleIdentityMail } from '../features/session/mail';
 import { readRuntimeConfig } from '../platform/config/runtime';
 import { handleAutomationJob, scheduledAutomation } from '../features/automation/events';
+import { pruneWebhookRejections } from '../features/automation/webhooks';
 import { consumeFederationJob, scheduleSourceRefreshes } from '../features/source-memory/worker';
 import type { AppBindings } from './types';
 import { consumeIntelligenceJob,scheduleIntelligence } from '../features/runs/worker';
@@ -42,6 +43,7 @@ export async function scheduledJobs(env:AppBindings,now=new Date().toISOString()
     ['verification-rules', () => runVerificationRules(env)],
     ['discovery', () => scheduledDiscovery(env)],
     ['automation', () => scheduledAutomation(env)],
+    ['automation-webhook-retention', () => pruneWebhookRejections(env.DB,now)],
     // A cron event comes from the runtime itself, not a remote request; the loopback
     // APP_URL requirement for LOCAL_DEVELOPMENT still applies.
     ['identity-mail', () => scheduleIdentityMail(env.DB,readRuntimeConfig(env,true),{files:env.FILES,jobs:env.JOBS})],

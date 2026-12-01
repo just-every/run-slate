@@ -410,6 +410,12 @@
       "name": "0069_portability_object_inventory.sql",
       "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
       "sql": "-- rer 0.2.153 keeps large archive object inventories in chunks. Base creates\n-- this private bookkeeping table the first time a portability service is\n-- constructed; installing it here keeps that DDL out of erasure and transfer\n-- requests. Exact Base definition (object-inventory.mjs).\nCREATE TABLE IF NOT EXISTS rer_portability_object_inventory(job TEXT NOT NULL REFERENCES rer_portability_jobs(id) ON DELETE CASCADE, chunk INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(job,chunk));\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0070_automation_webhook_rejections.sql",
+      "sha256": "a3e5f70464da1af234f1237f159a642944d1cf85ac088cc62623e39a3b83df4e",
+      "sql": "CREATE TABLE automation_webhook_rejections (\n  rule_id TEXT NOT NULL REFERENCES automation_rules(id),\n  hour TEXT NOT NULL,\n  reason TEXT NOT NULL CHECK (reason IN ('unsigned', 'invalid-signature', 'replayed')),\n  last_at TEXT NOT NULL,\n  count INTEGER NOT NULL CHECK (count > 0),\n  PRIMARY KEY (rule_id, hour, reason)\n);\nCREATE INDEX automation_webhook_rejections_hour ON automation_webhook_rejections(hour);\n"
     }
   ],
   "compatibilityDate": "2026-09-08",

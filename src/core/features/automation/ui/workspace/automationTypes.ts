@@ -1,4 +1,5 @@
 import type { FilterValue } from "../../../databases/ui/workspace/FilterBuilder";
+import type { RuleDefinition } from "../../types";
 export type Action = {
   type:
     | "edit-fields"
@@ -7,7 +8,8 @@ export type Action = {
     | "move"
     | "archive"
     | "comment"
-    | "notify";
+    | "notify"
+    | "request-review";
   containerId?: string;
   databaseId?: string;
   parentPageId?: string;
@@ -17,13 +19,17 @@ export type Action = {
   body?: string;
   recipientMemberIds?: string[];
   message?: string;
+  assigneeKind?: "member" | "group";
+  assigneeId?: string;
+  dueInDays?: number;
+  note?: string;
 };
 export type RuleDraft = {
   name: string;
   scope: "source" | "container" | "site";
   sourceDatabaseId?: string;
   containerId?: string;
-  trigger: { event: string; intervalMinutes?: number; startsAt?: string };
+  trigger: RuleDefinition["trigger"];
   conditions: FilterValue[];
   branch?: { relationField: string };
   actions: Action[];
