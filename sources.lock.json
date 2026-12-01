@@ -11384,7 +11384,7 @@
       "executable": false
     },
     "tests/e2e/search/fts-upgrade.test.ts": {
-      "sha256": "f2b5a3537e029601ca252f21695632058122704c971b6009e11fabcfd943b5b2",
+      "sha256": "54a564cdf03a14e5ed66d260ea0f4a9f0b69534104c06904f11bdc5e1a2930d2",
       "executable": false
     },
     "tests/e2e/search/mixed-kinds-journey.ts": {
