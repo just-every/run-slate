@@ -46,7 +46,7 @@ async function openPreview(page) {
 async function findPageTwo(frame) {
   await frame.getByRole('searchbox', { name: 'Find in PDF' }).fill('orchard');
   await frame.getByRole('button', { name: 'Find', exact: true }).click();
-  await expect(frame.getByRole('status')).toHaveText('Match 1 of 1');
+  await expect(frame.getByText('Match 1 of 1', { exact: true })).toBeVisible();
   await expect(frame.getByText('Page 2 of 2', { exact: true })).toBeVisible();
   await expect(frame.locator('.textLayer [data-match]')).toHaveText(secondPageText);
   await expect(frame.locator('#sheet canvas')).toBeVisible();

@@ -12748,7 +12748,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/pdf-preview-journey.mjs": {
-      "sha256": "5ddc754d1343061969f728243a4f3b7a8b74071fd7e935242cd84ae36fe267bb",
+      "sha256": "895f6f5604f5c3ce03ab825998f351c18a1f31b3d029695b26493854b9f17a97",
       "executable": false
     },
     "tests/qualification/ui-convergence/people-journey.mjs": {
