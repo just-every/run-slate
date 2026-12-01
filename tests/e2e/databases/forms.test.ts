@@ -28,7 +28,7 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   await seedContainerGrant(containerId, { principalKind: "member", principalId: ownerId, level: "full" });
   const app = createApi();
   const origin = "https://slate.test";
-  const bindings = { ...env, SLATE_PROFILE: undefined };
+  const bindings = { ...env, SLATE_PROFILE: undefined, PUBLIC_PAGE_HOST: new URL(origin).host };
   const call = (path: string, init?: RequestInit, runtime = bindings) => app.request(origin + path, init, runtime);
   const api = (path: string, body?: unknown, cookie = owner) => call("/api" + path, {
     method: body ? "POST" : "GET",
