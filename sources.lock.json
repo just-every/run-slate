@@ -968,7 +968,7 @@
       "executable": false
     },
     "AGENTS.consumer.md": {
-      "sha256": "7346609b43e38a23b060a03476eb2ac08fdc55c47c284d50a378d0e2d173cc30",
+      "sha256": "b070043807f3ca5cc131d497e26994d282bd68061a7a3343f21b34e0261a7ee5",
       "executable": false
     },
     "AGENTS.md": {
@@ -1027,6 +1027,10 @@
       "sha256": "6640f42969b9baa7b5b0d99d03a661cd3b8121557a50732847dedeb35a2633e4",
       "executable": false
     },
+    "docs/ADAPTING.md": {
+      "sha256": "24fcd6d87c2e86a15113c696002b9d2de0b3a364e6bd286fd3f29824aac1fe79",
+      "executable": false
+    },
     "docs/AGENT-ACCESS.md": {
       "sha256": "5ee141cbd6399c9c02f5b722f4b75e3238a8d8b49b8aef53f6e0bd1cef1771da",
       "executable": false
@@ -1036,7 +1040,7 @@
       "executable": false
     },
     "docs/BACKUP.md": {
-      "sha256": "b2fbf63ee4ccf5ae68cdc5520da157714a6c4c571a9710533a913280d2ea3c42",
+      "sha256": "fcf7b014622fed11c439f04c3f87f392238ae7b7f73e5a2ab3fabb4fe962a345",
       "executable": false
     },
     "docs/CHAT-NOTIFICATIONS.md": {
@@ -1080,7 +1084,7 @@
       "executable": false
     },
     "docs/INSTALL.md": {
-      "sha256": "acd40afeb287215b6ee6a716fd8fe9643a77d0782d2d2996b4f9940e078c7cae",
+      "sha256": "d044cb87a9e1cfc41d7c1ceab8bcc792c6c73244acb252d1ea8ae142a11c3a07",
       "executable": false
     },
     "docs/MAIL-DELIVERY.md": {
@@ -1116,7 +1120,7 @@
       "executable": false
     },
     "docs/site.json": {
-      "sha256": "7ee0db618600e8c6fe4e3175b177c7337b660687ff3ee09083c2cd48d6406e0d",
+      "sha256": "2d8ba812c27b3746da69817bcb6f434720515eb8bc46252f3ef2b1ab256c0c94",
       "executable": false
     },
     "docs/TRUSTWORTHY-HANDBOOK.md": {
@@ -1809,6 +1813,18 @@
     },
     "evidence/touch-client/touch-390-touch-drag-persists-block-order.png": {
       "sha256": "d3f5e6dd1e2bd82f1cee17658d3a1ac751f6de6d278f016bd6a518893cd8f61d",
+      "executable": false
+    },
+    "examples/saltmarsh-outdoor/coastal-cover.png": {
+      "sha256": "8dc27681fdc454c79fb1152a2e176c8b15a556ebd7229fc8f4302534075da43f",
+      "executable": false
+    },
+    "examples/saltmarsh-outdoor/drill.mjs": {
+      "sha256": "777b15188dacd84398b1def0fd895fa741dc968010a3dc9d023c2dd556e141cc",
+      "executable": false
+    },
+    "examples/saltmarsh-outdoor/README.md": {
+      "sha256": "e3e1232be91cb125112a637fce79561e6721951a5ea4408c6cca0b8d3ddd5c64",
       "executable": false
     },
     "FLAGSHIP-DELIVERY.md": {
@@ -5144,7 +5160,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "7b2eceb326b8faecfce4459d2622e5faa0e9e1d3606b29f924f7aa2c475c92d4",
+      "sha256": "976e10dc04c8290da8fc0fa3175e5373eddc30b6b71695cd71773acce2c4d9c8",
       "executable": false
     },
     "RELEASE.json": {
@@ -8952,7 +8968,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageSharing.tsx": {
-      "sha256": "344c0d2ce908b15a102062be1cd676baf78b6f8ae2872b1f3cb8b4cf5215d7e7",
+      "sha256": "7042e7e9a0125a1d6cfd4c117b3c11b0dd4daa62c7f8a1b11009391fccc5c10d",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageStatusBadge.tsx": {
@@ -9732,7 +9748,7 @@
       "executable": false
     },
     "src/core/features/settings/ui/workspace/GuestsPanel.tsx": {
-      "sha256": "425b4d2d006021cac4ceed5b9c619e322d110212e3498f844b82c7d7f69dc161",
+      "sha256": "728219ad82e29aa91fce9385c9784a0c74cd65263c26623bd2ae41b2311c4d9c",
       "executable": false
     },
     "src/core/features/settings/ui/workspace/HeldChatDelivery.tsx": {
@@ -9752,7 +9768,7 @@
       "executable": false
     },
     "src/core/features/settings/ui/workspace/MembersPanel.tsx": {
-      "sha256": "6a31eeafc5490d4e8b27950433c6d77670c775889a90d0d08a8fb0075642b32f",
+      "sha256": "0252cc9bfaa9ce6d814a3fac257bd892bb8608db5c1259165b495bac065eeb76",
       "executable": false
     },
     "src/core/features/settings/ui/workspace/NavigationSettings.tsx": {

@@ -1,6 +1,15 @@
 # Backup and restore
 
-A Slate backup is one zip file that holds your whole workspace. You can make one from the app or from the command line, and restore it into a new, empty deployment. Only workspace owners can make a backup, and only the owner named in `SLATE_SETUP_OWNER_EMAIL` can restore one.
+Choose the archive by what you need to do with the data.
+
+| Goal | Export | Next step |
+| --- | --- | --- |
+| Read or move content outside Slate | **Export readable workspace** in **Settings → Import & export**, or export one page or space. The archive contains content and media you can read, plus structured record values and optional comments. Use **Export view CSV** in a database for a table you can open in a spreadsheet. | Open the files directly, or import a readable archive into an existing Slate wiki as content. |
+| Recover a workspace through the app | **Export workspace** in **Settings → Import & export** creates a native workspace ZIP. The owner needs complete read coverage. | Set up an empty deployment on the source revision and choose **Restore an existing workspace**. |
+| Recover a stopped local installation | `rer export --output exports/installation.rer` creates an installation archive from local D1 and retained FILES objects. | Copy it into a fresh checkout of the adapted revision, then use `rer import` before first setup. See the [local CLI steps](../README.md#back-up-restore-and-reset). |
+| Recover deployed Cloudflare resources | Take a matching deployed D1 and FILES R2 snapshot. | Follow [Hosted backups](../OPERATIONS.md#hosted-backups) for provider recovery. |
+
+The steps below cover the native workspace ZIP. Only workspace owners with complete read coverage can make one, and only the owner named in `SLATE_SETUP_OWNER_EMAIL` can restore one.
 
 ## What a backup holds
 
@@ -51,7 +60,7 @@ Restoring replaces an empty workspace with the one in the archive. Read the rule
 
 ### On your computer
 
-Use a separate checkout at the same Git revision that made the backup. Keep your existing checkout and its data:
+Use a separate checkout at the same Git revision that made the backup. For an adapted wiki, use a clone of the repository that contains that revision or a separate worktree of your own checkout. Keep your existing checkout and its data.
 
 ```sh
 git clone https://github.com/just-every/run-slate.git slate-restore
@@ -62,7 +71,7 @@ rer setup --owner-email you@example.test
 rer dev
 ```
 
-Replace `<backup-source-revision>` with the original checkout's `git rev-parse HEAD`, and `you@example.test` with the archived owner's email. Setup prepares the owner and stops its temporary server; `rer dev` starts the app and prints the private owner `RER_OPEN` link. Open that link, choose **Restore an existing workspace** before naming a workspace or creating its first space, upload the ZIP, and select **Restore workspace**. The untouched setup owner's default statuses and the scheduler's successful heartbeat do not make this destination nonempty. Real failed-job records remain protected.
+Replace `<backup-source-revision>` with the saved SHA of the checkout that made the backup, and `you@example.test` with the archived owner's email. Setup prepares the owner and stops its temporary server. Start `rer dev` and open its private owner `RER_OPEN` link. Choose **Restore an existing workspace** before naming a workspace or creating its first space, upload the ZIP, and select **Restore workspace**. The untouched setup owner's default statuses and the scheduler's successful heartbeat do not make this destination nonempty. Real failed-job records remain protected.
 
 Restore signs everyone out. Use the private owner entry from `rer dev` again to open the restored workspace. No sign-in email is sent locally. If the destination already has content or customized settings, use another fresh checkout; do not reset your existing workspace to make room for the archive.
 

@@ -29,7 +29,9 @@ export function MembersPanel() {
       <button onClick={() => setInvite(true)}>Invite a member</button>
       {sent ? (
         <p role="status">
-          {`Invitation sent to ${sent}`}
+          {localDevelopment
+            ? `Invitation created for ${sent}. Local development suppresses invitation email.`
+            : `Invitation requested for ${sent}.`}
         </p>
       ) : null}
       <RequestState

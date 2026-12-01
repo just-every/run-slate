@@ -3,11 +3,13 @@ import { useResource } from '../../../../client/useResource';
 import { mutate, operationKey } from '../../../../client/transport';
 import { RequestState } from '../../../../app/ui/RequestState';
 import { ActionDialog } from '../../../../app/ui/ActionDialog';
+import { useWorkspace } from '../../../../app/ui/WorkspaceContext';
 import type { GuestView } from '../../../workspace/guests';
 import type { GuestPolicy } from '../../../workspace/guest-policy';
 const date=(value:string|null)=>value?new Date(value).toLocaleString():'Not recorded';
 const localDate=(value:string|null)=>value?new Date(Date.parse(value)-new Date(value).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
 export function GuestsPanel({onInvited}:{onInvited:()=>Promise<boolean>}) {
+  const { localDevelopment } = useWorkspace();
   const guests=useResource<{items:GuestView[]}>('/api/guests');
   const policy=useResource<GuestPolicy>('/api/guests/policy');
   const pages=useResource<{items:{id:string;title:string}[]}>('/api/pages');
@@ -54,7 +56,12 @@ export function GuestsPanel({onInvited}:{onInvited:()=>Promise<boolean>}) {
       await mutate('/api/guests/revoke',{operationKey:operationKey(),memberIds:selected});setSelected([]);guests.reload();setNotice('Selected guests revoked. Their sessions have ended.');
     }}><p>Remove {selected.length} guests and end their open sessions. Their authored content and history remain.</p></ActionDialog>:null}
     {dialog==='invite'?<ActionDialog title="Invite a guest" action="Send invitation" onClose={()=>setDialog(undefined)} onSubmit={async form=>{
-      await mutate('/api/invitations',{operationKey:operationKey(),kind:'guest',email:String(form.get('email')),pageId:String(form.get('pageId'))});setNotice(`Invitation sent to ${String(form.get('email'))}`);await onInvited();
+      const email = String(form.get('email'));
+      await mutate('/api/invitations',{operationKey:operationKey(),kind:'guest',email,pageId:String(form.get('pageId'))});
+      setNotice(localDevelopment
+        ? `Invitation created for ${email}. Local development suppresses invitation email.`
+        : `Invitation requested for ${email}.`);
+      await onInvited();
     }}>
 
       <label>Guest email<input type="email" name="email" required/></label>

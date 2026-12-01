@@ -277,6 +277,14 @@
       "reason": "Retained full-product acceptance gates and qualification guidance"
     },
     {
+      "source": "docs/ADAPTING.md",
+      "reason": "Coding-agent workflow for adapting and updating a checkout, including local access rehearsal."
+    },
+    {
+      "source": "examples/saltmarsh-outdoor/README.md",
+      "reason": "Fictional business configuration and its local recovery drill."
+    },
+    {
       "source": "docs/AGENT-ACCESS.md",
       "reason": "The company agent door (MCP tools, policy and Pause), for the coding and company agents that connect to it"
     }

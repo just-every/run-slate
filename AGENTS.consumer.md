@@ -78,6 +78,8 @@ Read the release changes, provenance and recorded intent before updating. Prepar
 a candidate away from the live installation. Use update tooling only when the
 edition supplies it; choose merge, rebase, reapplication or rewriting as appropriate.
 Never regenerate over the owner's fork or discard conflicting work wholesale.
+Follow [Maintain an adapted Slate checkout](docs/ADAPTING.md) for Slate's
+generated lock, migration rehearsal, backup formats and local access checks.
 Verify applicable product guarantees, declared overrides and local intent tests
 before adoption. Record what changed, what passed and any remaining limitation.
 

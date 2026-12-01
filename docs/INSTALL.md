@@ -45,20 +45,18 @@ For an optional linked identity provider, `SLATE_IDENTITY_PROVIDER` selects its 
 
 ## Update your existing wiki
 
-Export your running wiki first. Before exporting, confirm the checkout is clean and `git rev-parse HEAD` matches the running wiki's `/health` `deployment.sourceSha` and the deployment receipt's `source.sha`. If they differ, preserve your local changes and find the deployed source revision before continuing. Sign in as its owner, confirm your email for the sensitive export, and save the single owner session cookie in an owned mode-0600 `.seed/owner-session` file. Replace the origin and environment below with the ones you already use:
+Export your running wiki first. Before exporting, confirm the checkout is clean and `git rev-parse HEAD` matches the running wiki's `/health` `deployment.sourceSha` and the deployment receipt's `source.sha`. If they differ, preserve your local changes and find the deployed source revision before continuing. Sign in as its owner, confirm your email for the sensitive export, and save the single owner session cookie in an owned mode-0600 `.seed/owner-session` file. Substitute the origin you already use.
 
 ```sh
 rer export --target remote --origin https://wiki.example.com --session-file .seed/owner-session --output exports/before-update.rer
 git rev-parse HEAD > exports/before-update.source
-git pull --ff-only
-rer deploy --environment production
 ```
 
 Rer deploy installs the pinned dependencies automatically. `rer update` updates the CLI rather than your wiki source; use the health and retained-data checks below to validate this deployment.
 
-Continue only after export succeeds. Keep the same Cloudflare account, environment, resource names, `.rer/deploy` receipts and private settings, including the session secret and identity-provider selection. Preserve local source edits when a pull refuses to fast-forward.
+After export succeeds, keep the same Cloudflare account, environment, resource names, `.rer/deploy` receipts and private settings, including the session secret and identity-provider selection.
 
-Before pulling, restore the backup into a separate empty checkout pinned to its recorded source revision and inspect it. An older archive may be refused by newer database update rules. Keep the checkout matching your backup for recovery until you have also verified restoration with the newer source.
+Before changing source, restore the backup into a separate empty checkout pinned to its recorded source revision and inspect it. Use `rer import` for the `.rer` archive. An older archive may be refused by newer database update rules. Keep the checkout matching your backup for recovery until you have also verified the newer source. Once recovery is verified, use `git pull --ff-only` on a checkout that tracks the seed without owner commits. For a fork or divergent branch, follow the [adapted checkout merge procedure](ADAPTING.md#bring-in-the-next-seed-release).
 
 Run `rer deploy --environment production --dry-run` to validate and build locally before deploying. Afterwards, check the receipt's project, environment and origin and match `/health`'s `deployment.sourceSha`, `fingerprint` and `versionId` to it. Open retained pages, revision history, search, attachments and existing shared/public links with the same owner and expected access. A health response alone does not prove retained data or access.
 

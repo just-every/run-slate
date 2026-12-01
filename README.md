@@ -94,6 +94,8 @@ rer reset --yes
 
 It removes local D1/R2/collaboration state, settings and installer drafts, preserving source, dependencies, owner exports and deployment receipts. Back up first. Reset refuses while another operation owns local state.
 
+For a copy you can read outside Slate, see [Backup and restore](docs/BACKUP.md). If you are maintaining your own fork, see [Maintain an adapted Slate checkout](docs/ADAPTING.md) for source upgrades, recovery and testing access as a second user.
+
 ## Mail with Run Edit Run hosting
 
 Managed hosting includes mail through Run Edit Run; you do not need a Resend or SendGrid account. Configure fills and hides `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`, generating a private credential for the installation and environment. Slate uses Base's copied `rer` relay adapter. Free and Assisted hosting keep the options to use your own Resend or SendGrid account, key and verified sender. Local development suppresses mail and uses the printed one-click sign-in link.
@@ -109,12 +111,7 @@ rer deploy --environment production
 
 Dry run makes no provider request and cannot check mail delivery. The second command creates resources in your Cloudflare account, applies database updates, uploads secrets, deploys and checks health. After a healthy first deploy, rer claims `SLATE_SETUP_OWNER_EMAIL` as the owner and removes its one-time setup token. Open the printed address, request a sign-in email for that owner address and follow the link in your mailbox. You do not need a setup token. After signing in, name the workspace at `/setup`. A successful deployment alone does not prove that sign-in mail reaches your inbox.
 
-To update a deployed wiki, export it first (see [docs/INSTALL.md](docs/INSTALL.md#update-your-existing-wiki)), then:
-
-```sh
-git pull --ff-only
-rer deploy --environment production
-```
+To update a deployed wiki, follow [Install and deploy](docs/INSTALL.md#update-your-existing-wiki) to back up, restore and check your changes before deploying. For an adapted branch, prepare and verify a separate [merge candidate](docs/ADAPTING.md#bring-in-the-next-seed-release).
 
 To remove a deployment and every resource rer created for it, including its data (export first):
 
