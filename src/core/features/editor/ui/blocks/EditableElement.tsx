@@ -1,3 +1,4 @@
+import {InlineEquationDialog} from './InlineEquationDialog';
 import {StatusLabelDialog} from './StatusLabelDialog';
 import {typedInline} from "../typedFormatting";
 import {MentionPicker,type MentionPickerHandle} from "./MentionPicker";
@@ -51,19 +52,29 @@ export function EditableElement({
     if(rect.bottom>window.innerHeight-100){element.scrollIntoView({block:"center"});rect=range?.getClientRects()[0]??element.getBoundingClientRect();}
     return {left:rect.left,bottom:rect.bottom};
   }
-  const [statusIndex,setStatusIndex]=useState<number|null>(null);
-  function editStatus(target:HTMLElement) {
-    const element=target.closest<HTMLElement>('[data-slate-status]');
+  const [atomicIndex,setAtomicIndex]=useState<number|null>(null);
+  function editAtomicSpan(target:HTMLElement) {
+    const element=target.closest<HTMLElement>('[data-slate-status], [data-slate-equation]');
     if(!canEdit || !element || !root.current?.contains(element))return false;
     const index=Number(element.dataset.inlineSpan);
-    if(!value[index]?.status)return false;
-    setStatusIndex(index);return true;
+    if(!value[index]?.status && !value[index]?.equation)return false;
+    setAtomicIndex(index);return true;
   }
   const inlineUndo = useRef<typeof value | null>(null);
   const pendingFocus = useRef(false);
   const pendingSelection = useRef<EditableSelection | null>(null);
   const focusedSelection = useRef<EditableSelection | null>(null);
   const rendered = useRef({ html, value });
+  const editAtomicText = (span: RichText[number]) => {
+    if (atomicIndex === null) return;
+    const next = value.map((old, index) => index === atomicIndex ? span : old);
+    const offset = next.slice(0, atomicIndex + 1).reduce((sum, item) => sum + item.text.length, 0);
+    pendingSelection.current = {anchor: offset, focus: offset};
+    pendingFocus.current = true;
+    setAtomicIndex(null);
+    onChange(next);
+  };
+  const atomicSpan = atomicIndex === null ? undefined : value[atomicIndex];
   const publish = (element: HTMLElement) => {
     pendingSelection.current = readEditableSelection(element);
     const next = readRichText(element, value);
@@ -145,11 +156,10 @@ export function EditableElement({
         pendingSelection.current={anchor:mention.start+span.text.length,focus:mention.start+span.text.length};pendingFocus.current=true;
         onChange([...mention.before,span,...mention.after]);setMention(null);
       }}/> : null}
-      {statusIndex!==null && value[statusIndex]?.status?<StatusLabelDialog text={value[statusIndex].text} colour={value[statusIndex].status.colour} onClose={()=>setStatusIndex(null)} onSave={(text,colour)=>{
-        const next=value.map((span,index)=>index===statusIndex?{...span,text,status:{colour}}:span);
-        const offset=next.slice(0,statusIndex+1).reduce((sum,span)=>sum+span.text.length,0);
-        pendingSelection.current={anchor:offset,focus:offset};pendingFocus.current=true;setStatusIndex(null);onChange(next);
-      }}/>:null}
+      {atomicSpan?.status && <StatusLabelDialog text={atomicSpan.text} colour={atomicSpan.status.colour}
+        onClose={()=>setAtomicIndex(null)} onSave={(text,colour)=>editAtomicText({...atomicSpan,text,status:{colour}})}/>}
+      {atomicSpan?.equation && <InlineEquationDialog source={atomicSpan.text}
+        onClose={()=>setAtomicIndex(null)} onSave={text=>editAtomicText({...atomicSpan,text})}/>}
       <Tag
         ref={root}
         aria-label={label}
@@ -163,11 +173,11 @@ export function EditableElement({
         dangerouslySetInnerHTML={markup}
         data-placeholder={placeholder}
         data-slate-editable=""
-        onClick={(event:React.MouseEvent<HTMLElement>)=>{if(editStatus(event.target as HTMLElement))event.preventDefault();}}
+        onClick={(event:React.MouseEvent<HTMLElement>)=>{if(editAtomicSpan(event.target as HTMLElement))event.preventDefault();}}
         onKeyDown={(event: React.KeyboardEvent<HTMLElement>) => {
           if(!canEdit || event.nativeEvent.isComposing) return;
           if(mention && mentionPicker.current?.keyDown(event.key)){event.preventDefault();event.stopPropagation();return;}
-          if((event.key==='Enter'||event.key===' ') && editStatus(event.target as HTMLElement)){event.preventDefault();return;}
+          if((event.key==='Enter'||event.key===' ') && editAtomicSpan(event.target as HTMLElement)){event.preventDefault();return;}
           if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='z'&&inlineUndo.current){event.preventDefault();onChange(inlineUndo.current);inlineUndo.current=null;return;}
           if(!event.metaKey&&!event.ctrlKey&&!event.altKey&&(event.key==='@' || (event.key==='/'&&event.currentTarget.closest('[data-page-editor]')&&!event.currentTarget.closest('[data-task-item]')))){
             const selected=readEditableSelection(event.currentTarget);if(!selected)return;

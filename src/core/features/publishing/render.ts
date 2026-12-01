@@ -11,6 +11,8 @@ import type { BlockView } from '../../shared/api/content';
 import { safeUrl } from '../editor/validation';
 import { headingAnchor, tocEntries, type TableOfContentsSettings } from '../editor/table-of-contents';
 import { renderTocList } from './toc-render';
+import { renderEquation } from '../editor/source/equation';
+import { renderDiagram } from '../editor/source/mermaid';
 /** Keep exact revision addresses when an internal citation is projected onto its public exposure. */
 function publicHref(value:string,links:Record<string,string>):string|undefined {
     if (!value.startsWith('/app/')) return value;
@@ -25,7 +27,9 @@ function publicHref(value:string,links:Record<string,string>):string|undefined {
     return exposed.startsWith('/')?`${target.pathname}${target.search}${target.hash}`:target.href;
 }
 function rich(value: any, links: Record<string, string>): string { if (!Array.isArray(value))
-    return html(value ?? ''); return value.map(span => { let text = (span.mention?.kind === 'person' ? '@' : '') + html(span.mention?.label ?? span.text ?? '').replace(/\r?\n/g, '<br>'); for (const mark of span.marks ?? []) {
+    return html(value ?? ''); return value.map(span => { let text = span.equation
+        ? renderEquation(span.text, false, 'mathml') ?? `<code>${html(span.text)}</code>`
+        : (span.mention?.kind === 'person' ? '@' : '') + html(span.mention?.label ?? span.text ?? '').replace(/\r?\n/g, '<br>'); for (const mark of span.marks ?? []) {
     const tag = ({ bold: 'strong', italic: 'em', underline: 'u', strikethrough: 's', code: 'code' } as Record<string, string>)[mark];
     if (tag)
         text = `<${tag}>${text}</${tag}>`;
@@ -42,6 +46,15 @@ function renderBlock(b: BlockView, slug: string, links: Record<string, string>, 
     case 'table-of-contents': return `<nav id="${id}" class="table-of-contents" aria-label="Table of contents">${renderTocList(tocEntries(blocks, c as TableOfContentsSettings))}</nav>`;
     case 'divider': return '<hr>';
     case 'code': return `<pre id="${id}"><code>${html(c.code)}</code></pre>`;
+    case 'equation': {
+        const math = renderEquation(c.source, true, 'mathml');
+        return `<div id="${id}">${math ?? `<pre><code>${html(c.source)}</code></pre>`}</div>`;
+    }
+    case 'mermaid': {
+        const diagram = renderDiagram(c.source);
+        return diagram ? `<figure id="${id}" role="img" aria-label="Mermaid diagram" style="overflow-x:auto">${diagram.svg}</figure>`
+            : `<pre id="${id}"><code>${html(c.source)}</code></pre>`;
+    }
     case 'quote': return `<blockquote id="${id}">${text}${c.attribution ? `<cite>${html(c.attribution)}</cite>` : ''}</blockquote>`;
     case 'callout': return `<aside id="${id}">${html(c.icon)} ${text}</aside>`;
     case 'expandable': return `<details id="${id}"><summary>${html(c.summary)}</summary>${rich(c.content, links)}</details>`;

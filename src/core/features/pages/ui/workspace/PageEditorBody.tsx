@@ -1,7 +1,8 @@
 import {ConnectedFilePicker} from './ConnectedFilePicker';
 import {DocumentHeadings} from '../../../editor/ui/blocks/DocumentHeadings';
 import {StatusLabelDialog} from '../../../editor/ui/blocks/StatusLabelDialog';
-import {insertStatusLabel} from '../../../editor/ui/insertStatusLabel';
+import {InlineEquationDialog} from '../../../editor/ui/blocks/InlineEquationDialog';
+import {insertInlineSpan} from '../../../editor/ui/insertInlineSpan';
 import {useContentQueries} from './useContentQueries';
 import {TaskPageProvider} from '../../../editor/ui/blocks/TaskPageContext';
 import {ReminderDialog} from '../../../editor/ui/blocks/ReminderDialog';
@@ -139,7 +140,7 @@ export function PageEditorBody({
   const [insert, setInsert] = useState<{ after: string | null; range?:{anchor:number;focus:number}; inlineLabels?:boolean; onInlineInsert?:(span:InlineSpan)=>void; anchor: HTMLElement | Range } | null>(null);
   const [syncedInsert,setSyncedInsert]=useState<{after:string|null}|null>(null);
   const [fileInsert,setFileInsert]=useState<{after:string|null}|null>(null);
-  const [statusInsert,setStatusInsert]=useState<typeof insert>(null);
+  const [inlineInsert,setInlineInsert]=useState<{kind:'status'|'inline-equation'; target:NonNullable<typeof insert>}|null>(null);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<unknown>();
   const [conflict, setConflict] = useState<{
@@ -163,7 +164,13 @@ export function PageEditorBody({
   function add(kind: InsertKind) {
     if(kind==='synced-reference'){setSyncedInsert({after:insert?.after??null});setInsert(null);setQuery('');return;}
     if(kind==='file-card'){setFileInsert({after:insert?.after??null});setInsert(null);setQuery('');return;}
-    if(kind==='status'){if(insert?.inlineLabels===false)setError(new Error('This field accepts plain text. Add a text block to insert a status label.'));else setStatusInsert(insert);setInsert(null);setQuery('');return;}
+    if (kind === 'status' || kind === 'inline-equation') {
+      if (insert?.inlineLabels === false) setError(new Error('This field accepts plain text. Insert into a text block instead.'));
+      else if (insert) setInlineInsert({kind, target: insert});
+      setInsert(null);
+      setQuery('');
+      return;
+    }
     const existing = editor.blocks.length || insertion.pending ? visibleBlocks : [];
     const index = insert?.after
       ? existing.findIndex((block) => block.id === insert.after) + 1
@@ -186,6 +193,18 @@ export function PageEditorBody({
     setQuery("");
     insertion.insert(next);
     requestInsertFocus(inserted.id)(true);
+  }
+  function addInline(span: InlineSpan) {
+    if (!inlineInsert) return;
+    const {target} = inlineInsert;
+    setInlineInsert(null);
+    if (target.onInlineInsert) {
+      target.onInlineInsert(span);
+      return;
+    }
+    const result = insertInlineSpan(visibleBlocks, target.after, target.range, span);
+    conversionFocus.current = {id:result.blockId, selection:result.selection};
+    insertion.insert(result.blocks);
   }
   function move(id: string, movement: BlockMove) {
     const next = [...editor.blocks];
@@ -253,11 +272,8 @@ export function PageEditorBody({
         const next=[...visibleBlocks],index=fileInsert.after?next.findIndex(block=>block.id===fileInsert.after)+1:next.length;
         const block:EditorBlock={id:crypto.randomUUID(),type:'file-card',...reference};next.splice(index,0,block);insertion.insert(next);setFileInsert(null);
       }}/>:null}
-      {statusInsert?<StatusLabelDialog onClose={()=>setStatusInsert(null)} onSave={(text,colour)=>{
-        if(statusInsert.onInlineInsert){setStatusInsert(null);statusInsert.onInlineInsert({text,status:{colour}});return;}
-        const result=insertStatusLabel(visibleBlocks,statusInsert.after,statusInsert.range,{text,status:{colour}});
-        conversionFocus.current={id:result.blockId,selection:result.selection};setStatusInsert(null);insertion.insert(result.blocks);
-      }}/>:null}
+      {inlineInsert?.kind === 'status' && <StatusLabelDialog onClose={()=>setInlineInsert(null)} onSave={(text,colour)=>addInline({text,status:{colour}})}/>}
+      {inlineInsert?.kind === 'inline-equation' && <InlineEquationDialog onClose={()=>setInlineInsert(null)} onSave={text=>addInline({text,equation:true})}/>}
       {editedQuery?.type==='content-query'?<ContentQueryDialog block={editedQuery} onClose={()=>setQueryEditor(null)} onSave={async definition=>{await editor.structure(editor.blocks.map(block=>block.id===editedQuery.id?{...editedQuery,definition,results:[],lastRanLabel:"Not run yet"}:block));}}/>:null}
       {error ? <p role="alert">{errorMessage(error)}</p> : null}
       {insertion.conflicts.length ? <section aria-label="Recovered block conflict">

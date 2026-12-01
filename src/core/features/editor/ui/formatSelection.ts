@@ -17,6 +17,7 @@ export function formatSelection(
     const to = Math.min(length, end - offset);
     offset += length;
     if (from >= to || span.mention) return [span];
+    if (span.equation) return [update(span)];
     const pieces: InlineSpan[] = [];
     if (from) pieces.push({ ...span, text: span.text.slice(0, from) });
     pieces.push(update({ ...span, text: span.text.slice(from, to) }));

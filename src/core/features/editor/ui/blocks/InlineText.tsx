@@ -1,3 +1,4 @@
+import { renderEquation } from '../../source/equation';
 import type { ReactNode } from "react";
 import { cn } from "../../../../ui";
 import type { InlineColour, InlineSpan, RichText } from "../types";
@@ -65,7 +66,9 @@ function withMarks(span: InlineSpan, node: ReactNode): ReactNode {
 function Span({ span }: { span: InlineSpan }) {
   if (span.mention) return <Mention span={span} />;
 
-  let node: ReactNode = withMarks(span,span.status?<span className={cn("inline-block rounded-full border border-line px-2 py-0.5 text-[0.85em] font-medium leading-tight",span.status.colour==='grey'?'bg-sidebar-hover text-ink':colourClass[span.status.colour])}>{span.text}</span>:span.text);
+  const math = span.equation ? renderEquation(span.text) : undefined;
+  const equation = math ? <span dangerouslySetInnerHTML={{__html: math}}/> : <code title="Check the LaTeX syntax">{span.text}</code>;
+  let node: ReactNode = withMarks(span,span.equation ? equation : span.status?<span className={cn("inline-block rounded-full border border-line px-2 py-0.5 text-[0.85em] font-medium leading-tight",span.status.colour==='grey'?'bg-sidebar-hover text-ink':colourClass[span.status.colour])}>{span.text}</span>:span.text);
 
   if (span.link) {
     node = (
@@ -96,7 +99,7 @@ export function InlineText({ value,canEdit=false }: { value: RichText;canEdit?:b
     <>
       {value.map((span, index) =>
         span.text.length === 0 && !span.mention ? null : (
-          <span key={index} data-inline-span={index} data-slate-atomic-length={span.mention || span.status ? span.text.length : undefined} contentEditable={span.mention || span.status ? false : undefined} style={span.status?{border:0,padding:0,background:"transparent",font:"inherit"}:undefined} data-slate-status={span.status?"":undefined} data-status-colour={span.status?.colour} role={span.status&&canEdit?"button":undefined} tabIndex={span.status&&canEdit?0:undefined} aria-label={span.status&&canEdit?`Edit status label: ${span.text}`:undefined}>
+          <span key={index} data-inline-span={index} data-slate-atomic-length={span.mention || span.status || span.equation ? span.text.length : undefined} contentEditable={span.mention || span.status || span.equation ? false : undefined} style={span.status?{border:0,padding:0,background:"transparent",font:"inherit"}:undefined} data-slate-status={span.status?"":undefined} data-status-colour={span.status?.colour} data-slate-equation={span.equation? "":undefined} role={(span.status||span.equation)&&canEdit?"button":undefined} tabIndex={(span.status||span.equation)&&canEdit?0:undefined} aria-label={canEdit ? span.equation ? `Edit inline equation: ${span.text}` : span.status ? `Edit status label: ${span.text}` : undefined : undefined}>
             <Span span={span} />
           </span>
         ),

@@ -25,6 +25,7 @@ export type StatusColour = "grey" | "blue" | "green" | "yellow" | "red" | "purpl
 
 export interface InlineSpan {
   text: string;
+  equation?: true;
   status?: {colour:StatusColour};
   marks?: InlineMark[];
   colour?: InlineColour;
@@ -130,6 +131,11 @@ export interface CodeBlockData extends BlockBase {
   /** The languages this deployment offers, in the order they are listed. */
   languages: string[];
   code: string;
+}
+
+export interface SourceBlockData extends BlockBase {
+  type: "equation" | "mermaid";
+  source: string;
 }
 
 export interface TaskBlockData extends BlockBase {
@@ -245,6 +251,7 @@ export type EditorBlock =
   | ExpandableBlockData
   | TableBlockData
   | CodeBlockData
+  | SourceBlockData
   | TaskBlockData
   | MediaBlockData
   | FileCardBlockData

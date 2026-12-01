@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 60 | 243 | 29 | 332 |
+| Core | 60 | 244 | 28 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 60 | 243 | 35 | 338 |
+| Full target | 60 | 244 | 34 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3320,7 +3320,7 @@ Core · target · **partial**
 
 #### BLOCK-013 — Equations and diagrams as code
 
-Core · target · **missing** · Cites BASE-INPUT-002
+Core · target · **partial** · Cites BASE-INPUT-002
 
 **Requirement.** Inline and block LaTeX equations render with KaTeX, and Mermaid diagram blocks render as SVG. Both are rendered without network access, are sanitized under `BASE-INPUT-002`, are kept as source in Markdown export, and are imported from Notion equation blocks and Confluence code macros. This clause inherits `PORT-010`'s Word obligations when these blocks ship: equations export as OMML or images, and Mermaid diagrams export as images, under the same reader and media access checks.
 
@@ -3328,8 +3328,8 @@ Core · target · **missing** · Cites BASE-INPUT-002
 1. a browser journey that inserts an equation and a Mermaid flowchart, sees both render offline, exports Markdown that contains the source, and re-imports it unchanged.
 2. It also exports Word under `PORT-010` and parses the document to verify the equation as OMML or an image and the Mermaid diagram as an image, with no external media relationship.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "BLOCK-013 — equations and Mermaid render offline and survive Markdown and Word export"; `tests/e2e/imports/equations-diagrams.test.ts` — "BLOCK-013 — native block writes validate rendering source and incumbent formats keep equation and diagram text".
+**Gap.** The default-profile browser journey exercises equation and Mermaid authoring, local rendering, Markdown re-import and Word export. Notion equation blocks and Confluence code macros have synthetic import evidence. Incumbent-produced equation and diagram fixture evidence remains unproven.
 
 #### BLOCK-014 — Tables that work like tables
 

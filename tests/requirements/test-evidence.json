@@ -1181,6 +1181,15 @@
         "SAVE-006"
       ],
       "reason": "Two native sessions send interleaved paragraph edits through the default collaboration route, replay a receipt after reconnecting, and read back the exact durable revisions."
+    },
+    {
+      "file": "tests/e2e/imports/equations-diagrams.test.ts",
+      "testName": "BLOCK-013 — native block writes validate rendering source and incumbent formats keep equation and diagram text",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-013"
+      ],
+      "reason": "Native writes reject persisted render markup and readable exports reject another workspace's session. Markdown re-import preserves equation source and literal code, Word re-import reports dropped equation structure, and published content renders equations and diagrams. Synthetic Notion workspace and Confluence storage archives prove mapping of equation blocks and typed code macros."
     }
   ]
 }

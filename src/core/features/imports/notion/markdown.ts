@@ -1,5 +1,6 @@
 import type { ImportedBlock } from "../types";
 import { safeImportLink } from "../url";
+import { sourceBlockKind } from "../source-blocks";
 
 /**
  * Notion's Markdown export is CommonMark plus four house constructs:
@@ -29,6 +30,7 @@ interface Line {
   text: string;
   /** The line with trailing whitespace removed but its indentation intact. */
   raw: string;
+  original: string;
 }
 
 interface Cursor {
@@ -60,13 +62,13 @@ export function stripInline(value: string): string {
 function toLines(markdown: string): Line[] {
   return markdown.replace(/\r\n?/g, "\n").split("\n").map((value) => {
     const raw = value.replace(/\s+$/, "");
-    return { indent: raw.length - raw.trimStart().length, text: raw.trim(), raw };
+    return { indent: raw.length - raw.trimStart().length, text: raw.trim(), raw, original: value };
   });
 }
 
 function dedent(lines: Line[]): Line[] {
   const base = Math.min(...lines.filter((line) => line.text).map((line) => line.indent));
-  return lines.map((line) => (line.text ? { indent: line.indent - base, text: line.text, raw: line.raw.slice(base) } : line));
+  return lines.map((line) => ({...line, ...(line.text ? {indent: line.indent - base, raw: line.raw.slice(base)} : {}), original: line.original.slice(base)}));
 }
 
 function makeBlock(sourceId: string, cursor: Cursor, kind: ImportedBlock["kind"], text?: string): ImportedBlock {
@@ -145,6 +147,25 @@ function parseBlocks(lines: Line[], sourceId: string, cursor: Cursor, unmapped: 
       }
       index += 1;
       continue;
+    }
+
+    if (line.text.startsWith('$$')) {
+      let close = index;
+      if (line.text === '$$') {
+        close++;
+        while (close < lines.length && lines[close]!.text !== '$$') close++;
+      }
+      const source = line.text === '$$'
+        ? (close === lines.length ? undefined : lines.slice(index + 1, close).map(next => next.original).join('\n'))
+        : /^\$\$(.+)\$\$$/.exec(line.text)?.[1];
+      if (source !== undefined) {
+        const kind = sourceBlockKind('latex', source) ?? 'code';
+        const equation = makeBlock(sourceId, cursor, kind, source);
+        if (kind === 'code') equation.language = 'latex';
+        blocks.push(equation);
+        index = close + 1;
+        continue;
+      }
     }
 
     if (line.text.startsWith("```")) {
@@ -258,7 +279,8 @@ function parseBlocks(lines: Line[], sourceId: string, cursor: Cursor, unmapped: 
     while (end < lines.length && lines[end]!.text && lines[end]!.indent === line.indent
       && !headingMarker.test(lines[end]!.text) && !bulletMarker.test(lines[end]!.text) && !orderedMarker.test(lines[end]!.text)
       && !dividerMarker.test(lines[end]!.text) && !viewMarker.test(lines[end]!.text) && !lines[end]!.text.startsWith("```")
-      && !lines[end]!.text.startsWith(">") && lines[end]!.text !== "<aside>" && !imageTag.test(lines[end]!.text)) {
+      && !lines[end]!.text.startsWith(">") && !lines[end]!.text.startsWith('$$')
+      && lines[end]!.text !== "<aside>" && !imageTag.test(lines[end]!.text)) {
       paragraph.push(lines[end++]!.text);
     }
     const joined = paragraph.join(" ");
@@ -290,8 +312,9 @@ export function parseNotionMarkdown(markdown: string, sourceId: string): NotionD
     index += 1;
     while (index < lines.length && !lines[index]!.text) index += 1;
     while (index < lines.length && lines[index]!.text) {
-      const property = lines[index]!.text.match(propertyMarker);
-      if (!property || viewMarker.test(lines[index]!.text) || bulletMarker.test(lines[index]!.text) || headingMarker.test(lines[index]!.text)) break;
+      const line = lines[index]!.text;
+      const property = line.match(propertyMarker);
+      if (!property || line.startsWith('$$') || viewMarker.test(line) || bulletMarker.test(line) || headingMarker.test(line)) break;
       properties[property[1]!.trim()] = property[2]!.trim();
       index += 1;
     }

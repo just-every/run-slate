@@ -12,6 +12,9 @@ export function newBlock(
     case "columns": return {id,type:"columns",count:3};
     case "file-card":
       throw new Error("Connected files are inserted through the picker.");
+    case "inline-equation": throw new Error("Equations are inserted inline.");
+    case "equation":
+    case "mermaid": return {id, type: kind, source: ""};
     case "status":
       throw new Error("Status labels are inserted inline.");
     case "table-of-contents":

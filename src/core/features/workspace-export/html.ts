@@ -13,6 +13,10 @@ import { statusLabelStyles } from '../publishing/block-styles';
 
 import {layoutStyles,layoutRoots,columnBlocks} from '../editor/layout';
 
+export function htmlSource(kind: 'equation' | 'mermaid', source: string): string {
+  return `<pre><code data-slate-source="${kind}">${html(source).replaceAll('\r', '&#13;').replaceAll('\n', '&#10;')}</code></pre>`;
+}
+
 export function htmlBlock(block: BlockView, blocks: BlockView[]): string {
   const c = block.content as Record<string, any>, text = htmlText(c.text);
   switch (block.blockType) {
@@ -22,10 +26,12 @@ export function htmlBlock(block: BlockView, blocks: BlockView[]): string {
     case 'heading': return `<h${c.level} id="${html(headingAnchor(block.id))}">${text}</h${c.level}>`;
     case 'code': return `<pre><code class="language-${html(c.language ?? '')}">${html(c.code ?? '')}</code></pre>`;
     case 'divider': return '<hr>';
+    case 'equation':
+    case 'mermaid': return htmlSource(block.blockType, c.source);
     case 'quote': return `<blockquote>${text}</blockquote>`;
     case 'callout': return `<aside>${text}</aside>`;
     case 'task': return `<p>${c.done ? '☑' : '☐'} ${text}</p>`;
-    case 'list': { const tag = c.variant === 'numbered' ? 'ol' : 'ul'; return `<${tag}>${(c.items ?? []).map((item: any) => `<li>${htmlText(item.text)}</li>`).join('')}</${tag}>`; }
+    case 'list': { const tag = c.variant === 'numbered' ? 'ol' : 'ul'; return `<${tag}>${(c.items ?? []).map((item: any) => `<li>${htmlText(item.text)}${c.variant === 'toggle' && item.detail?.length ? `<p data-slate-toggle-detail>${htmlText(item.detail)}</p>` : ''}</li>`).join('')}</${tag}>`; }
     case 'table': return renderTable(c as TableContent, block.id);
     case 'media': return c.source?.fileId ? `<a href="../media/${html(c.source.fileId)}">${html(c.source.name ?? 'Attachment')}</a>` : `<p>${html(plainContent(block.content))}</p>`;
     case 'file-card': return `<p>${htmlText([{text: c.provider + ' file', link: {href: c.url}}])}</p>`;

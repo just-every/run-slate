@@ -33,6 +33,8 @@ export type ImportBlockKind =
   | "expandable"
   | "table"
   | "code"
+  | "equation"
+  | "mermaid"
   | "task"
   | "table-of-contents"
   | "media"
@@ -75,6 +77,7 @@ export interface ImportedBlock extends SourceIdentity {
   checked?: boolean;
   tableOfContents?: import("../editor/table-of-contents").TableOfContentsSettings;
   statuses?: ImportedStatus[];
+  equations?: ImportedEquation[];
   rows?: string[][];
   mediaSourceId?: string;
   links: ImportedLink[];
@@ -86,6 +89,11 @@ export interface ImportedStatus {
   textStart: number;
   textEnd: number;
   colour: ImportedStatusColour;
+}
+export interface ImportedEquation {
+  textStart: number;
+  textEnd: number;
+  source: string;
 }
 
 export interface ImportedGrant {

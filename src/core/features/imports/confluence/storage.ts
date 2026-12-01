@@ -3,6 +3,8 @@ import { safeImportLink } from "../url";
 import type { ImportedBlock } from "../types";
 import { inlineMarkup } from "../inline-markup";
 import { confluenceStatus, confluenceToc, isStatusMacro, macroParameters } from "./inline-macros";
+import { sourceBlockKind } from "../source-blocks";
+import { html } from "../../publishing/html";
 
 /**
  * Confluence storage format: XHTML plus `ac:`/`ri:` elements. Layouts are
@@ -79,8 +81,14 @@ function imageReference(node: MarkupNode): { attachment?: string; url?: string }
   };
 }
 
+/** The HTML parser treats XML CDATA as comments. Transport it as literal text. */
+export function parseStorageMarkup(xhtml: string): MarkupNode {
+  const escaped = xhtml.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, body: string) => html(body));
+  return parseMarkupFragment(expandSelfClosingTags(escaped));
+}
+
 export function parseStorageFormat(xhtml: string, sourceId: string): StorageResult {
-  const fragment = parseMarkupFragment(expandSelfClosingTags(xhtml));
+  const fragment = parseStorageMarkup(xhtml);
   const constructs: StorageConstruct[] = [];
   const seen = new Set<string>();
   let index = 0;
@@ -172,8 +180,11 @@ export function parseStorageFormat(xhtml: string, sourceId: string): StorageResu
       if (name === "code" || name === "noformat") {
         // Code is verbatim: indentation and blank lines are the content.
         const plain = findOwnElements(node, "ac:plain-text-body", ["ac:structured-macro"])[0];
-        const code = make("code", textOf(plain ?? node).replace(/^\n+|\s+$/g, ""));
-        code.language = parameters.map((parameter) => (attributesOf(parameter)["ac:name"] === "language" ? text(parameter) : "")).find(Boolean);
+        const language = parameters.map((parameter) => (attributesOf(parameter)["ac:name"] === "language" ? text(parameter) : "")).find(Boolean);
+        const source = textOf(plain ?? node);
+        const kind = plain ? sourceBlockKind(language, source) : undefined;
+        const code = kind ? make(kind, source) : make("code", source.replace(/^\n+|\s+$/g, ""));
+        if (!kind) code.language = language;
         into.push(code);
         return;
       }

@@ -4,9 +4,10 @@ import { tocEntries, type TableOfContentsSettings } from '../editor/table-of-con
 import { plainContent } from '../editor/validation';
 import { wordTable } from './docx-tables';
 import { paragraph, run } from './docx-xml';
+import { wordEquation } from './docx-equation';
 import type { WordComments } from './docx-comments';
 
-interface Span {text?:string;marks?:string[];mention?:{kind:string;id?:string;label?:string};link?:{href:string}}
+interface Span {text?:string;equation?:true;marks?:string[];mention?:{kind:string;id?:string;label?:string};link?:{href:string}}
 export interface WordContentContext {
   origin: string;
   pageId: string;
@@ -38,6 +39,7 @@ export function wordLink(context: WordContentContext, href: string, content: str
 export function wordText(context: WordContentContext, value: unknown, blockId: string): string {
   const spans: Span[] = Array.isArray(value) ? value : [{text:String(value ?? '')}];
   return spans.map(span => {
+    if (span.equation) return wordEquation(span.text ?? '');
     const marks:Record<string,string> = {bold:'<w:b/>',italic:'<w:i/>',underline:'<w:u w:val="single"/>',strikethrough:'<w:strike/>',code:'<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>'};
     const content = run(span.mention?.label ?? span.text ?? '', (span.marks ?? []).map(mark => marks[mark] ?? '').join(''));
     const href = span.mention?.kind === 'page' && span.mention.id ? `/app/pages/${encodeURIComponent(span.mention.id)}` : span.link?.href;
@@ -59,6 +61,8 @@ export function wordBlock(block:BlockView, blocks:BlockView[], context:WordConte
     case 'task': body=p(run(c.done?'☑ ':'☐ ')+text+run(`${c.assigneeMemberId ? ` · ${context.memberNames.get(c.assigneeMemberId) ?? c.assigneeMemberId}` : ''}${c.dueDate ? ` · Due ${c.dueDate}` : ''}`));break;
     case 'table': body=wordTable(c as TableContent);break;
     case 'code': body=p(run(c.code,'<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New"/>'),'<w:pStyle w:val="Code"/>');break;
+    case 'equation': body=p(wordEquation(c.source,true));break;
+    case 'mermaid': body=p(context.image(block) ?? run(c.source));break;
     case 'callout': body=p(run(c.icon?`${c.icon} `:'')+text,'<w:pStyle w:val="Callout"/>');break;
     case 'quote': body=p(text+(c.attribution?run(` — ${c.attribution}`):''),'<w:pStyle w:val="Quote"/>');break;
     case 'divider': body=p('','<w:pBdr><w:bottom w:val="single" w:sz="6"/></w:pBdr>');break;

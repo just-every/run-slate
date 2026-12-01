@@ -4,11 +4,13 @@ import { safeImportLink } from "./url";
 import type { ImportedBlock, ImportReport } from "./types";
 import { inlineMarkup } from "./inline-markup";
 import { parseTableOfContentsSettings } from "./portable-blocks";
+import { sourceBlockKind } from "./source-blocks";
 
 type HtmlNode = MarkupNode;
 type MediaResolver = (source: string) => string | undefined;
 
 const blockedTags = new Set(["script", "style", "form", "iframe", "object", "embed", "meta", "base", "link"]);
+const toggleDetail = (node: HtmlNode) => elementName(node) === 'p' && 'data-slate-toggle-detail' in attributes(node);
 
 function block(sourceId: string, index: number, kind: ImportedBlock["kind"], value?: string): ImportedBlock {
   return { sourceId: `${sourceId}#html-${index}`, sourceIdentityKind: "path-derived", kind, text: value?.trim() || undefined, links: [], children: [] };
@@ -39,10 +41,11 @@ export function htmlBlocks(html: string, sourceId: string, report: ImportReport,
     return next;
   };
   const inline = (kind: ImportedBlock["kind"], node: HtmlNode) => {
-    const content = inlineMarkup(node, {skip: child => blockedTags.has(elementName(child) ?? '') || ['ul', 'ol', 'table', 'pre', 'blockquote', 'img', 'nav'].includes(elementName(child) ?? '')});
+    const content = inlineMarkup(node, {skip: child => blockedTags.has(elementName(child) ?? '') || ['ul', 'ol', 'table', 'pre', 'blockquote', 'img', 'nav'].includes(elementName(child) ?? '') || (elementName(node) === 'li' && toggleDetail(child))});
     const next = append(kind, content.text);
     next.links = content.links;
     if (content.statuses.length) next.statuses = content.statuses;
+    if (content.equations.length) next.equations = content.equations;
     return next;
   };
 
@@ -102,17 +105,25 @@ export function htmlBlocks(html: string, sourceId: string, report: ImportReport,
     if (tag === "ul" || tag === "ol") {
       children(node).filter((child) => elementName(child) === "li").forEach((item) => {
         inline(tag === "ul" ? "bulleted-list" : "numbered-list", item);
+        children(item).filter(toggleDetail).forEach(visit);
         children(item).filter(child => ['ul', 'ol'].includes(elementName(child) ?? '')).forEach(visit);
       });
       return;
     }
     if (tag === "blockquote") { inline("quote", node); return; }
     if (tag === "aside") { inline("callout", node); return; }
-    if (tag === "span" && attrs['data-slate-status']) { inline("paragraph", node); return; }
+    if (tag === "span" && (attrs['data-slate-status'] || 'data-slate-equation' in attrs)) { inline("paragraph", node); return; }
     if (tag === "hr") { append("divider"); return; }
     if (tag === "pre") {
-      const next = append("code", text(node));
       const code = children(node).find((child) => elementName(child) === "code");
+      const sourceType = code && attributes(code)['data-slate-source'];
+      const source = text(code ?? node);
+      const kind = sourceBlockKind(sourceType === 'equation' ? 'latex' : sourceType, source);
+      if (kind) {
+        append(kind).text = source;
+        return;
+      }
+      const next = append("code", text(node));
       const language = code ? attributes(code).class?.match(/language-([\w+-]+)/)?.[1] : undefined;
       next.language = language;
       return;

@@ -8,6 +8,7 @@ import { exportComments } from './comments';
 import { WordComments } from './docx-comments';
 import { bookmark, wordBlock, type WordContentContext } from './docx-content';
 import { wordImages, wordDrawing } from './docx-media';
+import { mathNamespace } from './docx-equation';
 import { contentTypesXml, stylesXml, numberingXml, listDefinition } from './docx-parts';
 import { declaration, wordNamespace, relationshipNamespace, paragraph, run, relation, relationshipsXml } from './docx-xml';
 
@@ -52,7 +53,7 @@ export async function renderDocx(ctx:FeatureContext, ids:ReadonlySet<string>, ex
   }).join('');
   const entries:Record<string,Uint8Array>={};
   const put=(path:string,text:string)=>{entries[path]=strToU8(text);};
-  put('word/document.xml',`${declaration}<w:document xmlns:w="${wordNamespace}" xmlns:r="${relationshipNamespace}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:slate="urn:slate:docx" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="slate"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`);
+  put('word/document.xml',`${declaration}<w:document xmlns:w="${wordNamespace}" xmlns:m="${mathNamespace}" xmlns:r="${relationshipNamespace}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:slate="urn:slate:docx" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="slate"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`);
   put('word/styles.xml',stylesXml);put('word/numbering.xml',numberingXml(numbers));
   if(comments.present){
     put('word/comments.xml',comments.xml);put('word/commentsExtended.xml',comments.extendedXml);

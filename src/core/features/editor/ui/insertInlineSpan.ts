@@ -1,8 +1,8 @@
 import {sliceRichText} from './sliceRichText';
 import type {EditorBlock,InlineSpan} from './types';
 
-/** Insert a status into prose without turning either side into another block. */
-export function insertStatusLabel(blocks:EditorBlock[],after:string|null,range:{anchor:number;focus:number}|undefined,label:InlineSpan) {
+/** Insert an atomic span into prose without turning either side into another block. */
+export function insertInlineSpan(blocks:EditorBlock[],after:string|null,range:{anchor:number;focus:number}|undefined,label:InlineSpan) {
   const next=[...blocks], index=after?next.findIndex(block=>block.id===after):next.length-1;
   if(after && index<0)throw new Error('The insertion block changed. Choose the insertion point again.');
   const block=next[index];

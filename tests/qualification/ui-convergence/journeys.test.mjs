@@ -1,4 +1,5 @@
 import { attachmentVersionsJourney } from './attachment-versions-journey.mjs';
+import {equationsDiagramsJourney} from './equations-diagrams-journey.mjs';
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -551,5 +552,11 @@ for (const width of [1440, 390]) {
 test('COLLAB-002 three core-wiki members see live cursors and follow a viewport', {timeout: 120000}, async () => {
   await withWorkspace({width: 1440, height: 1000}, 'core-wiki', async state => {
     await withSecondPerson(state, 1440, people => collaborationPresenceJourney(state, people));
+  });
+});
+
+test('BLOCK-013 — equations and Mermaid render offline and survive Markdown and Word export', {timeout: 180000}, async () => {
+  await withWorkspace({width: 1440, height: 1000}, 'core-wiki', async state => {
+    await equationsDiagramsJourney(state);
   });
 });

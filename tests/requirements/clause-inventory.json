@@ -3109,8 +3109,13 @@
       "id": "BLOCK-013",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "The default-profile browser journey exercises equation and Mermaid authoring, local rendering, Markdown re-import and Word export. Notion equation blocks and Confluence code macros have synthetic import evidence. Incumbent-produced equation and diagram fixture evidence remains unproven.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/imports/equations-diagrams.test.ts",
+          "testName": "BLOCK-013 — native block writes validate rendering source and incumbent formats keep equation and diagram text"
+        }
+      ]
     },
     {
       "id": "BLOCK-017",
