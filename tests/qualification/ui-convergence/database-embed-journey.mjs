@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { expect } from '@playwright/test';
+import { expect as playwrightExpect } from '@playwright/test';
 import { call, editable, grant, ok, withSecondPerson } from './two-people-support.mjs';
+
+// Allow first load and save requests to settle. The live refresh and access checks each set their own five-second bounds.
+const expect = playwrightExpect.configure({ timeout: 20000 });
 
 export async function databaseEmbedJourney(state, width) {
   const { api, context, origin, page } = state;

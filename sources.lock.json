@@ -12688,7 +12688,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-embed-journey.mjs": {
-      "sha256": "7d0ed0248033f74068f6cd1845eaa4d7e288c5d3a1138c0afb1c8950d686e471",
+      "sha256": "c7e2b9f962c957145b76343b43f02d4c28ead9791e405fb0986e65513bf092ce",
       "executable": false
     },
     "tests/qualification/ui-convergence/database-forms-journey.mjs": {
