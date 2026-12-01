@@ -52,13 +52,9 @@ async function readTemplate(ctx: FeatureContext, id: string, edit = false) {
     );
   return t;
 }
-function requireTemplatePreview(t: TemplateRow) {
-  if (t.deleted_at) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
-}
-
 export async function templateHistory(ctx: FeatureContext, id: string) {
   await currentSubject(ctx);
-  requireTemplatePreview(await readTemplate(ctx, id));
+  await readTemplate(ctx, id);
   return listRecordHistory(ctx, "template", id);
 }
 export async function listTemplates(
@@ -105,7 +101,7 @@ export async function listTemplates(
 }
 export async function previewTemplate(ctx: FeatureContext, id: string) {
   const t = await template(ctx, id);
-  requireTemplatePreview(t);
+  if (t.deleted_at) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
   const applyDestinations = await templateDestinations(ctx);
   return {
     permissions: await templatePermissions(ctx,{containerId:t.container_id,isShipped:!!t.is_shipped,deleted:!!t.deleted_at},applyDestinations),

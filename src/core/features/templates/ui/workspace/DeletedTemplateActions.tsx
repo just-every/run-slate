@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import { mutate, operationKey } from "../../../../client/transport";
+import { RecordHistory } from "../../../versions/ui/RecordHistory";
 export interface DeletedTemplate {
   id: string;
   title: string;
@@ -33,6 +34,9 @@ export function DeletedTemplateActions({
           : ""}
         . Existing page copies remain independent.
       </p>
+      {!template.erasurePending && (
+        <RecordHistory key={template.id} path={`/api/templates/${template.id}/history`} title="Template history" revisionId={template.revisionId} />
+      )}
       {template.permissions.canManage && !template.erasurePending ? (
         <button className="secondary-button" onClick={() => open("restore")}>
           Restore deleted template

@@ -105,6 +105,23 @@ export async function recordHistoryJourney(state, width) {
       assert.deepEqual(await ok(alice.context, origin, 'GET', path), { items: expected });
     }
 
+    const templatePath = `/api/templates/${templateId}`;
+    const deleted = await post(templatePath + '/change', {
+      expectedRevisionId: templateRevisions.at(-1).revisionId, action: 'delete',
+    });
+    assert.equal((await call(bob.context, origin, 'GET', templatePath)).status, 404);
+    await bob.page.goto(spaceUrl, { waitUntil: 'networkidle' });
+    await bob.page.getByRole('navigation', { name: 'Space navigation' }).getByRole('button', { name: 'Templates' }).click();
+    await bob.page.getByRole('button', { name: 'Filter templates' }).click();
+    await bob.page.getByRole('combobox', { name: 'Show' }).selectOption('deleted');
+    await bob.page.keyboard.press('Escape');
+    await bob.page.getByRole('button', { name: /History template final/ }).click();
+    const deletedHistory = bob.page.locator('.deleted-template-actions details.record-history');
+    await deletedHistory.getByText('Template history', { exact: true }).click();
+    await expect(deletedHistory.getByRole('listitem')).toHaveCount(4);
+    await expect(deletedHistory.getByRole('listitem').first()).toContainText(`${alice.name} · Deleted template`);
+    assert.equal((await ok(bob.context, origin, 'GET', templatePath + '/history')).items[0].id, deleted.receipt.revisionId);
+
     await post('/api/sharing', { ...grant, id: grantId, revoke: true });
     assert.equal((await ok(bob.context, origin, 'GET', '/api/session')).member.id, bob.id);
     for (const { url, path, title } of cases) {

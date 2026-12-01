@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "092df803314ffd4e222b646494cb67243db5329ca0cca9d8645a510e344ac599",
+      "sha256": "7ddd84b43611fe053764f647b058dba4e46b8351d412943ef8f2bc520b83e2c1",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "615301c7ababb1b825d6b4a97c11b85a9516d535373b20b9a468753764187952",
+      "sha256": "826e6b111108553c25bd29ca038e8b66b6f188736a89f396a5e047a697dce5c0",
       "executable": false
     },
     "DEMO.md": {
@@ -10032,7 +10032,7 @@
       "executable": false
     },
     "src/core/features/templates/service.ts": {
-      "sha256": "5f562136815aaef02356898f25776a20dc11105ec5c31c9d8a985bcf759d727b",
+      "sha256": "c16310058431ed0a99a538986d1eefbc02b9cbb9e5e6b99a9db7d2d456a8b8c1",
       "executable": false
     },
     "src/core/features/templates/snapshots.ts": {
@@ -10052,7 +10052,7 @@
       "executable": false
     },
     "src/core/features/templates/ui/workspace/DeletedTemplateActions.tsx": {
-      "sha256": "371a6306e59b22efc224473ecc971bc8fe77521a56d356e39fb1b4a1c5973027",
+      "sha256": "2cf09b14f534263d8ad6ea357952432067738a0f0c559e2e279ad187a4dccc0d",
       "executable": false
     },
     "src/core/features/templates/ui/workspace/SaveTemplateDialog.tsx": {
@@ -10080,7 +10080,7 @@
       "executable": false
     },
     "src/core/features/versions/record-history.ts": {
-      "sha256": "216fb37b2a86ec9a9e53ad7f6fd933279374740eafe02038d504b8107f63522a",
+      "sha256": "e046258fa16938b80a068c6051f50bf1f100ea6d92c09489b8db792fbb7e9c38",
       "executable": false
     },
     "src/core/features/versions/routes.ts": {
@@ -11956,7 +11956,7 @@
       "executable": false
     },
     "tests/portability/fixture.mjs": {
-      "sha256": "62a7c267d58992696ab3d6249eb6d191868643c4e0784d8cf4e4c05a551b4a48",
+      "sha256": "081ff25cd32f9f0f2e613332c097c9688f7c79de6d83d636eb7238c54c8f9c79",
       "executable": false
     },
     "tests/portability/restore-database.mjs": {
@@ -11968,7 +11968,7 @@
       "executable": false
     },
     "tests/portability/roundtrip.test.mjs": {
-      "sha256": "949dff78bc790333cd550dd4fdb182feee68274c2a56aa381bf3d648c10f51b8",
+      "sha256": "dca9e32ab375f138fbd184b1f41cb111497f5268425c5a6f54b4698b4b515e97",
       "executable": false
     },
     "tests/portability/runtime.mjs": {
@@ -12780,7 +12780,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/record-history-journey.mjs": {
-      "sha256": "b33cb19cbed3bee2c8e53b5de2fcdd1246d792a73495d85eedef0cb695345e8c",
+      "sha256": "29990bf9db944874dc526c6ab5d519d45b8e0806da3dee4093f8624413ea2597",
       "executable": false
     },
     "tests/qualification/ui-convergence/record-templates-journey.mjs": {
@@ -13012,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "f9f1952d94bc8caa8fe766589e81c991f15662e58636142f21e9286081519b9a",
+      "sha256": "382a5d9dbe48723a9454d70e6481fcf60d49930b2dd5860bc6fdd9fe96ca4eb7",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13028,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "530b8e08d9d54df45578675f5ae60bd4405f6c96c9acad35e420d6ce67c39c7f",
+      "sha256": "253d8668c034b0b663ef3a9c617601ef41d487e99d5ca6ffb0891a70fec676fe",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

@@ -10,6 +10,15 @@ import {populatedFixture,attachments,pageIds} from './fixture.mjs';
 import {equivalent,unpack} from './equivalence.mjs';
 import {bootstrapAuditPredicate} from '../../src/core/features/portability/bootstrap-audit.ts';
 
+const historyPaths = [
+  '/api/containers/archive-container/history',
+  '/api/templates/archive-template/history',
+  '/api/comments/thread/archive-thread/history',
+];
+const readHistories = (deployment, cookie) => Promise.all(historyPaths.map(async path =>
+  (await api(deployment, cookie, path)).json(),
+));
+
 // The harness includes native failure, restart and retry before full archive equivalence.
 test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, failed restore, retry and backup preserve populated D1 and original R2 bytes in a separate empty deployment',{timeout:360000},async t=>{
   const scratch=await mkdtemp(path.join(path.dirname(root),'portability-'));
@@ -20,6 +29,12 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     let sourceCookie=await signIn(source);
     const owner=(await(await api(source,sourceCookie,'/api/session')).json()).member;
     await source.close();await source.sql(populatedFixture(owner));await source.start();
+    const sourceHistories=await readHistories(source,sourceCookie);
+    assert.deepEqual(sourceHistories.map(({items})=>items.map(({id,origin})=>({id,origin}))),[
+      [{id:'archive-container-revision',origin:'containers.create'}],
+      [{id:'archive-template-revision',origin:'templates.save'}],
+      [{id:'thread-revision',origin:'comments.reply'}],
+    ]);
     const originals=[];
     for(const attachment of attachments){
       const form=new FormData();form.set('operationKey',randomUUID());form.set('pageId','archive-root');form.set('file',new Blob([attachment.bytes],{type:attachment.type}),attachment.name);
@@ -31,6 +46,8 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     const published=await fetch(source.origin+'/p/research/portable');assert.equal(published.status,200);assert.match(await published.text(),/Restorable research/);
     const first=path.join(scratch,'source.zip'),second=path.join(scratch,'restored.zip');
     const exportReceipt=await source.cli('export',first,sourceCookie);const before=unpack(await readFile(first));
+    assert.equal(before.manifest.tables.record_revisions.find(row=>row.id==='archive-container-revision').origin,'containers.create');
+    assert.equal(before.manifest.tables.structured_revisions.find(row=>row.id==='archive-template-revision').origin,'templates.save');
     assert.equal(exportReceipt.counts.pages,3);assert.equal(before.manifest.tables.containers.length,2);assert.equal(before.manifest.tables.page_revisions.length,6);assert.equal(before.manifest.tables.comments.length,2);assert.equal(before.manifest.tables.files.length,2);assert.equal(before.manifest.tables.groups.length,1);assert.equal(before.manifest.tables.members.length,3);assert.equal(before.manifest.tables.public_exposures.length,1);assert.equal(before.manifest.tables.public_exposures[0].revoked_at,null);
     await source.close();
     target=await runtime(path.join(scratch,'target'));
@@ -94,6 +111,7 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     const [index]=await target.sql('SELECT (SELECT COUNT(DISTINCT page_id) FROM search_text WHERE page_id IS NOT NULL) AS indexed,(SELECT COUNT(*) FROM search_dirty) AS pending');
     assert.deepEqual(index.results,[{indexed:3,pending:0}],'Search is already rebuilt before a page or search request can repair it.');
     await target.start();const targetCookie=await signIn(target);
+    assert.deepEqual(await readHistories(target,targetCookie),sourceHistories);
     const outboxBefore=await inbox(target.origin);
     for(const email of ['archive-member@example.invalid','archive-guest@example.invalid']){
       const inactive=await fetch(target.origin+'/api/auth/magic',{method:'POST',headers:{Origin:target.origin,'Content-Type':'application/json'},body:JSON.stringify({email,requestKey:randomUUID()})});

@@ -34,6 +34,17 @@ export function populatedFixture(owner){
   add('comment_threads',{id:'archive-thread',workspace_id:workspace,page_id:'archive-root',kind:'inline',block_id:'archive-root-block',anchor_json:JSON.stringify({start:0,end:10,quote:'Restorable'}),anchor_revision_id:'archive-root-current',state:'open',created_at:now,updated_at:now,revision_id:'thread-revision'});
   add('comments',{id:'archive-comment',thread_id:'archive-thread',author_member_id:'archive-member',body_json:JSON.stringify([{text:'Keep the exact inline anchor.'}]),created_at:now,updated_at:now,revision_id:'comment-revision'});
   add('comments',{id:'archive-reply',thread_id:'archive-thread',parent_comment_id:'archive-comment',author_member_id:'archive-guest',body_json:JSON.stringify([{text:'Scoped reply — retain author.'}]),created_at:now,updated_at:now,revision_id:'reply-revision'});
+  for (const revision of [
+    {id:'archive-container-revision',kind:'container',entity:'archive-container',author:owner.id,origin:'containers.create',content:{name:'Documentation'}},
+    {id:'thread-revision',kind:'comment-thread',entity:'archive-thread',author:'archive-guest',origin:null,content:[{text:'Scoped reply — retain author.'}]},
+  ]) {
+    const content=JSON.stringify(revision.content);
+    add('record_revisions',{id:revision.id,workspace_id:workspace,entity_kind:revision.kind,entity_id:revision.entity,author_member_id:revision.author,created_at:now,origin:revision.origin,content_json:content,content_hash:createHash('sha256').update(content).digest('hex')});
+  }
+  add('activity_entries',{id:'archive-reply-activity',workspace_id:workspace,actor_member_id:'archive-guest',feature:'comments',action:'comments.create',target_kind:'comment-thread',target_id:'archive-thread',detail_json:JSON.stringify({revisionId:'thread-revision',commentId:'archive-reply'}),occurred_at:now});
+  const snapshot=JSON.stringify({title:'Archive template',properties:{},blocks:[],children:[],assets:[],fieldDefinitions:[],fileFieldIds:[],relationFieldIds:[]});
+  add('knowledge_templates',{id:'archive-template',workspace_id:workspace,container_id:'archive-container',title:'Archive template',description:'',category:'',snapshot_json:snapshot,created_at:now,updated_at:now,revision_id:'archive-template-revision'});
+  add('structured_revisions',{id:'archive-template-revision',workspace_id:workspace,entity_kind:'template',entity_id:'archive-template',snapshot_json:snapshot,actor_member_id:owner.id,created_at:now,origin:'templates.save'});
   return statements.join('\n');
 }
 

@@ -11,11 +11,16 @@ export async function listRecordHistory(ctx: FeatureContext, kind: "container" |
       COALESCE(m.display_name, 'Former member') AS authorDisplayName,
       ${ordinal} AS ordinal,
       COALESCE(r.origin, (
-        SELECT a.action
+        SELECT CASE WHEN r.entity_kind='comment-thread' AND a.action='comments.create' AND EXISTS (
+          SELECT 1
+          FROM comments c
+          WHERE c.thread_id=r.entity_id AND c.parent_comment_id IS NOT NULL
+            AND c.id=CASE WHEN json_valid(a.detail_json) THEN json_extract(a.detail_json, '$.commentId') END
+        ) THEN 'comments.reply' ELSE a.action END
         FROM activity_entries a
         WHERE a.workspace_id=r.workspace_id AND a.target_kind=r.entity_kind
           AND a.target_id=r.entity_id AND a.occurred_at=r.created_at
-          AND json_extract(a.detail_json, '$.revisionId')=r.id
+          AND CASE WHEN json_valid(a.detail_json) THEN json_extract(a.detail_json, '$.revisionId') END=r.id
         ORDER BY a.id DESC LIMIT 1
       ), 'unknown') AS origin
     FROM ${table} r

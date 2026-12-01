@@ -744,7 +744,7 @@
       "id": "REV-002",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "Supporting native HTTP and loaded responsive browser journeys cover ordinary page, database page and record page history under both version profiles, including complete rows, immutable stored snapshots, current grants, published-only filtering, reload and revocation. The REV-002 native browser registration additionally covers space, template and comment-thread history after two edits each, with exact metadata, no mutation door and next-request revocation. Decision history and complete cross-family acceptance remain unproven; decision, default-surface and AI duties retain ADMIN-007 and shared company-policy prerequisites. CONTRACT.md owns the partial judgment.",
+      "unmetReason": "Supporting native HTTP and loaded responsive browser journeys cover ordinary page, database page and record page history under both version profiles, including complete rows, immutable stored snapshots, current grants, published-only filtering, reload and revocation. The REV-002 native browser registration additionally covers space, template and comment-thread history after two edits each, with exact metadata, history for a soft-deleted template, no mutation door and next-request revocation. The native workspace ZIP round trip covers persisted origins and legacy reply attribution through restore. Decision history and complete cross-family acceptance remain unproven; decision, default-surface and AI duties retain ADMIN-007 and shared company-policy prerequisites. CONTRACT.md owns the partial judgment.",
       "supportingTests": [
         {
           "file": "tests/qualification/core/audit-content.test.ts",
