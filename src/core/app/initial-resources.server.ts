@@ -73,17 +73,30 @@ export async function initialResources(ctx: FeatureContext, url: URL, member: Me
   // SL1: a database's address and a record's read what a page reads, plus the database, its chosen view and the record.
   const seedDatabase = async (id:string,recordId?:string) => {
     const path=`/api/databases/${encodeURIComponent(id)}`;
+    const recordPath=recordId?`${path}/records/${encodeURIComponent(recordId)}`:undefined;
+    const record=recordId?await readRecord(ctx,id,recordId).catch(cause=>{
+      if(!(cause instanceof ApiProblem))throw cause;
+    }):undefined;
+    if(record && recordPath && "tombstone" in record) {
+      resources[recordPath]=record;
+      return;
+    }
     let detail:Awaited<ReturnType<typeof readDatabase>>;
     try { detail=await readDatabase(ctx,id); } catch(cause) { if(cause instanceof ApiProblem)return; throw cause; }
+    if("tombstone" in detail) {
+      // An unknown or unreadable record URL must never show its database's tombstone.
+      if(!recordId)resources[path]=detail;
+      return;
+    }
     resources[path]=detail;
     const view=detail.views.find(item=>item.id===url.searchParams.get('view'))??detail.views[0];
     const pending=[seedPage(detail.database.page_id,recordVisit&&!recordId&&pageAddress(detail.database.page_id,{kind:'database',databaseId:id}))];
     if(view)pending.push(queryView(ctx,id,view.id).then(value=>{resources[`${path}/views/${encodeURIComponent(view.id)}`]=value;}).catch(cause=>{if(!(cause instanceof ApiProblem))throw cause;}));
-    if(recordId)pending.push(readRecord(ctx,id,recordId).then(async record=>{
-      resources[`${path}/records/${encodeURIComponent(recordId)}`]=record;
+    if(record && recordId && recordPath && !("tombstone" in record)){
+      resources[recordPath]=record;
       // Under record-is-row a record is not a page, so its visit stays unrecorded.
-      await seedPage(recordId,recordVisit&&record.parity==='record-is-page'&&pageAddress(recordId,{kind:'record',databaseId:id}));
-    }).catch(cause=>{if(!(cause instanceof ApiProblem))throw cause;}));
+      pending.push(seedPage(recordId,recordVisit&&record.parity==='record-is-page'&&pageAddress(recordId,{kind:'record',databaseId:id})));
+    }
     await Promise.all(pending);
     const opened=resources[`/api/pages/${recordId??detail.database.page_id}/opened`];
     if(opened)resources[`${url.pathname.replace('/app/','/api/')}/opened`]=opened;

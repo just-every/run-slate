@@ -6,14 +6,16 @@ import { mutate, operationKey } from "../../../../client/transport";
 import { storedValue, type DatabaseDto, type FieldDto, type QueryDto, type RecordDto, type ViewDto } from "../../../../client/records";
 import type { DocumentView } from "../../../../client/content";
 import type { FieldValue } from "../types";
+import type { DeletedStructuredItem } from "../../../../shared/api/structured-tombstone";
+import { structuredDocument } from "./DeletedItem";
 import type { DatabaseMode } from "./DatabaseToolbar";
 
 /** A database's list state, kept while its records open and close: the view (`?view=`, omitted for the first), the Find text, the mode and the rows. */
-export function useDatabaseList(id: string) {
+export function useDatabaseList(id: string, enabled: boolean) {
   const router = useRouter();
   const search = useSearch({ strict: false }) as { view?: unknown };
   const path = `/api/databases/${encodeURIComponent(id)}`;
-  const resource = useResource<DatabaseDto>(path);
+  const { resource, tombstone } = structuredDocument(useResource<DatabaseDto | DeletedStructuredItem>(enabled ? path : null));
   const page = useResource<DocumentView>(resource.data ? `/api/pages/${encodeURIComponent(resource.data.database.page_id)}` : null);
   const requested = search.view == null ? undefined : String(search.view);
   const [active, setActive] = useState(requested);
@@ -64,7 +66,7 @@ export function useDatabaseList(id: string) {
     if (["select", "status"].includes(field.type) && Array.isArray(stored)) stored = stored[0] ?? null;
     return saveValue(record, field, stored);
   }
-  return { path, resource, page, views, view, viewParam, query, mode, setMode, find, setFind, fields, shown, records, references, selectView, showView, reload, saveView, saveValue, cellValue };
+  return { path, resource, tombstone, page, views, view, viewParam, query, mode, setMode, find, setFind, fields, shown, records, references, selectView, showView, reload, saveView, saveValue, cellValue };
 }
 
 export type DatabaseList = ReturnType<typeof useDatabaseList>;

@@ -1,6 +1,8 @@
 import { ChevronLeft } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useRouteContext, useRouter } from "@tanstack/react-router";
+import { useResource } from "../../../../client/useResource";
+import type { DeletedStructuredItem } from "../../../../shared/api/structured-tombstone";
 import { InitialResourcesProvider } from "../../../../client/InitialResources";
 import { RequestState } from "../../../../app/ui/RequestState";
 import { TopBar } from "../../../../app/ui/header/TopBar";
@@ -11,7 +13,8 @@ import { DatabaseDialogs } from "./DatabaseDialogs";
 import { DatabaseList, type DatabaseDialog } from "./DatabaseList";
 import { RecordIndex } from "./RecordIndex";
 import { RecordLayoutMenu, useBesideWidth, useRecordLayout } from "./RecordLayoutMenu";
-import { RecordWorkspace } from "./RecordWorkspace";
+import { DeletedItem, structuredDocument } from "./DeletedItem";
+import { RecordWorkspace, type RecordDocument } from "./RecordWorkspace";
 import { useDatabaseList } from "./useDatabaseList";
 
 /** A plain click opens in place; a modified click keeps the browser's own (a new tab or window). */
@@ -26,7 +29,10 @@ const inPlace = (event: MouseEvent) => event.button === 0 && !event.metaKey && !
 export function DatabaseWorkspace({ id, recordId }: { id: string; recordId?: string }) {
   const router = useRouter();
   const { workspace } = useRouteContext({ from: "/app" });
-  const list = useDatabaseList(id);
+  const record = structuredDocument(useResource<RecordDocument | DeletedStructuredItem>(
+    recordId ? `/api/databases/${encodeURIComponent(id)}/records/${encodeURIComponent(recordId)}` : null,
+  ));
+  const list = useDatabaseList(id, !record.tombstone);
   const [layout, setLayout] = useRecordLayout();
   const wide = useBesideWidth();
   const [dialog, setDialog] = useState<DatabaseDialog | null>(null);
@@ -86,13 +92,18 @@ export function DatabaseWorkspace({ id, recordId }: { id: string; recordId?: str
     return () => window.removeEventListener("slate:navigation-changed", changed);
   }, [list.query.reload, list.page.reload]);
 
+  const tombstone = recordId ? record.tombstone : list.tombstone;
+  if (tombstone) return <DeletedItem {...tombstone} />;
+
   const data = list.resource.data;
   if (!data || !page) {
     return (
       <>
         <TopBar trail={trail} />
         <section className="main">
-          <RequestState loading={list.resource.loading || list.page.loading} error={list.resource.error ?? list.page.error} retry={() => void list.reload().catch(setError)} />
+          <RequestState loading={list.resource.loading || list.page.loading || record.resource.loading}
+            error={list.tombstone && recordId ? record.resource.error : list.resource.error ?? list.page.error}
+            retry={() => void list.reload().catch(setError)} />
         </section>
       </>
     );
@@ -112,7 +123,7 @@ export function DatabaseWorkspace({ id, recordId }: { id: string; recordId?: str
     <div className="database-route" data-record-layout={recordId ? layout : undefined}>
       {recordId ? (
         <InitialResourcesProvider key={`record:${recordId}`} resources={resources}>
-          <RecordWorkspace databaseId={id} id={recordId} trail={[...trail, { label: title, href: listHref, onClick: back }]} lead={lead} onSaved={() => void list.query.reload()} />
+          <RecordWorkspace databaseId={id} id={recordId} resource={record.resource} trail={[...trail, { label: title, href: listHref, onClick: back }]} lead={lead} onSaved={() => void list.query.reload()} />
         </InitialResourcesProvider>
       ) : (
         <InitialResourcesProvider key="database" resources={resources}>

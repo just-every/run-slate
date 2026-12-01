@@ -29,12 +29,19 @@ export async function prepareRestoreRecordValues(
     revision(ctx, revisionId, "record", pageId, valid),
   ];
 }
-/** Content calls for all authorized descendant IDs before its physical page deletion. */
+/** Runs after content inserts the page tombstones, in the same erasure batch. */
 export async function prepareDeleteStructuredPages(
   ctx: FeatureContext,
   pageIds: string[],
 ) {
-  const statements: D1PreparedStatement[] = [];
+  const statements = [
+    ctx.db.prepare(`UPDATE content_tombstones AS t SET
+      database_id=(SELECT id FROM databases WHERE page_id=t.page_id AND workspace_id=t.workspace_id),
+      record_database_id=(SELECT r.database_id FROM database_records r JOIN databases d ON d.id=r.database_id
+        WHERE r.page_id=t.page_id AND d.workspace_id=t.workspace_id)
+      WHERE t.workspace_id=? AND t.page_id IN (SELECT value FROM json_each(?))`)
+      .bind(ctx.actor.workspaceId, JSON.stringify(pageIds)),
+  ];
   for (const pageId of pageIds) {
     const databases = await ctx.db
       .prepare("SELECT id FROM databases WHERE page_id=? AND workspace_id=?")

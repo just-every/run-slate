@@ -62,6 +62,7 @@ import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
+import { deletedStructuredLinksJourney } from './deleted-structured-links.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
 import { reviewRequestJourney } from './review-request-journey.mjs';
 import { hubJourney } from './hub-journey.mjs';
@@ -501,3 +502,10 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('LINK-002 — saved database and record links show access-scoped tombstones', { timeout: 240000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await deletedStructuredLinksJourney(state);
+  });
+});

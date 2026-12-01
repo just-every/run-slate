@@ -30,7 +30,7 @@ import {
 import { saveView, queryView, chart } from "./views";
 import { updateRecord } from "./records";
 import { requireRecordDatabase } from "./repository";
-import { readDatabase, readRecord } from "./reads";
+import { readDatabase, readRecord, requireLiveStructuredItem } from "./reads";
 export function createDatabasesRoutes() {
   const r = new Hono<AppEnvironment>();
   r.post('/from-table',async c=>c.json(await convertTable(featureContext(c),parseInput(z.object({operationKey:z.string().min(8),pageId:z.string(),blockId:z.string(),expectedRevisionId:z.string()}).strict(),await c.req.json()))));
@@ -60,7 +60,7 @@ export function createDatabasesRoutes() {
       201,
     ),
   );
-  r.get("/:id", async (c) => c.json(await readDatabase(featureContext(c), c.req.param("id"))));
+  r.get("/:id", async (c) => c.json(requireLiveStructuredItem(await readDatabase(featureContext(c), c.req.param("id")))));
   r.post("/:id/lock", async (c) =>
     c.json(
       await setStructureLock(
@@ -140,7 +140,7 @@ export function createDatabasesRoutes() {
     c.json(await createFromTemplate(featureContext(c), c.req.param("id"), c.req.param("templateId"), parseInput(templateUseInput, await c.req.json())), 201),
   );
   r.get("/:id/records/:pageId", async (c) =>
-    c.json(await readRecord(featureContext(c), c.req.param("id"), c.req.param("pageId"))),
+    c.json(requireLiveStructuredItem(await readRecord(featureContext(c), c.req.param("id"), c.req.param("pageId")))),
   );
   r.patch("/:id/records/:pageId", async (c) => {
     await requireRecordDatabase(

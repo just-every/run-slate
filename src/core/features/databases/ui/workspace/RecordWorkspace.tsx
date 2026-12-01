@@ -3,7 +3,7 @@ import {PageHistory} from "../../../pages/ui/workspace/PageHistory";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useRecordReferences } from "../../../../client/useRecordReferences";
-import { useResource } from "../../../../client/useResource";
+import type { Resource } from "../../../../client/useResource";
 import { ApiError, mutate, operationKey } from "../../../../client/transport";
 import type { FieldDto } from "../../../../client/records";
 import type { DocumentView } from "../../../../client/content";
@@ -18,7 +18,7 @@ import { RecordValueDialog } from "./RecordValueDialog";
 import { ReferenceValueDialog } from "./ReferenceValueDialog";
 import { PageAccessNeeded, PageWorkspace } from "../../../pages/ui/workspace/PageWorkspace";
 import { recordAddress } from "../../../../shared/knowledge/addresses";
-interface RecordDocument {
+export interface RecordDocument {
   page: DocumentView;
   fields: FieldDto[];
   values: Record<string, unknown>;
@@ -32,21 +32,20 @@ interface RecordDocument {
 export function RecordWorkspace({
   databaseId,
   id,
+  resource,
   trail,
   lead,
   onSaved,
 }: {
   databaseId: string;
   id: string;
+  resource: Resource<RecordDocument>;
   trail: Crumb[];
   lead: ReactNode;
   onSaved: () => void;
 }) {
   const {member}=useWorkspace();
   const router = useRouter();
-  const resource = useResource<RecordDocument>(
-    `/api/databases/${encodeURIComponent(databaseId)}/records/${encodeURIComponent(id)}`,
-  );
   const [edit, setEdit] = useState<FieldDto>();
   const data = resource.data;
   const references = useRecordReferences(
