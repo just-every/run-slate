@@ -291,6 +291,7 @@ function LoadedPage({
       const conflict = cause instanceof ApiError && cause.status === 409;
       if (conflict) setError(cause);
       else setTitleFailure(errorMessage(cause));
+      if (cause instanceof ApiError && (cause.status === 403 || cause.status === 404)) void reload();
       setTitleConflict(conflict);
     } finally {
       setTitleSaving(false);

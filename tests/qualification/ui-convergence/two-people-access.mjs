@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { accessible } from './browser-evidence.mjs';
-import { call, caretAtEnd, editable, elapsedUntil, grant, ok, restrictedPage } from './two-people-support.mjs';
+import { call, caretAtEnd, editable, elapsedUntil, grant, ok, restrictedPage, typeAtEnd } from './two-people-support.mjs';
 
 /** The owner changes Bob's access through the Share panel's own controls. */
 async function bobGrantControls(alice, pageId, origin) {
@@ -12,6 +12,97 @@ async function bobGrantControls(alice, pageId, origin) {
   const advanced = alice.page.locator('.right .advanced-access');
   if ((await advanced.getAttribute('open')) === null) await advanced.locator('summary').first().click();
   return alice.page.locator('.grant-list > li').filter({ has: alice.page.getByRole('combobox', { name: 'Access for Morgan Reader', exact: true }) });
+}
+
+export async function idleAccessChangeJourney({ origin }, { alice, bob, record }) {
+  const title = 'Idle access handbook';
+  const marker = 'idleaccessmarker';
+  const unsaved = ' Reader draft kept locally.';
+  const { pageId, blockIds: [first] } = await restrictedPage({ context: alice.context, origin }, title, ['Working notes.', `Private body ${marker}.`]);
+  const control = await restrictedPage({ context: alice.context, origin }, 'Unchanged access handbook', [`Control body ${marker}.`]);
+  await grant(alice.context, origin, pageId, bob.id, 'edit');
+  await grant(alice.context, origin, control.pageId, bob.id, 'view');
+  const controls = await bobGrantControls(alice, pageId, origin);
+
+  const search = await bob.context.newPage();
+  const inbox = await bob.context.newPage();
+  const path = `/app/pages/${pageId}`;
+  await search.goto(`${origin}/app/search?q=${marker}`, { waitUntil: 'networkidle' });
+  await inbox.goto(`${origin}/app/inbox`, { waitUntil: 'networkidle' });
+  await bob.page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
+  const treeLink = id => search.locator(`nav.page-links a[href="/app/pages/${id}"]`);
+  const result = id => search.locator(`.search-results a[href^="/app/pages/${id}"]`);
+  const notice = id => inbox.locator(`.outcome-list a[href^="/app/pages/${id}"]`);
+  for (const id of [pageId, control.pageId]) {
+    await expect(treeLink(id)).toBeVisible();
+    await expect(result(id)).toBeVisible();
+    await expect(notice(id).first()).toBeVisible();
+  }
+  const tabs = [bob.page, search, inbox];
+  for (const tab of tabs) await tab.evaluate(() => { window.slateAccessTestOpened = true; });
+
+  // Delay only the native autosave's dispatch so the reader can stay idle with
+  // a real pending edit. The grant change and all background reads hit the Worker.
+  let heldSave;
+  const blockPath = `${path.replace('/app/', '/api/')}/blocks/${first}`;
+  await bob.page.route(url => url.pathname === blockPath, route => {
+    if (route.request().method() === 'PATCH') heldSave = route;
+    else return route.continue();
+  });
+  const changeGrant = async action => {
+    const response = alice.page.waitForResponse(response => new URL(response.url()).pathname === '/api/sharing' && response.request().method() === 'POST');
+    await action();
+    const saved = await response;
+    assert.equal(saved.status(), 200);
+    const at = Date.parse((await saved.json()).receipt.committedAt);
+    assert.ok(Number.isFinite(at));
+    return at;
+  };
+  const withinFiveSeconds = async (name, since, check) => {
+    const elapsed = await elapsedUntil(check, { since, timeout: 5000 });
+    assert.ok(elapsed <= 5000, `${name} updated after ${elapsed} ms`);
+    return elapsed;
+  };
+  try {
+    await typeAtEnd(bob.page, first, unsaved);
+    await expect.poll(() => Boolean(heldSave)).toBe(true);
+    const downgradedAt = await changeGrant(() => controls.getByRole('combobox').selectOption('view'));
+    const readOnly = bob.page.getByText('This page is read-only with your current access.');
+    const draft = bob.page.getByRole('region', { name: 'Your unsaved text' });
+    const editorClosedMs = await withinFiveSeconds('Editor', downgradedAt, async () =>
+      await readOnly.isVisible() && await editable(bob.page, first).count() === 0 && await draft.isVisible());
+    await expect(draft).toContainText(unsaved.trim());
+    await expect(bob.page.getByRole('textbox', { name: 'Page title' })).toHaveValue(title);
+    for (const link of [treeLink(pageId), result(pageId), notice(pageId).first()]) await expect(link).toBeVisible();
+
+    const refused = await heldSave.fetch({ maxRetries: 0 });
+    assert.ok([403, 404].includes(refused.status()), 'The same reader session may no longer save.');
+    await heldSave.fulfill({ response: refused });
+    heldSave = undefined;
+
+    await controls.locator('summary').filter({ hasText: 'Expiry & removal' }).click();
+    const revokedAt = await changeGrant(() => controls.getByRole('button', { name: 'Remove access', exact: true }).click());
+    const [pageGoneMs, treeGoneMs, searchGoneMs, inboxGoneMs] = await Promise.all([
+      withinFiveSeconds('Open page', revokedAt, async () => await bob.page.getByRole('heading', { name: 'Access needed', exact: true }).isVisible() && await bob.page.getByRole('textbox', { name: 'Page title' }).count() === 0),
+      withinFiveSeconds('Tree', revokedAt, async () => await treeLink(pageId).count() === 0),
+      withinFiveSeconds('Search', revokedAt, async () => await result(pageId).count() === 0),
+      withinFiveSeconds('Inbox', revokedAt, async () => await notice(pageId).count() === 0),
+    ]);
+    await expect(bob.page.getByRole('alert')).toContainText('Your access to this page changed while it was open.');
+    await expect(bob.page.locator('.content-frame')).not.toContainText(`Private body ${marker}.`);
+    await expect(draft).toContainText(unsaved.trim());
+    for (const link of [treeLink(control.pageId), result(control.pageId), notice(control.pageId).first()]) await expect(link).toBeVisible();
+    for (const tab of tabs) assert.equal(await tab.evaluate(() => window.slateAccessTestOpened), true, 'The same document updated without reloading.');
+
+    await draft.getByRole('button', { name: 'Copy text', exact: true }).click();
+    assert.ok((await bob.page.evaluate(() => navigator.clipboard.readText())).includes(unsaved.trim()));
+    const ownerDocument = await ok(alice.context, origin, 'GET', `/api/pages/${pageId}`);
+    assert.ok(!JSON.stringify(ownerDocument.blocks).includes(unsaved.trim()));
+    record('idleAccessChanges', { editorClosedMs, pageGoneMs, treeGoneMs, searchGoneMs, inboxGoneMs });
+  } finally {
+    await heldSave?.abort().catch(() => {});
+    await Promise.all([search.close(), inbox.close()]);
+  }
 }
 
 /**

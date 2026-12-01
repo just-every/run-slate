@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "ff82acc1c6530c2338db509915398caf7f8b8cfd42bd1e0cbe8aff357a027225",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "321b6d8fb054222cf1293a2a9ce0abb115535c3e541f6eddc6a67b7bbdd66dba",
       "executable": false
     },
     "DEMO.md": {
@@ -5904,7 +5904,7 @@
       "executable": false
     },
     "src/core/app/ui/AppNavigation.tsx": {
-      "sha256": "9948e2f0236c392316aa60ded6092fa11f155a2736497b1a72b38f55b769ab6d",
+      "sha256": "7d63f46587db56093caf1561e78932a5c1f9e1a598861ba6ed5ef9cc3e414632",
       "executable": false
     },
     "src/core/app/ui/AppShell.tsx": {
@@ -6024,7 +6024,7 @@
       "executable": false
     },
     "src/core/app/ui/useSettled.ts": {
-      "sha256": "296a92a2b1bec9c3a3d4809d07b2a8cb00391de772e489173975150f5ef9a390",
+      "sha256": "dde6ed4c00652bc5288dda440aa0f2fe2083e118d30e09dbb4b55c7aef435442",
       "executable": false
     },
     "src/core/app/ui/useShellResource.ts": {
@@ -6079,12 +6079,16 @@
       "sha256": "161583e7e2122fa1c8b6cc9d8d665e0db41d00d828a8bbeb8ce65a02560027ba",
       "executable": false
     },
+    "src/core/client/useAccessRecheck.ts": {
+      "sha256": "170c080eca4c907058c8ae8059a7ae726f8411ad1e25156275a65b9fee536301",
+      "executable": false
+    },
     "src/core/client/useAppearance.ts": {
       "sha256": "25b9f7575d101aa85d3da2893e966c0ffff07d768f58e4fc9fb84323ad47da56",
       "executable": false
     },
     "src/core/client/useCollaboration.ts": {
-      "sha256": "5dbd0d68ad979ecd264e298ced22d81c78afa10bcbe03f8aa524e4212e6e41e3",
+      "sha256": "e3fea5fafad423bd81def056ec4c896d3ac50aed9bb2ce824aca667d9b6ecd55",
       "executable": false
     },
     "src/core/client/usePageEditor.ts": {
@@ -8596,7 +8600,7 @@
       "executable": false
     },
     "src/core/features/notifications/ui/WorkspaceInbox.tsx": {
-      "sha256": "4f6dc78925ba1bc4d38bf83d35d5d97eeb3828735de2b1df2ef213a9cf2204f8",
+      "sha256": "cc65c8cb1ddd55349cf7b1b8a87703d44c22ac9ff6ed9117cc6c75234f41bfdf",
       "executable": false
     },
     "src/core/features/notifications/visibility.ts": {
@@ -8968,7 +8972,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageWorkspace.tsx": {
-      "sha256": "dee0954888f5c4d2fa0016c43ae70d8be9f4841bc74cca0ca51644722dd32ef2",
+      "sha256": "5377f3ecba0141ccafede4a0d1a18d66d7a811aa742c4efea452099d80fb0b54",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PublicationReviewPanel.tsx": {
@@ -9504,7 +9508,7 @@
       "executable": false
     },
     "src/core/features/search/ui/workspace/WorkspaceSearch.tsx": {
-      "sha256": "27d1cb2ffe79fe491073a6fda0eafeca462029b2f67a1d86bff91017fa842e4a",
+      "sha256": "52a225f821e541ced0c239a25a65768991d04ece53f6028d2eef87f753b04222",
       "executable": false
     },
     "src/core/features/search/visibility.ts": {
@@ -12672,7 +12676,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "b5b63be3e0d83fdcb53e5622b59248982c17bdf36400843d33ff9f43b9407c74",
+      "sha256": "132917c0bebe75a2a40584a1b97d1e207900f8ed66bcd5fa19ac007a178e8a2d",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -12924,7 +12928,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-access.mjs": {
-      "sha256": "122551fb67cb4c10de27a2f449b0b094839b167aed6996ecd103fe84635f52e7",
+      "sha256": "a5115cdc5e85acae1a08d530aa648bcb3c9dba215e2bd7c45ca6114727490587",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-editing.mjs": {
@@ -12992,7 +12996,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "3161a6283b729f8d5894176c9ded394c0f76d6017f5dad510ca88949cd14ce81",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {

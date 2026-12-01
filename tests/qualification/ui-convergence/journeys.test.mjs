@@ -57,7 +57,7 @@ import { permissionLevelsJourney } from './sharing-journey.mjs';
 import { askDraftJourney } from './ask-journey.mjs';
 import { withSecondPerson, call } from './two-people-support.mjs';
 import { concurrentEditingJourney } from './two-people-editing.mjs';
-import { accessChangeJourney } from './two-people-access.mjs';
+import { accessChangeJourney, idleAccessChangeJourney } from './two-people-access.mjs';
 import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
@@ -256,6 +256,14 @@ for (const width of [1440]) {
     });
   });
 }
+
+test('SHARE-007 — idle page, tree, search and inbox follow grant changes without a reload', { timeout: 120000 }, async () => {
+  const width = 1440;
+  await withWorkspace({ width, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await withSecondPerson(state, width, people => idleAccessChangeJourney(state, people));
+  });
+});
 
 for (const width of [1440]) {
   test(`two people edit at once, lose access mid-edit and restore history at ${width}px`, { timeout: 420000 }, async () => {

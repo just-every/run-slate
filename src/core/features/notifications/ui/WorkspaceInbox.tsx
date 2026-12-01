@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useResource } from "../../../client/useResource";
+import { useAccessRecheck } from "../../../client/useAccessRecheck";
 import { mutate, operationKey, errorMessage } from "../../../client/transport";
 import { RequestState } from "../../../app/ui/RequestState";
 import { TopBar } from "../../../app/ui/header/TopBar";
@@ -32,6 +33,7 @@ export function WorkspaceInbox() {
   }>(
     `/api/notifications?audience=${audience}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
   );
+  useAccessRecheck(resource.reload);
   const [error, setError] = useState<unknown>();
   const periods = new Map<string, Notice[]>();
   for (const item of resource.data?.items ?? []) {

@@ -939,8 +939,8 @@ Core · published · **partial** · Cites BASE-ROLE-001
 1. Removing or narrowing a grant closes an open editor with an explanation rather than silently discarding the writer's unsaved text, and removes the page from that member's search results, tree, inbox items and AI answers within 5 seconds.
 2. Narrowing access applies on the next request, closes the editor with an explanation and removes the page from search, tree, inbox and answers within 5 seconds.
 
-**Evidence.** `CONTRACT.md` — requirement text only; no validated CI-run proof.
-**Gap.** No validated CI-run proof for this acceptance point: "Removing or narrowing a grant applies to the next request from every existing session, closes an open editor with an explanation rather than silently discarding the writer's unsaved text, and removes the page from that member's search results, tree, inbox items and AI answers within 5 seconds."
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "SHARE-007 — idle page, tree, search and inbox follow grant changes without a reload" uses two native sessions in core-wiki. It measures the editor closing with local draft recovery after a downgrade to view, the next save being refused, and revoked content leaving the already open page, tree, search and inbox within five seconds.
+**Gap.** Full acceptance still requires AI-answer withdrawal, resolution of the general grant-narrowing scope and validated CI-run proof. The targeted browser test preserves read access and discovery for view grants.
 
 #### SHARE-008 — Expiring grants
 

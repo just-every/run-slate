@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { request, mutate, operationKey } from "./transport";
 import type { DocumentView } from "./content";
 import type { Resource } from "./useResource";
+import { ACCESS_RECHECK_MS } from "./useAccessRecheck";
 
 /** Collaboration reads share the page's authoritative access and response ordering boundary. */
 export function useCollaboration(pageId: string, read: Resource<DocumentView>["read"]) {
@@ -44,11 +45,11 @@ export function useCollaboration(pageId: string, read: Resource<DocumentView>["r
       });
       // Keep the three-second dispatch cadence without overlapping reads.
       // Waiting three seconds after completion adds transport time each turn.
-      if (alive) timer = setTimeout(update, Math.max(0, 3000 - (Date.now() - started)));
+      if (alive) timer = setTimeout(update, Math.max(0, ACCESS_RECHECK_MS - (Date.now() - started)));
     }
     // The SSR snapshot already read the current document and presence. Start
     // the ordinary polling cadence from that read, rather than repeat it.
-    if(snapshot.current)timer=setTimeout(update,3000);else void update();
+    if(snapshot.current)timer=setTimeout(update,ACCESS_RECHECK_MS);else void update();
     return () => { alive = false; clearTimeout(timer); };
   }, [pageId,read]);
   return { presence };

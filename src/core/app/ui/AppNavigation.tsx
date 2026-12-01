@@ -18,11 +18,12 @@ import {
   ShieldCheck,
   ListTodo,
 } from "lucide-react";
-import { lazy, Suspense, useEffect,useState } from "react";
+import { lazy, Suspense, useCallback, useEffect,useState } from "react";
 import { NavigationCreate } from "./NavigationCreate";
 import { ExtensionSlot } from "../ext-client";
 import type { PageResult } from "../../shared/api/common";
 import { useResource } from "../../client/useResource";
+import { useAccessRecheck } from "../../client/useAccessRecheck";
 import { useWorkspace } from "./WorkspaceContext";
 const CreateDatabaseDialog=lazy(()=>import("../../features/databases/ui/workspace/CreateDatabaseDialog").then(module=>({default:module.CreateDatabaseDialog})));
 import { useCreatePage } from "./useCreatePage";
@@ -46,17 +47,20 @@ function MemberNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const databases = useResource<NavigationDatabases>(
     "/api/databases",
   );
+  const containers=useResource<{items:SpaceChoice[]}>(navigation.data?.isGuest ? null : "/api/containers");
+  const refreshTree = useCallback(() => Promise.all([
+    navigation.reload(), pages.reload(), databases.reload(), containers.reload(),
+  ]), [navigation.reload, pages.reload, databases.reload, containers.reload]);
+  useAccessRecheck(refreshTree);
   useEffect(() => {
     const refreshRecents = () => { void navigation.reload(); };
-    const refreshTree = () => { refreshRecents(); void pages.reload(); void databases.reload(); };
     window.addEventListener("slate:page-opened", refreshRecents);
     window.addEventListener("slate:navigation-changed", refreshTree);
     return () => {
       window.removeEventListener("slate:page-opened", refreshRecents);
       window.removeEventListener("slate:navigation-changed", refreshTree);
     };
-  }, [navigation.reload, pages.reload, databases.reload]);
-  const containers=useResource<{items:SpaceChoice[]}>(navigation.data?.isGuest ? null : "/api/containers");
+  }, [navigation.reload, refreshTree]);
   const review=useResource<{count:number}>("/api/status/review/count");
   useEffect(()=>{const refresh=()=>{void review.reload();};window.addEventListener("slate:review-changed",refresh);return()=>window.removeEventListener("slate:review-changed",refresh);},[review.reload]);
   const { pathname } = useLocation();

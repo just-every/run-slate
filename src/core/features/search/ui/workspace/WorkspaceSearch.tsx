@@ -13,6 +13,7 @@ import {SaveSearchDialog} from "./SaveSearchDialog";
 import { useEffect, useRef, useState } from "react";
 import {searchLocation,submittedSearch} from "./searchLocation";
 import { useResource } from "../../../../client/useResource";
+import { useAccessRecheck } from "../../../../client/useAccessRecheck";
 import { RequestState } from "../../../../app/ui/RequestState";
 import { useSettled } from "../../../../app/ui/useSettled";
 import {
@@ -61,6 +62,7 @@ export function WorkspaceSearch() {
       ? null
       : `/api/search?q=${encodeURIComponent(submitted)}&kind=${encodeURIComponent(kind)}&includeArchived=${archived}&${extra}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
   );
+  useAccessRecheck(resource.reload, submitted !== undefined);
   const change=(next:Partial<SearchScope>&{value?:Refinements})=>{
     if(next.kind!==undefined)setKind(next.kind);
     if(next.archived!==undefined)setArchived(next.archived);
@@ -70,7 +72,7 @@ export function WorkspaceSearch() {
   const clearAll=()=>change({kind:"",archived:false,value:emptyRefinements});
   const chips=searchFilterChips({kind,archived,value:refinements},searchOptions,change);
   const filterDescription = [kind,archived?"Including archive":"",...Object.entries(refinements).filter(([,value])=>value!==""&&value!==false).map(([key,value])=>`${key}: ${value}`)].filter(Boolean).join(" · ") || "None";
-  const results=useSettled(resource.data);
+  const results=useSettled(resource.data, Boolean(resource.error));
   return (
     <>
       <TopBar trail={[{ label: "Search" }]} />
