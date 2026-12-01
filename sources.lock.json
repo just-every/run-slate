@@ -1900,7 +1900,7 @@
       "executable": false
     },
     "management/integration/source-provenance.json": {
-      "sha256": "d2c13af9fe8b53d7ddcf700d4658d3eda61c9df7924c07f8262d1cc70bb60272",
+      "sha256": "b151a289d4dab10fc9ce24ef9fb7d351b5f9c8e63de861f7cc9d3f42647ae48b",
       "executable": false
     },
     "migrations/core/0001_knowledge_foundation.sql": {
@@ -10872,7 +10872,7 @@
       "executable": false
     },
     "src/server.ts": {
-      "sha256": "474e89e9ae5aba41db7d0f2444b51c9e0bdd8a2d2e6f042a68532f595af04916",
+      "sha256": "6df6834270546eaa79afedc16538f54eeb31ddb198e025273796c936af6efde8",
       "executable": false
     },
     "src/site/pages.tsx": {

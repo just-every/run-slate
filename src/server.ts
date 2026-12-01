@@ -68,9 +68,22 @@ async function handleRequest(request: Request, bindings: AppBindings, execution:
     if (diagramAsset && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: diagramAssetHeaders });
     }
-    const asset = import.meta.env.DEV ? await developmentAsset(request, bindings) : await staticAssetResponse(request, bindings);
+    let asset = import.meta.env.DEV ? await developmentAsset(request, bindings) : await staticAssetResponse(request, bindings);
     if (asset) {
       if (diagramAsset) {
+        const location = asset.headers.get("Location");
+        if (location && (asset.status === 307 || asset.status === 308)) {
+          // The hosted assets binding canonicalizes percent-encoded names
+          // such as shape filenames containing commas.
+          const canonical = new URL(location, url);
+          if (canonical.origin === url.origin && canonical.pathname.startsWith(diagramEditorPath)) {
+            const response = await staticAssetResponse(new Request(canonical, { method: request.method, headers: request.headers }), bindings);
+            if (response) {
+              await asset.body?.cancel();
+              asset = response;
+            }
+          }
+        }
         const headers = new Headers(asset.headers);
         for (const [name, value] of Object.entries(diagramAssetHeaders)) headers.set(name, value);
         return new Response(asset.body, { status: asset.status, headers });
