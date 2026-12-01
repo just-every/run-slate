@@ -78,6 +78,7 @@ import { templateSnapshotJourney } from './template-snapshot-journey.mjs';
 import { taskAssignmentJourney } from './task-assignment-journey.mjs';
 import { recordTemplatesJourney } from './record-templates-journey.mjs';
 import { pageLockBrowserJourney } from './page-lock-journey.mjs';
+import { keyboardPageCreationJourney } from './keyboard-page-creation-journey.mjs';
 import { outlineJourney } from './outline-journey.mjs';
 import { groupMentionJourney } from './group-mentions-journey.mjs';
 import { taskReportJourney } from './task-report-journey.mjs';
@@ -506,3 +507,12 @@ test('IMP-008 — Guru import and card status are available in Settings and on t
   const { guruImportJourney } = await import('./guru-import-journey.mjs');
   await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', guruImportJourney);
 });
+
+for (const width of [390, 1440]) {
+  test(`PAGE-017 — keyboard child creation and locked template destinations at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await withSecondPerson(state, width, people => keyboardPageCreationJourney(state, people));
+    });
+  });
+}

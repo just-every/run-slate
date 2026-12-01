@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 240 | 33 | 332 |
+| Core | 59 | 241 | 32 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 240 | 39 | 338 |
+| Full target | 59 | 241 | 38 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -362,7 +362,7 @@ Core · published · **partial**
 
 #### PAGE-017 — Page creation is keyboard-complete on a phone and templates honour a locked destination
 
-Core · published · **missing** · From PAGE-002
+Core · published · **partial** · From PAGE-002
 
 **Requirement.** Page creation (`PAGE-002`) remains keyboard-complete on phone and desktop layouts, and template use (`TMPL-003`) respects the chosen destination's page lock (`PAGE-015`) without blocking a writable space root because an unrelated page is locked.
 
@@ -373,8 +373,8 @@ Core · published · **missing** · From PAGE-002
 4. Applying a template to a locked destination is refused with `PAGE_LOCKED` (409) and leaves that destination unchanged.
 5. One journey loaded by the exact-SHA Verify performs both the phone keyboard sequence and the locked-page template scenario.
 
-**Evidence.** None.
-**Gap.** Supplied gate findings at d6ddfbb3: the 390px journey fails at line 66 after Tab then Shift+Tab because the create-child control is skipped; `src/core/app/styles/shell.css` lines 80–81 remove row actions from layout outside hover or focus-within. The member template fix at `src/core/features/templates/permissions.ts` line 14 works, but no Verify-loaded journey locks a page and lists, previews and applies a template. Missing the passing keyboard journeys at both widths and one Verify-loaded journey combining the phone sequence with writable-root success, locked-destination refusal and unchanged locked content.
+**Evidence.** `tests/qualification/ui-convergence/keyboard-page-creation-journey.mjs` — keyboardPageCreationJourney, loaded by “PAGE-017 — keyboard child creation and locked template destinations” at 390px and 1440px in `tests/qualification/ui-convergence/journeys.test.mjs`. Tab and Shift+Tab cross two tree rows and Enter creates one child under the chosen parent. A deeply nested row's create-child button stays fully visible on focus without horizontal scrolling. The same member searches, previews and applies a template at a writable space root (200, 200, 201) while an independently editable page in another space is locked. Applying under that page returns 409 PAGE_LOCKED and preserves the page document and the space's page inventory.
+**Gap.** Hosted Verify on the exact candidate SHA is pending.
 
 #### PAGE-003 — Identity survives everything
 

@@ -7,7 +7,7 @@ import {useResource} from "../../client/useResource";
 import {mutate, operationKey, errorMessage} from "../../client/transport";
 import {useCreatePage} from "./useCreatePage";
 import {DEFAULT_PAGE_TITLE} from "./pageDestination";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { ArrowUpDown, ChevronRight, Database, FileText, Plus } from "lucide-react";
 import type { PageRef } from "../../shared/api/content";
 export type TreePage = PageRef & {
@@ -46,7 +46,7 @@ export function PageTree({
     )
     .sort(compareTreePages);
   return (
-    <ul className="page-tree">
+    <ul className="page-tree" style={{ "--tree-depth": ancestors.length } as CSSProperties}>
       {children
         .filter((page) => !ancestors.includes(page.id) && (!visibleIds || visibleIds.has(page.id)))
         .map((page) => (
@@ -113,8 +113,8 @@ function TreeItem({
           {page.icon ? <StoredIcon icon={page.icon}/> : page.databaseId ? <Database aria-hidden="true" /> : <FileText aria-hidden="true" />}
           <span>{page.title || "Untitled"}<ScheduledPublication page={page}/></span>
         </a>
-        <button className="iconbutton tree-action" aria-label={`Move ${page.title} in tree`} data-tooltip="Move page" data-tooltip-align="end" disabled={!canMove} onClick={()=>setMove({page})}><ArrowUpDown aria-hidden="true"/></button>
-        <button className="iconbutton tree-action" aria-label={`Create child of ${page.title}`} data-tooltip="Add child" data-tooltip-align="end" disabled={!canMove} aria-busy={creation.pending||undefined} onClick={event=>{event.stopPropagation();void creation.create(async()=>({containerId:page.containerId,parentPageId:page.id,title:DEFAULT_PAGE_TITLE}));}}><Plus aria-hidden="true"/></button>
+        <button type="button" className="iconbutton tree-action tree-move-action" aria-label={`Move ${page.title} in tree`} data-tooltip="Move page" data-tooltip-align="end" disabled={!canMove} onClick={()=>setMove({page})}><ArrowUpDown aria-hidden="true"/></button>
+        <button type="button" className="iconbutton tree-action" aria-label={`Create child of ${page.title}`} data-tooltip="Add child" data-tooltip-align="end" disabled={!canMove} aria-busy={creation.pending||undefined} onClick={event=>{event.stopPropagation();void creation.create(async()=>({containerId:page.containerId,parentPageId:page.id,title:DEFAULT_PAGE_TITLE}));}}><Plus aria-hidden="true"/></button>
       </div>
       {move?<Suspense fallback={null}><TreeMoveDialog page={move.page} pages={pages} initial={move.destination} onClose={()=>setMove(null)}/></Suspense>:null}
       {creation.error ? <p role="alert">{errorMessage(creation.error)}</p> : null}

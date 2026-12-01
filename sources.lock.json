@@ -920,7 +920,7 @@
       "executable": false
     },
     ".github/scripts/journey-shards.json": {
-      "sha256": "70b7e33e48792a80dd4f8e28f1752b7ba671949e13ed99e4da16e7c66943a036",
+      "sha256": "e498ad487358f27c9acbb0a60a657b96045061f05e8a689209d68ad14aa4bd62",
       "executable": false
     },
     ".github/scripts/run-shard.sh": {
@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "de25a157dd4bb1f4649e95ced27554c0ee2432a70f3f17db69dacc0b56dd59dd",
+      "sha256": "36673dfd80769bb4ba5b643f74b2830849c7d485f6eb22b1d3dcb5ced8bc55ab",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "da9da93e43816919e3398aafabac5cd20316f9c6b784fe5224f4ed62aae9e343",
+      "sha256": "583185eb771df2ff8f5267775e44cd80973df1457bf9c8f69a573bec83f839f7",
       "executable": false
     },
     "DEMO.md": {
@@ -5876,7 +5876,7 @@
       "executable": false
     },
     "src/core/app/styles/shell.css": {
-      "sha256": "414cf9292a095819fec6c4cb946b45ff10530b5d64b7eb04a1fbefb5494eaf0d",
+      "sha256": "90eeb6c5d93b88f53afb2020378b0cb05c0219f8bab68f168d41bab550c44ec5",
       "executable": false
     },
     "src/core/app/styles/theme.css": {
@@ -5972,7 +5972,7 @@
       "executable": false
     },
     "src/core/app/ui/PageTree.tsx": {
-      "sha256": "1f935d615f695ede3293d72c08d56b6b41b6655980f85ec8a5429b01b9e290c0",
+      "sha256": "d8ee82d315e7a9eb8542a4695b6801e85e9abc514f341d2e58a8787dd0dc0d33",
       "executable": false
     },
     "src/core/app/ui/PublicDuplicate.tsx": {
@@ -10032,7 +10032,7 @@
       "executable": false
     },
     "src/core/features/templates/permissions.ts": {
-      "sha256": "4ee48d2a8cb39f2ed853140e7d45a908c52aabe3e931e22a1ff4a0d41bee0c91",
+      "sha256": "c08aaf5dba0a1c41fe7e94f1925f1ddcf29af7d233c4e7dd064a451f7d7281b0",
       "executable": false
     },
     "src/core/features/templates/routes.ts": {
@@ -12700,7 +12700,11 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "53f8b9149d375f76d8bb12be79b890f9cfe2172704c03940e8bfb446c88e40d8",
+      "sha256": "ae24e8c00c36e36318ce7865ced946c1267becd81ad3aef78f5de0042c42eb71",
+      "executable": false
+    },
+    "tests/qualification/ui-convergence/keyboard-page-creation-journey.mjs": {
+      "sha256": "6f590a438b8c1a71d7412b30e3d35b09aff9b97c8f806d0b13c1cdd6f2c2ef73",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -13020,7 +13024,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "74050e10487999d13d00cc51a2f289a54437b8cb96e8e23fb727e9267f8fe527",
+      "sha256": "ad1d8847c884cabe90906c92f4c22d6574884b8e82898b1678a7116bd85c4826",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
