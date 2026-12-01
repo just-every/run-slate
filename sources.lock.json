@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "62ec54eb35ee54070df57098dd59399552550d715c799dd562fa59d256a66f4b",
+      "sha256": "8e51248844b3b5b25597aaad4b7457069cb95f42eebaabebf460fcff4b475cbb",
       "executable": false
     },
     "CLAUDE.md": {
@@ -1876,7 +1876,7 @@
       "executable": false
     },
     "management/integration/deployment-spec.json": {
-      "sha256": "5a69985a4783431ad95ee703dd4a94f1950002c0add06a37b9a03fc6dbcdba5b",
+      "sha256": "f11903fa1a7f52cdfdd5aae4695d992c856421cd433c90452deae1e036887b20",
       "executable": false
     },
     "management/integration/index.d.mts": {
@@ -1900,7 +1900,7 @@
       "executable": false
     },
     "management/integration/source-provenance.json": {
-      "sha256": "9f9e98264fe95787074d65221813e517ec4f00a117f7b106fee7324522aaeef3",
+      "sha256": "b5be1613432a670f532fe02f53c46a7c5c035f9a13297cd6b3a56c670c56508e",
       "executable": false
     },
     "migrations/core/0001_knowledge_foundation.sql": {
@@ -2161,6 +2161,10 @@
     },
     "migrations/core/0068_business_retired.sql": {
       "sha256": "1bfc79bfe6432e03a4eba9843ab10fae6a501e7ac5b9fd98caf42054c9f36c0c",
+      "executable": false
+    },
+    "migrations/core/0069_portability_object_inventory.sql": {
+      "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
       "executable": false
     },
     "modules/agent-door/admission.ts": {
@@ -5144,7 +5148,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "40693d6dff87bbdc3c9ede6896428ecbc769c117bf958723db359123128b02c2",
+      "sha256": "b704e30841a5f07a411f21f48623822c31aef13f458da8fc686f873365611eec",
       "executable": false
     },
     "rer-project.json": {

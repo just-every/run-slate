@@ -2,9 +2,9 @@
 
 ## 0.4.5 — 2026-12-01
 
-Deploys with Run Edit Run managed mail without editing any file: rer 0.2.153 reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so the relay sender given in the env file is no longer refused as a second sender. Slate now pins rer 0.2.153: local archive transfer reads applied migrations through rer's ledger reader, the owner link from `rer preview` signs the owner in, and the agent door's Base copy takes rer 0.2.153's fix that refuses a Business token before the first signed policy. No migrations.
+Deploys with Run Edit Run managed mail without editing any file: rer 0.2.153 reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so the relay sender given in the env file is no longer refused as a second sender. Slate now pins rer 0.2.153: local archive transfer reads applied migrations through rer's ledger reader, the owner link from `rer preview` signs the owner in, and the agent door's Base copy takes rer 0.2.153's fix that refuses a Business token before the first signed policy. Adds migration 0069, which installs rer's archive object inventory table (Base's exact definition) so transfers and erasure never create it mid-request; no shipped migration changes.
 
-Back up with `rer export` before updating from 0.4.4. Upgrade in place with rer 0.2.153. Sign in and confirm the workspace opens.
+Back up with `rer export` before updating from 0.4.4. Upgrade in place with rer 0.2.153; the update applies migration 0069. Sign in and confirm the workspace opens.
 
 ## 0.4.4 — 2026-12-01
 
