@@ -41,6 +41,6 @@ export async function fixture(crossContainer = true, draft = false) {
 /** Whole durable product tables: denied and replayed writes must preserve them. */
 export async function state(): Promise<Record<string, Record<string, unknown>[]>> {
   const tables = ['pages', 'page_blocks', 'page_revisions', 'page_grants', 'public_exposures', 'content_events', 'activity_entries', 'operation_receipts', 'notifications', 'notification_outbox', 'content_schedules'];
-  const snapshots = await env.DB.batch(tables.map(table => env.DB.prepare(`SELECT * FROM ${table} ORDER BY rowid`)));
+  const snapshots = await env.DB.batch<Record<string, unknown>>(tables.map(table => env.DB.prepare(`SELECT * FROM ${table} ORDER BY rowid`)));
   return Object.fromEntries(tables.map((table, index) => [table, snapshots[index].results]));
 }

@@ -11968,7 +11968,7 @@
       "executable": false
     },
     "tests/flagship/release-clauses/trials/outcomes.test.ts": {
-      "sha256": "3c0f5ed546e3c644399a40ab26283146936319e97d3d063441b0afeb11a1734b",
+      "sha256": "842b4ec263870405df570a55a01d948d46611fce87ee7482c0e4c68d589fdaeb",
       "executable": false
     },
     "tests/flagship/release-clauses/trials/predeclaration.test.ts": {
@@ -12468,7 +12468,7 @@
       "executable": false
     },
     "tests/qualification/publication-relocation/fixture.ts": {
-      "sha256": "43f0a7fcb6aa847e13d07092214d3f4ee9fce379de4bb59610812e22482f62f9",
+      "sha256": "d3358c90ca7abe2d09a4784ab76b0b405ef7979118bbb032cd2f1d817ff6fc1a",
       "executable": false
     },
     "tests/qualification/publication-relocation/vitest.config.ts": {
@@ -13244,7 +13244,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "a524d69119caf60bfa144e429f39ae8692f1a2e7175d954df96b1f3615b6268c",
+      "sha256": "1b8aa43946e07e640e202935973606cea52266cfc610453b2f19ab64d625a408",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13260,7 +13260,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "106b30aac30c2194c9509101a7554cb419f390e6c10006eafd78b70f3aa3e65b",
+      "sha256": "2ae3bd8234c2efdc4c96f7e3cd0d0dd03e67607b9585bb6878e622f49410e900",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

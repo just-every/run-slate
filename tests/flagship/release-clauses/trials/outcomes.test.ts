@@ -13,20 +13,24 @@ afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 // The declared conservative 95% df=1 critical value is 12.706, not a normal 1.96.
 function oracle(values:number[]) {const [a,b,c,d]=values as [number,number,number,number];const effect=(c+d-a-b)/2,halfWidth=12.706*Math.hypot(a-b,c-d)/2;return {effect,halfWidth,lower:effect-halfWidth,upper:effect+halfWidth};}
 const cases:[string,number[]][]=[['benefit',[1,1.04,8,8.04]],['null',[8,8.04,8,8.04]],['adverse',[12,12.04,8,8.04]],['inconclusive',[1,20,1,20]],['meaningful boundary',[6,6,8,8]]];
-let f:Awaited<ReturnType<typeof nativeTrial>>, active:Awaited<ReturnType<Awaited<ReturnType<typeof nativeTrial>>['approve']>>;
-async function setupCase(task:{name:string}){
-  const values=cases.find(([label])=>task.name.includes(`persisted ${label} conclusion`))?.[1]??[1,1,8,8];
-  f=await nativeTrial(values);active=await f.approve();f.advance(f.plan.measurement!.observeAfter);
-  if(task.name.includes('missing exposure'))f.wire.hooks.send=async(_,index)=>{if(index===1)throw new TypeError('Response lost');};
-  if(!task.name.includes('empty measurements')){await executeTrial(f.context(),f.trialId);await collectMeasurements(f.context(),f.trialId);}
-
+type IncompleteMode = 'missing exposure' | 'empty measurements' | 'changed instrumentation';
+async function setupCase(values?: number[], mode?: IncompleteMode) {
+  const f = await nativeTrial(values);
+  const active = await f.approve();
+  f.advance(f.plan.measurement!.observeAfter);
+  if (mode === 'missing exposure') f.wire.hooks.send = async (_, index) => {
+    if (index === 1) throw new TypeError('Response lost');
+  };
+  if (mode !== 'empty measurements') {
+    await executeTrial(f.context(), f.trialId);
+    await collectMeasurements(f.context(), f.trialId);
+  }
+  return { f, active };
 }
-test('TRIAL-003 — persisted conclusions use collected fields and independently checked precision',async()=>{
- // Each measured cohort must satisfy the same independent precision oracle.
- for(const [label,values] of cases){
+// Each independent deployment and cohort has the same precision oracle.
+test.each(cases)('TRIAL-003 — persisted %s conclusion uses collected fields and independently checked precision', async (label, values) => {
   await resetDeployment();
-  try{
-   await setupCase({name:`TRIAL-003 — persisted ${label} conclusion uses collected fields and independently checked precision`});
+  const { f, active } = await setupCase(values);
   const bindings={CONNECTOR_CREDENTIALS_KEY:f.context().sourceSecret};
   const owner=await sessionDoor(f.owner,bindings),reader=await sessionDoor(f.reader,bindings);
   const input={id:f.trialId,operationKey:'u6-outcome',expectedRevisionId:active.value.revisionId,instrumentationRevision:f.plan.instrumentationRevision};
@@ -49,8 +53,6 @@ test('TRIAL-003 — persisted conclusions use collected fields and independently
   const outsider=await reader('GET','/api/notifications');expect(outsider.status).toBe(200);
   expect((await outsider.json<any>()).items.some((item:any)=>item.detail?.experimentId===f.trialId)).toBe(false);
 
-  }finally{vi.useRealTimers();vi.unstubAllGlobals();}
- }
 });
 
 test('TRIAL-003 — missing exposure, empty measurements and changed instrumentation remain inconclusive despite the declared hash',async()=>{
@@ -58,7 +60,7 @@ test('TRIAL-003 — missing exposure, empty measurements and changed instrumenta
  for(const mode of ['missing exposure','empty measurements','changed instrumentation'] as const){
   await resetDeployment();
   try{
-   await setupCase({name:`TRIAL-003 — ${mode} remains inconclusive despite the caller repeating the declared hash`});
+  const { f, active } = await setupCase(undefined, mode);
   const observations=await env.DB.prepare('SELECT count(*) n FROM intelligence_observations WHERE experiment_id=?').bind(f.trialId).first<number>('n');expect(observations).toBe(mode==='empty measurements'?0:mode==='missing exposure'?3:4);
   if(mode==='changed instrumentation'){await saveField(f.context(),f.dbId,{operationKey:'alter-measurement-definition',expectedRevisionId:f.fieldRevision,field:{id:f.valueField,name:'Different duration definition',type:'number',config:{},position:0}});await expect(collectMeasurements(f.context(),f.trialId)).rejects.toMatchObject({code:'INSTRUMENTATION_CHANGED'});}
   f.advance(f.plan.endsAt);const result=await concludeTrial(f.context(),{id:f.trialId,operationKey:'u6-incomplete-conclude',expectedRevisionId:active.value.revisionId,instrumentationRevision:f.plan.instrumentationRevision});

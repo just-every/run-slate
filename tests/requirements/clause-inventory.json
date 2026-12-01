@@ -2437,7 +2437,23 @@
         },
         {
           "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
-          "testName": "TRIAL-003 — persisted conclusions use collected fields and independently checked precision"
+          "testName": "TRIAL-003 — persisted benefit conclusion uses collected fields and independently checked precision"
+        },
+        {
+          "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+          "testName": "TRIAL-003 — persisted null conclusion uses collected fields and independently checked precision"
+        },
+        {
+          "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+          "testName": "TRIAL-003 — persisted adverse conclusion uses collected fields and independently checked precision"
+        },
+        {
+          "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+          "testName": "TRIAL-003 — persisted inconclusive conclusion uses collected fields and independently checked precision"
+        },
+        {
+          "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+          "testName": "TRIAL-003 — persisted meaningful boundary conclusion uses collected fields and independently checked precision"
         },
         {
           "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",

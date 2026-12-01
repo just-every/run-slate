@@ -694,7 +694,43 @@
     },
     {
       "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
-      "testName": "TRIAL-003 — persisted conclusions use collected fields and independently checked precision",
+      "testName": "TRIAL-003 — persisted benefit conclusion uses collected fields and independently checked precision",
+      "kind": "supporting-regression",
+      "clauses": [
+        "TRIAL-003"
+      ],
+      "reason": "Persisted synthetic record measurements and independent two-per-arm numerical oracle only. No real customer exposure, causal efficacy, external measurement quality or prospective empirical conclusion is established."
+    },
+    {
+      "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+      "testName": "TRIAL-003 — persisted null conclusion uses collected fields and independently checked precision",
+      "kind": "supporting-regression",
+      "clauses": [
+        "TRIAL-003"
+      ],
+      "reason": "Persisted synthetic record measurements and independent two-per-arm numerical oracle only. No real customer exposure, causal efficacy, external measurement quality or prospective empirical conclusion is established."
+    },
+    {
+      "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+      "testName": "TRIAL-003 — persisted adverse conclusion uses collected fields and independently checked precision",
+      "kind": "supporting-regression",
+      "clauses": [
+        "TRIAL-003"
+      ],
+      "reason": "Persisted synthetic record measurements and independent two-per-arm numerical oracle only. No real customer exposure, causal efficacy, external measurement quality or prospective empirical conclusion is established."
+    },
+    {
+      "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+      "testName": "TRIAL-003 — persisted inconclusive conclusion uses collected fields and independently checked precision",
+      "kind": "supporting-regression",
+      "clauses": [
+        "TRIAL-003"
+      ],
+      "reason": "Persisted synthetic record measurements and independent two-per-arm numerical oracle only. No real customer exposure, causal efficacy, external measurement quality or prospective empirical conclusion is established."
+    },
+    {
+      "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
+      "testName": "TRIAL-003 — persisted meaningful boundary conclusion uses collected fields and independently checked precision",
       "kind": "supporting-regression",
       "clauses": [
         "TRIAL-003"
