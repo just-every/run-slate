@@ -44,8 +44,8 @@ export function attachmentFile(db: D1Database, workspaceId: string, pageId: stri
         .bind(id, workspaceId, pageId, version ?? null, version ?? null).first<MediaRow>();
 }
 
-export function attachmentDisplay(file: MediaRow, url: string, historical = false): AttachmentDisplay {
-    return { name: file.original_name, contentType: file.content_type, sizeBytes: file.size_bytes, version: file.attachment_version, url, historical };
+function attachmentDisplay(id: string, file: MediaRow, url: string, historical: boolean): AttachmentDisplay {
+    return { id, name: file.original_name, contentType: file.content_type, sizeBytes: file.size_bytes, version: file.attachment_version, url, historical };
 }
 
 export async function fileHash(files: R2Bucket, file: MediaRow) {
@@ -94,6 +94,6 @@ export async function projectAttachmentVersions(db: D1Database, workspaceId: str
         const file = files.get(block.id);
         if (!file) return block;
         const source = storedSource(block)!;
-        return { ...block, attachment: attachmentDisplay(file, versionUrl(source.id, file.attachment_version, revision), !!revision) };
+        return { ...block, attachment: attachmentDisplay(source.id, file, versionUrl(source.id, file.attachment_version, revision), !!revision) };
     });
 }

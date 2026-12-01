@@ -71,7 +71,8 @@ export async function uploadMedia(ctx: FeatureContext, input: MediaInput & { att
     const note = versionNote(input.note);
     return writeVersion(ctx, {
         pageId: input.pageId, operationKey: input.operationKey, action: 'media.upload',
-        request: { pageId: input.pageId, name: input.name, contentType: input.contentType, digest, attachmentId: input.attachmentId ?? null, note },
+        request: { pageId: input.pageId, name: input.name, contentType: input.contentType, digest,
+            ...(input.attachmentId ? { attachmentId: input.attachmentId } : {}), ...(note ? { note } : {}) },
         prepare: async () => {
             const nameScope = [ctx.actor.workspaceId, input.pageId, input.name];
             const attachmentId = input.attachmentId ?? await ctx.db.prepare(namedAttachment).bind(...nameScope).first<string>('id');
@@ -97,15 +98,17 @@ export async function restoreMedia(ctx: FeatureContext, id: string, version: num
         prepare: async () => {
             const source = await attachmentFile(ctx.db, ctx.actor.workspaceId, pageId, id, version);
             if (!source) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+            const sha256 = await fileHash(ctx.files, source);
             return {
                 attachmentId: id, name: source.original_name, contentType: source.content_type,
-                sizeBytes: source.size_bytes, sha256: await fileHash(ctx.files, source), note,
+                sizeBytes: source.size_bytes, sha256, note,
                 put: async (key: string) => {
                     const object = await ctx.files.get(source.storage_key);
                     if (!object) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-                    if (!source.size_bytes) return ctx.files.put(key, new Uint8Array(), { httpMetadata: { contentType: source.content_type } });
+                    const options = { sha256, httpMetadata: { contentType: source.content_type } };
+                    if (!source.size_bytes) return ctx.files.put(key, new Uint8Array(), options);
                     const stream = new FixedLengthStream(source.size_bytes);
-                    await Promise.all([object.body.pipeTo(stream.writable), ctx.files.put(key, stream.readable, { httpMetadata: { contentType: source.content_type } })]);
+                    await Promise.all([object.body.pipeTo(stream.writable), ctx.files.put(key, stream.readable, options)]);
                 },
             };
         },

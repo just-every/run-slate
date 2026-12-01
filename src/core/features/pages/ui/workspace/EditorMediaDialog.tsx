@@ -34,7 +34,7 @@ export function EditorMediaDialog({
           await beforeUpload();
           if (droppedFile) form.set("file", droppedFile);
           form.set("operationKey", uploadKey.current ??= operationKey());
-          if (replacing && block.source?.fileId) form.set("attachmentId", block.source.fileId);
+          if (replacing && block.attachment) form.set("attachmentId", block.attachment.id);
           form.set("pageId", pageId);
           const result = await request<{
             value: {

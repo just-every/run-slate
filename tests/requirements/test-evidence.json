@@ -8,7 +8,7 @@
       "clauses": [
         "BLOCK-022"
       ],
-      "reason": "Native HTTP coverage for same-name versioning, stable IDs, notes, uploader and hash, exact bytes, restore replay, revision pinning, page-scoped replacement and denial without page access. The responsive browser callers are registered separately."
+      "reason": "Native HTTP coverage for same-name versioning, stable IDs, notes, uploader and hash, exact bytes, restore replay, revision pinning, page-scoped replacement, concurrent upload cleanup and denial without page access. The responsive browser callers are registered separately."
     },
     {
       "file": "tests/flagship/content/http.test.ts",

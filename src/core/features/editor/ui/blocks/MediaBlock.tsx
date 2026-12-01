@@ -213,7 +213,7 @@ export function MediaBlock({
   const altId = useId(), historyId = useId();
   const [historyOpen, setHistoryOpen] = useState(false);
   const source = block.source && block.attachment ? {
-    ...block.source, url: block.attachment.url, name: block.attachment.name,
+    ...block.source, fileId: block.attachment.id, url: block.attachment.url, name: block.attachment.name,
     contentType: block.attachment.contentType, sizeLabel: `${Math.ceil(block.attachment.sizeBytes / 1024)} KB`,
   } : block.source;
   const fileId = source?.fileId;

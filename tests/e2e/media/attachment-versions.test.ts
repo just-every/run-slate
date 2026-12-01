@@ -112,4 +112,12 @@ it('BLOCK-022 — retains same-name uploads and restores through the native atta
     replace.set('attachmentId', v1.id);
     expect((await ok('/api/media', 'POST', replace)).value).toMatchObject({ id: v1.id, version: 4, name: 'renamed.pdf' });
     await download(v1.downloadUrl, first);
+
+    const concurrentPage = await createPage('Concurrent uploads');
+    const simultaneous = await Promise.all([first, second].map(bytes => ok('/api/media', 'POST', fileForm(bytes, 'policy.pdf', concurrentPage))));
+    expect(simultaneous.map(result => result.value.version).sort()).toEqual([1, 2]);
+    expect(simultaneous[0].value.id).toBe(simultaneous[1].value.id);
+    for (const [index, result] of simultaneous.entries()) await download(result.value.downloadUrl, [first, second][index]!);
+    const concurrentObjects = await env.FILES.list({ prefix: `pages/${workspaceId}/${concurrentPage}/` });
+    expect(concurrentObjects.objects).toHaveLength(2);
 });

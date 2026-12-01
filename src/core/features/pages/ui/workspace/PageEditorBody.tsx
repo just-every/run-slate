@@ -367,7 +367,7 @@ export function PageEditorBody({
             const blocks = editor.readBlocks();
             const target = blocks.find(block => block.id === media.id);
             if (target?.type !== "media" || media.mode === "replace") return;
-            if (blocks.some(block => block.id !== target.id && block.type === "media" && block.source?.fileId === source.fileId)) {
+            if (blocks.some(block => block.id !== target.id && block.type === "media" && (block.attachment?.id ?? block.source?.fileId) === source.fileId)) {
               await editor.structure(blocks.filter(block => block.id !== target.id));
             } else {
               editor.change(target.id, { ...target, source, attachment: undefined });
