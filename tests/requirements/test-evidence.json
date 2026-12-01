@@ -528,6 +528,15 @@
       "reason": "Native local authority, receipt, exact lineage and restore regression only. Controlled fixtures do not establish complete product journeys, genuine providers, sealed prior-store upgrade, deployment or full requirement acceptance."
     },
     {
+      "file": "tests/qualification/release-integration-repairs/structured-tombstones.test.ts",
+      "testName": "LINK-002 — legacy record addresses and new structured tombstones survive archive restore",
+      "kind": "supporting-regression",
+      "clauses": [
+        "LINK-002"
+      ],
+      "reason": "Native standalone and cascade erasure preserve recoverable legacy addresses and new structured tombstones through export and restore. The test also denies access under the wrong database and from a different workspace. Browser representation is covered separately."
+    },
+    {
       "file": "tests/qualification/release-integration-repairs/branch-portability.test.ts",
       "testName": "Unavailable branch admission survives stop, export, fresh restore and re-export without inventing a run",
       "kind": "supporting-regression",

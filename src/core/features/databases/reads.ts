@@ -6,16 +6,23 @@ import { openRecord } from "./records";
 import { database, fields, requireRecordDatabase } from "./repository";
 import { listViews } from "./views";
 
+/** Older record tombstones can use the database ID retained on their erased page. */
 async function deletedItem(ctx: FeatureContext, id: string, pageId?: string): Promise<DeletedStructuredItem | undefined> {
   const row = pageId === undefined
     ? await ctx.db.prepare(`SELECT page_id AS pageId, page_id AS databasePageId, deleted_at AS deletedAt
         FROM content_tombstones WHERE workspace_id=? AND database_id=?`)
       .bind(ctx.actor.workspaceId, id).first<{ pageId: string; databasePageId: string; deletedAt: string }>()
-    : await ctx.db.prepare(`SELECT t.page_id AS pageId, COALESCE(d.page_id, parent.page_id) AS databasePageId,
-        t.deleted_at AS deletedAt FROM content_tombstones t
-        LEFT JOIN databases d ON d.workspace_id=t.workspace_id AND d.id=t.record_database_id
-        LEFT JOIN content_tombstones parent ON parent.workspace_id=t.workspace_id AND parent.database_id=t.record_database_id
-        WHERE t.workspace_id=? AND t.page_id=? AND t.record_database_id=?`)
+    : await ctx.db.prepare(`WITH address AS (
+        SELECT t.page_id, t.workspace_id, t.deleted_at,
+          COALESCE(t.record_database_id, CASE WHEN p.page_kind='record' THEN p.database_id END) AS database_id
+        FROM content_tombstones t JOIN pages p ON p.id=t.page_id AND p.workspace_id=t.workspace_id
+        WHERE t.workspace_id=? AND t.page_id=? AND p.deleted_at IS NOT NULL
+      )
+      SELECT a.page_id AS pageId, COALESCE(d.page_id, parent.page_id) AS databasePageId, a.deleted_at AS deletedAt
+      FROM address a
+      LEFT JOIN databases d ON d.workspace_id=a.workspace_id AND d.id=a.database_id
+      LEFT JOIN content_tombstones parent ON parent.workspace_id=a.workspace_id AND parent.database_id=a.database_id
+      WHERE a.database_id=?`)
       .bind(ctx.actor.workspaceId, pageId, id).first<{ pageId: string; databasePageId: string | null; deletedAt: string }>();
   if (!row?.databasePageId) return;
   // A record address is readable only if the member can also read its database.

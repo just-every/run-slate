@@ -1771,11 +1771,15 @@
       "id": "LINK-002",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The Workers registration covers supporting page erasure mechanics. The separate Node browser registration \"LINK-002 — saved database and record links show access-scoped tombstones\" in tests/qualification/ui-convergence/journeys.test.mjs checks standalone and cascade erasure, exact deletion times, redaction, and unknown-URL parity for members without access in core-wiki. Full requirement-level coverage across other record kinds, profiles and runtimes remains unproven.",
+      "unmetReason": "The Workers registrations cover supporting page erasure mechanics, recoverable legacy record addresses, archive restore and workspace isolation. The separate Node browser registration \"LINK-002 — saved database and record links show access-scoped tombstones\" in tests/qualification/ui-convergence/journeys.test.mjs checks standalone and cascade erasure, exact deletion times, redaction, and unknown-URL parity for members without access in core-wiki. Full requirement-level coverage across other record kinds, profiles and runtimes remains unproven.",
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
           "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+        },
+        {
+          "file": "tests/qualification/release-integration-repairs/structured-tombstones.test.ts",
+          "testName": "LINK-002 — legacy record addresses and new structured tombstones survive archive restore"
         }
       ]
     },

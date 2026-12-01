@@ -2428,8 +2428,8 @@ Core · published · **partial**
 1. A link to a deleted or erased record resolves to a tombstone naming the record kind and the time it was deleted, not an error page or an empty view, and exposes no erased content or personal metadata.
 2. Deleted or erased records resolve to content-free tombstones.
 
-**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "LINK-002 — saved database and record links show access-scoped tombstones" opens saved database and record URLs after standalone and cascade erasure in core-wiki, verifies the erasure time and absence of former content, and compares an unauthorized member’s document and API responses with unknown URLs.
-**Gap.** Supporting browser coverage is limited to database and record addresses. Other erased record kinds and links deleted before structured address retention remain unproven here.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "LINK-002 — saved database and record links show access-scoped tombstones" opens saved database and record URLs after standalone and cascade erasure in core-wiki, verifies the erasure time and absence of former content, and compares an unauthorized member’s document and API responses with unknown URLs. `tests/qualification/release-integration-repairs/structured-tombstones.test.ts` — "LINK-002 — legacy record addresses and new structured tombstones survive archive restore" covers retained addresses, archive restore and workspace isolation.
+**Gap.** Supporting browser coverage is limited to database and record addresses. Legacy record links require a retained database ID and a resolvable parent database address. Erased database addresses from before migration 0070 and other erased record kinds remain outside this evidence.
 
 #### LINK-003 — References follow their target
 
