@@ -1,5 +1,6 @@
 import type {JsonValue} from '../../shared/api/common';
 import type {ImportedBlock, ImportReportEntry} from './types';
+import {dashboardDefinitionSchema} from '../editor/dashboard-definition';
 
 type CanonicalBlock = NonNullable<ImportedBlock['canonicalBlock']>;
 const object = (value: JsonValue | undefined): value is {[key: string]: JsonValue} => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -8,6 +9,20 @@ const object = (value: JsonValue | undefined): value is {[key: string]: JsonValu
 export function readableBlock(block: CanonicalBlock, pageIds: Set<string>, warnings: ImportReportEntry[]): ImportedBlock {
   const canonicalBlock = {...block, content: structuredClone(block.content)};
   const canonicalReferences: NonNullable<ImportedBlock['canonicalReferences']> = {};
+  if (block.blockType === 'dashboard' && object(canonicalBlock.content)) {
+    const parsed = dashboardDefinitionSchema.safeParse(canonicalBlock.content.definition);
+    if (parsed.success && parsed.data.tiles.length) {
+      canonicalBlock.content.definition = {
+        tiles: parsed.data.tiles.map(tile => ({ ...tile, sourceUnavailable: true })),
+      };
+      warnings.push({
+        kind: 'construct',
+        sourceId: block.id,
+        label: 'Dashboard sources unavailable',
+        detail: 'Readable archives do not carry saved database views. Tile settings were retained, and an editor must reconnect each tile to a saved view.',
+      });
+    }
+  }
   if (block.blockType === 'task-report' && object(canonicalBlock.content) && object(canonicalBlock.content.definition)) {
     const definition = canonicalBlock.content.definition;
     const unavailable = (kind: string, sourceId: string) => {

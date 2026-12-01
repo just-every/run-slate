@@ -19,17 +19,18 @@ function TileFields({ tile, databases, onChange }: {
   databases: DatabaseChoice[];
   onChange: (tile: DashboardTile) => void;
 }) {
-  const source = useResource<DatabaseDto>(tile.databaseId ? `/api/databases/${encodeURIComponent(tile.databaseId)}` : null);
+  const databaseId = tile.sourceUnavailable ? "" : tile.databaseId;
+  const source = useResource<DatabaseDto>(databaseId ? `/api/databases/${encodeURIComponent(databaseId)}` : null);
   const fields = source.data?.fields ?? [];
   return <>
     <label>Database
-      <select value={tile.databaseId} required onChange={event => {
-        const next = { ...tile, databaseId: event.target.value, viewId: "", dateField: "" };
+      <select value={databaseId} required={!tile.sourceUnavailable} onChange={event => {
+        const next = { ...tile, databaseId: event.target.value, viewId: "", dateField: "", sourceUnavailable: undefined };
         onChange(next.kind === "chart" ? { ...next, group: "", numeric: undefined, calculation: "count" } : next);
       }}>
-        <option value="">Choose database</option>
-        {tile.databaseId && !databases.some(database => database.id === tile.databaseId)
-          ? <option value={tile.databaseId}>Unavailable database</option> : null}
+        <option value="">{tile.sourceUnavailable ? "Choose a replacement database" : "Choose database"}</option>
+        {databaseId && !databases.some(database => database.id === databaseId)
+          ? <option value={databaseId}>Unavailable database</option> : null}
         {databases.map(database => <option key={database.id} value={database.id}>{database.title}</option>)}
       </select>
     </label>

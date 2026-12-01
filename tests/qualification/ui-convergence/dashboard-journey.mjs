@@ -139,7 +139,7 @@ export async function dashboardJourney({ origin }, { alice, bob }) {
   const reader = bob.page.getByRole('region', { name: 'Database dashboard', exact: true });
   await expect(reader.getByText('Tile source is unavailable.', { exact: true })).toHaveCount(4);
   await expect(reader).not.toContainText(sourceName);
-  await grant(alice.context, origin, database.pageId, bob.id, 'view');
+  const { value: sourceGrant } = await grant(alice.context, origin, database.pageId, bob.id, 'view');
   await bob.page.reload({ waitUntil: 'networkidle' });
   await expect(reader.getByRole('button', { name: 'Edit dashboard' })).toHaveCount(0);
   await assertDashboard(reader, {
@@ -169,4 +169,23 @@ export async function dashboardJourney({ origin }, { alice, bob }) {
   await expect(reader.getByRole('alert')).toHaveText('The end date must be on or after the start date.');
   await reader.getByRole('button', { name: 'Clear range' }).click();
   await expect(reader.getByRole('link', { name: 'Undated delivery', exact: true })).toBeVisible();
+
+  await bob.page.bringToFront();
+  await applyRange(reader, '2026-01-15');
+  await assertDashboard(reader, {
+    stage: [['Active', 1]], team: [['North', 20]], market: [['Domestic', 1]], rows: ['Final delivery'],
+  });
+  await mutate(`${base}/records`, {
+    title: 'Added while open', values: {
+      'delivery-date': '2026-01-15', 'delivery-stage': 'Active', 'delivery-team': 'North',
+      'delivery-market': 'Domestic', 'delivery-cost': 5, 'delivery-included': true,
+    },
+  });
+  await assertDashboard(reader, {
+    stage: [['Active', 2]], team: [['North', 25]], market: [['Domestic', 2]],
+    rows: ['Added while open', 'Final delivery'],
+  });
+  await grant(alice.context, origin, database.pageId, bob.id, 'view', { id: sourceGrant.id, revoke: true });
+  await expect(reader.getByText('Tile source is unavailable.', { exact: true })).toHaveCount(4);
+  await expect(reader).not.toContainText('Added while open');
 }

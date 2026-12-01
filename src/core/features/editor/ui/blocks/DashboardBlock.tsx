@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RequestState } from "../../../../app/ui/RequestState";
 import { fieldView, recordView } from "../../../../client/records";
 import { useRecordReferences } from "../../../../client/useRecordReferences";
+import { request } from "../../../../client/transport";
 import { useResource } from "../../../../client/useResource";
 import { databaseAddress, pageAddress, recordAddress } from "../../../../shared/knowledge/addresses";
 import { Button } from "../../../../ui";
@@ -14,6 +15,7 @@ import { DashboardDialog } from "./DashboardDialog";
 import { useTaskPage } from "./TaskPageContext";
 
 const noop = () => {};
+const refreshEveryMs = 4_000;
 
 function SavedViewTile({ databaseId, result }: Extract<DashboardTileResult, { kind: "view" }>) {
   const { fields, records, view } = result;
@@ -56,10 +58,10 @@ function SavedViewTile({ databaseId, result }: Extract<DashboardTileResult, { ki
 export function DashboardBlock({ block, canEdit, onSave }: {
   block: DashboardBlockData;
   canEdit: boolean;
-  onSave?: (blockId: string, definition: DashboardDefinition) => Promise<void>;
+  onSave?: (blockId: string, definition: DashboardDefinition, expectedRevisionId: string) => Promise<void>;
 }) {
   const page = useTaskPage();
-  const [editing, setEditing] = useState(false);
+  const [editRevision, setEditRevision] = useState<string>();
   const [range, setRange] = useState<DashboardRange>({});
   const [rangeError, setRangeError] = useState<string>();
   const params = new URLSearchParams();
@@ -71,12 +73,27 @@ export function DashboardBlock({ block, canEdit, onSave }: {
     ? `/api/pages/${encodeURIComponent(page.pageId)}/dashboards/${encodeURIComponent(block.id)}?${params}`
     : null;
   const data = useResource<{ tiles: DashboardTileResult[] }>(path);
+  const { read } = data;
+  useEffect(() => {
+    if (!path) return;
+    let refreshing = false;
+    const timer = window.setInterval(async () => {
+      if (document.hidden || refreshing) return;
+      refreshing = true;
+      try {
+        await read(signal => request(path, { signal }));
+      } finally {
+        refreshing = false;
+      }
+    }, refreshEveryMs);
+    return () => window.clearInterval(timer);
+  }, [path, read]);
   return (
     <section aria-label="Database dashboard" className="my-2 min-w-0 rounded-card border border-line bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <p className="font-medium">Database dashboard</p>
-        {canEdit && onSave ? <Button type="button" size="sm" variant="ghost" disabled={page?.revisionId === ""}
-          onClick={() => setEditing(true)}>Edit dashboard</Button> : null}
+        {canEdit && onSave ? <Button type="button" size="sm" variant="ghost" disabled={!block.copyRevisionId || page?.revisionId === ""}
+          onClick={() => setEditRevision(block.copyRevisionId)}>Edit dashboard</Button> : null}
       </header>
       {!page ? <p className="p-3 text-small text-ink-muted">This dashboard runs on a page.</p>
         : !configured ? <p className="p-3 text-small text-ink-muted">No dashboard tiles yet.</p>
@@ -115,8 +132,8 @@ export function DashboardBlock({ block, canEdit, onSave }: {
             </div>
           </RequestState>
         </div>}
-      {editing && onSave ? <DashboardDialog definition={block.definition}
-        onSave={definition => onSave(block.id, definition)} onClose={() => setEditing(false)} /> : null}
+      {editRevision && onSave ? <DashboardDialog definition={block.definition}
+        onSave={definition => onSave(block.id, definition, editRevision)} onClose={() => setEditRevision(undefined)} /> : null}
     </section>
   );
 }

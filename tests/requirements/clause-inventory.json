@@ -3203,8 +3203,13 @@
       "id": "DB-014",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The DB-014 dashboard tiles persist and share a reader-scoped date range registrations at 390px and 1440px in tests/qualification/ui-convergence/journeys.test.mjs invoke dashboardJourney and passed in local Chromium against the emitted Worker. They save and reload three charts and a saved view, verify that one inclusive date range changes all four, and check the restricted reader's exact rows, counts, sum and response contents. Validated CI-run proof is pending. This Workers inventory retains DB-014 as unproven.",
-      "supportingTests": []
+      "unmetReason": "The DB-014 dashboard tiles persist and share a reader-scoped date range registrations at 390px and 1440px in tests/qualification/ui-convergence/journeys.test.mjs invoke dashboardJourney against the emitted Worker. They cover persistence, the shared date range, exact reader-scoped results, and live refresh after record creation and source access revocation. The Workers regression covers cross-workspace isolation and the readable archive's unavailable source reporting. Validated CI-run proof is pending.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/imports/readable-dashboard.test.ts",
+          "testName": "dashboard archives retain tile settings and report missing views without reconnecting to the original database"
+        }
+      ]
     },
     {
       "id": "DB-016",

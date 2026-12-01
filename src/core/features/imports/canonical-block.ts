@@ -3,6 +3,8 @@ import type {ImportedBlock} from './types';
 
 /** Rewrite only typed, known identities; arbitrary strings remain author content. */
 export function canonicalContent(block: ImportedBlock, idFor: (kind: string, id: string) => string): JsonValue {
+  // Dashboard sources are opaque database, view and field IDs, never page or media URLs.
+  if (block.canonicalBlock!.blockType === 'dashboard') return block.canonicalBlock!.content;
   const rewrite = (value: JsonValue): JsonValue => {
     if (typeof value === 'string') {
       if (value.startsWith('/api/media/')) return '/api/media/' + idFor('file', value.slice(11));

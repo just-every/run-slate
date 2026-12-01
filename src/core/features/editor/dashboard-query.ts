@@ -34,6 +34,10 @@ export async function readDashboard(
   const queries = new Map<string, Promise<SavedView>>();
   const tiles: DashboardTileResult[] = [];
   for (const tile of parsed.data.tiles) {
+    if (tile.sourceUnavailable) {
+      tiles.push({ kind: "unavailable" });
+      continue;
+    }
     const { databaseId, viewId, dateField } = tile;
     const key = JSON.stringify([databaseId, viewId, dateField]);
     let query = queries.get(key);
@@ -59,5 +63,8 @@ export async function readDashboard(
       tiles.push({ kind: "unavailable" });
     }
   }
+  const access = await ctx.db.prepare("SELECT epoch FROM core_acl_epoch WHERE id=1").first<{ epoch: number }>();
+  if (access?.epoch !== ctx.authorizationEpoch)
+    throw new ApiProblem(409, "DASHBOARD_ACCESS_CHANGED", "Access changed while loading the dashboard. Try again.");
   return { tiles };
 }

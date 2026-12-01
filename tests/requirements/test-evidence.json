@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/imports/readable-dashboard.test.ts",
+      "testName": "dashboard archives retain tile settings and report missing views without reconnecting to the original database",
+      "kind": "supporting-regression",
+      "clauses": [
+        "DB-014"
+      ],
+      "reason": "Exercises the native dashboard read and readable export and import doors. The imported dashboard retains every tile setting and reports unavailable saved views, which cannot resolve against the source even when reimported into the same workspace. A separate workspace cannot read the original page or its database through a locally authored dashboard."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

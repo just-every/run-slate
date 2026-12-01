@@ -301,7 +301,7 @@ export interface BlockActions {
   onRerunQuery?: (blockId: string) => void;
   onOpenQueryResult?: (pageId: string) => void;
   onEditQueryDefinition?: (blockId: string) => void;
-  onSaveDashboard?: (blockId: string, definition: DashboardDefinition) => Promise<void>;
+  onSaveDashboard?: (blockId: string, definition: DashboardDefinition, expectedRevisionId: string) => Promise<void>;
 }
 
 export interface BlockRenderProps<TBlock extends EditorBlock> {

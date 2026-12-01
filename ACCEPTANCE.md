@@ -3722,8 +3722,8 @@ Core · target · **partial**
 **Acceptance.**
 1. a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values.
 
-**Evidence.** `tests/qualification/ui-convergence/dashboard-journey.mjs` — "dashboardJourney"
-**Gap.** Local Chromium passed at 390px and 1440px against the emitted Worker. Three charts and a saved view persist after reload, one date range changes all four tiles, and the restricted reader receives only authorized rows and aggregates. Validated CI-run proof is pending.
+**Evidence.** `tests/qualification/ui-convergence/dashboard-journey.mjs` — "dashboardJourney"; `tests/e2e/imports/readable-dashboard.test.ts` — "dashboard archives retain tile settings and report missing views without reconnecting to the original database"
+**Gap.** The 390px and 1440px Chromium journeys cover a saved grid, a shared inclusive date range, reader-scoped rows and aggregates, and live updates after source edits and access revocation. The Workers regression covers same-workspace readable import and cross-workspace source isolation. Validated CI-run proof is pending.
 
 #### DB-015 — Record templates and recurring records
 

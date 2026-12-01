@@ -294,11 +294,16 @@ export function PageEditorBody({
               void navigator.clipboard.writeText(block.code).catch(setError);
           },
           onEditQueryDefinition: id=>setQueryEditor(id),
-          onSaveDashboard: async (id, definition) => {
+          onSaveDashboard: async (id, definition, expectedRevisionId) => {
             await editor.flush();
-            await editor.structure(editor.readBlocks().map(block =>
-              block.id === id && block.type === "dashboard" ? { ...block, definition } : block,
-            ));
+            const blocks = editor.readBlocks();
+            const block = blocks.find(item => item.id === id);
+            if (block?.type !== "dashboard" || editor.blockRevisions()[id] !== expectedRevisionId)
+              throw new Error("This dashboard changed while you were editing it. Reopen the dashboard editor to try again.");
+            await editor.structure(
+              blocks.map(item => item.id === id ? { ...block, definition } : item),
+              { ...editor.blockRevisions(), [id]: expectedRevisionId },
+            );
           },
           onRerunQuery: liveQueries.rerun,
           onOpenQueryResult: (id) => window.location.assign(`/app/pages/${id}`),

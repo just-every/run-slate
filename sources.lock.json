@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "a8b90dba2c65c011696d0c7bdd670ce90fdd6f9f4186ea6de192dc0492fbe541",
+      "sha256": "4a7401158e5c1e463581d139b52684c974a68912db076e4111df0fbe9dcecf69",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "80266d4ab93e6c99453e6657209ce594c81719dc1daaf8e009812762b910dbf9",
+      "sha256": "738b372e1e3e1fd52588cd0d223bcdae5bd3e44f6e085c5e05cbb24cd987ed12",
       "executable": false
     },
     "DEMO.md": {
@@ -7172,11 +7172,11 @@
       "executable": false
     },
     "src/core/features/editor/dashboard-definition.ts": {
-      "sha256": "e7c226477a44d0953333eb060f9903596122176dc63da402f1eb53b51168a467",
+      "sha256": "7a0b98c86867f584d7960501f8ac7140d64b78f81b8e988ee2b14017abc6b5ee",
       "executable": false
     },
     "src/core/features/editor/dashboard-query.ts": {
-      "sha256": "78594cc3102b6f40f7825f415c6a63945727b39805e20ced8eb8997819863de9",
+      "sha256": "dfd10e6d5cfcd21fc6cc91aa3fa7666702fa1ec3e40dd53385a98b2e0d7335d5",
       "executable": false
     },
     "src/core/features/editor/embeds/document.ts": {
@@ -7316,11 +7316,11 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DashboardBlock.tsx": {
-      "sha256": "9122bf142193d4e2c9a30262bce6535c80255d2e6aafd0d1cc9e5f37f07f8491",
+      "sha256": "7ec76bfa7f4cd4bbcd6e342cea4f585aa8a03d2801adf32890c75ff731429e01",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DashboardDialog.tsx": {
-      "sha256": "7435fe443ecd67350d2527d605f6bf35e2bc0e42092ee618aad60a877f89df69",
+      "sha256": "b155279d0735d1438893f5347a41af060830a7954ed9a77c5cea1a1df7f47d6d",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DividerBlock.tsx": {
@@ -7488,7 +7488,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/types.ts": {
-      "sha256": "41299e211eac2a78b82a0830d3e5011e3253faf272898cd920c6a7a0a6f37508",
+      "sha256": "e43acdffafb745789bc087922331627e1e406ce5d8e2b75901e28c0f508973b6",
       "executable": false
     },
     "src/core/features/editor/ui/useTouchBlockDrag.ts": {
@@ -7692,7 +7692,7 @@
       "executable": false
     },
     "src/core/features/imports/canonical-block.ts": {
-      "sha256": "b544ab21e81b5c85ad4880fad3c9808f9add983ab7e5aa839bb8a18937638f22",
+      "sha256": "d94f819a1ab4252ea8eb96bc5d701e897a44daff418424f720b85ae2b4669535",
       "executable": false
     },
     "src/core/features/imports/comment-plan.ts": {
@@ -8016,7 +8016,7 @@
       "executable": false
     },
     "src/core/features/imports/readable-blocks.ts": {
-      "sha256": "d08956ffdb901041bc9f3271d3371b93fed5c72d99fca4c5ab83ac3603623f77",
+      "sha256": "f6bdb1ca3328e048da9d0e87ff8b85e5ffbc92e5ecbcf86d8bdeef4f0eb9de51",
       "executable": false
     },
     "src/core/features/imports/readable-comments.ts": {
@@ -8944,7 +8944,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageEditorBody.tsx": {
-      "sha256": "c594e62bc5f55c746bf54e17a5e5ca4ca2f6b1b52d0372561c818b5b0153f78e",
+      "sha256": "b06917ba01acb4994f87f7f5c8f4d881337aabb6a5a84624e2193e2b229eaec5",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageHistory.tsx": {
@@ -11055,6 +11055,10 @@
       "sha256": "628dae8ef76911d7564abbaf23621f1e5fd3f69fc3e0fafd6959efc70f23582e",
       "executable": false
     },
+    "tests/e2e/imports/readable-dashboard.test.ts": {
+      "sha256": "2e7dc83c0e57657b8137bd5647e8d88495d4c2a310188250e8329a6e0815ff9a",
+      "executable": false
+    },
     "tests/e2e/imports/real-exports.test.ts": {
       "sha256": "c95b2d90d175b54abf0ac12251396cc55a8df2327f4a768111d81f9425b45d7e",
       "executable": false
@@ -12484,7 +12488,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/dashboard-journey.mjs": {
-      "sha256": "d89f45856e2fe6575f331d811ca203582765431a5ac38bdc193769b58b0cfcd4",
+      "sha256": "bddb90f46099614a2a3c958a77372e17030117163bd245523fc21c4b2f5ae620",
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
@@ -13016,7 +13020,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "4e4550ad3c4e82f6d7cade686bbab1ed12c2af3829f386ab56d4ed1c911235d5",
+      "sha256": "5ab0a25fe0ad3cfecf9d7f6fe89c109ad25b7518a886b1a7277166d3ac8c6744",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13032,7 +13036,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "ccba2acd4c0a76fec0dd153cb508545c8966805466e7b83f7176b114ef8b203e",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

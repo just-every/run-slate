@@ -5,7 +5,7 @@ const id = z.string().min(1).max(160);
 export const dashboardTileLimit = 8;
 export const chartCalculations = ["count", "sum", "average", "minimum", "maximum"] as const;
 
-const source = { databaseId: id, viewId: id, dateField: id };
+const source = { databaseId: id, viewId: id, dateField: id, sourceUnavailable: z.literal(true).optional() };
 const tile = z.discriminatedUnion("kind", [
   z.strictObject({ ...source, kind: z.literal("view") }),
   z.strictObject({
