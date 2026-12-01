@@ -5080,11 +5080,11 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "77b6dda7770223583e1348a51abf82281a58b047cf8a3f22aa5840fdd4a9dbf4",
+      "sha256": "b86d51f43919be9fddece1efeafd0f91511ee88be4791a477cdb3f32fa8ffe80",
       "executable": false
     },
     "pnpm-lock.yaml": {
-      "sha256": "ae72383f4a6e31538d95df410b87bda4ec3808bc6014d479023425b17b94da60",
+      "sha256": "697ca0fed1516b64577cb594867a90112995634b9ebb35417751b9953be12cf5",
       "executable": false
     },
     "pnpm-workspace.yaml": {
@@ -5788,7 +5788,7 @@
       "executable": false
     },
     "src/core/app/styles.css": {
-      "sha256": "088f9b2001b6ce76295c74fb7e7db27f2f3356de476ff2d9337c1967eef0a9dd",
+      "sha256": "2cc0c8f8605e07d46f53e3c99d48311ff1b96d232df370b709918585ecd357e5",
       "executable": false
     },
     "src/core/app/styles/analytics.css": {
@@ -7215,6 +7215,18 @@
       "sha256": "e0378583fae3880ccf370b6262a8173d93b6c48dabb9249571cb797713689747",
       "executable": false
     },
+    "src/core/features/editor/source/equation.ts": {
+      "sha256": "9efca5a53b448c502c722f8f7cc3ff58778d8a43b1cb61b418798110ed5ab949",
+      "executable": false
+    },
+    "src/core/features/editor/source/limits.ts": {
+      "sha256": "4ae81eb56090cd047fc1e77a3beb1b3a4f2a8721430abc2a1cbc405c016e3e55",
+      "executable": false
+    },
+    "src/core/features/editor/source/mermaid.ts": {
+      "sha256": "c00f5c0575baf8b1db60de9fcef8e5225b98c5985dba270f51246c80ac16cf88",
+      "executable": false
+    },
     "src/core/features/editor/synced/audience.ts": {
       "sha256": "21df82fc965ba9e51056e69873bdf9f290e7c927d14225027cedb59a95e608bb",
       "executable": false
@@ -7268,7 +7280,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blockCatalog.ts": {
-      "sha256": "ca6a6e70dd3846ef48df816c3be947a29ba6b5c1131c1bb8eaa6a26fa97baeb6",
+      "sha256": "443f049d214002874578697ad1927ad89f99e865fb94f34c80c100fb5c9553b8",
       "executable": false
     },
     "src/core/features/editor/ui/BlockConflictBadge.tsx": {
@@ -7284,11 +7296,11 @@
       "executable": false
     },
     "src/core/features/editor/ui/BlockRow.tsx": {
-      "sha256": "433b77f7b35c725a55f8217a6b4ee55f715ea71d6e474f95e107f7712205b2fc",
+      "sha256": "4f8b1ebaca90fb71eb2c4fb5f0bedf546fd0c7286652bafaf77c0b7381d78800",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/BlockView.tsx": {
-      "sha256": "cb5cb8e39d3063668dc530d231aa1a1bd0b8067716c096dd15399e5f1a1d255c",
+      "sha256": "d2be7a36b767ae3e64e0b1656a212aa1c346ec3ccd4c2606bbd6847b75f77ac0",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/CalloutBlock.tsx": {
@@ -7316,7 +7328,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/EditableElement.tsx": {
-      "sha256": "b888cd2dc30630dff915f1094139e1d0e4a1529dc78eacd7365bcf8fc7b57462",
+      "sha256": "5d7d5d832f71999b8fed88644e6f232f1779b5d320a61f7eaf094a8964499e45",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/editableSelection.ts": {
@@ -7324,7 +7336,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/EditableToolbar.tsx": {
-      "sha256": "90925a306d81443d3e13de0ad3d183bfce087b2fbbb6760f861c64d89dab129b",
+      "sha256": "292e1e570fe2734876be95050dc522bf02f02cd05aa8c10c5dab1069b0ecb08b",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/ExpandableBlock.tsx": {
@@ -7343,8 +7355,12 @@
       "sha256": "3d703a6b4bdb99fc4fce25d64fa89d59bd7a627e370989d10eb06036d1b22030",
       "executable": false
     },
+    "src/core/features/editor/ui/blocks/InlineEquationDialog.tsx": {
+      "sha256": "437e23ac8db264e403161a72fe6dac6943d5d5a517512951564aed11e1f1cfb1",
+      "executable": false
+    },
     "src/core/features/editor/ui/blocks/InlineText.tsx": {
-      "sha256": "5293abbb5d35cc30ba90220d526fe3e65c24ea59281c289506f846a4f19ef0f0",
+      "sha256": "a50cd437fd8144f7b61727668b6a451cb61045d22bd393e292ac015831b3b4b4",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/insertEditableLineBreak.ts": {
@@ -7380,11 +7396,15 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/readRichText.ts": {
-      "sha256": "d002c875113d3b70521e05bb163693fe2406aae15a546caccfd383c60d63d01f",
+      "sha256": "aa05cf04978195fbc9b121fa90f5cde194a08bd32e000cfa31560bfa66db4203",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/ReminderDialog.tsx": {
       "sha256": "df0cdfef3feab891a39bed155cde568af8e4dfcf38bbc00571e9130a83b1821b",
+      "executable": false
+    },
+    "src/core/features/editor/ui/blocks/SourceBlock.tsx": {
+      "sha256": "78749bd5636e3b3ab57998f12b815ce6bea73f37a50448622d9b2a4d08144f2e",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/StatusLabelDialog.tsx": {
@@ -7432,23 +7452,23 @@
       "executable": false
     },
     "src/core/features/editor/ui/formatSelection.ts": {
-      "sha256": "b17a81c5073e1ba7ffc04e736cab8e5890731b34173a2eee6444d6846477d46a",
+      "sha256": "f34428efdaba7d70f0f6f9d8d77a58929d2923af1cac7ec67bb6b63729cf0dd1",
       "executable": false
     },
     "src/core/features/editor/ui/InlineToolbar.tsx": {
       "sha256": "d62ddfef84b3f37163019aab38a4238423734b5f48449bec663d561e4370f971",
       "executable": false
     },
+    "src/core/features/editor/ui/insertInlineSpan.ts": {
+      "sha256": "b9224f1367d394a80b4c83e40f7fb0fb2bb03de7ad7ee691760e6f79a535937b",
+      "executable": false
+    },
     "src/core/features/editor/ui/InsertMenu.tsx": {
       "sha256": "ab9ce777b639ad5bb1179553a6ab0e4a9d9580f2acc005221df584e009fa9c88",
       "executable": false
     },
-    "src/core/features/editor/ui/insertStatusLabel.ts": {
-      "sha256": "81c60baae14fa3d7b87b0c04ec34acbe9807fad35efbc1d6964d71c7d4da5f29",
-      "executable": false
-    },
     "src/core/features/editor/ui/newBlock.ts": {
-      "sha256": "07ad8d921c0ad31a37dd44ffeaf8ad0b1af30f5bafcd9fdc73b323954c2355dc",
+      "sha256": "67c590abd8aa72f2237e0a1caf5840f896dd82fceea9d976b03830e6ffdcf9d1",
       "executable": false
     },
     "src/core/features/editor/ui/ReadOnlyBlocks.tsx": {
@@ -7460,15 +7480,15 @@
       "executable": false
     },
     "src/core/features/editor/ui/sliceRichText.ts": {
-      "sha256": "010ba1b2c2d6fec332387dfc458841fa19edfdb639ca8965a775c835927a53bd",
+      "sha256": "a526994904a6478bf837c59d259df86116e9f084648e6fc242082e799bfe0c66",
       "executable": false
     },
     "src/core/features/editor/ui/typedFormatting.ts": {
-      "sha256": "c0086cf870c3ff58f2e1dd3a67f04d6caf47b137ff2d1f5582e6d128adf94d44",
+      "sha256": "bad03faeac7612d6f46fb2f4a54a001b81a8c4387fa8e54093880f8099e65796",
       "executable": false
     },
     "src/core/features/editor/ui/types.ts": {
-      "sha256": "6529e103b982be726d969fee1af2363eb11df47a4df2feb400f3a07e5a9a3082",
+      "sha256": "0c5540e9cc2d68e8d9ecab2dc1bfb22ee2a19e0c16ef49702dda2a92951f642b",
       "executable": false
     },
     "src/core/features/editor/ui/useTouchBlockDrag.ts": {
@@ -7476,7 +7496,7 @@
       "executable": false
     },
     "src/core/features/editor/validation.ts": {
-      "sha256": "9c4179f01dfbbc2784e6d83a017db8768a7fc944daf1b7842881cc460b661f95",
+      "sha256": "af6eaa27511935b55e47978ba673fb4d2438480ba680ec03dd9fa69884c3b9d4",
       "executable": false
     },
     "src/core/features/effects/authority.ts": {
@@ -8924,7 +8944,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageEditorBody.tsx": {
-      "sha256": "43f0b2eb75d4e01d3e04cef32ff286302b7009b9e3fe8709c855fd0eb8010f71",
+      "sha256": "dac8b727b8e86edc25ab871836477fefc12950ab41b65e0fe5c120eff744871c",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageHistory.tsx": {
@@ -9000,7 +9020,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/useInsertedBlockFocus.ts": {
-      "sha256": "8a75ad55284e9f517b0a560aa9611347596640dbf5f70fd830e44b37e696d0c3",
+      "sha256": "20c29831ea23df157dfac8f2f553df65728122dda7723267b9b262f323229c93",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/useNewPageArrival.ts": {

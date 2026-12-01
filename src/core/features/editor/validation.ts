@@ -5,6 +5,7 @@ import {contentQueryDefinitionSchema} from './query-definition';
 import { validDate } from '../work-items/time';
 import { contentLimits } from './limits';
 import { z } from 'zod';
+import { equationSourceLimit, inlineEquationSource, mermaidSourceLimit } from './source/limits';
 import { ApiProblem } from '../../app/problems';
 import type { JsonValue } from '../../shared/api/common';
 import type { BlockInput } from '../pages/types';
@@ -17,7 +18,7 @@ export const safeUrl = (value: string) => {
         return value.startsWith('/app/') || value.startsWith('/api/media/');
     }
 };
-const span = z.object({ text: z.string(), status: z.object({colour:z.enum(['grey','blue','green','yellow','red','purple'])}).strict().optional(), marks: z.array(z.enum(['bold', 'italic', 'underline', 'strikethrough', 'code'])).optional(), colour: z.enum(['yellow', 'blue', 'green', 'red', 'purple']).optional(), link: z.object({ href: z.string().refine(safeUrl) }).optional(), mention: z.object({ kind: z.enum(['person', 'group', 'page', 'date']), label: z.string().optional(), id: z.string().optional() }).optional(), commentAnchorId: z.string().optional() }).strict().refine(value=>value.mention?.kind!=='group'||!!value.mention.id,'A group mention requires its group ID.').refine(value=>!value.status || (value.text.trim().length>0 && value.text.length<=80),'Status labels need 1 to 80 characters.').transform(value => value.mention ? {...value, mention: {...value.mention, label: value.mention.label ?? value.text}} : value);
+const span = z.object({ text: z.string(), equation: z.literal(true).optional(), status: z.object({colour:z.enum(['grey','blue','green','yellow','red','purple'])}).strict().optional(), marks: z.array(z.enum(['bold', 'italic', 'underline', 'strikethrough', 'code'])).optional(), colour: z.enum(['yellow', 'blue', 'green', 'red', 'purple']).optional(), link: z.object({ href: z.string().refine(safeUrl) }).optional(), mention: z.object({ kind: z.enum(['person', 'group', 'page', 'date']), label: z.string().optional(), id: z.string().optional() }).optional(), commentAnchorId: z.string().optional() }).strict().refine(value=>value.mention?.kind!=='group'||!!value.mention.id,'A group mention requires its group ID.').refine(value=>!value.status || (value.text.trim().length>0 && value.text.length<=80),'Status labels need 1 to 80 characters.').refine(value => !value.equation || (inlineEquationSource(value.text) && !value.mention && !value.status && !value.link), 'An inline equation needs one line of LaTeX.').transform(value => value.mention ? {...value, mention: {...value.mention, label: value.mention.label ?? value.text}} : value);
 const rich = z.array(span);
 const schemas: Record<string, z.ZodType> = {
     'synced-source': z.object({text:rich}).strict(),
@@ -34,6 +35,8 @@ const schemas: Record<string, z.ZodType> = {
     'link-card': z.object({ url: z.string().refine(safeUrl), display: z.enum(['plain', 'inline', 'card', 'embed']), previewState: z.enum(['ready', 'loading', 'refused', 'failed']), preview: z.object({ title: z.string(), description: z.string().optional(), siteName: z.string().optional(), iconLabel: z.string().optional() }).optional(), previewMessage: z.string().optional() }),
     'content-query': z.object({definition:contentQueryDefinitionSchema}),
     'table-of-contents': z.object({minLevel:z.number().int().min(1).max(3),maxLevel:z.number().int().min(1).max(3),style:z.enum(['flat','nested'])}).refine(value=>value.minLevel<=value.maxLevel),
+    equation: z.object({source: z.string().max(equationSourceLimit)}).strict(),
+    mermaid: z.object({source: z.string().max(mermaidSourceLimit)}).strict(),
     'task-report':z.object({definition:taskReportDefinitionSchema}),
 };
 export function validateBlockContent(type: string, content: JsonValue): JsonValue {
@@ -93,6 +96,7 @@ export function plainContent(value: unknown): string {
         return value;
     if (Array.isArray(value))
         return value.map(plainContent).join(' ');
+    if (value && typeof value === 'object' && Object.keys(value).length === 1 && 'source' in value && typeof value.source === 'string') return value.source;
     if(value&&typeof value==='object'&&'mention' in value){const span=value as {mention?:{label?:string};text?:string};return span.mention?.label??span.text??'';} if (value && typeof value === 'object')
         return Object.entries(value).filter(([k]) => ['text', 'code', 'summary', 'content', 'cells', 'rows', 'columns', 'caption', 'alt', 'items', 'detail', 'attribution'].includes(k)).map(([, v]) => plainContent(v)).join(' ');
     return '';

@@ -1,3 +1,4 @@
+import {SourceBlock} from './SourceBlock';
 import {SyncedBlock} from './SyncedBlock';
 import {FileCardBlock} from './FileCardBlock';
 import {TableOfContentsBlock} from './TableOfContentsBlock';
@@ -54,6 +55,8 @@ export function BlockView({ block, canEdit, onChange, actions, placeholder, text
       return <ExpandableBlock block={block} canEdit={canEdit} onChange={onChange} />;
     case "table":
       return <TableBlock block={block} canEdit={canEdit} onChange={onChange} actions={actions} />;
+    case "equation": case "mermaid":
+      return <SourceBlock block={block} canEdit={canEdit} onChange={onChange}/>;
     case "code":
       return <CodeBlock actions={actions} block={block} canEdit={canEdit} onChange={onChange} />;
     case "task":

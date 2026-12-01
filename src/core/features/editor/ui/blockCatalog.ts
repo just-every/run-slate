@@ -1,5 +1,7 @@
 import {
   Columns3,
+  Sigma,
+  Workflow,
   AudioLines,
   ChevronsDownUp,
   Code,
@@ -43,6 +45,9 @@ export type InsertKind =
   | "expandable"
   | "table"
   | "code"
+  | "equation"
+  | "inline-equation"
+  | "mermaid"
   | "image"
   | "video"
   | "audio"
@@ -97,6 +102,9 @@ const media: InsertEntry[] = [
 ];
 
 const advanced: InsertEntry[] = [
+  { kind: "inline-equation", name: "Inline equation", icon: Sigma, description: "LaTeX within a line of text" },
+  { kind: "equation", name: "Equation block", icon: Sigma, description: "A displayed LaTeX equation" },
+  { kind: "mermaid", name: "Mermaid diagram", icon: Workflow, description: "Draw a diagram from Mermaid source" },
   {kind:"synced-reference",name:"Synced block",icon:Link,description:"A live copy of a synced paragraph"},
   {kind:"columns",name:"Columns",icon:Columns3,description:"Two to five columns, stacked on phones"},
   {kind:"table-of-contents",name:"Table of contents",icon:ListTree,description:"Links to headings in this page"},

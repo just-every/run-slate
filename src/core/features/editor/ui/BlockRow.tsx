@@ -41,6 +41,8 @@ export function describeBlock(block: EditorBlock): string {
       return block.summary || "expandable section";
     case "table":
       return "table";
+    case "equation": return "equation block";
+    case "mermaid": return "Mermaid diagram";
     case "code":
       return `${block.language} code block`;
     case "media":

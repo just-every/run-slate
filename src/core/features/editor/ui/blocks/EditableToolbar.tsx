@@ -40,7 +40,7 @@ export function EditableToolbar({
   function apply(update: (span: InlineSpan) => InlineSpan) {
     const selected = retained.current;
     if (!selected || !root.current) return;
-    onChange(formatSelection(value, selected.anchor, selected.focus, update));
+    onChange(formatSelection(value, selected.anchor, selected.focus, span => span.equation ? span : update(span)));
     root.current.focus();
     requestAnimationFrame(() => {
       if (root.current) restoreEditableSelection(root.current, selected);
@@ -75,7 +75,7 @@ export function EditableToolbar({
     return () => element.removeEventListener("keydown", key);
   });
   if (!canEdit || !selection) return null;
-  const selectedSpans=sliceRichText(value,Math.min(selection.anchor,selection.focus),Math.max(selection.anchor,selection.focus)).filter(span=>!span.mention);
+  const selectedSpans=sliceRichText(value,Math.min(selection.anchor,selection.focus),Math.max(selection.anchor,selection.focus)).filter(span=>!span.mention && !span.equation);
   const activeMarks:InlineMark[]=(["bold","italic","underline","strikethrough","code"] as InlineMark[]).filter(mark=>selectedSpans.length>0&&selectedSpans.every(span=>span.marks?.includes(mark)));
   const colour=selectedSpans.length&&selectedSpans.every(span=>span.colour===selectedSpans[0].colour)?selectedSpans[0].colour??null:null;
   return (
