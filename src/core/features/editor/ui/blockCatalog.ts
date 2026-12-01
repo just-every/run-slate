@@ -8,6 +8,7 @@ import {
   Heading3,
   Image,
   Info,
+  LayoutDashboard,
   Link,
   List,
   ListOrdered,
@@ -52,6 +53,7 @@ export type InsertKind =
   | "content-query"
   | "table-of-contents"
   | "task-report"
+  | "dashboard"
   | "status";
 
 export interface InsertEntry {
@@ -101,6 +103,7 @@ const advanced: InsertEntry[] = [
   {kind:"columns",name:"Columns",icon:Columns3,description:"Two to five columns, stacked on phones"},
   {kind:"table-of-contents",name:"Table of contents",icon:ListTree,description:"Links to headings in this page"},
   {kind:"task-report",name:"Task report",icon:ListTodo,description:"Live tasks the current reader can access"},
+  { kind: "dashboard", name: "Database dashboard", icon: LayoutDashboard, description: "Charts and saved views with one date filter" },
   {kind:"status",name:"Status label",shortcut:"/status",icon:Info,description:"An inline label with text and colour"},
   { kind: "content-query", name: "Content query", icon: ListTree, description: "A live list of pages" },
 ];

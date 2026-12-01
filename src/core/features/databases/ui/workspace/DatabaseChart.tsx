@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useResource } from "../../../../client/useResource";
 import { RequestState } from "../../../../app/ui/RequestState";
 import type { FieldDto } from "../../../../client/records";
+import { ChartSeries } from "./ChartSeries";
 export function DatabaseChart({
   databaseId,
   viewId,
@@ -28,10 +29,6 @@ export function DatabaseChart({
       void chart.reload();
     }
   }, [viewRevisionId, chart.reload]);
-  const max = Math.max(
-    1,
-    ...(chart.data?.series.map((item) => Math.abs(item.value ?? 0)) ?? []),
-  );
   return (
     <section>
       <h2>Chart this view</h2>
@@ -81,23 +78,7 @@ export function DatabaseChart({
         error={chart.error}
         retry={chart.reload}
       >
-        <figure aria-label="Chart of the current filtered view">
-          {chart.data?.series.length === 0 ? <p>No records match this view.</p> : null}
-          {chart.data?.series.map((item, index) => (
-            <div className="chart-row" key={index}>
-              <span>{Array.isArray(item.label) ? item.label.join(", ") : item.label == null ? "No value" : String(item.label)}</span>
-              <span
-                className="chart-bar"
-                style={{ width: `${(Math.abs(item.value ?? 0) / max) * 100}%` }}
-              />
-              <strong>{item.value == null ? "No value" : item.value.toLocaleString()}</strong>
-            </div>
-          ))}
-          <figcaption>
-            Source view: <strong>{chart.data?.viewName}</strong>. Uses this saved view’s filters. Values come from the current
-            permitted records.
-          </figcaption>
-        </figure>
+        {chart.data ? <ChartSeries {...chart.data} /> : null}
       </RequestState>
     </section>
   );

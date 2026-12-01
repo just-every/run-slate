@@ -3,6 +3,7 @@ import type {FileReference} from '../file-cards/reference';
 import type {TableContent} from '../tables/model';
 import type {TableOfContentsSettings} from '../table-of-contents';
 import type {TaskReportDefinition} from '../../work-items/report-definition';
+import type {DashboardDefinition} from '../dashboard-definition';
 import type {EmbeddedSearchQuery} from '../../../shared/knowledge/search-definition';
 import type {PageTrust} from '../../search/trust-types';
 /**
@@ -217,6 +218,7 @@ export interface ContentQueryBlockData extends BlockBase {
 
 export interface TableOfContentsBlockData extends BlockBase, TableOfContentsSettings { type: "table-of-contents" }
 export interface TaskReportBlockData extends BlockBase { type: "task-report"; definition:TaskReportDefinition }
+export interface DashboardBlockData extends BlockBase { type: "dashboard"; definition: DashboardDefinition }
 
 export interface ColumnsBlockData extends BlockBase {type:"columns";count:number}
 export interface ColumnBlockData extends BlockBase {type:"column"}
@@ -244,7 +246,8 @@ export type EditorBlock =
   | LinkCardBlockData
   | ContentQueryBlockData
   | TableOfContentsBlockData
-  | TaskReportBlockData;
+  | TaskReportBlockData
+  | DashboardBlockData;
 
 export type EditorBlockType = EditorBlock["type"];
 
@@ -298,6 +301,7 @@ export interface BlockActions {
   onRerunQuery?: (blockId: string) => void;
   onOpenQueryResult?: (pageId: string) => void;
   onEditQueryDefinition?: (blockId: string) => void;
+  onSaveDashboard?: (blockId: string, definition: DashboardDefinition) => Promise<void>;
 }
 
 export interface BlockRenderProps<TBlock extends EditorBlock> {

@@ -70,6 +70,7 @@ export function RecordLayouts({
         showRecordIcon={props.showRecordIcon}
         canEditRecords={props.canEditRecords}
         canEditStructure={canEditStructure}
+        embedded={props.embedded}
         canMoveBetweenGroups={
           props.canEditRecords &&
           !!fieldId &&

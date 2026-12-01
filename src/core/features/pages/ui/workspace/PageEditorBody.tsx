@@ -294,6 +294,12 @@ export function PageEditorBody({
               void navigator.clipboard.writeText(block.code).catch(setError);
           },
           onEditQueryDefinition: id=>setQueryEditor(id),
+          onSaveDashboard: async (id, definition) => {
+            await editor.flush();
+            await editor.structure(editor.readBlocks().map(block =>
+              block.id === id && block.type === "dashboard" ? { ...block, definition } : block,
+            ));
+          },
           onRerunQuery: liveQueries.rerun,
           onOpenQueryResult: (id) => window.location.assign(`/app/pages/${id}`),
         }}

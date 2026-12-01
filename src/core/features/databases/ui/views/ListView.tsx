@@ -11,6 +11,7 @@ export function ListView({
   records,
   showRecordIcon,
   canEditRecords,
+  embedded,
   recordLink,
   onOpenLink,
   onNewRecord,
@@ -50,12 +51,12 @@ export function ListView({
           </li>
         ))}
       </ul>
-      <div className="px-3 py-2">
+      {!embedded ? <div className="px-3 py-2">
         <Button className="justify-start" disabled={!canEditRecords} onClick={onNewRecord} size="sm" variant="ghost">
           <Plus aria-hidden="true" className="size-3.5" />
           New {knowledgeNoun("record")}
         </Button>
-      </div>
+      </div> : null}
     </div>
   );
 }

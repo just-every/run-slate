@@ -85,6 +85,7 @@ import { myTasksJourney } from './my-tasks-journey.mjs';
 import { trustRankingJourney } from './trust-ranking-journey.mjs';
 import { chatJourney } from './chat-journey.mjs';
 import { todayOutcomesJourney } from './today-outcomes-journey.mjs';
+import { dashboardJourney } from './dashboard-journey.mjs';
 
 // Retain both responsive branches: desktop sidebar visibility and horizontal
 // column geometry are unique assertions, while the phone case checks stacking.
@@ -498,6 +499,15 @@ for (const width of [390, 1440]) {
       const detail = performance.now();
       try { await recordDetailJourney(state, width); }
       finally { t.diagnostic(`Record detail at ${width}px: ${Math.round(performance.now() - detail)} ms`); }
+    });
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`DB-014 — dashboard tiles persist and share a reader-scoped date range at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await withSecondPerson(state, width, people => dashboardJourney(state, people));
     });
   });
 }

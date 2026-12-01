@@ -17,6 +17,7 @@ export function TableView({
   records,
   showRecordIcon,
   canEditRecords,
+  embedded,
   canEditStructure = canEditRecords,
   calculations,
   titleColumnLabel,
@@ -91,7 +92,7 @@ export function TableView({
             </tr>
           ))}
 
-          <tr>
+          {!embedded ? <tr>
             <td className="p-0" colSpan={fields.length + 1}>
               <button
                 className="flex h-9 w-full items-center gap-1.5 px-2 text-left text-ui text-ink-muted transition-colors hover:bg-sidebar-hover hover:text-ink disabled:opacity-50"
@@ -103,7 +104,7 @@ export function TableView({
                 New {knowledgeNoun("record")}
               </button>
             </td>
-          </tr>
+          </tr> : null}
         </tbody>
 
         <tfoot className="border-t border-line">

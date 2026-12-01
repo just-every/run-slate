@@ -2,6 +2,7 @@ import {SyncedBlock} from './SyncedBlock';
 import {FileCardBlock} from './FileCardBlock';
 import {TableOfContentsBlock} from './TableOfContentsBlock';
 import {TaskReportBlock} from './TaskReportBlock';
+import { DashboardBlock } from "./DashboardBlock";
 import type { BlockActions, EditorBlock } from "../types";
 import { CalloutBlock } from "./CalloutBlock";
 import { CodeBlock } from "./CodeBlock";
@@ -36,6 +37,7 @@ export function BlockView({ block, canEdit, onChange, actions, placeholder, text
     case "file-card": return <FileCardBlock block={block}/>;
     case "table-of-contents": return <TableOfContentsBlock block={block} canEdit={canEdit} onChange={onChange}/>;
     case "task-report": return <TaskReportBlock block={block} canEdit={canEdit} onChange={onChange}/>;
+    case "dashboard": return <DashboardBlock block={block} canEdit={canEdit} onSave={actions?.onSaveDashboard} />;
     case "paragraph":
       return (
         <ParagraphBlock block={block} canEdit={canEdit} onChange={onChange} placeholder={placeholder} label={textLabel} />

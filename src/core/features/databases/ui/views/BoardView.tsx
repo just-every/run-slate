@@ -18,6 +18,7 @@ export function BoardView({
   showRecordIcon,
   canEditRecords,
   canEditStructure = canEditRecords,
+  embedded,
   canMoveBetweenGroups,
   hideEmptyGroups,
   onHideEmptyGroupsChange,
@@ -33,6 +34,7 @@ export function BoardView({
   showRecordIcon: boolean;
   canEditRecords: boolean;
   canEditStructure?: boolean;
+  embedded?: boolean;
   /** `DB-006`: a record moves between groups only where the grouping field permits it. */
   canMoveBetweenGroups: boolean;
   hideEmptyGroups: boolean;
@@ -53,12 +55,12 @@ export function BoardView({
           Grouped by {groupFieldName}
           {hiddenCount > 0 ? ` · ${hiddenCount} empty group${hiddenCount === 1 ? "" : "s"} hidden` : ""}
         </p>
-        <div className="flex items-center gap-2">
+        {!embedded ? <div className="flex items-center gap-2">
           <span className="text-tiny text-ink-muted" id="board-hide-empty">
             Hide empty groups
           </span>
           <Switch disabled={!canEditStructure} aria-labelledby="board-hide-empty" checked={hideEmptyGroups} onCheckedChange={onHideEmptyGroupsChange} />
-        </div>
+        </div> : null}
       </div>
 
       <div className="w-full overflow-x-auto px-3 pb-3">
@@ -97,7 +99,7 @@ export function BoardView({
                 ) : null}
               </div>
 
-              <Button
+              {!embedded ? <Button
                 className="justify-start"
                 disabled={!canEditRecords}
                 onClick={() => onNewRecordInGroup(group.id)}
@@ -106,7 +108,7 @@ export function BoardView({
               >
                 <Plus aria-hidden="true" className="size-3.5" />
                 New in {group.label}
-              </Button>
+              </Button> : null}
             </section>
           ))}
         </div>

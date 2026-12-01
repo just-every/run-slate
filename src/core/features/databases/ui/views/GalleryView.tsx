@@ -13,6 +13,7 @@ export function GalleryView({
   records,
   showRecordIcon,
   canEditRecords,
+  embedded,
   recordLink,
   onOpenLink,
   onNewRecord,
@@ -33,12 +34,12 @@ export function GalleryView({
           />
         ))}
       </div>
-      <div>
+      {!embedded ? <div>
         <Button disabled={!canEditRecords} onClick={onNewRecord} size="sm" variant="ghost">
           <Plus aria-hidden="true" className="size-3.5" />
           New {knowledgeNoun("record")}
         </Button>
-      </div>
+      </div> : null}
     </div>
   );
 }

@@ -13,6 +13,7 @@ export interface RecordViewProps {
   showRecordIcon: boolean;
   /** Edit access on the records themselves. A locked structure does not remove it (`DB-009`). */
   canEditRecords: boolean;
+  embedded?: boolean;
   lock?: DatabaseLock | null;
   recordLink: RecordAnchor;
   onValueChange: (recordId: string, fieldId: string, next: FieldValue | null) => void;

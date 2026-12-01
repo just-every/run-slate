@@ -3722,8 +3722,8 @@ Core · target · **partial**
 **Acceptance.**
 1. a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values.
 
-**Evidence.** `src/core/features/databases/ui/workspace/DatabaseChart.tsx`
-**Gap.** No validated CI-run proof for this acceptance point: "a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values."
+**Evidence.** `tests/qualification/ui-convergence/dashboard-journey.mjs` — "dashboardJourney"
+**Gap.** The registered 390px and 1440px browser journeys save and reload three charts and a saved view, filter all four tiles by date, and check restricted-reader rows and aggregates. Validated CI-run proof is pending.
 
 #### DB-015 — Record templates and recurring records
 

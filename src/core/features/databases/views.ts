@@ -213,6 +213,7 @@ export async function queryView(
     filters?: Filter[];
     sorts?: View["sorts"];
   },
+  dateFilter?: { field: string; from?: string; to?: string },
 ) {
   const db = await database(ctx, id);
   if (embedded) await requirePageLevel(ctx, embedded.pageId, "view");
@@ -237,6 +238,16 @@ export async function queryView(
       title: string;
       values: Values;
     }[] = [];
+  const filters = [...view.filters, ...(embedded?.filters ?? [])];
+  if (dateFilter) {
+    const { field, from, to } = dateFilter;
+    if (!fs.some(f => f.id === field && f.type === "date"))
+      throw new ApiProblem(400, "DASHBOARD_DATE_FIELD", "The dashboard date field is unavailable.");
+    if (from || to) filters.push({ field, op: "not-empty" });
+    if (from) filters.push({ field, op: "gte", value: from });
+    // Use the following UTC midnight so date-time values on the end day are included.
+    if (to) filters.push({ field, op: "lt", value: new Date(Date.parse(to) + 86_400_000).toISOString() });
+  }
   for (const r of raw.results) {
     try {
       const p = await readPage(ctx, r.page_id);
@@ -252,11 +263,7 @@ export async function queryView(
         if (f.type === "identifier") values[f.id] = r.page_id;
       }
       const computed = await recordValues(ctx, id, values, fs);
-      if (
-        [...view.filters, ...(embedded?.filters ?? [])].every((f) =>
-          matches(computed, f, 0, fs),
-        )
-      )
+      if (filters.every(f => matches(computed, f, 0, fs)))
         records.push({
           pageId: r.page_id,
           revisionId: r.revision_id,
@@ -335,7 +342,15 @@ export async function chart(
   numeric?: string,
   calculation = "count",
 ) {
-  const result = await queryView(ctx, id, viewId);
+  return chartView(await queryView(ctx, id, viewId), group, numeric, calculation);
+}
+
+export function chartView(
+  result: Pick<Awaited<ReturnType<typeof queryView>>, "view" | "fields" | "records">,
+  group: string,
+  numeric?: string,
+  calculation = "count",
+) {
   if (
     !result.fields.some((f) => f.id === group) ||
     (numeric &&
@@ -348,13 +363,13 @@ export async function chart(
   const groups = new Map<string, unknown[]>();
   for (const r of result.records) {
     const key = JSON.stringify(r.values[group] ?? null);
-    groups.set(key, [
-      ...(groups.get(key) ?? []),
-      numeric ? r.values[numeric] : 1,
-    ]);
+    const value = numeric ? r.values[numeric] : 1;
+    const bucket = groups.get(key);
+    if (bucket) bucket.push(value);
+    else groups.set(key, [value]);
   }
   return {
-    viewId,
+    viewId: result.view.id,
     viewName: result.view.name,
     series: [...groups].map(([label, values]) => ({
       label: JSON.parse(label),

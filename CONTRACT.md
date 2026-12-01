@@ -4278,7 +4278,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `CARD-002` | Browser extension | target | missing | — | not implemented |
 | `CARD-003` | Required reading and announcements | target | missing | — | not implemented |
 | `DB-013` | Database forms | target | missing | — | not implemented |
-| `DB-014` | Dashboards | target | partial | `src/core/features/databases/ui/workspace/DatabaseChart.tsx` | No validated CI-run proof for this acceptance point: "a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values." |
+| `DB-014` | Dashboards | target | partial | `tests/qualification/ui-convergence/dashboard-journey.mjs` — "dashboardJourney" | The registered 390px and 1440px browser journeys save and reload three charts and a saved view, filter all four tiles by date, and check restricted-reader rows and aggregates. Validated CI-run proof is pending. |
 | `DB-015` | Record templates and recurring records | target | partial | `tests/e2e/databases/record-templates.test.ts` | Missing a browser journey through the Templates tab showing the last saver before and after another member re-saves; the cited HTTP journey covers recurrence, revocation and returned last-saver names only. |
 | `DB-016` | AI autofill fields | target | missing | — | not implemented |
 | `NOTIF-004` | Reminders | target | done | `tests/profile/work-items-journey.ts` — "remindersJourney" |  |
