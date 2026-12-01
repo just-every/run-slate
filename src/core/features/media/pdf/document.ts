@@ -38,12 +38,12 @@ export async function pdfPreviewDocument(
         <button type="button" id="fullscreen">Full screen</button>
         <a id="download" download="${name}">Download</a>
       </div>
-      <form id="find" role="search" class="controls">
-        <input id="query" aria-label="Find in PDF" placeholder="Find in PDF" type="search" maxlength="200" required>
-        <button type="submit">Find</button>
+      <div role="search" class="controls">
+        <input id="query" aria-label="Find in PDF" placeholder="Find in PDF" type="search" maxlength="200">
+        <button type="button" id="find">Find</button>
         <button type="button" id="previous-match" aria-label="Previous match" disabled>‹</button>
         <button type="button" id="next-match" aria-label="Next match" disabled>›</button>
-      </form>
+      </div>
     </div>
     <p id="status" role="status">Loading PDF preview…</p>
     <div id="viewport" tabindex="0" role="region" aria-label="PDF page">

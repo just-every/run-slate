@@ -237,9 +237,9 @@ async function start() {
   zoomIn.onclick = () => { zoom++; void render(); };
   previousMatch.onclick = () => showMatch(matchIndex - 1);
   nextMatch.onclick = () => showMatch(matchIndex + 1);
-  element<HTMLFormElement>('find').onsubmit = event => {
-    event.preventDefault();
-    void find();
+  element<HTMLButtonElement>('find').onclick = () => { void find(); };
+  query.onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing) void find();
   };
   fullscreen.hidden = !document.fullscreenEnabled;
   fullscreen.onclick = () => {

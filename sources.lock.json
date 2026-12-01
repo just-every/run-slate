@@ -8416,7 +8416,7 @@
       "executable": false
     },
     "src/core/features/media/pdf/document.ts": {
-      "sha256": "cab7c461fb6540daa948e57437b67de8427c06344d80b3709b31ee7c3edba980",
+      "sha256": "153b333b6bb04e18307c9524a6a44b749ff75ea5d1877dc8345197788f9cea9a",
       "executable": false
     },
     "src/core/features/media/pdf/source.ts": {
@@ -8428,7 +8428,7 @@
       "executable": false
     },
     "src/core/features/media/pdf/viewer.ts": {
-      "sha256": "cc08e7e2413f89dbedc6d7967292b66797e8e2d1e02b931379ae101fc7c131e1",
+      "sha256": "3bc0ee57af1bd819d7781ae237b13abad0385e95387e974f71882f5be7eca4d4",
       "executable": false
     },
     "src/core/features/media/references.ts": {
