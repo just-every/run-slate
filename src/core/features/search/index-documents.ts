@@ -6,14 +6,29 @@ import { prepareAttachments, type AttachmentRow } from './attachment-documents';
 interface PublishedRow extends PublishedText { pageId:string }
 interface RecordRow { page_id:string; field_values_json:string; fields:string }
 interface DirtyRow { key:string; generation:string }
+export type SearchIndexScope = 'content' | 'attachments' | {fileId:string} | {pageIds:string[]};
 export function indexDocuments(ctx:FeatureContext,keys:string[]) {
  return readIndexDocuments(ctx,{sql:'SELECT value AS key FROM json_each(?)',bindings:[JSON.stringify(keys)]});
 }
 /** The bounded selection is identical in every statement of one read transaction,
  * so markers and all canonical projections need only one database bridge call.
  * Rowid preserves the workspace index's insertion order across all projections. */
-export function dirtyIndexDocuments(ctx:FeatureContext,limit:number) {
- return readIndexDocuments(ctx,{sql:'SELECT key,generation FROM search_dirty WHERE workspace_id=? ORDER BY rowid LIMIT ?',bindings:[ctx.actor.workspaceId,limit]},true);
+export function dirtyIndexDocuments(ctx:FeatureContext,limit:number,scope:SearchIndexScope) {
+ const workspace=ctx.actor.workspaceId;
+ const selection:SearchDocumentSelection={sql:'',bindings:[workspace]};
+ let filter:string;
+ if(scope==='content') filter="key NOT LIKE 'attachment:%'";
+ else if(scope==='attachments') filter="key LIKE 'attachment:%'";
+ else if('fileId' in scope) {
+   filter='key=?';
+   selection.bindings.push(`attachment:${scope.fileId}`);
+ } else {
+   filter="key IN (SELECT 'attachment:'||f.id FROM json_each(?) p CROSS JOIN searchable_attachment_files f ON f.page_id=p.value WHERE f.workspace_id=?)";
+   selection.bindings.push(JSON.stringify(scope.pageIds),workspace);
+ }
+ selection.sql=`SELECT key,generation FROM search_dirty WHERE workspace_id=? AND ${filter} ORDER BY rowid LIMIT ?`;
+ selection.bindings.push(limit);
+ return readIndexDocuments(ctx,selection,true);
 }
 async function readIndexDocuments(ctx:FeatureContext,selection:SearchDocumentSelection,includeDirty=false) {
  const requested=`WITH requested AS MATERIALIZED (${selection.sql})`;

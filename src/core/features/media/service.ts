@@ -1,5 +1,5 @@
 import {storeImportedSource,sanitizedImportBytes} from './import-source';
-import { bodyReferencesFile, propertyReferencesFile, snapshotDisplayAllowed } from './references';
+import { bodyLinksFile, bodyReferencesFile, propertyReferencesFile, snapshotDisplayAllowed } from './references';
 import { contentLimits } from '../editor/limits';
 import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation,mutationGuard } from '../../app/operations';
@@ -54,7 +54,7 @@ export async function uploadMedia(ctx: FeatureContext, input: MediaInput) {
 export async function fileVisibility(ctx: FeatureContext, pageId: string) {
     const access = await requirePageLevel(ctx, pageId, 'view');
     const visible = await readPage(ctx, pageId), limited = access.decision.level === 'view' || access.decision.level === 'comment';
-    return { visible, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
+    return { visible, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || bodyLinksFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
 }
 export async function serveMedia(ctx: FeatureContext, id: string, display?: string) {
     const f = await ctx.db.prepare('SELECT * FROM files WHERE id=? AND workspace_id=? AND deleted_at IS NULL').bind(id, ctx.actor.workspaceId).first<Record<string, any>>();

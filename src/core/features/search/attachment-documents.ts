@@ -25,12 +25,13 @@ export async function attachmentDocument(ctx: FeatureContext, file: AttachmentRo
 
 /** Match the media door's file ID or exact local URL, in the reader's own page revision. */
 export function attachmentReferenceSql(published: string) {
-  const refersToFile = (json: string, path: string) => `(json_extract(${json},'${path}.fileId')=v.id OR json_extract(${json},'${path}.url')='/api/media/'||v.id)`;
+  const refersToFile = (type: string, json: string, path: string) => `(
+    (${type}='media' AND (json_extract(${json},'${path}.source.fileId')=v.id OR json_extract(${json},'${path}.source.url')='/api/media/'||v.id))
+    OR (${type}='link-card' AND json_extract(${json},'${path}.url')='/api/media/'||v.id)
+  )`;
   return `CASE WHEN ${published} THEN EXISTS (
-    SELECT 1 FROM json_each(r.body_json) b WHERE json_extract(b.value,'$.blockType')='media'
-      AND ${refersToFile('b.value', '$.content.source')}
+    SELECT 1 FROM json_each(r.body_json) b WHERE ${refersToFile("json_extract(b.value,'$.blockType')", 'b.value', '$.content')}
   ) ELSE EXISTS (
-    SELECT 1 FROM page_blocks b WHERE b.page_id=v.page_id AND b.block_type='media'
-      AND ${refersToFile('b.content_json', '$.source')}
+    SELECT 1 FROM page_blocks b WHERE b.page_id=v.page_id AND ${refersToFile('b.block_type', 'b.content_json', '$')}
   ) END`;
 }

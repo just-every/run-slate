@@ -753,7 +753,7 @@
       "testName": "Attachment body search follows page access and attachment removal",
       "kind": "supporting-regression",
       "clauses": ["SEARCH-013"],
-      "reason": "Workers HTTP journey covers file-only text matches, rendered highlights, parent pages, authorized downloads, the text cap, exclusion before attaching and after removal, and inaccessible files contributing zero results or counts. It checks that editors and view-only readers search only the attachments and titles visible in their page revisions."
+      "reason": "Workers HTTP journey covers file-only matches, rendered highlights, parent pages, authorized downloads, the text cap, browser MIME aliases and exclusion before attachment and after removal. It checks revision-specific visibility, cross-workspace isolation, and retry when a retained object is temporarily unavailable."
     },
     {
       "file": "tests/e2e/search/fts-permissions.test.ts",
@@ -809,6 +809,13 @@
         "IMP-016"
       ],
       "reason": "Through actual Worker HTTP routes, the committed small anonymised exports are previewed without target writes, explicitly applied and resumed, indexed before Completed, downloaded exactly and undone while preserving a native edit and reporting its conflict. The same registration cancels a genuine Notion Preparing job after real media staging and sealing private Kit preparation: owner and other-member native reads expose no tree, media is reclaimed, resume replay cannot publish and exact originals remain downloadable. Native document append and child-page imports fail at a real SQLite trigger after content and file writes; destination reads, canonical rows, revisions, R2 objects, receipts and activity remain unchanged, the failed job and exact original remain available, and retry completes. This proves acceptance 6 and the failed-document portion of acceptance 7 only; complete acceptance 1–5, interrupted reviewed-space checkpoint proof and requirement-wide idempotency, original retention and creation and loss accounting remain unproven. For IMP-016 the same registration runs reviewedPrincipalsJourney against the unchanged genuine Confluence archive: rejects source-name and email shortcuts, wrong-kind and duplicate mappings, foreign or unavailable members, expired mapped guests, lost importing-member authority and revoked sessions at Apply, Preparing and repeated native checkpoints with exact unchanged authority, grants, job and publication snapshots; resumes the retained review after authority restoration; compares exact active and historical identities and grants, retained conversion report and empty anonymous exposures under replay. This supports acceptance 2, 3, 5 and 6 for the supplied source cases; the full acceptance 1, 4 and 7 matrices and missing genuine incumbent cases remain unproven."
+    },
+    {
+      "file": "tests/e2e/imports/preview-undo.test.ts",
+      "testName": "indexes retained text attachments before a reviewed import completes",
+      "kind": "supporting-regression",
+      "clauses": ["PORT-004", "SEARCH-013"],
+      "reason": "A generated Notion export crosses multiple native indexing checkpoints. The retained attachment projections and clean generations are checked before the first search, which returns the file, parent and excerpt."
     },
     {
       "file": "tests/e2e/imports/undo-cross-references.test.ts",

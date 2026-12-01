@@ -4,7 +4,7 @@ import { ApiProblem } from '../../app/problems';
 import { requestHash } from '../../app/operations';
 import { createUlid } from '../../shared/ulid';
 import { currentSubject } from '../sharing/current-access';
-import { refreshSearchIndex } from './index';
+import { refreshImportAttachments, refreshSearchAttachments, refreshSearchIndex, type SearchRefreshBounds } from './index';
 import { searchQuery } from './query';
 import { decodeCursor, encodeCursor } from './pagination';
 import { nameSnippetMembers } from './snippets';
@@ -13,6 +13,7 @@ import { parseAdvancedSearch, searchHighlights } from './language';
 import { searchResult } from './results';
 import { pageAddresses } from '../databases/addresses';
 import { createSearchSnapshot, saveSearchSnapshot, searchFacets, selectedSearchDocuments, snapshotGroups, visibleSearchRows, type SearchSnapshot } from './snapshots';
+import { searchIndexReadySql } from './readiness';
 export { validateSearch } from './input';
 export type { SearchInput } from './input';
 export type { SearchResult } from './results';
@@ -32,6 +33,7 @@ export async function search(ctx: FeatureContext, raw: SearchInput) {
     snapshot = JSON.parse(saved.search_summary_json) as SearchSnapshot;
   }
   await refreshSearchIndex(ctx);
+  if (!input.kind || input.kind === 'attachment') await refreshSearchAttachments(ctx);
   const query = await searchQuery(ctx, subject, input, language, cursor ? snapshotId : undefined);
   const rows = await visibleSearchRows(ctx, query, input);
   if (!snapshot) {
@@ -53,7 +55,8 @@ export async function search(ctx: FeatureContext, raw: SearchInput) {
     nextCursor: remaining.length > selected.length ? encodeCursor({ snapshot: snapshotId, offset: selected.at(-1)!.position + 1 }) : undefined };
 }
 /** Import completion proves every requested canonical ID has a clean indexed generation. */
-export async function verifySearchable(ctx: FeatureContext, pageIds: string[], bounds?: import('./index').SearchRefreshBounds) {
+export async function verifySearchable(ctx: FeatureContext, pageIds: string[], bounds?: SearchRefreshBounds) {
   await refreshSearchIndex(ctx, bounds);
-  return !!await ctx.db.prepare("SELECT NOT EXISTS(SELECT 1 FROM json_each(?) i WHERE NOT EXISTS(SELECT 1 FROM search_text s WHERE s.workspace_id=? AND s.page_id=i.value) OR EXISTS(SELECT 1 FROM search_dirty d WHERE d.workspace_id=? AND d.key IN ('page:'||i.value,'record:'||i.value))) AS ready").bind(JSON.stringify(pageIds), ctx.actor.workspaceId, ctx.actor.workspaceId).first<number>('ready');
+  await refreshImportAttachments(ctx, pageIds);
+  return !!await ctx.db.prepare(`SELECT ${searchIndexReadySql} AS ready`).bind(JSON.stringify(pageIds), ctx.actor.workspaceId).first<number>('ready');
 }

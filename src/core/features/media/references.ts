@@ -4,6 +4,9 @@ import type { BlockView } from '../../shared/api/content';
 export function bodyReferencesFile(blocks: BlockView[], id: string) {
     return blocks.some(b => b.blockType === 'media' && referencesSource((b.content as any).source, id));
 }
+export function bodyLinksFile(blocks: BlockView[], id: string) {
+    return blocks.some(b => b.blockType === 'link-card' && (b.content as {url?:string}).url === `/api/media/${id}`);
+}
 export function referencesSource(source: {fileId?:string;url?:string} | null | undefined, id:string) {
     return source?.fileId === id || source?.url === `/api/media/${id}`;
 }

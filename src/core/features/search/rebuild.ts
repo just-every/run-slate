@@ -21,5 +21,6 @@ export async function rebuildSearchIndex(ctx:FeatureContext):Promise<number> {
   ctx.db.prepare('DELETE FROM search_record_build WHERE workspace_id=?').bind(workspace),
   ctx.db.prepare('DELETE FROM search_record_text WHERE workspace_id=?').bind(workspace),
  ]);
- return refreshSearchIndex(ctx);
+ const content=await refreshSearchIndex(ctx);
+ return content+await refreshSearchIndex(ctx,{keyLimit:4},'attachments');
 }

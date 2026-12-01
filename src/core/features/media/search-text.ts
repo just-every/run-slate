@@ -23,7 +23,7 @@ export async function attachmentSearchText(bucket: R2Bucket, file: {storageKey: 
       value = await wordText(bucket, file.storageKey);
     } else {
       const object = await bucket.get(file.storageKey, {range: {offset: 0, length: Math.min(file.sizeBytes, textBytes)}});
-      if (!object) return none;
+      if (!object) throw new Error('The retained attachment is unavailable.');
       partial = file.sizeBytes > textBytes;
       const bytes = await object.arrayBuffer();
       // A range can end in the middle of a UTF-8 character.
@@ -42,7 +42,7 @@ export async function attachmentSearchText(bucket: R2Bucket, file: {storageKey: 
 
 async function wordText(bucket: R2Bucket, key: string): Promise<string> {
   const object = await bucket.head(key);
-  if (!object) return '';
+  if (!object) throw new Error('The retained attachment is unavailable.');
   const range = async (offset: number, length: number) => {
     if (length < 0 || offset + length > object.size) throw new ImportError('IMPORT_ARCHIVE_INVALID', 'The Word archive is incomplete.');
     if (!length) return new Uint8Array();
