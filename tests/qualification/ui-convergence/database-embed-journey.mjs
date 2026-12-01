@@ -25,7 +25,7 @@ export async function databaseEmbedJourney(state, width) {
   await mutate('POST', base + '/views', { expectedRevisionId: revision, view });
   const addRecord = async (title, priority, phase = 'Active', update = '') =>
     (await mutate('POST', base + '/records', { title, values: { [status.id]: phase, [score.id]: priority, [note.id]: update } })).value;
-  const alpha = await addRecord('Alpha launch', 20, 'Active', 'Waiting for review');
+  const alpha = await addRecord('Alpha launch', 10, 'Active', 'Waiting for review');
   const beta = await addRecord('Beta launch', 10);
   const privateRecord = await addRecord('Confidential launch', 30, 'Active', 'Private project details');
   const low = await addRecord('Low priority launch', 1);
@@ -76,14 +76,30 @@ export async function databaseEmbedJourney(state, width) {
     await dialog.getByLabel('Field', { exact: true }).selectOption(score.id);
     await dialog.getByLabel('Condition', { exact: true }).selectOption('gte');
     await dialog.getByLabel('Value', { exact: true }).fill('10');
-    await dialog.getByLabel('Sort by', { exact: true }).selectOption('$title');
-    await dialog.getByLabel('Direction', { exact: true }).selectOption('desc');
+    await dialog.getByLabel('Sorting', { exact: true }).selectOption('custom');
+    const firstSort = dialog.getByRole('group', { name: 'Sort 1', exact: true });
+    await firstSort.getByLabel('Sort by', { exact: true }).selectOption(score.id);
+    await firstSort.getByLabel('Direction', { exact: true }).selectOption('desc');
+    await dialog.getByRole('button', { name: 'Add sort', exact: true }).click();
+    const secondSort = dialog.getByRole('group', { name: 'Sort 2', exact: true });
+    await secondSort.getByLabel('Direction', { exact: true }).selectOption('desc');
     await dialog.getByRole('button', { name: 'Save embed' }).click();
     await expect(dialog).toBeHidden();
     await expect(recordTitles(page)).toHaveText(['Confidential launch', 'Beta launch', 'Alpha launch']);
 
     const definition = { databaseId: database.id, viewId: view.id, filters: [{ field: score.id, op: 'gte', value: 10 }],
-      sorts: [{ field: '$title', direction: 'desc' }] };
+      sorts: [{ field: score.id, direction: 'desc' }, { field: '$title', direction: 'desc' }] };
+    await expect.poll(async () => (await api(`/api/pages/${host.pageId}`)).blocks
+      .find(block => block.blockType === 'database-view')?.content).toEqual({ definition });
+    await page.reload({ waitUntil: 'networkidle' });
+    await region(page).getByRole('button', { name: 'Edit database embed' }).click();
+    await expect(firstSort.getByLabel('Sort by', { exact: true })).toHaveValue(score.id);
+    await expect(secondSort.getByLabel('Sort by', { exact: true })).toHaveValue('$title');
+    await expect(secondSort.getByLabel('Direction', { exact: true })).toHaveValue('desc');
+    await dialog.getByLabel('Value', { exact: true }).fill('9');
+    await dialog.getByRole('button', { name: 'Save embed' }).click();
+    await expect(dialog).toBeHidden();
+    definition.filters[0].value = 9;
     await expect.poll(async () => (await api(`/api/pages/${host.pageId}`)).blocks
       .find(block => block.blockType === 'database-view')?.content).toEqual({ definition });
     assert.deepEqual(await readSource(), source, 'Editing the embed leaves the saved view and its results unchanged.');
@@ -120,5 +136,6 @@ export async function databaseEmbedJourney(state, width) {
     const denied = await call(bob.context, origin, 'POST', queryPath, { pageId: host.pageId, ...criteria });
     assert.equal(denied.status, 404, 'An embed query requires access to its host as well as its database.');
     assert.equal((await call(bob.context, origin, 'GET', viewPath)).status, 200);
+    await expect(recordTitles(bob.page)).toHaveCount(0, { timeout: 5000 });
   });
 }

@@ -220,6 +220,7 @@ export interface TaskReportBlockData extends BlockBase { type: "task-report"; de
 export interface DatabaseViewBlockData extends BlockBase {
   type: "database-view";
   definition: import("zod").infer<typeof import("../../databases/validation").databaseViewBlockContent>["definition"];
+  sourceUnavailable?: true;
 }
 
 export interface ColumnsBlockData extends BlockBase {type:"columns";count:number}

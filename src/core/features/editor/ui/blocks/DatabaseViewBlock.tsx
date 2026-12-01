@@ -95,24 +95,26 @@ function DatabaseViewResults({ definition, result }: { definition: DatabaseViewD
 export function DatabaseViewBlock({ block, canEdit, onChange }: BlockRenderProps<DatabaseViewBlockData>) {
   const pageId = useTaskPage()?.pageId;
   const [editing, setEditing] = useState(false);
-  const { definition } = block;
+  const { definition, sourceUnavailable, ...blockMetadata } = block;
+  const activeDefinition = sourceUnavailable ? null : definition;
   return <section aria-label="Database view" className="my-2 min-w-0 rounded-card border border-line text-ui">
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
       <span className="font-medium">Database view</span>
       {canEdit && pageId ? <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)}>
-        {definition ? "Edit database embed" : "Choose database view"}
+        {activeDefinition ? "Edit database embed" : "Choose database view"}
       </Button> : null}
     </header>
-    {pageId && definition ? <LiveDatabaseView key={JSON.stringify([pageId, definition])} pageId={pageId} definition={definition} />
+    {pageId && activeDefinition ? <LiveDatabaseView key={JSON.stringify([pageId, activeDefinition])} pageId={pageId} definition={activeDefinition} />
       : <p className="px-3 py-2 text-small text-ink-muted">
-        {definition ? "Available on a page with access to the database." : "No database view selected."}
+        {sourceUnavailable ? "The saved view was unavailable during import. Choose a database view to reconnect this embed."
+          : definition ? "Available on a page with access to the database." : "No database view selected."}
       </p>}
     {editing && canEdit && pageId ? <DatabaseViewDialog
-      definition={definition}
+      definition={activeDefinition}
       onClose={() => setEditing(false)}
       onSave={async next => {
         await queryEmbeddedView(pageId, next);
-        onChange({ ...block, definition: next });
+        onChange({ ...blockMetadata, definition: next });
       }}
     /> : null}
   </section>;

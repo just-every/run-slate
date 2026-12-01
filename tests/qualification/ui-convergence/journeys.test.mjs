@@ -462,11 +462,16 @@ for (const width of [1440]) {
 // Give the complete query journey its own workspace and deadline, keeping the
 // established member journey's timeout and every query assertion unchanged.
 for (const width of [1440, 390]) {
-  test(`BLOCK-010 — native content queries retain criteria and current-reader results at ${width}px`, { timeout: 240000 }, async () => {
+  test(`BLOCK-010 — native content queries retain criteria and current-reader results at ${width}px`, { timeout: 180000 }, async () => {
     await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
       await setupWorkspace(state);
       await contentQueryJourney(state, width);
-      await step("DB-011 — live embedded database views and current reader access", () => databaseEmbedJourney(state, width));
+    });
+  });
+  test(`DB-011 — live database embeds retain criteria and current-reader rows at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await databaseEmbedJourney(state, width);
     });
   });
 }

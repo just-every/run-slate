@@ -23,6 +23,7 @@ const embedCriteria = z.object({ filters: z.array(embedFilter()).max(100).option
 export const embeddedViewInput = embedCriteria.extend({ pageId: id }).strict();
 export const databaseViewBlockContent = z.object({
   definition: embedCriteria.extend({ databaseId: id, viewId: id }).strict().nullable(),
+  sourceUnavailable: z.literal(true).optional(),
 }).strict();
 export const databaseInput = z.object({
   operationKey: key,

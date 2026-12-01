@@ -8,6 +8,13 @@ const object = (value: JsonValue | undefined): value is {[key: string]: JsonValu
 export function readableBlock(block: CanonicalBlock, pageIds: Set<string>, warnings: ImportReportEntry[]): ImportedBlock {
   const canonicalBlock = {...block, content: structuredClone(block.content)};
   const canonicalReferences: NonNullable<ImportedBlock['canonicalReferences']> = {};
+  if (block.blockType === 'database-view' && object(canonicalBlock.content) && object(canonicalBlock.content.definition)) {
+    canonicalBlock.content.sourceUnavailable = true;
+    warnings.push({
+      kind: 'construct', sourceId: block.id, label: 'Embedded database source unavailable',
+      detail: 'Readable archives omit saved database views. The source identifiers, filters and sorts were kept, and the embed requires a saved view from this workspace to run again.',
+    });
+  }
   if (block.blockType === 'task-report' && object(canonicalBlock.content) && object(canonicalBlock.content.definition)) {
     const definition = canonicalBlock.content.definition;
     const unavailable = (kind: string, sourceId: string) => {

@@ -218,6 +218,7 @@ export async function queryView(
     sorts?: View["sorts"];
   },
 ) {
+  ctx = { ...ctx, authorizationEpoch: undefined };
   if (embedded) await requirePageLevel(ctx, embedded.pageId, "view");
   const db = await database(ctx, id);
   const view = (await listViews(ctx, id)).find((v) => v.id === viewId);
@@ -314,7 +315,7 @@ export async function queryView(
       })),
     };
   });
-  return {
+  const result = {
     database: db,
     view,
     fields: fs,
@@ -330,6 +331,10 @@ export async function queryView(
       ]),
     ),
   };
+  const epoch = await ctx.db.prepare("SELECT epoch FROM core_acl_epoch WHERE id=1").first<number>("epoch");
+  if (epoch !== ctx.authorizationEpoch)
+    throw new ApiProblem(403, "VIEW_ACCESS_CHANGED", "Access changed while loading this view. Try again.");
+  return result;
 }
 export async function chart(
   ctx: FeatureContext,

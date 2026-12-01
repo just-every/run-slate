@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
-import type { DatabaseDto } from "../../../../client/records";
+import type { DatabaseDto, ViewDto } from "../../../../client/records";
 import { errorMessage } from "../../../../client/transport";
 import { useResource } from "../../../../client/useResource";
 import { FilterBuilder, type FilterValue } from "../../../databases/ui/workspace/FilterBuilder";
@@ -16,17 +16,17 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
   const [databaseId, setDatabaseId] = useState(definition?.databaseId ?? "");
   const [viewId, setViewId] = useState(definition?.viewId ?? "");
   const [filters, setFilters] = useState<FilterValue[]>(definition?.filters ?? []);
+  const [sorts, setSorts] = useState<ViewDto["sorts"] | undefined>(definition?.sorts);
   const databases = useResource<{ items: { id: string; title: string }[] }>("/api/databases");
   const database = useResource<DatabaseDto>(databaseId ? `/api/databases/${encodeURIComponent(databaseId)}` : null);
   const fields = database.data?.fields ?? [];
   const views = database.data?.views ?? [];
   const selected = views.find(view => view.id === viewId);
   const error = databases.error ?? database.error;
+  const validSorts = sorts?.every(({ field }) => field === "$title" || fields.some(item => item.id === field)) ?? true;
   return <ActionDialog title="Database embed settings" action="Save embed" onClose={onClose}
-    submitDisabled={!selected} onSubmit={async form => {
-      const field = String(form.get("sortField") ?? "");
-      const direction = form.get("direction") === "desc" ? "desc" : "asc";
-      await onSave({ databaseId, viewId, filters, ...(field ? { sorts: [{ field, direction }] } : {}) });
+    submitDisabled={!selected || !validSorts} onSubmit={async () => {
+      await onSave({ databaseId, viewId, filters, ...(sorts === undefined ? {} : { sorts }) });
     }}>
     <label>
       Database
@@ -34,6 +34,7 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
         setDatabaseId(event.target.value);
         setViewId("");
         setFilters([]);
+        setSorts(undefined);
       }}>
         <option value="">Choose a database</option>
         {databases.data?.items.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
@@ -52,20 +53,40 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
     {selected ? <fieldset key={databaseId}>
       <legend>Embed criteria</legend>
       <label>
-        Sort by
-        <select aria-label="Sort by" name="sortField" defaultValue={databaseId === definition?.databaseId ? definition.sorts?.[0]?.field ?? "" : ""}>
-          <option value="">Use saved view sorting</option>
-          <option value="$title">Name</option>
-          {fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}
+        Sorting
+        <select aria-label="Sorting" value={sorts === undefined ? "saved" : "custom"}
+          onChange={event => setSorts(event.target.value === "saved" ? undefined : [...selected.sorts])}>
+          <option value="saved">Use saved view sorting</option>
+          <option value="custom">Use embed sorting</option>
         </select>
       </label>
-      <label>
-        Direction
-        <select aria-label="Direction" name="direction" defaultValue={databaseId === definition?.databaseId ? definition.sorts?.[0]?.direction ?? "asc" : "asc"}>
-          <option value="asc">Ascending</option>
-          <option value="desc">Descending</option>
-        </select>
-      </label>
+      {sorts?.map((sort, index) => {
+        const update = (next: ViewDto["sorts"][number]) =>
+          setSorts(sorts.map((entry, position) => position === index ? next : entry));
+        return <fieldset key={index}>
+          <legend>Sort {index + 1}</legend>
+          <label>
+            Sort by
+            <select aria-label="Sort by" value={sort.field} onChange={event => update({ ...sort, field: event.target.value })}>
+              {sort.field !== "$title" && !fields.some(field => field.id === sort.field)
+                ? <option value={sort.field}>Unavailable field</option> : null}
+              <option value="$title">Name</option>
+              {fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}
+            </select>
+          </label>
+          <label>
+            Direction
+            <select aria-label="Direction" value={sort.direction}
+              onChange={event => update({ ...sort, direction: event.target.value === "desc" ? "desc" : "asc" })}>
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </label>
+          <button type="button" onClick={() => setSorts(sorts.filter((_, position) => position !== index))}>Remove sort</button>
+        </fieldset>;
+      })}
+      {sorts ? <button type="button" disabled={sorts.length >= 100}
+        onClick={() => setSorts([...sorts, { field: "$title", direction: "asc" }])}>Add sort</button> : null}
       <FilterBuilder filters={filters} fields={fields} onChange={setFilters} />
     </fieldset> : null}
   </ActionDialog>;
