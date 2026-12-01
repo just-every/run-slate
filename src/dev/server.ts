@@ -1,7 +1,7 @@
 // Local dev identity. LOCAL-ONLY: vite.config.ts loads this entry for `vite dev`
 // alone; the deployed main (src/server.ts) never imports it, and `rer build`
 // refuses output that contains this layer's marker.
-import worker, { ContentCollaboration } from "../server";
+import worker, { ContentCollaboration as WikiCollaboration } from "../server";
 import { devGate, devNotFound } from "../../modules/operator-auth/index.mjs";
 import { registerDevAdmission } from "../../modules/operator-auth/dev-admission.mjs";
 import { decorateLabel } from "../../modules/demo/label.mjs";
@@ -16,7 +16,6 @@ import { createUlid } from "../core/shared/ulid";
 import type { AppBindings } from "../core/app/types";
 
 export const DEV_LAYER_MARKER = "rer-dev-layer:local-only-never-deploy";
-export { ContentCollaboration };
 const headers = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff", "x-robots-tag": "noindex, nofollow", "x-rer-dev-layer": DEV_LAYER_MARKER };
 const text = (status: number, body: string) => new Response(body, { status, headers: { ...headers, "content-type": "text/plain; charset=utf-8" } });
 
@@ -29,6 +28,20 @@ const PERSONAS = [
 function managedInstallation(env: AppBindings) {
   if (!env.RER_INSTALLATION_ID || !env.RER_MANAGEMENT_ORIGIN) return false;
   try { return !isLoopbackHostname(new URL(env.RER_MANAGEMENT_ORIGIN).hostname); } catch { return true; }
+}
+
+function admitLocalSessions(env: AppBindings) {
+  const gate = devGate({ key: env.RER_DEV_KEY, origin: env.APP_URL!, local: env.LOCAL_DEVELOPMENT === "true" });
+  registerDevAdmission(gate ? (request: Request) => gate.admitsSession(request) : null);
+  return gate;
+}
+
+/** A room can authenticate in a separate isolate from the local fetch handler. */
+export class ContentCollaboration extends WikiCollaboration {
+  constructor(state: DurableObjectState, env: AppBindings) {
+    super(state, env);
+    if (!managedInstallation(env)) admitLocalSessions(env);
+  }
 }
 
 function identity(env: AppBindings) {
@@ -88,8 +101,7 @@ export default {
       if (env.RER_DEV_IDENTITY !== "off") return text(503, "Dev identity refuses to run beside RER_INSTALLATION_ID with a non-loopback RER_MANAGEMENT_ORIGIN. Remove those bindings from local settings or use rer dev --login.");
       return path === "/auth/dev/enter" || path === "/__dev/personas" ? devNotFound() : worker.fetch(request, env, execution);
     }
-    const gate = devGate({ key: env.RER_DEV_KEY, origin: env.APP_URL!, local: env.LOCAL_DEVELOPMENT === "true" });
-    registerDevAdmission(gate ? (r: Request) => gate.admitsSession(r) : null);
+    const gate = admitLocalSessions(env);
     if (path === "/auth/dev/enter" || path === "/__dev/personas") {
       if (!gate || env.RER_DEV_IDENTITY === "off" || !await gate.admits(request)) return devNotFound();
       return path === "/__dev/personas" ? Response.json(identity(env).list(), { headers }) : enter(request, env, gate);

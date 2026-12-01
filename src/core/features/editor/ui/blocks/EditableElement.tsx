@@ -18,6 +18,7 @@ import {sliceRichText} from '../sliceRichText';
 import { readRichText } from "./readRichText";
 import {
   readEditableSelection,
+  moveEditableSelection,
   restoreEditableSelection,
   type EditableSelection,
 } from "./editableSelection";
@@ -61,6 +62,8 @@ export function EditableElement({
   const inlineUndo = useRef<typeof value | null>(null);
   const pendingFocus = useRef(false);
   const pendingSelection = useRef<EditableSelection | null>(null);
+  const focusedSelection = useRef<EditableSelection | null>(null);
+  const rendered = useRef({ html, value });
   const publish = (element: HTMLElement) => {
     pendingSelection.current = readEditableSelection(element);
     const next = readRichText(element, value);
@@ -81,6 +84,9 @@ export function EditableElement({
     if(pendingFocus.current){pendingFocus.current=false;element.focus();}
     if (pendingSelection.current)
       restoreEditableSelection(element, pendingSelection.current);
+    else if (rendered.current.html !== html && focusedSelection.current && element === element.ownerDocument.activeElement)
+      restoreEditableSelection(element, moveEditableSelection(focusedSelection.current, richTextToPlain(rendered.current.value), richTextToPlain(value)));
+    rendered.current = { html, value };
     pendingSelection.current = null;
     const beforeInput = (event: InputEvent) => {
       if (
@@ -101,6 +107,25 @@ export function EditableElement({
     element.addEventListener("beforeinput", beforeInput);
     return () => element.removeEventListener("beforeinput", beforeInput);
   });
+  useLayoutEffect(() => {
+    const element = root.current;
+    if (!element) return;
+    const document = element.ownerDocument;
+    const track = () => { focusedSelection.current = readEditableSelection(element); };
+    const focus = () => document.addEventListener("selectionchange", track);
+    const blur = () => {
+      focusedSelection.current = null;
+      document.removeEventListener("selectionchange", track);
+    };
+    element.addEventListener("focus", focus);
+    element.addEventListener("blur", blur);
+    if (document.activeElement === element) focus();
+    return () => {
+      blur();
+      element.removeEventListener("focus", focus);
+      element.removeEventListener("blur", blur);
+    };
+  }, [as]);
   // The server-rendered editable accepts typing before React attaches. Words typed
   // then are in the DOM but not in state, so they would never be saved.
   useLayoutEffect(() => {

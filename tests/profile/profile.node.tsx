@@ -19,8 +19,8 @@ test("FLAG-001 — core wiki defaults, route boundaries and controls require exp
 
 } },
     { name: 'FLAG-001 — prefix matching cannot block core paths or permit flagship descendants', run: ()=>{
-  for(const path of ['/api/runs','/api/runs/123/resume','/api/%72uns','/api/agent/mcp','/api/collaboration/page/socket','/app/inquiries/id','/app/runs/id']) assert.equal(isFlagshipPath(path),true,path);
-  for(const path of ['/api/pages','/api/runs-extra','/api/search','/api/exports/workspace','/api/imports','/api/decisions','/api/collaboration/page','/api/collaboration/page/presence']) assert.equal(isFlagshipPath(path),false,path);
+  for(const path of ['/api/runs','/api/runs/123/resume','/api/%72uns','/api/agent/mcp','/app/inquiries/id','/app/runs/id']) assert.equal(isFlagshipPath(path),true,path);
+  for(const path of ['/api/pages','/api/runs-extra','/api/search','/api/exports/workspace','/api/imports','/api/decisions','/api/collaboration/page','/api/collaboration/page/presence','/api/collaboration/page/socket']) assert.equal(isFlagshipPath(path),false,path);
   assert.equal(isFlagshipJob({kind:'intelligence.run'}),true);
   assert.equal(isFlagshipJob({kind:'federation.refresh'}),true);
   assert.equal(isFlagshipJob({kind:'core.health'}),false);

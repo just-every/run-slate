@@ -122,7 +122,7 @@ function LoadedPage({
   const trail = usePageTrail(document, host?.trail);
   const titleWrite = useRef<Promise<void> | null>(null);
   const editor = usePageEditor(document, invalidateRead, () => titleWrite.current);
-  useCollaboration(document.page.id, read);
+  useCollaboration(document.page.id, read, document.permissions.canEdit, editor.reconnect);
   const article = useRef<HTMLElement>(null);
   const editorBody = useRef<HTMLDivElement>(null);
   const keys=draftKeys(member.workspaceId,member.id,document.page.id),titleKey=keys.title;

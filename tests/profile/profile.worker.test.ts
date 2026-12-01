@@ -60,9 +60,6 @@ it("FLAG-001 — core wiki public doors retain native content while flagship rou
   expect(results.status).toBe(200);
   expect((await results.json() as {items:{id:string}[]}).items.some(item=>item.id===id)).toBe(true);
   expect((await request('/api/collaboration/'+id)).status).toBe(200);
-  const socket=await request('/api/collaboration/'+id+'/socket');
-  expect(socket.status).toBe(403);
-  expect(await socket.json()).toMatchObject({code:'FEATURE_DISABLED'});
   const current=await (await request('/api/pages/'+id)).json() as {page:{revisionId:string}};
   const publishing=await request('/api/pages/'+id+'/publish-preview','POST',{expectedRevisionId:current.page.revisionId});
   expect(publishing.status).toBe(200);

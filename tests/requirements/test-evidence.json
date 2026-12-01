@@ -779,7 +779,9 @@
       "file": "tests/e2e/search/attachments.test.ts",
       "testName": "Attachment body search follows page access and attachment removal",
       "kind": "supporting-regression",
-      "clauses": ["SEARCH-013"],
+      "clauses": [
+        "SEARCH-013"
+      ],
       "reason": "Workers HTTP journey covers file-only matches, rendered highlights, parent pages, authorized downloads, the text cap, browser MIME aliases and exclusion before attachment and after removal. It checks revision-specific visibility, cross-workspace isolation, and retry when a retained object is temporarily unavailable."
     },
     {
@@ -841,7 +843,10 @@
       "file": "tests/e2e/imports/preview-undo.test.ts",
       "testName": "indexes retained text attachments before a reviewed import completes",
       "kind": "supporting-regression",
-      "clauses": ["PORT-004", "SEARCH-013"],
+      "clauses": [
+        "PORT-004",
+        "SEARCH-013"
+      ],
       "reason": "A generated Notion export crosses multiple native indexing checkpoints. The retained attachment projections and clean generations are checked before the first search, which returns the file, parent and excerpt."
     },
     {
@@ -1166,6 +1171,16 @@
         "BLOCK-022"
       ],
       "reason": "Accounts for older attachment version files retained only in a Confluence Server/DC XML source archive. This does not establish versioned import acceptance."
+    },
+    {
+      "file": "tests/e2e/collaboration.worker.test.ts",
+      "testName": "COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one durable revision history",
+      "kind": "supporting-regression",
+      "clauses": [
+        "COLLAB-001",
+        "SAVE-006"
+      ],
+      "reason": "Two native sessions send interleaved paragraph edits through the default collaboration route, replay a receipt after reconnecting, and read back the exact durable revisions."
     }
   ]
 }

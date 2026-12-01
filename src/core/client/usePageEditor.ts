@@ -3,6 +3,7 @@ import type { EditorBlock, BlockSaveState } from "../features/editor/ui/types";
 import { contentApi, editorBlocks, type DocumentView } from "./content";
 import { ApiError, TransportError, errorMessage, operationKey } from "./transport";
 import { saveBlockType } from "./saveBlockType";
+import { mergeParagraph } from "../features/editor/merge-paragraph";
 
 import {
   draftKeys,
@@ -69,6 +70,8 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     new Map<string, Pending>(restored.current?.edits ?? []),
   );
   const busy = useRef(new Set<string>());
+  const disconnected = useRef(new Set<string>());
+  const connectionVersion = useRef(0);
   const saving = useRef(new Map<string, Promise<void>>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const alive = useRef(true);
@@ -129,9 +132,15 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     const edit = pending.current.get(id);
     if (!edit) return;
     busy.current.add(id);
+    disconnected.current.delete(id);
+    const connection = connectionVersion.current;
     status(id, { status: "saving" });
     try {
       await pendingTitle?.();
+      if (!alive.current || !canEdit.current) {
+        busy.current.delete(id);
+        return false;
+      }
       const receipt = edit.structure || blockTypes.current.get(id) !== edit.block.type
         ? await saveBlockType(pageId, edit, persistDraft)
         : await contentApi.block(
@@ -139,6 +148,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         edit.block,
         edit.revision,
         edit.key,
+        edit.mergeText,
       );
       if (!receipt.value.blockRevisionId)
         throw new Error(
@@ -146,25 +156,39 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         );
       revisions.current.set(id, receipt.value.blockRevisionId);
       blockTypes.current.set(id, edit.block.type);
-      if (receipt.value.previousRevisionId === synced.current)
-        synced.current = receipt.value.revisionId;
       if (alive.current) {
         updateRevision(receipt.value.revisionId);
         setWorkingRevisionId(receipt.value.revisionId);
       }
       const latest = current.current.find((block) => block.id === id);
+      let next = latest;
+      if (receipt.value.text && latest?.type === "paragraph" && edit.block.type === "paragraph") {
+        const text = latest === edit.block
+          ? receipt.value.text
+          : mergeParagraph(edit.block.text, receipt.value.text, latest.text);
+        next = { ...latest, text, copyRevisionId: receipt.value.blockRevisionId };
+        current.current = current.current.map(block => block.id === id ? next! : block);
+        setBlocks(current.current);
+      }
+      if (receipt.value.previousRevisionId === synced.current)
+        synced.current = receipt.value.revisionId;
       pending.current.delete(id);
-      if (latest && latest !== edit.block) {
+      if (next && latest !== edit.block) {
         pending.current.set(id, {
-          block: latest,
+          block: next,
           key: operationKey(),
           revision: receipt.value.blockRevisionId,
+          mergeText: edit.mergeText,
         });
       } else
         status(id, {
           status: "saved",
         });
     } catch (error) {
+      if (edit.mergeText && error instanceof TransportError) {
+        disconnected.current.add(id);
+        if (connection !== connectionVersion.current) setTimeout(() => void save(id), 0);
+      }
       status(
         id,
         error instanceof ApiError && error.status === 409
@@ -199,7 +223,9 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     );
     current.current = next;
     setBlocks(next);
-    clearTimeout(timers.current.get(id));
+    const paragraph = block.type === "paragraph" && blockTypes.current.get(id) === "paragraph";
+    const scheduled = timers.current.get(id);
+    if (!paragraph) clearTimeout(scheduled);
     // A dispatched operation keeps its original payload and key until reconciled.
     if (
       !busy.current.has(id) &&
@@ -212,19 +238,23 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         block,
         key: operationKey(),
         revision: expectedRevision ?? revisions.current.get(id)!,
+        mergeText: paragraph ? true : undefined,
       });
     persistDraft();
     if (
+      !busy.current.has(id) &&
       saveState[id]?.status !== "conflict" &&
       saveState[id]?.status !== "failed" &&
       saveState[id]?.status !== "offline" &&
       saveState[id]?.status !== "unsaved"
     ) {
       status(id, { status: "idle" });
-      timers.current.set(
-        id,
-        setTimeout(() => void save(id), 650),
-      );
+      if (!paragraph || !scheduled) {
+        timers.current.set(id, setTimeout(() => {
+          timers.current.delete(id);
+          void save(id);
+        }, paragraph ? 400 : 650));
+      }
     }
   }
   /** Takes the server's blocks, keeping this tab's unsaved or in-flight edits. */
@@ -364,6 +394,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
       });
       await save(id, true);
     } else {
+      disconnected.current.delete(id);
       pending.current.delete(id);
       const restored = editorBlocks(fresh.blocks).find(
         (block) => block.id === id,
@@ -388,6 +419,10 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
   }
   return {
     receive,
+    reconnect() {
+      connectionVersion.current++;
+      for (const id of disconnected.current) void save(id);
+    },
     blockRevisions: () => Object.fromEntries(revisions.current),
     readBlocks: () => current.current,
     async flush() {

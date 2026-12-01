@@ -59,6 +59,7 @@ import { askDraftJourney } from './ask-journey.mjs';
 import { withSecondPerson, call } from './two-people-support.mjs';
 import { concurrentEditingJourney } from './two-people-editing.mjs';
 import { collaborationPresenceJourney } from './collaboration-presence-journey.mjs';
+import { liveCollaborationJourney } from './live-collaboration.mjs';
 import { accessChangeJourney } from './two-people-access.mjs';
 import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
@@ -257,6 +258,14 @@ for (const width of [1440]) {
         throw cause;
       });
       const touch=await beginTouchJourney(state,width);try{await touchManagementJourney(state,touch);}finally{await touch.close();}
+    });
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`COLLAB-001 — two editors merge one paragraph, reconnect and keep revoked drafts local at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await withSecondPerson(state, width, people => liveCollaborationJourney(state, people));
     });
   });
 }

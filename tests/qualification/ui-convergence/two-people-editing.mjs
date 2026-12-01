@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { accessible } from './browser-evidence.mjs';
-import { blockText, call, caretAtEnd, editable, elapsedUntil, grant, ok, restrictedPage, savedAfterCommit, typeAtEnd } from './two-people-support.mjs';
+import { blockText, call, caretAtEnd, editable, elapsedUntil, grant, ok, restrictedPage, savedAfterCommit } from './two-people-support.mjs';
 
 const text = async (page, blockId) => (await blockText(page, blockId).innerText()).replace(/\s+/g, ' ');
 const savedBlock = async (context, origin, pageId, blockId) => JSON.stringify((await ok(context, origin, 'GET', `/api/pages/${pageId}`)).blocks.find(block => block.id === blockId).content);
@@ -50,7 +50,8 @@ export async function concurrentEditingJourney(state, people) {
   const { alice, bob, record, shot } = people, { origin } = state;
   const tag = randomBytes(4).toString('hex');
   const refreshes = await refreshGate(alice.page);
-  const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, ['Alpha line.', 'Beta line.', 'Gamma line.']);
+  const quotes = ['Alpha line.', 'Beta line.', 'Gamma line.'].map(text => ({ text, blockType: 'quote' }));
+  const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, quotes);
   const { pageId, blockIds: [first, second, third] } = page;
   const titlePath = `/api/pages/${pageId}`;
   let titleWriteGate;
@@ -104,7 +105,7 @@ export async function concurrentEditingJourney(state, people) {
   });
   await accessible(alice.page, 'two people different blocks');
 
-  // (b) Same block. Alice drafts in the second block from its old revision while Bob saves it.
+  // (b) A same-block CAS conflict on a quote. Paragraph changes merge in the COLLAB-001 journey.
   const conflict = async (bobWords, aliceWords) => {
     const drafting = keepTyping(alice.page, second, aliceWords);
     await alice.page.waitForTimeout(600);
@@ -247,14 +248,18 @@ export async function concurrentEditingJourney(state, people) {
   await Promise.all([alice, bob].map(person => person.page.goto(`${origin}/app/pages/${rota}`, { waitUntil: 'networkidle' })));
   const structured = alice.page.waitForResponse.bind(alice.page, response => response.request().method() === 'PUT' && new URL(response.url()).pathname === `/api/pages/${rota}/blocks`);
   const bobWrote = [];
+  const insertAtEnd = async (page, blockId, words) => {
+    await caretAtEnd(page, blockId);
+    await page.keyboard.insertText(words);
+  };
   const afterOwnSave = async (variant, act) => {
     const words = ` Bob wrote ${tag} ${variant}.`;
     const before = (await ok(alice.context, origin, 'GET', `/api/pages/${rota}`)).blocks.find(block => block.id === b);
     const resume = refreshes.hold(rota);
     try {
-      await savedAfterCommit(bob.page, b, () => typeAtEnd(bob.page, b, words));
+      await savedAfterCommit(bob.page, b, () => insertAtEnd(bob.page, b, words));
       bobWrote.push(words.trim());
-      await savedAfterCommit(alice.page, a, () => typeAtEnd(alice.page, a, ` Alice ${variant}.`));
+      await savedAfterCommit(alice.page, a, () => insertAtEnd(alice.page, a, ` Alice ${variant}.`));
       assert.ok(!(await text(alice.page, b)).includes(words.trim()), `${variant}: Alice's copy of Bob's block predates his commit.`);
       const response = structured();
       await act();

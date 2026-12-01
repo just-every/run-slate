@@ -3050,8 +3050,13 @@
       "id": "COLLAB-001",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "see the clause",
-      "supportingTests": []
+      "unmetReason": "Default paragraph edits merge and replay. Restoring a block deleted by a concurrent editor and co-editing other block types remain open.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/collaboration.worker.test.ts",
+          "testName": "COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one durable revision history"
+        }
+      ]
     },
     {
       "id": "COLLAB-002",

@@ -46,7 +46,7 @@ export async function accessChangeJourney(state, people, width) {
   const { alice, bob, record, shot } = people, { origin } = state;
   const tag = randomBytes(4).toString('hex');
   const marker = `access${tag}`;
-  const { pageId, blockIds: [first] } = await restrictedPage({ context: alice.context, origin }, `Supplier contacts ${tag}`, [`Escalation contacts ${marker}.`, 'Second line.']);
+  const { pageId, blockIds: [first] } = await restrictedPage({ context: alice.context, origin }, `Supplier contacts ${tag}`, [{ text: `Escalation contacts ${marker}.`, blockType: 'quote' }, 'Second line.']);
   // Negative control: Bob's unchanged grant on another page keeps working throughout.
   const control = await restrictedPage({ context: alice.context, origin }, `Control page ${tag}`, ['Control line.']);
   await grant(alice.context, origin, control.pageId, bob.id, 'edit');

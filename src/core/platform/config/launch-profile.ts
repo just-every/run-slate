@@ -19,7 +19,6 @@ export function isFlagshipPath(pathname: string): boolean {
   const path = decodeURIComponent(pathname);
   return flagshipApiFamilies.some(family => path === `/api/${family}` || path.startsWith(`/api/${family}/`))
     || /^\/api\/decisions\/from-run(?:\/|$)/.test(path)
-    || /^\/api\/collaboration\/[^/]+\/socket\/?$/.test(path)
     || /^\/app\/(runs|inquiries)(?:\/|$)/.test(path);
 }
 
