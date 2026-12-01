@@ -1,5 +1,6 @@
 import {
   Archive,
+  BookOpen,
   Bell,
   BellOff,
   CalendarX,
@@ -35,6 +36,8 @@ import { PageActionDialogs, type PageDialog } from "./PageActionDialogs";
 import { usePageFollowing } from "./usePageFollowing";
 import { errorMessage } from "../../../../client/transport";
 import { ReminderDialog } from '../../../editor/ui/blocks/ReminderDialog';
+import { AssignRequiredReading } from '../../../workspace/ui/AssignRequiredReading';
+import { useWorkspace } from '../../../../app/ui/WorkspaceContext';
 
 /** A trailing mark on items that open a dialog or a panel; it is not part of the item's name. */
 const opens = <span aria-hidden="true">…</span>;
@@ -68,7 +71,11 @@ export function PageMoreMenu({
   onAddDescription?: () => void;
 }) {
   const [dialog, setDialog] = useState<PageDialog | null>(null);
+  const { member } = useWorkspace();
   const [reminder,setReminder]=useState(false);
+  const [assignReading, setAssignReading] = useState(false);
+  const [readingAssigned, setReadingAssigned] = useState(false);
+  const dialogOpen = dialog !== null || assignReading;
   const [locking,setLocking]=useState(false);
   const [lockError,setLockError]=useState<unknown>();
   async function toggleLock() {
@@ -89,12 +96,12 @@ export function PageMoreMenu({
   // When a dialog closes, focus returns to the menu's button, not to the page behind it.
   const dialogWasOpen = useRef(false);
   useEffect(() => {
-    if (dialog) dialogWasOpen.current = true;
+    if (dialogOpen) dialogWasOpen.current = true;
     else if (dialogWasOpen.current) {
       dialogWasOpen.current = false;
       trigger.current?.focus();
     }
-  }, [dialog]);
+  }, [dialogOpen]);
   const { canEdit, canShare } = document.permissions;
   const props = document.properties as (NonNullable<DocumentView["properties"]> & { cover?: unknown; coverFileId?: unknown }) | undefined;
   const hasCover = !!(props?.cover || props?.coverFileId);
@@ -156,6 +163,8 @@ export function PageMoreMenu({
           {item(<Presentation aria-hidden="true" />, "Present this page", open(onPresent), false)}
           {item(<FileDown aria-hidden="true" />, "Export page", dialogItem("export"))}
           {item(<Bell aria-hidden="true" />, "Remind me", open(()=>setReminder(true)))}
+          {member.role === 'owner' ? item(<BookOpen aria-hidden="true" />, "Assign required reading",
+            open(() => { setReadingAssigned(false); setAssignReading(true); })) : null}
           {extraItems}
           {onAddDescription ? item(<FileText aria-hidden="true" />, "Add description", open(onAddDescription), false) : null}
           <DropdownMenuItem disabled={following.disabled} onSelect={stayOpen(() => void following.toggleFavourite())}>
@@ -225,6 +234,9 @@ export function PageMoreMenu({
         reload={reload}
         onClose={() => setDialog(null)}
       />
+      {readingAssigned ? <span role="status">Required reading assigned.</span> : null}
+      {assignReading ? <AssignRequiredReading pageId={document.page.id} onClose={() => setAssignReading(false)}
+        onAssigned={() => setReadingAssigned(true)} /> : null}
       {reminder?<ReminderDialog pageId={document.page.id} onClose={()=>setReminder(false)}/>:null}
     </>
   );

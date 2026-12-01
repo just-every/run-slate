@@ -1,6 +1,7 @@
 import {createBackupRoutes} from '../features/backups/routes';
 import {createWorkItemsRoutes} from '../features/work-items/routes';
 import {createReminderRoutes} from '../features/reminders/routes';
+import {createRequiredReadingRoutes} from '../features/workspace/required-reading-routes';
 import { createInstallationExportRoutes } from '../features/portability/installation-routes';
 import { mountLaunchProfile } from "./launch-profile";
 import {createClaimRoutes} from "../features/claims/routes";
@@ -61,6 +62,7 @@ export function mountFeatures(app: Hono<AppEnvironment>): Hono<AppEnvironment> {
   app.route("/", createWorkspaceRoutes());
   app.route("/api/tasks",createWorkItemsRoutes());
   app.route("/api/reminders",createReminderRoutes());
+  app.route("/api/required-reading",createRequiredReadingRoutes());
   app.route("/api/pages", createPagesRoutes());
   app.route("/api/containers", createContainersRoutes());
   app.route("/api/blog", createBlogRoutes());
