@@ -22,7 +22,7 @@ function tableGrouping(
   field: FieldDto,
   groups: QueryDto["groups"][number]["groups"],
   records: RecordViewProps["records"],
-  rawRecords: QueryDto["records"],
+  stored: ReadonlyMap<string, QueryDto["records"][number]>,
   references: ReadonlyMap<string, ReferenceLabel>,
   hideEmpty: boolean,
   onHideEmpty: TableGrouping["onHideEmpty"],
@@ -30,23 +30,34 @@ function tableGrouping(
 ): TableGrouping {
   const presentation = fieldView(field);
   const displayed = new Map(records.map((record) => [record.id, record]));
-  const stored = new Map(rawRecords.map((record) => [record.pageId, record]));
   const options = new Map(presentation.options?.map((option) => [option.id, option]));
   const label = (value: unknown) => {
     if (value == null) return "No value";
     if (field.type === "checkbox") return value === true ? "Checked" : "Unchecked";
-    if (field.type === "date") return recordDate(String(value));
+    if (field.type === "date") {
+      const date = String(value);
+      return /^\d{4}-\d{2}-\d{2}$/.test(date) ? recordDate(date) : displayDate(date, true);
+    }
     if (field.type === "person") return references.get(String(value))?.label ?? "Unavailable member";
     return options.get(String(value))?.label ?? String(value);
   };
   // Configured choices remain move destinations even when their empty buckets are hidden.
   const destinations = new Map(groups.map(({ value }) => [JSON.stringify(value), value]));
+  destinations.set("null", null);
   for (const value of field.type === "checkbox" ? [true, false] : options.keys()) {
     destinations.set(JSON.stringify(value), value);
   }
   const targets = Array.from(destinations)
     .filter(([, value]) => field.type !== "person" || value == null || references.has(String(value)))
     .map(([id, value]) => ({ id, label: label(value) }));
+  function moveTargets(recordId: string, sourceId: string) {
+    const record = stored.get(recordId);
+    if (!presentation.editable || !isGroupableField(field.type) || !record?.canEdit) return [];
+    const value = record.values[field.id];
+    // Moving one assignment must not clear the other assignees.
+    const multipleAssignees = field.type === "person" && Array.isArray(value) && value.length > 1;
+    return targets.filter(({ id }) => id !== sourceId && !(multipleAssignees && id === "null"));
+  }
   return {
     fieldName: field.name,
     groups: groups.flatMap(({ value, pageIds }) => {
@@ -64,12 +75,9 @@ function tableGrouping(
     }),
     hideEmpty,
     onHideEmpty,
-    moveTargets: (recordId, sourceId) =>
-      presentation.editable && isGroupableField(field.type) && stored.get(recordId)?.canEdit
-        ? targets.filter(({ id }) => id !== sourceId)
-        : [],
+    moveTargets,
     onMove: (recordId, sourceId, targetId) => {
-      if (!destinations.has(targetId)) return;
+      if (!moveTargets(recordId, sourceId).some(({ id }) => id === targetId)) return;
       const target = destinations.get(targetId);
       if (field.type !== "person" || target == null) {
         onGroupMove(recordId, target);
@@ -248,12 +256,14 @@ export function RecordLayouts({
       },
     ]),
   ) as Record<string, ColumnCalculation>;
+  const stored = new Map(rawRecords.map((record) => [record.pageId, record]));
   return (
     <TableView
       {...props}
       canEditStructure={canEditStructure}
+      canEditRecord={(recordId) => stored.get(recordId)?.canEdit === true}
       grouping={groupField && grouped
-        ? tableGrouping(groupField, grouped.groups, props.records, rawRecords, references, groupSetting.hideEmpty ?? false, onHideEmpty, onGroupMove)
+        ? tableGrouping(groupField, grouped.groups, props.records, stored, references, groupSetting.hideEmpty ?? false, onHideEmpty, onGroupMove)
         : undefined}
       calculations={calculations}
       titleColumnLabel="Name"

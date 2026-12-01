@@ -1129,7 +1129,7 @@
       "id": "DB-006",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The core-wiki browser journey covers persisted table grouping by all five supported field types, reader-specific counts, hiding empty groups and moves. The Workers regression covers the saved-view response. Validated CI evidence for the full clause remains pending.",
+      "unmetReason": "The core-wiki browser journey covers persisted table grouping by all five supported field types, reader-specific counts, hiding empty groups, moves by a record-only editor, distinct date-time destinations and preservation of other assignees. The Workers regression covers the saved-view response. Validated CI evidence for the full clause remains pending.",
       "supportingTests": [
         {
           "file": "tests/flagship/structured/http.test.ts",

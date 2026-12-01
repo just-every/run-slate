@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "8bfac2e7177c8f8b20f50ba4cbf3543da68de27ba77689c3e3ce64c600c7d442",
+      "sha256": "51f61ef97810742137f609258c9e7fe5c6a4512e70f19677d304601410f83701",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "ebfcaa170c17c4356558369ddbe3c71b92a22943e1905ea3d7df19c69afb8d9a",
+      "sha256": "ae87ab8e3f910f9c5ef0c2b873a56b20e35216b882682b94aac3f5f7345251d9",
       "executable": false
     },
     "DEMO.md": {
@@ -6900,7 +6900,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/views/TableView.tsx": {
-      "sha256": "2d8a7b3893675c805500fa42e2fde5862cd4e3e93beef6d155efbd1617969a21",
+      "sha256": "35479157d540f15445136a40c21383bb5846bbbc03be603ef8deebc7dd4c97ac",
       "executable": false
     },
     "src/core/features/databases/ui/views/TimelineView.tsx": {
@@ -6964,7 +6964,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/RecordLayouts.tsx": {
-      "sha256": "2d0f270775be20e2d51c533c21b0c92d318e8d49759814d56bdb4c8c3a869ac7",
+      "sha256": "82c0c06bde74f9dc47b6fd7016a0994c00c221360ba2be49e1b92c03e869d608",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/RecordPrint.tsx": {
@@ -12636,7 +12636,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/grouped-table-journey.mjs": {
-      "sha256": "dafd589ae0b107eddc9ad86745c7bbc37b5607d1d901eb0c9125ae5f797dde93",
+      "sha256": "5990c4c3c74b2fb505cac007fbb6fde8460ec5210fe6e3f4d3740c13e2dc5503",
       "executable": false
     },
     "tests/qualification/ui-convergence/guest-console-journey.mjs": {
@@ -13004,7 +13004,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "c25ae2255e9adecc52c97fe5dd9617cb81c925d9d2afec0cf29364e77fef0607",
+      "sha256": "0a8fac370be6e59e4b2b0bd2ffbec89b7dcf5e9f1a78166f5e6f211aa11bef7d",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13020,7 +13020,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "41dbe1d5341c8056691b03516177c4e2dabab8e6b4946d33b997819feba8b41a",
+      "sha256": "4d9a6fc503a631ea919b793de5adec5a9ed552991e101c6a7910a714398be4fd",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

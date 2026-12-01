@@ -44,18 +44,19 @@ export async function groupedTableJourney({ origin }, { alice, bob }) {
     title: sharedTitle,
     values: {
       [status.id]: 'Planned', [select.id]: 'Internal', [person.id]: [owner, bob.id],
-      [checkbox.id]: true, [date.id]: '2026-12-07',
+      [checkbox.id]: true, [date.id]: '2026-12-08T09:00:00',
     },
   });
   const other = await mutate('POST', base + '/records', {
     title: otherTitle,
     values: {
       [status.id]: 'In progress', [select.id]: 'External', [person.id]: [],
-      [checkbox.id]: false, [date.id]: '2026-12-08',
+      [checkbox.id]: false, [date.id]: '2026-12-08T15:00:00',
     },
   });
   for (const [title, stage] of [[privateTitle, 'Planned'], [pausedTitle, 'Paused']]) {
-    const { pageId } = await mutate('POST', base + '/records', { title, values: { [status.id]: stage } });
+    const values = { [status.id]: stage, ...(title === privateTitle ? { [date.id]: '2026-12-07' } : {}) };
+    const { pageId } = await mutate('POST', base + '/records', { title, values });
     await grant(context, origin, pageId, owner, 'full');
     const document = await ok(context, origin, 'GET', `/api/pages/${pageId}`);
     await mutate('PUT', `/api/sharing/pages/${pageId}/inheritance`, {
@@ -68,6 +69,8 @@ export async function groupedTableJourney({ origin }, { alice, bob }) {
 
   const group = (screen, name) => screen.getByRole('rowgroup', { name, exact: true });
   const hideEmpty = screen => screen.getByRole('switch', { name: 'Hide empty groups', exact: true });
+  const moveButton = (screen, source, title) =>
+    group(screen, source).getByRole('button', { name: `Move ${title} to another group`, exact: true });
   async function count(screen, name, expected) {
     await expect(group(screen, name).getByText(`${expected} record${expected === 1 ? '' : 's'}`, { exact: true })).toBeVisible();
   }
@@ -82,11 +85,11 @@ export async function groupedTableJourney({ origin }, { alice, bob }) {
     await expect(dialog).toHaveCount(0);
     await expect(page.getByText(`Grouped by ${field.name}`, { exact: true })).toBeVisible();
   }
-  async function move(source, title, destination) {
-    await group(page, source).getByRole('button', { name: `Move ${title} to another group`, exact: true }).click();
-    await page.getByRole('menuitem', { name: destination, exact: true }).click();
-    await expect(group(page, destination).getByRole('link', { name: title, exact: true })).toBeVisible();
-    await expect(group(page, source).getByRole('link', { name: title, exact: true })).toHaveCount(0);
+  async function move(source, title, destination, screen = page) {
+    await moveButton(screen, source, title).click();
+    await screen.getByRole('menuitem', { name: destination, exact: true }).click();
+    await expect(group(screen, destination).getByRole('link', { name: title, exact: true })).toBeVisible();
+    await expect(group(screen, source).getByRole('link', { name: title, exact: true })).toHaveCount(0);
   }
 
   await page.goto(address, { waitUntil: 'networkidle' });
@@ -131,6 +134,18 @@ export async function groupedTableJourney({ origin }, { alice, bob }) {
   await expect(group(bob.page, 'Planned')).toHaveCount(0);
   assert.equal((await ok(bob.context, origin, 'GET', `${base}/records/${editable.pageId}`)).values[status.id], 'Done');
 
+  await grant(context, origin, editable.pageId, bob.id, 'edit');
+  await bob.page.reload({ waitUntil: 'networkidle' });
+  await expect(hideEmpty(bob.page)).toBeDisabled();
+  await expect(moveButton(bob.page, 'In progress', otherTitle)).toHaveCount(0);
+  await expect(group(bob.page, 'No value')).toHaveCount(0);
+  await move('Done', sharedTitle, 'No value', bob.page);
+  await count(bob.page, 'No value', 1);
+  await expect(group(bob.page, 'Done')).toHaveCount(0);
+  await page.reload({ waitUntil: 'networkidle' });
+  await count(page, 'No value', 1);
+  assert.equal((await ok(context, origin, 'GET', `${base}/records/${editable.pageId}`)).values[status.id], null);
+
   await groupBy(select);
   await count(page, 'Internal', 1);
   await count(page, 'External', 1);
@@ -142,16 +157,26 @@ export async function groupedTableJourney({ origin }, { alice, bob }) {
   await move('Checked', sharedTitle, 'Unchecked');
   await count(page, 'Unchecked', 2);
   await groupBy(date);
+  const morning = '08 Dec 2026, 09:00';
+  const afternoon = '08 Dec 2026, 15:00';
   await count(page, '07 Dec 2026', 1);
-  await count(page, '08 Dec 2026', 1);
-  await move('07 Dec 2026', sharedTitle, '08 Dec 2026');
-  await count(page, '08 Dec 2026', 2);
+  await count(page, morning, 1);
+  await count(page, afternoon, 1);
+  await move(morning, sharedTitle, afternoon);
+  await count(page, afternoon, 2);
+  assert.equal((await ok(context, origin, 'GET', `${base}/records/${editable.pageId}`)).values[date.id], '2026-12-08T15:00:00');
   await groupBy(person);
   await count(page, 'Alex Owner', 1);
   await count(page, 'Morgan Reader', 1);
   await count(page, 'No value', 3);
-  await move('Alex Owner', sharedTitle, 'Morgan Reader');
+  await moveButton(page, 'Alex Owner', sharedTitle).click();
+  await expect(page.getByRole('menuitem', { name: 'No value', exact: true })).toHaveCount(0);
+  await page.getByRole('menuitem', { name: 'Morgan Reader', exact: true }).click();
+  await expect(group(page, 'Alex Owner').getByRole('link', { name: sharedTitle, exact: true })).toHaveCount(0);
   assert.deepEqual((await ok(context, origin, 'GET', `${base}/records/${editable.pageId}`)).values[person.id], [bob.id]);
   await move('No value', otherTitle, 'Morgan Reader');
   await count(page, 'Morgan Reader', 2);
+  await move('Morgan Reader', sharedTitle, 'No value');
+  await count(page, 'Morgan Reader', 1);
+  assert.equal((await ok(context, origin, 'GET', `${base}/records/${editable.pageId}`)).values[person.id], null);
 }

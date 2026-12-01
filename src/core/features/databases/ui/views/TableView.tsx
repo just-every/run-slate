@@ -30,6 +30,7 @@ export function TableView({
   showRecordIcon,
   canEditRecords,
   canEditStructure = canEditRecords,
+  canEditRecord = () => canEditRecords,
   grouping,
   calculations,
   titleColumnLabel,
@@ -43,6 +44,7 @@ export function TableView({
   className,
 }: RecordViewProps & {
   canEditStructure?: boolean;
+  canEditRecord?: (recordId: string) => boolean;
   grouping?: TableGrouping;
   calculations: Readonly<Record<string, ColumnCalculation>>;
   /** The name of the field that holds the record's title. */
@@ -51,6 +53,7 @@ export function TableView({
 }) {
   const tableId = useId();
   function renderRow(record: DatabaseRecord, groupId?: string) {
+    const editable = canEditRecord(record.id);
     return (
       <tr className="border-b border-line hover:bg-sidebar/60" key={record.id}>
         {/* No left padding: the record button carries its own inset, so the icon lands on the page's content edge. */}
@@ -63,7 +66,7 @@ export function TableView({
               showIcon={showRecordIcon}
               title={record.title}
             />
-            {canEditRecords && grouping && groupId !== undefined ? (
+            {editable && grouping && groupId !== undefined ? (
               <MoveRecordMenu
                 title={record.title}
                 targets={grouping.moveTargets(record.id, groupId)}
@@ -76,7 +79,7 @@ export function TableView({
           <td className="h-9 max-w-64 px-2 align-middle" key={field.id}>
             <FieldCell
               density="cell"
-              editable={canEditRecords && field.editable}
+              editable={editable && field.editable}
               field={field}
               onEdit={() => onEditValue(record.id, field.id)}
               onOpenLink={onOpenLink}
