@@ -152,13 +152,17 @@ export async function databaseFormsJourney(state) {
 
     const views = page.getByRole('navigation', { name: 'Saved views' });
     await views.getByRole('button', { name: 'Inbox', exact: true }).click();
-    await expect(page.getByRole('row', { name: /Partner login issue/ })).toContainText('The guest session timed out.');
-    await expect(page.getByRole('row', { name: /Self-service idea/ })).toContainText('Idea');
+    const guestRow = page.getByRole('row', { name: /Partner login issue/ });
+    await expect(guestRow.getByRole('textbox', { name: 'Details' })).toHaveValue('The guest session timed out.');
+    const anonymousRow = page.getByRole('row', { name: /Self-service idea/ });
+    await expect(anonymousRow).toContainText('Idea');
+    await expect(anonymousRow.getByRole('textbox', { name: 'Details' })).toHaveValue('');
     await views.getByRole('button', { name: 'Automations', exact: true }).click();
     await page.getByRole('button', { name: 'Run log', exact: true }).click();
-    await expect(page.getByText(/Trigger: form submitted/)).toHaveCount(2);
-    await expect(page.getByRole('link', { name: 'Partner login issue', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Self-service idea', exact: true })).toBeVisible();
+    const runLog = page.getByRole('heading', { name: 'Run log', exact: true }).locator('..');
+    await expect(runLog.getByText(/Trigger: form submitted/)).toHaveCount(2);
+    await expect(runLog.getByRole('link', { name: 'Partner login issue', exact: true })).toBeVisible();
+    await expect(runLog.getByRole('link', { name: 'Self-service idea', exact: true })).toBeVisible();
   } finally {
     await guest.close();
     await publicContext.close();
