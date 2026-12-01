@@ -23,14 +23,9 @@ export function ViewCriteria({
   return (
     <section className="view-criteria" aria-label="Applied view criteria">
       {view.filters.length ? (
-        <>
-          <p>
-            Filters: {(view.filters as FilterValue[]).map(describe).join("; ")}
-          </p>
-          {canClear ? (
-            <button onClick={onClear}>Clear view filters</button>
-          ) : null}
-        </>
+        <p>
+          Filters: {(view.filters as FilterValue[]).map(describe).join("; ")}
+        </p>
       ) : null}
       {view.sorts.length ? (
         <p>
@@ -42,6 +37,9 @@ export function ViewCriteria({
             )
             .join("; ")}
         </p>
+      ) : null}
+      {canClear ? (
+        <button type="button" onClick={onClear}>Clear filters and sorts</button>
       ) : null}
     </section>
   );

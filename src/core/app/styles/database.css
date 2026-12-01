@@ -10,6 +10,11 @@
 .slate-app .view-criteria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 0 12px; color: var(--slate-ink-muted); font-size: 13px; }
 .slate-app .view-criteria p { margin: 0; }
 .slate-app .view-criteria button { min-height: max(var(--slate-tap-target, 0px), 28px); padding: 0 10px; font-size: 13px; }
+.folio-dialog .view-sorts { gap: 12px; padding: 0; }
+.folio-dialog .view-sort { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 0 0; }
+.folio-dialog .view-sort-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.folio-dialog .view-sorts button { justify-self: start; border: 1px solid var(--slate-line); }
+.folio-dialog .view-sorts button:disabled { opacity: .5; cursor: default; }
 
 .slate-app .database-workspace table { width: 100%; margin-inline: 0; border-collapse: collapse; }
 .slate-app .database-workspace thead th { height: 40px; font-size: 13px; font-weight: 500; }

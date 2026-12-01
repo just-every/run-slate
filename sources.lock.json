@@ -5808,7 +5808,7 @@
       "executable": false
     },
     "src/core/app/styles/database.css": {
-      "sha256": "2c3ba35082223f933734ac381576793f6be39a9673b513556b37e7b05362f12c",
+      "sha256": "b09709c0d69f1ce9d4ab3127e0edc76e5a5daf1279c3a42290d24444e0babedf",
       "executable": false
     },
     "src/core/app/styles/features.css": {
@@ -6912,7 +6912,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseList.tsx": {
-      "sha256": "dde254bd5551d9d6ac088c16c66b2c988bb83094a0f3dd6b7aa084d4feb022f4",
+      "sha256": "8f66b56daee3d74fb376784e1abbb965484abcef704c12d3bfcfa6b4c761971d",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseMenus.tsx": {
@@ -6988,11 +6988,11 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewCriteria.tsx": {
-      "sha256": "5649bf2ef652b2c836cc704f1d5be720515e907fa6e241742c3e6653f72d47ab",
+      "sha256": "ba94a5834885282bfde6846c842be7360826d444bd7c3358d416a42bfcb2c147",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewDialog.tsx": {
-      "sha256": "d687ab9639948e32c80495b7611e4d67d521efcfd81745423f0097ee8e3698d8",
+      "sha256": "49b187b8539e45fcbeb05fd5b0d35c5ee71f5484d396c5ee326a45fbd91c2271",
       "executable": false
     },
     "src/core/features/databases/validation.ts": {
