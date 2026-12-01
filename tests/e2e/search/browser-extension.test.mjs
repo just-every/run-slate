@@ -66,7 +66,7 @@ async function openAction(cdp, tab, extensionId) {
   };
 }
 
-function assertOutboundRequests(log, origin, fixtureOrigin, extensionId) {
+function assertOutboundRequests(log, origin, fixtureOrigin, deniedOrigin, extensionId) {
   const starts = log.events.filter(event => event.type === log.constants.logEventTypes.URL_REQUEST_START_JOB && event.params?.url);
   const activationIndex = starts.findIndex(event => event.params.url === fixtureOrigin + '/before-activation');
   assert.ok(activationIndex >= 0);
@@ -84,8 +84,14 @@ function assertOutboundRequests(log, origin, fixtureOrigin, extensionId) {
   const ids = new Set(sent.map(([, event]) => event.source.id));
   const traffic = log.events.filter(event => ids.has(event.source.id));
   const serialized = JSON.stringify(traffic);
-  for (const marker of [bodyMarker, 'private-path-marker', 'private-url-marker', fixtureOrigin]) {
+  for (const marker of [bodyMarker, 'private-path-marker', 'private-url-marker', fixtureOrigin, deniedOrigin]) {
     assert.ok(!serialized.includes(marker), `Extension requests disclosed ${marker}`);
+  }
+  const fixtureOrigins = new Set([fixtureOrigin, deniedOrigin]);
+  for (const { params } of starts) {
+    if (fixtureOrigins.has(params.initiator)) {
+      assert.equal(new URL(params.url).origin, params.initiator, 'Fixture tabs initiate no cross-origin requests.');
+    }
   }
 }
 
@@ -94,16 +100,19 @@ test('Downloaded Slate Search runs from the Chromium toolbar with native sign-in
   await mkdir(artifacts, { recursive: true });
   const state = await mkdtemp(join(artifacts, 'browser-extension-'));
   const logPath = join(state, 'chromium-netlog.json');
-  const fixture = createServer((req, res) => {
+  const serveFixture = (req, res) => {
     const html = req.url === fixturePath;
     res.writeHead(html ? 200 : 204, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html ? `<!doctype html><meta charset="utf-8"><title>${recordTitle}</title><p>${bodyMarker}</p>` : undefined);
-  });
+  };
+  const fixture = createServer(serveFixture);
+  const deniedFixture = createServer(serveFixture);
   let runtime, context;
   try {
     await new Promise(resolve => fixture.listen(0, '127.0.0.1', resolve));
+    await new Promise(resolve => deniedFixture.listen(0, '127.0.0.1', resolve));
     const fixtureOrigin = `http://localhost:${fixture.address().port}`;
-    const deniedOrigin = `http://127.0.0.1:${fixture.address().port}`;
+    const deniedOrigin = `http://localhost:${deniedFixture.address().port}`;
     await applyMigrations(state);
     await seedAuroraFixture(state);
     runtime = await startEmittedWorker(state, localDevelopmentVars);
@@ -149,6 +158,9 @@ test('Downloaded Slate Search runs from the Chromium toolbar with native sign-in
     const archive = await download;
     const files = unzipSync(new Uint8Array(await readFile(await archive.path())));
     const manifest = JSON.parse(new TextDecoder().decode(files['manifest.json']));
+    assert.equal(manifest.name, `Slate Search — ${new URL(origin).host}`);
+    assert.equal(manifest.action.default_title, `Slate Search — ${origin}`);
+    assert.equal(new URL(manifest.homepage_url).origin, origin);
     assert.deepEqual(manifest.host_permissions, ['http://127.0.0.1/*']);
     assert.deepEqual(manifest.permissions, ['activeTab', 'scripting']);
     assert.deepEqual(Object.keys(files).sort(), ['manifest.json', 'popup.css', 'popup.html', 'popup.js']);
@@ -195,11 +207,12 @@ test('Downloaded Slate Search runs from the Chromium toolbar with native sign-in
     await denied.close();
     await context.close();
     context = undefined;
-    assertOutboundRequests(JSON.parse(await readFile(logPath, 'utf8')), origin, fixtureOrigin, id);
+    assertOutboundRequests(JSON.parse(await readFile(logPath, 'utf8')), origin, fixtureOrigin, deniedOrigin, id);
   } finally {
     await context?.close();
     if (runtime) await stop(runtime.child);
     if (fixture.listening) await new Promise(resolve => fixture.close(resolve));
+    if (deniedFixture.listening) await new Promise(resolve => deniedFixture.close(resolve));
     await rm(state, { recursive: true, force: true });
   }
 });

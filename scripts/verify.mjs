@@ -57,7 +57,7 @@ async function runArtifactAccessSuite() {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "slate-access-"));
   const reportPath = path.join(directory, "report.json");
   try {
-    const result = spawnSync(process.execPath, ["--test", "--test-concurrency=1", "tests/e2e/production-artifact.test.mjs", "tests/e2e/search/browser-extension.test.mjs"], {
+    const result = spawnSync(process.execPath, ["--test", "tests/e2e/production-artifact.test.mjs"], {
       cwd: root,
       stdio: ["ignore", "inherit", "inherit"],
       env: { ...process.env, SLATE_ACCESS_REPORT_PATH: reportPath },
@@ -163,6 +163,11 @@ const {checks: structuralChecks, contract, baseline, clauses, contractIds, basel
 checks.push(...structuralChecks);
 
 const artifactAccess = await runArtifactAccessSuite();
+const browserExtension = spawnSync(process.execPath, ["--test", "tests/e2e/search/browser-extension.test.mjs"], {
+  cwd: root,
+  stdio: ["ignore", "inherit", "inherit"],
+});
+if (browserExtension.error) throw browserExtension.error;
 const suiteStatus = await runWorkersContractSuite();
 const report = await readJsonIfPresent(resultsPath);
 
@@ -213,6 +218,7 @@ const failedTests = report
   : [];
 
 check("emitted Worker access matrix completed", artifactAccess.passed, artifactAccess);
+check("Chromium browser extension journey completed", browserExtension.status === 0, { exitCode: browserExtension.status });
 check("the Workers contract suite completed", suiteCompleted, { exitCode: suiteStatus, reason: suiteFailure, failedTests });
 check("evidence metadata is exact and current", suiteCompleted && evidence.errors.length === 0, {errors: evidence.errors, supportingTests: evidence.registered.size});
 const rawTagged=taggedTestInventory(report??{});

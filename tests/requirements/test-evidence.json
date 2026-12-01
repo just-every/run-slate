@@ -8,7 +8,7 @@
       "clauses": [
         "CARD-002"
       ],
-      "reason": "Exercises native session admission, owner-only exact-origin settings with step-up and revision guards, minimal search and suggestion responses, and current read access after grant and session revocation."
+      "reason": "Exercises native session admission, owner-only exact-origin settings with step-up and revision guards, minimal search and suggestion responses, current read access after grant and session revocation, and absence of retained extension query snapshots and no-result analytics."
     },
     {
       "file": "tests/flagship/content/http.test.ts",

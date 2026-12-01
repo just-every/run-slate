@@ -5,8 +5,12 @@ import css from './browser/popup.css?raw';
 import js from './browser/popup.js?raw';
 
 export function extensionZip(workspace: URL) {
+  const baseManifest = JSON.parse(manifest);
+  const workspaceLabel = `Slate Search — ${workspace.host}`;
   const workspaceManifest = {
-    ...JSON.parse(manifest),
+    ...baseManifest,
+    name: workspaceLabel.length > 75 ? workspaceLabel.slice(0, 74) + '…' : workspaceLabel,
+    action: { ...baseManifest.action, default_title: `Slate Search — ${workspace.origin}` },
     homepage_url: new URL('/docs/browser-search', workspace).href,
     host_permissions: [`${workspace.protocol}//${workspace.hostname}/*`],
   };

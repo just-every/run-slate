@@ -21,7 +21,9 @@ export function queryTerms(query: string): string[] { return searchHighlights(pa
 export async function search(ctx: FeatureContext, raw: SearchInput, purpose: 'workspace' | 'browser-extension' = 'workspace') {
   const subject = await currentSubject(ctx), input = validateSearch(raw), language = parseAdvancedSearch(input.query), terms = searchHighlights(language);
   const { cursor: _, limit: __, ...filters } = input;
-  const queryHash = await requestHash(filters), cursor = decodeCursor<{ snapshot: string; offset: number }>(input.cursor);
+  const browserExtension = purpose === 'browser-extension';
+  const queryHash = browserExtension ? null : await requestHash(filters);
+  const cursor = browserExtension ? undefined : decodeCursor<{ snapshot: string; offset: number }>(input.cursor);
   if (cursor && (typeof cursor.snapshot !== 'string' || !Number.isInteger(cursor.offset) || cursor.offset < 0)) throw new ApiProblem(400, 'INVALID_CURSOR', 'Invalid search cursor.');
   const snapshotId = cursor?.snapshot ?? createUlid();
   let snapshot: SearchSnapshot | undefined;
@@ -32,15 +34,15 @@ export async function search(ctx: FeatureContext, raw: SearchInput, purpose: 'wo
     snapshot = JSON.parse(saved.search_summary_json) as SearchSnapshot;
   }
   await refreshSearchIndex(ctx);
-  const query = await searchQuery(ctx, subject, input, language, cursor ? snapshotId : undefined, purpose === 'browser-extension');
+  const query = await searchQuery(ctx, subject, input, language, cursor ? snapshotId : undefined, browserExtension);
   const rows = await visibleSearchRows(ctx, query, input);
   if (!snapshot) {
     snapshot = createSearchSnapshot(rows);
-    await saveSearchSnapshot(ctx, snapshotId, queryHash, rows, snapshot, query);
+    if (queryHash !== null) await saveSearchSnapshot(ctx, snapshotId, queryHash, rows, snapshot, query);
   }
   const groups = snapshotGroups(snapshot, rows), remaining = groups.filter(group => group.position >= (cursor?.offset ?? 0));
   const selected = remaining.slice(0, input.limit!);
-  if (!cursor && !groups.length && purpose === 'workspace') await recordNoResultSearch(ctx, input.query, input.containerId);
+  if (!cursor && !groups.length && !browserExtension) await recordNoResultSearch(ctx, input.query, input.containerId);
   // The last live ACL query covers every disclosed similar-page member, not
   // merely the representative whose snippet is displayed.
   const documents = await selectedSearchDocuments(ctx, query, selected.flatMap(group => group.rows));
@@ -50,7 +52,7 @@ export async function search(ctx: FeatureContext, raw: SearchInput, purpose: 'wo
     return searchResult(documents.get(row.key)!, row, terms, group.rows.slice(1), addresses);
   }));
   return { items, total: groups.length, facets: searchFacets(groups), filters,
-    nextCursor: remaining.length > selected.length ? encodeCursor({ snapshot: snapshotId, offset: selected.at(-1)!.position + 1 }) : undefined };
+    nextCursor: !browserExtension && remaining.length > selected.length ? encodeCursor({ snapshot: snapshotId, offset: selected.at(-1)!.position + 1 }) : undefined };
 }
 /** Import completion proves every requested canonical ID has a clean indexed generation. */
 export async function verifySearchable(ctx: FeatureContext, pageIds: string[], bounds?: import('./index').SearchRefreshBounds) {

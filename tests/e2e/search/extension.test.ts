@@ -54,6 +54,7 @@ test('Browser extension routes use owner configuration and current native search
   expect((await request('/results?q=Aurora&q=Aurora', 'reader')).status).toBe(400);
   expect((await request('/results?title=uniqueExternalTitle', 'reader')).body).toEqual({ items: [] });
   expect(await env.DB.prepare('SELECT count(*) AS count FROM analytics_no_result_searches').first('count')).toBe(0);
+  expect(await env.DB.prepare('SELECT count(*) AS count FROM discovery_snapshots').first('count')).toBe(0);
 
   await sql("UPDATE container_grants SET revoked_at=? WHERE id='reader'", new Date().toISOString());
   expect((await request('/results?q=Aurora', 'reader')).body).toEqual({ items: [] });

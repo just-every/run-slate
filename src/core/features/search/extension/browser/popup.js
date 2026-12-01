@@ -66,16 +66,16 @@ async function searchInto(section, params) {
 
 async function suggest(tab, origins) {
   if (tab?.id === undefined || !tab.url) return;
-  const origin = URL.parse(tab.url)?.origin;
-  if (!origins.includes(origin)) return;
+  const url = URL.parse(tab.url);
+  if (!url || !['https:', 'http:'].includes(url.protocol) || !origins.includes(url.origin)) return;
   let title;
   try {
-    // A same-origin check inside the top frame covers a navigation between
-    // reading the active tab metadata and executing this one-shot function.
+    // Keep the URL inside the browser. Skip suggestions if the tab navigated
+    // after activation, even to another record on the same allowed origin.
     [{ result: title }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      args: [origin],
-      func: allowedOrigin => location.origin === allowedOrigin ? document.title.trim().slice(0, 240) : '',
+      args: [url.href],
+      func: activatedUrl => location.href === activatedUrl ? document.title.trim().slice(0, 240) : '',
     });
   } catch {
     // The tab may have closed or navigated, revoking the activeTab grant.

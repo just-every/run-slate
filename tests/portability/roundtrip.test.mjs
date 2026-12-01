@@ -29,8 +29,20 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     }
     await api(source,sourceCookie,'/api/publishing/archive-root',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationKey:randomUUID(),expectedRevisionId:'archive-root-current',host:new URL(source.origin).host,slug:'research/portable',theme:'dark',indexable:false,socialPreview:{title:'Portable knowledge',description:'Retain publication settings'}})});
     const published=await fetch(source.origin+'/p/research/portable');assert.equal(published.status,200);assert.match(await published.text(),/Restorable research/);
+    const extensionPath='/api/search/extension/settings';
+    const origins=['https://support.example.invalid','https://support.example.invalid:8443'];
+    const extensionSave=await api(source,sourceCookie,extensionPath,{
+      method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({operationKey:randomUUID(),expectedRevisionId:null,origins}),
+    });
+    const {value:extensionSettings}=await extensionSave.json();
+    assert.deepEqual(extensionSettings,{origins,revisionId:extensionSettings.revisionId});
+    assert.ok(extensionSettings.revisionId);
     const first=path.join(scratch,'source.zip'),second=path.join(scratch,'restored.zip');
     const exportReceipt=await source.cli('export',first,sourceCookie);const before=unpack(await readFile(first));
+    const extensionRevision=before.manifest.tables.core_entity_revisions.find(row=>row.id===extensionSettings.revisionId);
+    assert.equal(extensionRevision.entity_kind,'extension-configuration');
+    assert.deepEqual(JSON.parse(extensionRevision.content_json),{origins,configurationSequence:1});
     assert.equal(exportReceipt.counts.pages,3);assert.equal(before.manifest.tables.containers.length,2);assert.equal(before.manifest.tables.page_revisions.length,6);assert.equal(before.manifest.tables.comments.length,2);assert.equal(before.manifest.tables.files.length,2);assert.equal(before.manifest.tables.groups.length,1);assert.equal(before.manifest.tables.members.length,3);assert.equal(before.manifest.tables.public_exposures.length,1);assert.equal(before.manifest.tables.public_exposures[0].revoked_at,null);
     await source.close();
     target=await runtime(path.join(scratch,'target'));
@@ -94,6 +106,7 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     const [index]=await target.sql('SELECT (SELECT COUNT(DISTINCT page_id) FROM search_text WHERE page_id IS NOT NULL) AS indexed,(SELECT COUNT(*) FROM search_dirty) AS pending');
     assert.deepEqual(index.results,[{indexed:3,pending:0}],'Search is already rebuilt before a page or search request can repair it.');
     await target.start();const targetCookie=await signIn(target);
+    assert.deepEqual(await(await api(target,targetCookie,extensionPath)).json(),extensionSettings);
     const outboxBefore=await inbox(target.origin);
     for(const email of ['archive-member@example.invalid','archive-guest@example.invalid']){
       const inactive=await fetch(target.origin+'/api/auth/magic',{method:'POST',headers:{Origin:target.origin,'Content-Type':'application/json'},body:JSON.stringify({email,requestKey:randomUUID()})});

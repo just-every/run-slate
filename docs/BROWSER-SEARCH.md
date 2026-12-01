@@ -9,7 +9,7 @@ Slate Search is an extension for Chrome and Microsoft Edge. It uses your current
 3. Open **Slate Search** from the browser’s extensions menu. If prompted to sign in, use **Sign in to Slate**, then reopen the extension.
 4. Open the extension from any tab, enter a search query, and select **Search**. Selecting a result opens it in Slate in a new tab.
 
-Each download connects to the workspace that issued it. Download a separate copy from any other Slate workspace you use.
+Each download connects to the workspace that issued it. Download a separate copy from any other Slate workspace you use, then look for that workspace's address in the extensions menu.
 
 ## Enable suggestions
 
