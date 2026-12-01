@@ -71,7 +71,7 @@ export async function publicBrandHome(db: D1Database, exposure: Record<string, a
     if (homePath === '/') return homePath;
     const slug = homePath.slice(3);
     const target = slug === exposure.slug ? exposure : await findPublicPage(db, exposure.host, slug);
-    return target?.workspace_id === exposure.workspace_id &&
+    return target && target.workspace_id === exposure.workspace_id &&
         target.anonymous_access === 'allowed' &&
         target.workspace_anonymous === 'allowed' ? homePath : '/';
 }

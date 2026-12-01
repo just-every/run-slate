@@ -9212,7 +9212,7 @@
       "executable": false
     },
     "src/core/features/publishing/service.ts": {
-      "sha256": "3f869d4a9bc3e09066e82b00001133f87fc9cb1c8699ca40374c771572165541",
+      "sha256": "3da3a66fbc7345a2d9316f92f060c3f306bacd0ed7e690f4a7e7a4d8125aa3e9",
       "executable": false
     },
     "src/core/features/publishing/toc-render.ts": {
