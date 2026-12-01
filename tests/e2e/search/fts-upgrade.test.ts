@@ -41,8 +41,8 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  // Existing data is retained and each new column gets its migration default.
  expect({...upgraded,search_dirty:before.search_dirty}).toEqual({
   ...before,
-  pages:before.pages.map(row=>({...row,locked_at:null,locked_by_member_id:null,guru_card_json:null})),
-  files:before.files.map(row=>({...row,attachment_id:null,attachment_version:1,content_sha256:null,uploaded_by_member_id:null,version_note:null})),
+  pages:before.pages.map((row:Record<string,unknown>)=>({...row,locked_at:null,locked_by_member_id:null,guru_card_json:null})),
+  files:before.files.map((row:Record<string,unknown>)=>({...row,attachment_id:null,attachment_version:1,content_sha256:null,uploaded_by_member_id:null,version_note:null})),
  });
  expect(upgraded.search_dirty).toEqual(expect.arrayContaining(before.search_dirty));
  expect(upgraded.search_dirty.some((r:any)=>r.key==='page:nul')).toBe(true);

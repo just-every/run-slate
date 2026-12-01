@@ -11472,7 +11472,7 @@
       "executable": false
     },
     "tests/e2e/search/fts-upgrade.test.ts": {
-      "sha256": "54a564cdf03a14e5ed66d260ea0f4a9f0b69534104c06904f11bdc5e1a2930d2",
+      "sha256": "da54ec720d832f213a7e4e2eb900152cb0c58323064fb459db15ce99dbce7827",
       "executable": false
     },
     "tests/e2e/search/mixed-kinds-journey.ts": {
