@@ -101,13 +101,14 @@ export const contentApi = {
     block: EditorBlock,
     expectedRevisionId: string,
     key: string,
-    mergeText?: true,
+    options?: { mergeText?: true; restore?: true },
   ) => {
     const { id, type: _type, indent: _indent, layoutParentId: _layoutParentId, synced:_synced, copyRevisionId:_copyRevisionId, ...content } = block;
+    const path = `/api/pages/${encodeURIComponent(pageId)}/blocks/${encodeURIComponent(id)}`;
     return mutate<ContentReceipt>(
-      `/api/pages/${encodeURIComponent(pageId)}/blocks/${encodeURIComponent(id)}`,
-      { operationKey: key, expectedRevisionId, content, mergeText },
-      "PATCH",
+      options?.restore ? `${path}/restore` : path,
+      { operationKey: key, expectedRevisionId, content, mergeText: options?.restore ? undefined : options?.mergeText },
+      options?.restore ? "POST" : "PATCH",
     );
   },
   structure: (id: string, expectedRevisionId: string, blocks: EditorBlock[], blockRevisions: Record<string, string>, key = operationKey()) =>

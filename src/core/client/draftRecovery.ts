@@ -4,6 +4,7 @@ export type PendingEdit = {
   key: string;
   revision: string;
   mergeText?: true;
+  restore?: true;
   /** Keep an uncertain type-change request byte-for-byte for an explicit retry. */
   structure?: { revision: string; blocks: EditorBlock[]; blockRevisions: Record<string, string> };
 };

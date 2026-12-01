@@ -276,12 +276,13 @@ export type BlockSaveState =
   | { status: "saved"; atLabel?: string }
   | { status: "failed"; message: string }
   | { status: "offline" }
+  | { status: "removed" }
   /** SAVE-004: the server is reachable again and the unsent draft awaits an explicit save. */
   | { status: "unsaved" }
   | { status: "conflict"; conflict: RevisionConflict };
 
 /** What a member may choose when an edit hits a superseded revision. */
-export type ConflictChoice = "compare" | "reload" | "overwrite";
+export type ConflictChoice = "compare" | "reload" | "overwrite" | "restore" | "discard";
 
 /* ---------- shared renderer props ---------- */
 

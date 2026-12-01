@@ -13,7 +13,7 @@ One deployment is one Worker plus a handful of resources, in the explicitly sele
 | **An R2 bucket** (`FILES`) | Uploaded files, plus temporary export archives and old file versions. |
 | **A Queue** (`JOBS`) | Background work such as imports, backups and indexing. Messages are handled in batches of 10, waiting up to 5 seconds, with up to 3 retries. |
 | **A cron trigger**, every minute | Picks up waiting work, including sign-in and invitation emails that need another attempt. |
-| **A Durable Object class** (`ContentCollaboration`) | Backs live collaboration. Its migration stays applied, and a fresh deployment does not use it. |
+| **A Durable Object class** (`ContentCollaboration`) | Delivers live paragraph refreshes to active editors. D1 stores the committed revisions. |
 
 Deployment stores the native owner email, session secret and selected mail provider's key as Worker secrets. See [Install and deploy](INSTALL.md).
 
@@ -51,7 +51,7 @@ The notes give one 30-day example, for 25 active members, 20,000 pages, 200,000 
 | Queue work | 100,000 messages, each up to 64 KB, successful on the first attempt | 300,000 operations (write, read, delete); the notes budget 1 million CPU ms as a cautious per-message estimate |
 | D1 | 1 GB, 100 million rows read, 2 million written | Inside Paid's included 5 GB, 25 billion reads and 50 million writes |
 | R2 Standard | 8 GB-month, 100,000 Class A and 1 million Class B operations | Inside the separate included 10 GB-month, 1 million Class A and 10 million Class B |
-| Durable Objects | A fresh deployment has no collaboration sessions and no stored data assumed | No active use assumed; an upgrade keeps old Durable Object storage, which has to be measured |
+| Durable Objects | The example excludes active collaboration sessions | Live editing adds room activity and D1 traffic. Measure room activity and retained storage in a running deployment. |
 | Email | Your actual sign-in and invitation volume | Your email provider's charges are not included |
 
 The notes put that example at about **$5 a month on Cloudflare**, provided your other apps do not use up the shared allowances and your real usage matches the assumptions. The total Worker CPU assumed is 11.216 million ms a month.

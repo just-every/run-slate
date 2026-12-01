@@ -46,7 +46,7 @@ export async function accessChangeJourney(state, people, width) {
   const { alice, bob, record, shot } = people, { origin } = state;
   const tag = randomBytes(4).toString('hex');
   const marker = `access${tag}`;
-  const { pageId, blockIds: [first] } = await restrictedPage({ context: alice.context, origin }, `Supplier contacts ${tag}`, [{ text: `Escalation contacts ${marker}.`, blockType: 'quote' }, 'Second line.']);
+  const { pageId, blockIds: [first] } = await restrictedPage({ context: alice.context, origin }, `Supplier contacts ${tag}`, [`Escalation contacts ${marker}.`, 'Second line.']);
   // Negative control: Bob's unchanged grant on another page keeps working throughout.
   const control = await restrictedPage({ context: alice.context, origin }, `Control page ${tag}`, ['Control line.']);
   await grant(alice.context, origin, control.pageId, bob.id, 'edit');
@@ -104,10 +104,14 @@ export async function accessChangeJourney(state, people, width) {
     if (width === 1440) await expect(bob.page.locator(`aside.sidebar a[href="/app/pages/${pageId}"]`).first()).toBeVisible();
     const unsent = ` Unsent ${name} ${tag}`;
     await caretAtEnd(bob.page, first);
+    const blockPath = `/api/pages/${pageId}/blocks/${first}`;
+    let stage;
+    const staged = new Promise(resolve => { stage = resolve; });
+    await bob.page.route(`**${blockPath}`, route => { stage(route); }, { times: 1 });
     // A key sent as the editor turns read-only never reaches it, so Bob's text is
     // what his editor took in, not every key the test sent.
     await bob.page.evaluate(() => { window.slateTyped = ''; document.addEventListener('input', event => { if (event.target instanceof HTMLElement && event.target.isContentEditable) window.slateTyped += event.data ?? ''; }, true); });
-    // Bob keeps writing, never pausing long enough to save, until his editor stops taking text.
+    // Bob keeps writing while his first save is held at the browser boundary.
     let stop = false;
     const typing = (async () => {
       for (const key of unsent.repeat(4)) {
@@ -118,6 +122,9 @@ export async function accessChangeJourney(state, people, width) {
     })();
     await bob.page.waitForTimeout(1500);
     const changedAt = await change();
+    const rejectedSave = bob.page.waitForResponse(response => new URL(response.url()).pathname === blockPath && response.request().method() === 'PATCH');
+    await (await staged).continue();
+    assert.equal((await rejectedSave).status(), 404, `${name}: the editor's pending save is refused.`);
     // The next request from Bob's existing session is refused.
     const refused = await bobApi('PATCH', `/api/pages/${pageId}/blocks/${first}`, { operationKey: randomUUID(), expectedRevisionId: document.blocks[0].revisionId, content: { text: [{ text: 'Should never save.' }] } });
     assert.ok([403, 404].includes(refused.status), `${name}: Bob's next write is refused (${refused.status}).`);

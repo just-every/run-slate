@@ -3042,7 +3042,7 @@
       "id": "COLLAB-001",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "Default paragraph edits merge and replay. Restoring a block deleted by a concurrent editor and co-editing other block types remain open.",
+      "unmetReason": "Default paragraph edits merge, replay and offer explicit restore after concurrent removal. Co-editing other block types remains open.",
       "supportingTests": [
         {
           "file": "tests/e2e/collaboration.worker.test.ts",

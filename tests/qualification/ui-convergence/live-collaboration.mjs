@@ -7,7 +7,7 @@ export async function liveCollaborationJourney({ origin }, { alice, bob }) {
   await ok(alice.context, origin, 'POST', '/api/workspace/first-run', {
     operationKey: randomUUID(), workspaceName: 'Handover wiki', containerName: 'Handbook', pageTitle: 'Welcome',
   });
-  const { pageId, blockIds: [blockId] } = await restrictedPage({ context: alice.context, origin }, 'Live handover', ['Handover']);
+  const { pageId, blockIds: [blockId, removedId] } = await restrictedPage({ context: alice.context, origin }, 'Live handover', ['Handover', 'Follow-up']);
   const bobGrant = await grant(alice.context, origin, pageId, bob.id, 'edit');
   const pathname = `/api/pages/${pageId}/blocks/${blockId}`;
   const isEdit = request => request.method() === 'PATCH' && new URL(request.url()).pathname === pathname;
@@ -74,8 +74,41 @@ export async function liveCollaborationJourney({ origin }, { alice, bob }) {
   assert.deepEqual(await replayed.json(), receipt);
   await expect(bob.page.locator('.editor-save-status')).toHaveText('Saved');
   await expect(editable(bob.page, blockId)).toHaveText(`${merged} once`);
+  assert.equal((await history()).items.length, initialHistory.items.length + 3);
+
+  // Delete a paragraph while Bob's edit is pending, then restore just that draft.
+  const removedPath = `/api/pages/${pageId}/blocks/${removedId}`;
+  let stageRemoval;
+  const removedWrite = new Promise(resolve => { stageRemoval = resolve; });
+  await bob.page.route(`**${removedPath}`, route => { stageRemoval(route); }, { times: 1 });
+  await typeAtEnd(bob.page, removedId, ' still needed');
+  const pendingRemoval = await removedWrite;
+  const beforeRemoval = await document();
+  const [survivor] = beforeRemoval.blocks;
+  const { id, blockType, content, parentBlockId, treePosition } = survivor;
+  await ok(alice.context, origin, 'PUT', `/api/pages/${pageId}/blocks`, {
+    operationKey: randomUUID(), expectedRevisionId: beforeRemoval.page.revisionId,
+    blocks: [{ id, blockType, content, parentBlockId, treePosition }],
+  });
+  const removed = bob.page.waitForResponse(response => new URL(response.url()).pathname === removedPath);
+  await pendingRemoval.continue();
+  const rejected = await removed;
+  assert.equal(rejected.status(), 409);
+  assert.equal((await rejected.json()).code, 'BLOCK_REMOVED');
+  await expect(editable(bob.page, removedId)).toHaveText('Follow-up still needed');
+  assert.equal((await document()).blocks.some(block => block.id === removedId), false);
+  const restorePath = `${removedPath}/restore`;
+  const restored = bob.page.waitForResponse(response => new URL(response.url()).pathname === restorePath);
+  await blockText(bob.page, removedId).getByRole('button', { name: 'Restore paragraph' }).click();
+  const restoredResponse = await restored;
+  assert.equal(restoredResponse.status(), 200);
+  const restoreInput = restoredResponse.request().postDataJSON();
+  assert.deepEqual(await ok(bob.context, origin, 'POST', restorePath, restoreInput), await restoredResponse.json());
+  const restoredBlocks = (await document()).blocks;
+  assert.deepEqual(restoredBlocks.find(block => block.id === blockId), survivor);
+  assert.deepEqual(restoredBlocks.find(block => block.id === removedId).content.text, [{ text: 'Follow-up still needed' }]);
   const savedHistory = await history();
-  assert.equal(savedHistory.items.length, initialHistory.items.length + 3);
+  assert.equal(savedHistory.items.length, initialHistory.items.length + 5);
 
   // Narrow access while Bob is typing and before that browser write can reach the server.
   const marker = ' local draft';
@@ -95,6 +128,8 @@ export async function liveCollaborationJourney({ origin }, { alice, bob }) {
   const refusal = bob.page.waitForResponse(response => isEdit(response.request()));
   await unsent.continue();
   assert.equal((await refusal).status(), 404);
+  const refusedRestore = await bob.context.request.post(`${origin}${restorePath}`, { data: restoreInput, headers: { origin } });
+  assert.equal(refusedRestore.status(), 404);
   assert.equal((await document()).blocks[0].content.text.map(span => span.text).join(''), `${merged} once`);
   assert.deepEqual((await history()).items.map(item => item.id), savedHistory.items.map(item => item.id));
 }

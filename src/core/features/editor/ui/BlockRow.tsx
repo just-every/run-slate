@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { cn } from "../../../ui";
+import { Button, cn } from "../../../ui";
 import { BlockConflictBadge } from "./BlockConflictBadge";
 import { BlockHandle } from "./BlockHandle";
 import { SaveStatus } from "./SaveStatus";
@@ -162,6 +162,14 @@ export function BlockRow({
             conflict={saveState.conflict}
             onChoose={(choice) => onResolveConflict?.(choice)}
           />
+        ) : null}
+
+        {status === "removed" && canEdit ? (
+          <div className="mt-1 flex flex-wrap items-center gap-2" role="alert">
+            <p>This paragraph was removed. Your draft is still in this tab.</p>
+            <Button size="sm" variant="secondary" onClick={() => onResolveConflict?.("restore")}>Restore paragraph</Button>
+            <Button size="sm" variant="ghost" onClick={() => onResolveConflict?.("discard")}>Discard draft</Button>
+          </div>
         ) : null}
 
         {status === "failed" && saveState?.status === "failed" ? (

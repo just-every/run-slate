@@ -15,8 +15,8 @@ portability. Ask controls, connected sources and retained generated search answe
 are absent. Direct run/inquiry documents show an unavailable message. Authenticated
 requests to AI, runs, inquiries, experiments, skills, effects, impact, external
 agents/MCP, claims, sources, connectors and suggestions return 403 FEATURE_DISABLED.
-Live collaboration sockets are refused, including an existing room's current
-access checks. This is a real server boundary, not merely hidden navigation.
+Live paragraph co-editing is available by default. The room checks current
+page access when a socket opens and throughout the session.
 
 Intelligence and federation schedules dispatch no work in core wiki. Existing
 queued jobs write a visible FEATURE_DISABLED failure and retry under the queue's

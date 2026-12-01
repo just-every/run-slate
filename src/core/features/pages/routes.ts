@@ -10,7 +10,7 @@ import { pageDetails } from './details';
 import { pageLinkCard } from './link-card';
 import { openPage } from './open';
 import { pageOpenStatements } from '../analytics/service';
-import { validatedJson, createPageSchema, updatePageSchema, collaborationBlockSchema, replaceBlocksSchema } from './input';
+import { validatedJson, createPageSchema, updatePageSchema, updateBlockSchema, collaborationBlockSchema, replaceBlocksSchema } from './input';
 import { invalidateContentRooms } from '../collaboration/invalidation';
 import { bulkPages } from './bulk';
 import { ApiProblem } from '../../app/problems';
@@ -22,11 +22,20 @@ import type { AppEnvironment } from '../../app/types';
 import { featureContext } from '../../app/feature-context';
 import { createPage, readPage, updatePage } from './service';
 import { listTreePages, previewMove, movePage, duplicatePage } from './tree';
-import { updateBlock, replaceBlocks } from '../editor/service';
+import { updateBlock, replaceBlocks, restoreParagraph } from '../editor/service';
 import { previewPublication } from '../lifecycle/publication-preview';
 import { publishPage, cancelSchedule, discardChanges } from '../lifecycle/service';
 import { requirePageLevel } from '../sharing/current-access';
 import { commitOperation } from '../../app/operations';
+
+async function notifyContentRoom(env: AppEnvironment['Bindings'], pageId: string) {
+    try {
+        await invalidateContentRooms(env, [pageId]);
+    } catch (error) {
+        console.error('Live refresh failed after a committed page write.', error);
+    }
+}
+
 export function createPagesRoutes() {
     const r = new Hono<AppEnvironment>();
     r.post('/bulk', async (c) => c.json(await bulkPages(featureContext(c), await c.req.json())));
@@ -62,8 +71,18 @@ export function createPagesRoutes() {
     r.patch('/:id/blocks/:blockId', async (c) => {
         const id = c.req.param('id');
         const input = await validatedJson(c, collaborationBlockSchema);
-        const result = await updateBlock(featureContext(c), id, c.req.param('blockId'), input);
-        if (input.mergeText && !result.receipt.unchanged) await invalidateContentRooms(c.env, [id]);
+        const ctx = featureContext(c);
+        if (input.mergeText) ctx.credentialGuard = c.get('nativeSessionGuard');
+        const result = await updateBlock(ctx, id, c.req.param('blockId'), input);
+        if (input.mergeText && !result.receipt.unchanged) await notifyContentRoom(c.env, id);
+        return c.json(result);
+    });
+    r.post('/:id/blocks/:blockId/restore', async (c) => {
+        const id = c.req.param('id');
+        const ctx = featureContext(c);
+        ctx.credentialGuard = c.get('nativeSessionGuard');
+        const result = await restoreParagraph(ctx, id, c.req.param('blockId'), await validatedJson(c, updateBlockSchema));
+        await notifyContentRoom(c.env, id);
         return c.json(result);
     });
     r.put('/:id/blocks', async (c) => c.json(await replaceBlocks(featureContext(c), c.req.param('id'), await validatedJson(c, replaceBlocksSchema))));

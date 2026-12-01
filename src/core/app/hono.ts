@@ -13,6 +13,7 @@ import { ZodError } from "zod";
 import { Hono } from "hono";
 import { createSessionRoutes, createSessionService } from "../features/session";
 import { sessionOptions } from "../features/session/service";
+import { actorFence, guard } from "../features/session/native/store";
 import { SESSION_AUTH_PATHS } from "../features/session/paths";
 import { RuntimeConfigurationError } from "../platform/config/runtime";
 import { error } from "../shared/errors";
@@ -50,8 +51,12 @@ export function createApi() {
     // matching, so an anonymous unknown member keeps the native 401 and only a
     // valid session reaches the Hono 404.
     .use("/api/*", async (context, next) => {
-      const current = await createSessionService(context.env.DB, sessionOptions(context.get("runtimeConfig"))).current(context.req.raw);
-      if (current) context.set("sessionId", current.session.id);
+      const options = sessionOptions(context.get("runtimeConfig"));
+      const current = await createSessionService(context.env.DB, options).current(context.req.raw);
+      if (current) {
+        context.set("sessionId", current.session.id);
+        context.set("nativeSessionGuard", () => guard(context.env.DB, actorFence(current.session, Date.now(), options.identityEnabled)));
+      }
       let member = current?.member ?? null;
       const pathname=new URL(context.req.url).pathname;
       if(!member&&(pathname==="/api/agent"||pathname.startsWith("/api/agent/")))member=await authenticateExternalAgent(context.env.DB,context.req.raw.headers);

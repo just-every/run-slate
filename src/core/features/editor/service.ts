@@ -20,13 +20,16 @@ import { mergeParagraph } from './merge-paragraph';
 async function sameContent(a: JsonValue, b: JsonValue) { const bare = (value: JsonValue) => labelGroups(labelPageMentions(value, () => ''), () => ''); return await requestHash(bare(a)) === await requestHash(bare(b)); }
 function revisionUpdate(ctx: FeatureContext, id: string, revisionId: string, live: boolean) { return ctx.db.prepare("UPDATE pages SET working_revision_id=?,revision_id=?,published_revision_id=CASE WHEN ? THEN ? ELSE published_revision_id END,lifecycle=CASE WHEN ? THEN lifecycle WHEN lifecycle IN ('live','live-with-unpublished-changes') THEN 'live-with-unpublished-changes' ELSE lifecycle END,updated_at=? WHERE id=?").bind(revisionId, revisionId, +live, revisionId, +live, ctx.now, id); }
 async function paragraphAt(ctx: FeatureContext, pageId: string, blockId: string, blockRevisionId: string, snapshotId?: string) {
-    const row = await ctx.db.prepare(`SELECT json_extract(b.value,'$.content') AS content
+    const row = await ctx.db.prepare(`SELECT json_extract(b.value,'$.content') AS content,
+        json_extract(b.value,'$.parentBlockId') AS parentBlockId,
+        json_extract(b.value,'$.treePosition') AS treePosition
         FROM page_revisions r, json_each(r.body_json) b
         WHERE r.page_id=? AND r.deleted_at IS NULL ${snapshotId ? 'AND r.id=?' : ''}
         AND json_extract(b.value,'$.id')=? AND json_extract(b.value,'$.revisionId')=?
-        AND json_extract(b.value,'$.blockType')='paragraph' LIMIT 1`)
-        .bind(pageId, ...(snapshotId ? [snapshotId] : []), blockId, blockRevisionId).first<{content:string}>();
-    return row ? paragraphContentSchema.parse(JSON.parse(row.content)) : undefined;
+        AND json_extract(b.value,'$.blockType')='paragraph' ORDER BY r.created_at DESC, r.id DESC LIMIT 1`)
+        .bind(pageId, ...(snapshotId ? [snapshotId] : []), blockId, blockRevisionId)
+        .first<{content: string; parentBlockId: string | null; treePosition: string}>();
+    return row ? { ...row, content: paragraphContentSchema.parse(JSON.parse(row.content)) } : undefined;
 }
 
 async function commitBlock(ctx: FeatureContext, pageId: string, blockId: string, input: BlockUpdateInput) {
@@ -38,7 +41,7 @@ async function commitBlock(ctx: FeatureContext, pageId: string, blockId: string,
                     writable(page);
                     const blocks = await pageBlocks(ctx.db, pageId), block = blocks.find(b => b.id === blockId);
                     if (!block && input.mergeText)
-                        throw new ApiProblem(409, 'BLOCK_CONFLICT', 'This paragraph was removed. Your unsaved text remains here.', { blockId });
+                        throw new ApiProblem(409, 'BLOCK_REMOVED', 'This paragraph was removed. Your unsaved text remains here.', { blockId });
                     if (!block)
                         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
                     const merge = input.mergeText && block.blockType === 'paragraph';
@@ -49,7 +52,7 @@ async function commitBlock(ctx: FeatureContext, pageId: string, blockId: string,
                         throw new ApiProblem(409, 'BLOCK_CONFLICT', 'This block changed. Keep your unsaved text and compare.', { blockId, currentRevisionId: block.revisionId, serverContent: await labelForReader(ctx, block.content) });
                     let content = await canonicalGroupLabels(ctx,validateBlockContent(block.blockType, input.content));
                     if (base) {
-                        const text = mergeParagraph(base.text, paragraphContentSchema.parse(block.content).text, paragraphContentSchema.parse(content).text);
+                        const text = mergeParagraph(base.content.text, paragraphContentSchema.parse(block.content).text, paragraphContentSchema.parse(content).text);
                         content = validateBlockContent('paragraph', { text });
                     }
                     content = await normalizeTask(ctx, { ...block, content }, block);
@@ -78,7 +81,37 @@ export async function updateBlock(ctx: FeatureContext, pageId: string, blockId: 
     await requirePageLevel(ctx, pageId, 'edit');
     const paragraph = await paragraphAt(ctx, pageId, blockId, value.blockRevisionId, textRevisionId);
     if (!paragraph) throw new ApiProblem(409, 'BLOCK_CONFLICT', 'The saved paragraph is no longer available. Reload before saving.');
-    return { ...result, value: { ...value, text: (await labelForReader(ctx, paragraph)).text } };
+    return { ...result, value: { ...value, text: (await labelForReader(ctx, paragraph.content)).text } };
+}
+
+/** Restore only the missing paragraph against the current page, keeping peers' other edits. */
+export async function restoreParagraph(ctx: FeatureContext, pageId: string, blockId: string, input: BlockUpdateInput) {
+    return commitOperation(ctx, {
+        operationKey: input.operationKey,
+        action: 'pages.block.restore',
+        request: { pageId, blockId, ...input },
+        authorize: async () => { await requirePageLevel(ctx, pageId, 'edit'); },
+        prepare: async ({ revisionId }) => {
+            const page = await pageRow(ctx, pageId);
+            writable(page);
+            const blocks = await pageBlocks(ctx.db, pageId);
+            if (blocks.some(block => block.id === blockId))
+                throw new ApiProblem(409, 'BLOCK_CONFLICT', 'This paragraph is already on the page. Compare it with your draft.');
+            const previous = await paragraphAt(ctx, pageId, blockId, input.expectedRevisionId);
+            if (!previous)
+                throw new ApiProblem(409, 'BLOCK_CONFLICT', 'The original paragraph is no longer available. Copy your draft into a new block.');
+            const parent = blocks.find(block => block.id === previous.parentBlockId);
+            const plan = await prepareReplaceBlocks(ctx, pageId, {
+                expectedRevisionId: page.revision_id,
+                blocks: [...blocks, {
+                    id: blockId, blockType: 'paragraph', content: input.content,
+                    parentBlockId: parent?.id ?? null, treePosition: previous.treePosition,
+                }],
+            }, revisionId);
+            const restored = plan.value.blocks.find(block => block.id === blockId)!;
+            return { ...plan, value: { pageId, revisionId, blockRevisionId: restored.revisionId, previousRevisionId: page.revision_id } };
+        },
+    });
 }
 export function anchorUpdates(ctx: FeatureContext, pageId: string, blocks: import('../../shared/api/content').BlockView[]) {
     const ids = new Map<string, string>();

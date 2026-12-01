@@ -27,6 +27,7 @@ export interface AppVariables {
   member?: AuthenticatedMember;
   /** The native session that authenticated `member`; absent for agent credentials. */
   sessionId?: string;
+  nativeSessionGuard?: () => D1PreparedStatement;
   /** Set by a route that passed Base step-up; its commit repeats the proof check. */
   stepUp?: { sessionId: string; since: number };
   runtimeConfig: RuntimeConfig;

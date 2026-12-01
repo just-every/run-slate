@@ -3226,7 +3226,7 @@ Core · target · **partial**
 3. A Workers journey sends interleaved operations to the collaboration route and reads back one revision history.
 
 **Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs`, `tests/e2e/collaboration.worker.test.ts`
-**Gap.** Covers default paragraph co-editing, duplicate-safe reconnect, and local drafts after edit access is removed. Restoring a block deleted by a concurrent editor and co-editing other block types remain open.
+**Gap.** Covers default paragraph co-editing, duplicate-safe reconnect, local drafts after edit access is removed, and explicit restoration of a concurrently deleted paragraph. Co-editing other block types remains open.
 
 #### COLLAB-002 — Presence, cursors and following
 

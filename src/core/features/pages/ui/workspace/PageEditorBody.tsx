@@ -344,6 +344,7 @@ export function PageEditorBody({
         onResolveConflict={(id, choice) => {
           if (choice !== "compare") setError(undefined);
           if (choice === "compare") void compare(id);
+          else if (choice === "restore" || choice === "discard") void editor.resolveRemoval(id, choice === "restore").catch(setError);
           else void editor.resolve(id, choice === "overwrite").catch(setError);
         }}
         placeholder="Write something, or press / for blocks"

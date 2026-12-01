@@ -16,8 +16,8 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
     const origin = new URL(String(env.APP_URL)).origin;
     const bindings = { ...env, SLATE_PROFILE: 'core-wiki' };
     const api = createApi();
-    const request = (cookie: string, path: string, body?: unknown) => api.request(origin + path, {
-        method: body ? 'POST' : 'GET',
+    const request = (cookie: string, path: string, body?: unknown, method = body ? 'POST' : 'GET') => api.request(origin + path, {
+        method,
         headers: { cookie, origin, ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
     }, bindings);
@@ -51,6 +51,15 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
         type: 'edit', blockId, operationKey: crypto.randomUUID(),
         expectedRevisionId: base, mergeText: true, content: { text },
     });
+    const foreign = await seedWorkspace({ name: 'Another installation' });
+    const { memberId: foreignOwner } = await seedMember(foreign.workspaceId, { role: 'owner', displayName: 'Foreign owner', email: 'foreign@example.test' });
+    const foreignCookie = await sessionFor(foreignOwner);
+    const foreignSocket = await api.request(origin + path, { headers: { cookie: foreignCookie, origin, Upgrade: 'websocket' } }, bindings);
+    expect(foreignSocket.status).toBe(401);
+    const { type: _type, blockId: _blockId, mergeText, ...foreignEdit } = input([{ text: 'Wrong workspace' }]);
+    const blockPath = `/api/pages/${pageId}/blocks/${blockId}`;
+    expect((await request(foreignCookie, blockPath, { ...foreignEdit, mergeText }, 'PATCH')).status).toBe(401);
+    expect((await request(foreignCookie, `${blockPath}/restore`, foreignEdit)).status).toBe(401);
     function send(socket: WebSocket, edit: ReturnType<typeof input>) {
         return new Promise<any>((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('Collaboration acknowledgement timed out')), 5000);
