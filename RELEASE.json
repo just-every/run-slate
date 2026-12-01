@@ -2,7 +2,13 @@
   "version": "0.4.4",
   "previousVersion": "0.4.3",
   "date": "2026-12-01",
-  "contractChanges": {},
+  "contractChanges": {
+    "IMP-002": {
+      "change": "changed",
+      "summary": "Acceptance 3 now reads: \"A Markdown and CSV export that Notion produced imports with tree, links, typed databases and files.\" Same behaviour and the same test: the fixture is an export Notion itself produced (acceptance 2). The old words, \"a real Notion export\", read as a claim that Slate has imported a customer's real data, which no verified importer record supports. No security consequence.",
+      "was": "A real Notion Markdown and CSV export imports with tree, links, typed databases and files."
+    }
+  },
   "extensionPointChanges": [],
   "migrations": [],
   "breaking": false,

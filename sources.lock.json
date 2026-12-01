@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "b48fe0f0faa9c6064de0340e85e3f5c6d19c6e63f75d24f9f2eaf964ef74b0ba",
+      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "9504bf5bfe1f76b8a4f358de880d9c208f6806da32d02bea1e826fe65561faad",
+      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
       "executable": false
     },
     "DEMO.md": {
@@ -5144,7 +5144,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "92fe13877b3f4fb9b16fac900a67987f6a3a8217d566c956030013f5879f1c67",
+      "sha256": "44beea34c487196f7504905577873b25fbe71462539726189bcb504b5bdb864b",
       "executable": false
     },
     "rer-project.json": {
