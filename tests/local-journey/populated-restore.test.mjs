@@ -32,9 +32,15 @@ test('a populated installation comes back on fresh authority under a different o
     } finally { await copy.stop(child); }
   };
   const refused = async (verb, flags) => { const child = copy.start('node', cli(verb, flags)); const code = await child.done; await copy.stop(child); return { code, result: last(child.output), error: child.output.split('\n').filter(line => line.includes('"event":"error"')).map(line => JSON.parse(line)).at(-1) }; };
-  const sql = async command => JSON.parse(await copy.run('pnpm', ['exec', 'wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', '.wrangler/state', '--config', 'wrangler.jsonc', '--command', command, '--json']))[0].results;
-  // One wrangler process at a time owns the local SQLite file.
-  const snapshot = async () => { const result = {}; for (const [name, query] of Object.entries(snapshotQueries)) result[name] = await sql(query); return result; };
+  const executeD1 = async command => JSON.parse(await copy.run('pnpm', ['exec', 'wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', '.wrangler/state', '--config', 'wrangler.jsonc', '--command', command, '--json']));
+  const sql = async command => (await executeD1(command))[0].results;
+  // One Wrangler call reads the full snapshot while the Worker is stopped.
+  const snapshot = async () => {
+    const queries = Object.entries(snapshotQueries);
+    const results = await executeD1(queries.map(([, query]) => query).join(';\n'));
+    assert.equal(results.length, queries.length, 'D1 returns every snapshot');
+    return Object.fromEntries(queries.map(([name], index) => [name, results[index].results]));
+  };
   const counts = async () => (await sql('SELECT (SELECT COUNT(*) FROM workspaces) AS workspaces,(SELECT COUNT(*) FROM members) AS members,(SELECT COUNT(*) FROM pages) AS pages,(SELECT COUNT(*) FROM files) AS files'))[0];
   const start = async (env = {}) => {
     await resources();

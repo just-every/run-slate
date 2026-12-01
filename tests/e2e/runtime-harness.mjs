@@ -69,24 +69,23 @@ export async function waitForReady(baseUrl, child, timeoutMs = 60000, headers) {
   throw new Error(`Runtime did not become ready at ${baseUrl}: ${String(failure)}`);
 }
 
-export async function executeD1(persistPath, command) {
-  const { output } = await run("pnpm", [
-    "exec", "wrangler", "d1", "execute", "DB", "--local",
-    "--persist-to", persistPath, "--config", localWranglerConfig,
-    "--command", command, "--json",
-  ]);
-  return JSON.parse(output);
+async function withLocalD1(persistPath, configPath, run) {
+  const { getPlatformProxy, unstable_splitSqlQuery } = await import('wrangler');
+  const proxy = await getPlatformProxy({ configPath, persist: { path: path.join(persistPath, 'v3') }, remoteBindings: false });
+  try { return await run(proxy.env.DB, unstable_splitSqlQuery); }
+  finally { await proxy.dispose(); }
+}
+
+export async function executeD1(persistPath, command, configPath = path.join(root, localWranglerConfig)) {
+  return withLocalD1(persistPath, configPath, (db, split) => db.batch(split(command).map(query => db.prepare(query))));
 }
 
 export async function applyMigrations(persistPath, configPath = path.join(root, localWranglerConfig)) {
-  const { getPlatformProxy } = await import('wrangler');
   const { readD1Migrations } = await import('@cloudflare/vitest-pool-workers');
   const migrations = await readD1Migrations(path.join(root, 'migrations/core'));
   // Wrangler's CLI starts a new local runtime per migration. The fixture uses
   // one real persisted D1 binding with Wrangler's migration ledger and batches.
-  const proxy = await getPlatformProxy({ configPath, persist: { path: path.join(persistPath, 'v3') }, remoteBindings: false });
-  try {
-    const db = proxy.env.DB;
+  await withLocalD1(persistPath, configPath, async db => {
     await db.prepare('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)').run();
     const applied = new Set((await db.prepare('SELECT name FROM d1_migrations').all()).results.map(row => row.name));
     for (const migration of migrations) {
@@ -96,9 +95,7 @@ export async function applyMigrations(persistPath, configPath = path.join(root, 
         db.prepare('INSERT INTO d1_migrations (name) VALUES (?)').bind(migration.name),
       ]);
     }
-  } finally {
-    await proxy.dispose();
-  }
+  });
 }
 
 export async function countRows(persistPath, table) {

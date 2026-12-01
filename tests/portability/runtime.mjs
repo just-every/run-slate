@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFile,writeFile,rm} from 'node:fs/promises';
 import path from 'node:path';
-import {applyMigrations,availablePort,waitForReady,sessionCookie} from '../e2e/runtime-harness.mjs';
+import {applyMigrations,availablePort,executeD1,waitForReady,sessionCookie} from '../e2e/runtime-harness.mjs';
 import {command,launch,stop,crash,safeEnvironment} from '../qualification/local/process.mjs';
 
 export const ownerEmail='archive-owner@example.invalid';
@@ -23,10 +23,7 @@ export async function runtime(directory, {email=ownerEmail}={}){
     d1_databases:emitted.d1_databases.map(db=>({...db,migrations_dir:path.join(root,'migrations/core')})),
     vars:{APP_URL:origin,SETUP_OWNER_EMAIL:email,SESSION_SECRET:randomUUID(),LOCAL_DEVELOPMENT:'true',MAIL_PROVIDER:'development',MAIL_FROM:['archive','example.invalid'].join('@'),AI_ENABLED:'false',SSO_ENABLED:'false',LINK_PREVIEWS_ENABLED:'false',RER_DEV_KEY:testDevKey},no_bundle:true};
   await writeFile(configPath,JSON.stringify(config),{mode:0o600});
-  const cli=path.join(root,'node_modules/wrangler/bin/wrangler.js');
   const env={...safeEnvironment(),WRANGLER_LOG_PATH:path.join(directory,'logs')};
-  // Never surface Wrangler output: it may render the private test configuration.
-  async function invoke(args){try{return await command('nice',['-n','15',process.execPath,cli,...args,'--local','--config',configPath,'--persist-to',persist],{cwd:directory,env});}catch{throw Error('Local portability storage command failed.');}}
   let worker;
   const localSettings=path.join(root,'.artifacts',`portability-owner-${port}.vars`);
   async function close(){await stop(worker);worker=undefined;sourceDevOrigins.delete(origin);await rm(localSettings,{force:true});}
@@ -58,7 +55,7 @@ export async function runtime(directory, {email=ownerEmail}={}){
       });
     },
     async scheduled(){const response=await fetch(origin+'/cdn-cgi/local/scheduled?cron='+encodeURIComponent('* * * * *'));assert.equal(response.status,200,'The emitted Worker runs its real scheduled handler.');},
-    async sql(sql){assert.equal(worker,undefined,'Stop the Worker before opening D1 from the fixture helper.');return JSON.parse(await invoke(['d1','execute','DB','--command',sql,'--json']));},
+    async sql(sql){assert.equal(worker,undefined,'Stop the Worker before opening D1 from the fixture helper.');return executeD1(persist,sql,configPath);},
     async cli(action,file,cookie){let output;try{output=await command('nice',['-n','15',process.execPath,'src/core/features/portability/command.mjs',action==='export'?'backup':'restore',file],{cwd:root,env:{...env,SLATE_APP_URL:origin,SLATE_SESSION_COOKIE:cookie}});}catch(cause){const code=cause.message.match(/\"code\":\"([A-Z_]+)\"/)?.[1]??'COMMAND_FAILED';throw Error(`Native ZIP ${action} failed against the local deployment: ${code}.`);}const line=output.trim().split('\n').at(-1);const receipt=JSON.parse(line);assert.equal(receipt.state,'completed');return receipt;}};
 }
 

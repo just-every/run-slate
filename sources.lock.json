@@ -11416,7 +11416,7 @@
       "executable": false
     },
     "tests/e2e/runtime-harness.mjs": {
-      "sha256": "a374c063c507b84bba28e17821f8e6181b06a239414fb403050c2e721d9a17f5",
+      "sha256": "9dc29c524ab3e973d53afc54bbf000f68fea4b01cb6e53f04e382693e2e39d85",
       "executable": false
     },
     "tests/e2e/saving/failed-writes.test.ts": {
@@ -12124,7 +12124,7 @@
       "executable": false
     },
     "tests/local-journey/populated-restore.test.mjs": {
-      "sha256": "0400a99a3b5916f69aceca984301df14f2599907824201e5bd2c39a2117200ec",
+      "sha256": "4ade54d958b5a1e5c67b96e2f136c9376eaae4f6e97881d189988aa823346c2b",
       "executable": false
     },
     "tests/local-journey/populated.mjs": {
@@ -12168,7 +12168,7 @@
       "executable": false
     },
     "tests/portability/runtime.mjs": {
-      "sha256": "2922ee9ae94d9300a036f21c9df6df674221c3653be15b092f40aa5f24758373",
+      "sha256": "cfacefe2f09c5cb4c6fc9bdd80d3b977908804a28cd9dd58d50e9c4a822bc2f5",
       "executable": false
     },
     "tests/profile/body-blocks-journey.ts": {
@@ -13320,7 +13320,7 @@
       "executable": false
     },
     "tests/ui/polish/editor-focus-transport.mjs": {
-      "sha256": "2938c5c4c2b9140b92a5eb4a0f81a44f8d48bf2b09d315db94302f7a0a73008d",
+      "sha256": "949b689536f2c9a34c60002189004f814ec02d570bcf609249e965a0303deb10",
       "executable": false
     },
     "tests/ui/polish/editor-focus.mjs": {

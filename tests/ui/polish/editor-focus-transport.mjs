@@ -37,12 +37,19 @@ export async function withHeldResponse(page, pathname, method, run, { disconnect
 /** Pause polling transport so a failed mutation settles before the saved document arrives. */
 export async function withPausedCollaboration(page, pageId, run) {
   const release = Promise.withResolvers();
+  const continuations = [];
   const matches = url => url.pathname === `/api/collaboration/${pageId}`;
-  const handler = async route => { await release.promise; await route.continue(); };
+  const handler = route => {
+    const continuation = release.promise.then(() => route.continue());
+    continuations.push(continuation);
+    // The journey joins paused routes before it removes the interception.
+    return continuation.catch(() => {});
+  };
   await page.route(matches, handler);
   try { await run(() => release.resolve()); }
   finally {
     release.resolve();
-    await page.unroute(matches, handler);
+    try { await Promise.all(continuations); }
+    finally { await page.unroute(matches, handler); }
   }
 }
