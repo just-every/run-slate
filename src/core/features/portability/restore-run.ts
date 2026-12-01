@@ -5,6 +5,7 @@ import {ApiProblem} from '../../app/problems';
 import {mutationGuard,requestHash} from '../../app/operations';
 import {requireWorkspaceOwner} from '../sharing/current-access';
 import {prepareSearchRestoreStatements} from '../search/restore-index';
+import {attachmentSearchTextFromBytes} from '../media/search-text';
 import {restoredRow,memberAccess} from './rows';
 import {byteHash} from './archive';
 import {prepareRestore,emptyTargetSelects,requireEmptyRestoreTarget,bootstrapCustodyTables} from './restore-plan';
@@ -44,7 +45,11 @@ export async function runWorkspaceRestore(ctx:FeatureContext,job:PortabilityJob)
  }
  statements.push(...importTriggers.after,...checkpointWrites);
  const originals=new Map(manifest.blobs.map(blob=>[blob.key,entries[blob.entry]!]));
- statements.push(...await prepareSearchRestoreStatements(ctx.db,manifest.tables,originals));
+ statements.push(...await prepareSearchRestoreStatements(ctx.db,manifest.tables,({storageKey,contentType})=>{
+  const original=originals.get(storageKey);
+  if(!original)throw new Error('A validated restore is missing an attachment original.');
+  return attachmentSearchTextFromBytes(original,contentType);
+ }));
  // Journal the disposable input in the same commit as workspace replacement.
  // Recovery must not depend on a response, witness read, or terminal-receipt scan.
  statements.push(ctx.db.prepare('INSERT INTO content_media_cleanup(storage_key,created_at) VALUES (?,?) ON CONFLICT DO NOTHING').bind(job.source_archive_key,now));

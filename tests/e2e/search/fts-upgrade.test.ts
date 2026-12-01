@@ -4,6 +4,7 @@ import { searchFixture } from './route-fixture';
 import { candidateMatch } from '../../../src/core/features/search/tokens';
 import { rebuildSearchIndex } from '../../../src/core/features/search/rebuild';
 import { prepareSearchRestoreStatements } from '../../../src/core/features/search/restore-index';
+import { attachmentSearchTextFromBytes } from '../../../src/core/features/media/search-text';
 import type { FeatureContext } from '../../../src/core/app/feature-context';
 
 test('Prior-data search upgrade backfills existing text, preserves pending work and rebuilds from canonical content',async()=>{
@@ -73,7 +74,10 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  await db.batch([
   db.prepare("INSERT INTO search_dirty SELECT CASE WHEN page_kind='record' THEN 'record:' ELSE 'page:' END||id,workspace_id,hex(randomblob(16)) FROM pages WHERE true ON CONFLICT(key) DO UPDATE SET generation=excluded.generation"),
   db.prepare("INSERT INTO search_dirty SELECT 'attachment:'||id,workspace_id,hex(randomblob(16)) FROM searchable_attachment_files"),
-  ...await prepareSearchRestoreStatements(db,canonical as Record<string,Record<string,string|number|null>[]>,new Map([['pages/w/unicode/prior-file',new TextEncoder().encode(priorFile)]])),
+  ...await prepareSearchRestoreStatements(db,canonical as Record<string,Record<string,string|number|null>[]>,({storageKey,contentType})=>{
+   expect(storageKey).toBe('pages/w/unicode/prior-file');
+   return attachmentSearchTextFromBytes(new TextEncoder().encode(priorFile),contentType);
+  }),
  ]);
  expect(await db.prepare("SELECT text FROM search_text WHERE key='attachment:prior-file'").first('text')).toBe(priorFile);
  expect(await db.prepare("SELECT 1 FROM search_dirty WHERE key='attachment:prior-file'").first()).toBeNull();

@@ -2,12 +2,13 @@ import type { SearchDocument } from './documents';
 import { retainedText } from './documents';
 import {searchTextRows} from './text-rows';
 import type { RecordFields } from './shared-records';
-import {attachmentDocument} from './attachment-documents';
-import {attachmentSearchTextFromBytes,searchableAttachmentTypes} from '../media/search-text';
+import {attachmentDocument,type AttachmentRow} from './attachment-documents';
+import {searchableAttachmentTypes,type AttachmentSearchText} from '../media/search-text';
 
 type Row=Record<string,string|number|null>;
+type ReadAttachmentText=(file:Pick<AttachmentRow,'storageKey'|'contentType'|'sizeBytes'>)=>Promise<AttachmentSearchText>;
 /** Pure preparation: append after canonical inserts in the SAME restore transaction. */
-export async function prepareSearchRestoreStatements(db:D1Database,tables:Record<string,Row[]>,originals:ReadonlyMap<string,Uint8Array>):Promise<D1PreparedStatement[]> {
+export async function prepareSearchRestoreStatements(db:D1Database,tables:Record<string,Row[]>,readAttachmentText:ReadAttachmentText):Promise<D1PreparedStatement[]> {
  const result:D1PreparedStatement[]=[],pages=new Map((tables.pages??[]).map(r=>[r.id,r])),revisions=new Map((tables.page_revisions??[]).filter(r=>!r.deleted_at).map(r=>[r.id,r]));
  const group=(table:string,key:string)=>{const map=new Map<string,Row[]>();for(const r of tables[table]??[]){const id=String(r[key]);const list=map.get(id)??[];list.push(r);map.set(id,list);}return map;};
  const blocks=group('page_blocks','page_id'),contributors=group('page_contributors','page_id'),comments=group('comments','thread_id');
@@ -25,11 +26,10 @@ export async function prepareSearchRestoreStatements(db:D1Database,tables:Record
  for(const t of tables.knowledge_templates??[])if(!t.deleted_at)add({kind:'template',id:String(t.id),pageId:null,containerId:t.container_id as string|null,title:String(t.title),text:retainedText(JSON.stringify({description:t.description,snapshot:JSON.parse(String(t.snapshot_json))})),status:null,lifecycle:null,archivedAt:t.archived_at as string|null,trashedAt:null,authorId:null,updatedAt:String(t.updated_at),revisionId:String(t.revision_id),contributors:[]},String(t.workspace_id));
  for(const t of tables.comment_threads??[]){const p=pages.get(t.page_id);if(!p||p.deleted_at)continue;const bodies=(comments.get(String(t.id))??[]).filter(c=>!c.deleted_at);add({...pageDocument(p),kind:'comment-thread',id:String(t.id),text:retainedText(JSON.stringify(bodies.map(c=>JSON.parse(String(c.body_json))))),updatedAt:String(t.updated_at),revisionId:String(t.revision_id),contributors:bodies.map(c=>String(c.author_member_id))},String(t.workspace_id));}
  for(const file of tables.files??[]) {
-  const type=String(file.content_type);
-  if(file.page_id==null||file.deleted_at!=null||!searchableAttachmentTypes.has(type))continue;
-  const bytes=originals.get(String(file.storage_key));
-  if(!bytes)throw new Error('A validated restore is missing an attachment original.');
-  const document=attachmentDocument({id:String(file.id),attachmentId:String(file.attachment_id??file.id),version:Number(file.attachment_version??1),pageId:String(file.page_id),title:String(file.original_name),updatedAt:String(file.created_at)},await attachmentSearchTextFromBytes(bytes,type));
+  const contentType=String(file.content_type);
+  if(file.page_id==null||file.deleted_at!=null||!searchableAttachmentTypes.has(contentType))continue;
+  const body=await readAttachmentText({storageKey:String(file.storage_key),contentType,sizeBytes:Number(file.size_bytes)});
+  const document=attachmentDocument({id:String(file.id),attachmentId:String(file.attachment_id??file.id),version:Number(file.attachment_version??1),pageId:String(file.page_id),title:String(file.original_name),updatedAt:String(file.created_at)},body);
   entries.push(...searchTextRows(document,String(file.workspace_id)));
  }
  const encoder=new TextEncoder();

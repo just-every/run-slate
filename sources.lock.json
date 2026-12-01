@@ -5524,7 +5524,7 @@
       "executable": false
     },
     "scripts/installer/portability-worker.mjs": {
-      "sha256": "c70c8f4a75ad17563578ff589071617329a074c82a389b2129009e11ea4faf29",
+      "sha256": "7c9c93abc85828b6d746f8c8fae9f048dd55e51112cf2c39298ae7c8f988de30",
       "executable": false
     },
     "scripts/installer/portability.mjs": {
@@ -9224,7 +9224,7 @@
       "executable": false
     },
     "src/core/features/portability/restore-run.ts": {
-      "sha256": "22de896622854160a94cb46dcd4968218864e2379f0c0a13af308d5d9aa63346",
+      "sha256": "57d6858eabdf65c5ec7ea053f309df100f6ffe73318d3ae8d060f0920d580867",
       "executable": false
     },
     "src/core/features/portability/rows.ts": {
@@ -9544,7 +9544,7 @@
       "executable": false
     },
     "src/core/features/search/restore-index.ts": {
-      "sha256": "a23997d47f643df0965fee3a1867b11e15ae7696e8acc06dc1a1bd4d37bf1407",
+      "sha256": "c809d98ee075385421c92e84d268c20f11234b6211c15e79642916350dff6159",
       "executable": false
     },
     "src/core/features/search/results.ts": {
@@ -11472,7 +11472,7 @@
       "executable": false
     },
     "tests/e2e/search/fts-upgrade.test.ts": {
-      "sha256": "da54ec720d832f213a7e4e2eb900152cb0c58323064fb459db15ce99dbce7827",
+      "sha256": "9735789b1a3b40b18ffcf30188fa5be7ebe9b8af82dc0d57b731be1ed6db1847",
       "executable": false
     },
     "tests/e2e/search/mixed-kinds-journey.ts": {
@@ -12124,7 +12124,7 @@
       "executable": false
     },
     "tests/local-journey/populated-restore.test.mjs": {
-      "sha256": "0a27fdf4db8e09e3d898742a8f8bad8b6bd94f862dec2083825cde10d5cc08a2",
+      "sha256": "0400a99a3b5916f69aceca984301df14f2599907824201e5bd2c39a2117200ec",
       "executable": false
     },
     "tests/local-journey/populated.mjs": {
@@ -12580,7 +12580,7 @@
       "executable": false
     },
     "tests/qualification/search/semantics.mjs": {
-      "sha256": "eb9ff71de1a73889053e5ee2b864e2e9a7201652226fb93af23775a28140eb91",
+      "sha256": "4d32306b197b1cdd3c9a500f2be2475234d74f42c702112fe79f8462d162792f",
       "executable": false
     },
     "tests/qualification/tree-order/fixture.ts": {

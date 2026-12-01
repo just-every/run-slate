@@ -5,6 +5,7 @@ import { createPortability, PortabilityError } from '@runeditrun/rer/modules/por
 import { exportArchive, importArchive, fileRecords } from '@runeditrun/rer/modules/portability/files';
 import { transferProgress } from '@runeditrun/rer/internal/modules/portability/progress.mjs';
 import { installationPolicy } from '../../src/core/features/portability/installation.ts';
+import { attachmentSearchText } from '../../src/core/features/media/search-text.ts';
 import { ApiProblem } from '../../src/core/app/problems.ts';
 import { exportFiles } from './portability-files.mjs';
 import { RestoreRefusal, configuredOwner, restoreOwner, activateOwner } from './restore-owner.mjs';
@@ -52,13 +53,14 @@ try {
     if (owner.email.toLowerCase() !== owner.archived.toLowerCase()) await activateOwner(proxy.env.DB, owner.email);
     // Search indexes are derived; authoritative rows and object bytes were restored atomically.
     const { prepareSearchRestoreStatements } = await import('../../src/core/features/search/restore-index.ts');
-    const names = ['pages', 'page_revisions', 'page_blocks', 'page_contributors', 'containers', 'knowledge_templates', 'comments', 'comment_threads', 'database_fields', 'database_records'];
+    const names = ['pages', 'page_revisions', 'page_blocks', 'page_contributors', 'containers', 'knowledge_templates', 'comments', 'comment_threads', 'database_fields', 'database_records', 'files'];
     const tables = Object.fromEntries(await Promise.all(names.map(async name => [name, (await proxy.env.DB.prepare(`SELECT * FROM "${name}"`).all()).results])));
     await proxy.env.DB.batch([
       proxy.env.DB.prepare("INSERT OR REPLACE INTO search_dirty SELECT CASE WHEN page_kind='record' THEN 'record:' ELSE 'page:' END||id,workspace_id,'restore' FROM pages"),
       ...['containers', 'knowledge_templates', 'comment_threads'].map((table, index) => proxy.env.DB.prepare(`INSERT OR REPLACE INTO search_dirty SELECT '${['container', 'template', 'comment-thread'][index]}:'||id,workspace_id,'restore' FROM ${table}`)),
+      proxy.env.DB.prepare("INSERT OR REPLACE INTO search_dirty SELECT 'attachment:'||id,workspace_id,'restore' FROM searchable_attachment_files"),
     ]);
-    const statements = prepareSearchRestoreStatements(proxy.env.DB, tables);
+    const statements = await prepareSearchRestoreStatements(proxy.env.DB, tables, file => attachmentSearchText(proxy.env.FILES, file));
     if (statements.length) await proxy.env.DB.batch(statements);
   }
   console.log(JSON.stringify({ ok: true, ...receipt, ...(warnings.length ? { warnings } : {}) }));

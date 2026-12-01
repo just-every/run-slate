@@ -165,6 +165,11 @@ test('a populated installation comes back on fresh authority under a different o
     assert.deepEqual(after.members.filter(member => member.status === 'active').map(member => [member.email, member.role, member.is_setup_owner]), [['carol@example.test', 'owner', 1]], 'only the named owner is active');
     assert.deepEqual(after.members.map(member => member.id), before.members.map(member => member.id), 'every member keeps its identifier as a historical actor');
     assert.equal(after.sessions[0].n, 0); assert.deepEqual(after.invitations, [], 'no session or invitation crosses');
+    const indexedFiles = await sql("SELECT id,page_id,substr(text,1,16) AS prefix FROM search_text WHERE kind='attachment'");
+    assert.deepEqual(new Map(indexedFiles.map(row => [row.id, [row.page_id, row.prefix]])),
+      new Map(made.files.map(({ id, pageId }, index) => [id, [pageId, `Attachment ${index} for`]])),
+      'CLI restore indexes retained attachment text before any search request');
+    assert.deepEqual(await sql('SELECT key FROM search_dirty'), [], 'CLI restore publishes the derived search index before returning');
 
     await start();
     ({ vars, api } = await local());

@@ -73,10 +73,10 @@ try {
  const b={id:'restored-block',page_id:p.id,block_type:'paragraph',content_json:JSON.stringify({text:[{text:'Atomic restored body'}]}),tree_position:'a',revision_id:'rb',created_at:now,updated_at:now};
  const insert=row=>{const keys=Object.keys(row);return db.prepare(`INSERT INTO ${row===p?'pages':'page_blocks'}(${keys}) VALUES(${keys.map(()=>'?')})`).bind(...Object.values(row));};
  const tables={pages:[p],page_blocks:[b]};
- const statements=()=>[insert(p),insert(b),...prepareSearchRestoreStatements(db,tables)];
+ const statements=await prepareSearchRestoreStatements(db,tables,()=>assert.fail('The restore has no attachments to read.'));
  await sql("CREATE TRIGGER qualification_restore_failure BEFORE INSERT ON search_text WHEN NEW.id='restored' BEGIN SELECT RAISE(ABORT,'qualification restore failure'); END");
- await assert.rejects(()=>db.batch(statements()));assert.equal(await db.prepare("SELECT 1 FROM pages WHERE id='restored'").first(),null);await sql('DROP TRIGGER qualification_restore_failure');
- await db.batch(statements());assert.equal(await db.prepare("SELECT 1 FROM search_dirty WHERE key='page:restored'").first(),null);assert.equal((await find('Atomic restored')).total,1);
+ await assert.rejects(()=>db.batch([insert(p),insert(b),...statements]));assert.equal(await db.prepare("SELECT 1 FROM pages WHERE id='restored'").first(),null);await sql('DROP TRIGGER qualification_restore_failure');
+ await db.batch([insert(p),insert(b),...statements]);assert.equal(await db.prepare("SELECT 1 FROM search_dirty WHERE key='page:restored'").first(),null);assert.equal((await find('Atomic restored')).total,1);
  checks.push('restore canonical publication and shared normalization index are atomic on success and failure');
  await checkKinds({sql,page,find,now});checks.push('container descriptions, templates, comment spans, contributor filter and denial stay current');
  await checkAncestry({sql,page,find,now});checks.push('ancestor boundary, group membership/expiry, movement, archive and trash read options');
