@@ -3,6 +3,7 @@ import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import type { DatabaseDto, ViewDto } from "../../../../client/records";
 import { errorMessage } from "../../../../client/transport";
 import { useResource } from "../../../../client/useResource";
+import { SortBuilder } from "../../../databases/ui/workspace/SortBuilder";
 import { FilterBuilder, type FilterValue } from "../../../databases/ui/workspace/FilterBuilder";
 import type { DatabaseViewBlockData } from "../types";
 
@@ -60,33 +61,7 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
           <option value="custom">Use embed sorting</option>
         </select>
       </label>
-      {sorts?.map((sort, index) => {
-        const update = (next: ViewDto["sorts"][number]) =>
-          setSorts(sorts.map((entry, position) => position === index ? next : entry));
-        return <fieldset key={index}>
-          <legend>Sort {index + 1}</legend>
-          <label>
-            Sort by
-            <select aria-label="Sort by" value={sort.field} onChange={event => update({ ...sort, field: event.target.value })}>
-              {sort.field !== "$title" && !fields.some(field => field.id === sort.field)
-                ? <option value={sort.field}>Unavailable field</option> : null}
-              <option value="$title">Name</option>
-              {fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}
-            </select>
-          </label>
-          <label>
-            Direction
-            <select aria-label="Direction" value={sort.direction}
-              onChange={event => update({ ...sort, direction: event.target.value === "desc" ? "desc" : "asc" })}>
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
-          </label>
-          <button type="button" onClick={() => setSorts(sorts.filter((_, position) => position !== index))}>Remove sort</button>
-        </fieldset>;
-      })}
-      {sorts ? <button type="button" disabled={sorts.length >= 100}
-        onClick={() => setSorts([...sorts, { field: "$title", direction: "asc" }])}>Add sort</button> : null}
+      {sorts && <SortBuilder fields={fields} sorts={sorts} onChange={setSorts} />}
       <FilterBuilder filters={filters} fields={fields} onChange={setFilters} />
     </fieldset> : null}
   </ActionDialog>;

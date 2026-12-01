@@ -27,9 +27,6 @@ export function ViewCriteria({
           <p>
             Filters: {(view.filters as FilterValue[]).map(describe).join("; ")}
           </p>
-          {canClear ? (
-            <button onClick={onClear}>Clear view filters</button>
-          ) : null}
         </>
       ) : null}
       {view.sorts.length ? (
@@ -42,6 +39,10 @@ export function ViewCriteria({
             )
             .join("; ")}
         </p>
+      ) : null}
+      {canClear ? (
+        <button onClick={onClear}>{view.sorts.length && view.filters.length
+          ? "Clear filters and sorts" : view.sorts.length ? "Clear view sorts" : "Clear view filters"}</button>
       ) : null}
     </section>
   );

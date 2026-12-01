@@ -104,4 +104,39 @@ export async function databaseJourney(state) {
   const csv = Buffer.concat(chunks).toString('utf8');
   assert.equal(csv, `"Name","Notes"\r\n"Selected, ""quoted"" record","'=Fresh, ""quoted""\nsecond line"\r\n`);
   assert.equal((await api(base + '/records/' + record.pageId)).values[keep.id], note);
+
+  await find.fill('');
+  for (const name of ['Archive C', 'Archive A', 'Archive B']) {
+    await mutate(base + '/records', { title: name, values: { [keep.id]: name.endsWith('C') ? 'Team 2' : 'Team 1' } });
+  }
+  const settings = page.getByRole('dialog', { name: 'View settings' });
+  async function openSettings() {
+    await page.getByRole('button', { name: 'View options' }).click();
+    await page.getByRole('menuitem', { name: 'View settings' }).click();
+  }
+  await openSettings();
+  await settings.getByRole('button', { name: 'Add condition', exact: true }).click();
+  const condition = settings.getByRole('group', { name: 'Condition', exact: true });
+  await condition.getByLabel('Field', { exact: true }).selectOption(keep.id);
+  await condition.getByLabel('Condition', { exact: true }).selectOption('contains');
+  await condition.getByLabel('Value', { exact: true }).fill('Team');
+  await settings.getByRole('button', { name: 'Add sort' }).click();
+  await settings.getByRole('group', { name: 'Sort 1' }).getByLabel('Sort by').selectOption(keep.id);
+  await settings.getByRole('button', { name: 'Add sort' }).click();
+  await settings.getByRole('group', { name: 'Sort 2' }).getByLabel('Direction').selectOption('desc');
+  await settings.getByRole('button', { name: 'Save view' }).click();
+  await expect(settings).toBeHidden({ timeout: 20000 });
+  await page.reload({ waitUntil: 'networkidle' });
+  const table = page.getByRole('region', { name: 'Records table', exact: true });
+  await expect(table.getByRole('link')).toHaveText(['Archive B', 'Archive A', 'Archive C']);
+  await openSettings();
+  await expect(settings.getByRole('group', { name: 'Sort 2' }).getByLabel('Direction')).toHaveValue('desc');
+  await settings.getByRole('button', { name: 'Save view' }).click();
+  await expect(settings).toBeHidden({ timeout: 20000 });
+  await expect(page.getByLabel('Applied view criteria')).toContainText('Notes ascending; Name descending');
+  await page.getByRole('button', { name: 'Clear filters and sorts' }).click();
+  await expect(table.getByRole('link', { name: title, exact: true })).toBeVisible();
+  const saved = (await api(base)).views.find(item => item.id === view.id);
+  assert.deepEqual(saved.sorts, []);
+  assert.deepEqual(saved.filters, []);
 }

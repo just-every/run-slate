@@ -6976,7 +6976,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseList.tsx": {
-      "sha256": "e008357f11eb4ca5505f2242b0ec09833317a25bab6e28aff5293a5c76f47348",
+      "sha256": "3255bb78b1edf89814b7d34a2f7d8a2cb433866cc63f2ae654e56dfb0dee8fd9",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseMenus.tsx": {
@@ -7047,6 +7047,10 @@
       "sha256": "ba6d1650955468e793df5259b1ba751ddb5c2efff2386748734b8c4f32a16387",
       "executable": false
     },
+    "src/core/features/databases/ui/workspace/SortBuilder.tsx": {
+      "sha256": "8ebf0b4634fd9bc5b8f19971f0f530361e3c39dbecc83462fd3f00fb4a2ab698",
+      "executable": false
+    },
     "src/core/features/databases/ui/workspace/useDatabaseList.ts": {
       "sha256": "2e41d16239b9cbde1946cab991f7a28af948732537431bc6401ed52c0a9a4023",
       "executable": false
@@ -7056,11 +7060,11 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewCriteria.tsx": {
-      "sha256": "dd97ce020705237f959f9d158f80ee64841c0ea5ec8a8606dcf58e2e26deb5c0",
+      "sha256": "04a542acd5b8cdba407f3350eb4170c8ae76214faa71f45a5e12fd6789af3b11",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewDialog.tsx": {
-      "sha256": "d687ab9639948e32c80495b7611e4d67d521efcfd81745423f0097ee8e3698d8",
+      "sha256": "d73d2e7d0d24a628d06f4dda056caaf2ec9ea8400f44e326a078295246f2e69f",
       "executable": false
     },
     "src/core/features/databases/validation.ts": {
@@ -7392,7 +7396,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DatabaseViewDialog.tsx": {
-      "sha256": "563d22a5298d8c6168d629fccfada3da75f6d34aa9e6d179f569a25a84848f5b",
+      "sha256": "db45f371056dec35fa16992ebc8a1897a8818cc5a6cf307e527c7059f9427b84",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DividerBlock.tsx": {
@@ -12696,7 +12700,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
-      "sha256": "3499e255545259d99af656df301fddf60480974654c849e25b462cf6bdf7f234",
+      "sha256": "fc2b29fb17374fb5273d69a6401e0bfd580d5e6d9b87cc78e48420951169cefe",
       "executable": false
     },
     "tests/qualification/ui-convergence/decision-edit-journey.mjs": {
