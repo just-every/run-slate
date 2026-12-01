@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 241 | 32 | 332 |
+| Core | 59 | 242 | 31 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 241 | 38 | 338 |
+| Full target | 59 | 242 | 37 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3701,7 +3701,7 @@ Core · target · **missing**
 
 #### DB-013 — Database forms
 
-Core · target · **missing**
+Core · target · **partial**
 
 **Requirement.** A database can publish a form whose questions map to its fields, with required fields, help text and simple conditional questions. A form is open to members, to named guests or, if the container allows public links (`CONT-007`), to an anonymous link with rate limits and a spam check (a honeypot field, a per-address rate limit, and Cloudflare Turnstile when the owner configures it). Each submission creates a record and can trigger automations (`AUTO-001`). Standalone survey and quiz products belong to [Pencil](https://github.com/just-every/run-pencil).
 
@@ -3710,8 +3710,8 @@ Core · target · **missing**
 2. The conditional question appears only when its condition is met, and a submission that fills the honeypot or exceeds the rate limit creates no record.
 3. Forbidding public links makes the anonymous form stop resolving at once.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/qualification/ui-convergence/database-forms-journey.mjs` — "databaseFormsJourney"; `tests/e2e/databases/forms.test.ts` — "DB-013 — form routes admit the intended audience and commit one mapped record and automation per accepted response"
+**Gap.** Local browser and Workers evidence covers publication, conditional mapping, guest and anonymous intake, one automation per submission and immediate policy and abuse vetoes. Validated CI-run proof and a live Turnstile challenge are pending.
 
 #### DB-014 — Dashboards
 

@@ -277,6 +277,20 @@ export const knowledgeDatabaseFields = sqliteTable("database_fields", {
   revisionId: text("revision_id").notNull(),
 }, (table) => [uniqueIndex("database_fields_position_idx").on(table.databaseId, table.position)]);
 
+export const knowledgeDatabaseForms = sqliteTable("database_forms", {
+  id: text("id").primaryKey().notNull(),
+  databaseId: text("database_id").notNull().unique().references(() => knowledgeDatabases.id, { onDelete: "cascade" }),
+  workspaceId: text("workspace_id").notNull(),
+  publisherMemberId: text("publisher_member_id").notNull(),
+  title: text("title").notNull(),
+  audience: text("audience", { enum: ["members", "guests", "anonymous"] }).notNull(),
+  guestIdsJson: text("guest_ids_json").notNull(),
+  questionsJson: text("questions_json").notNull(),
+  publishedAt: text("published_at"),
+  closedAt: text("closed_at"),
+  revisionId: text("revision_id").notNull(),
+});
+
 export const knowledgeDatabaseRecords = sqliteTable("database_records", {
   pageId: text("page_id").primaryKey(),
   databaseId: text("database_id").notNull(),

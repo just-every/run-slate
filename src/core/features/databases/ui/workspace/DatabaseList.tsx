@@ -4,6 +4,7 @@ import { mutate, operationKey, errorMessage } from "../../../../client/transport
 import { fieldView, recordView, type FieldDto, type ViewDto } from "../../../../client/records";
 import type { RecordAnchor } from "../views/shared";
 import { DatabaseChart } from "./DatabaseChart";
+import { DatabaseForms } from "./DatabaseForms";
 import { FieldsMenu, ViewMenu } from "./DatabaseMenus";
 import { DatabaseToolbar } from "./DatabaseToolbar";
 import { ExportViewCsv } from "./ExportViewCsv";
@@ -46,7 +47,7 @@ export function DatabaseList({
   return (
     <>
       {canEdit && view?.display.tableOrigin ? <button className="secondary-button" onClick={()=>{void mutate<{value:{pageId:string}}>(`${list.path}/to-table`,{operationKey:operationKey(),expectedRevisionId:data.database.revision_id,viewId:view.id,expectedViewRevisionId:view.revisionId}).then(result=>window.location.assign(`/app/pages/${result.value.pageId}`)).catch(onError);}}>Convert back to table</button>:null}
-      <DatabaseToolbar views={data.views} activeViewId={view?.id} onSelectView={list.selectView} mode={mode} onMode={list.setMode} search={list.find} onSearch={list.setFind}>
+      <DatabaseToolbar views={data.views} activeViewId={view?.id} onSelectView={list.selectView} mode={mode} onMode={list.setMode} search={list.find} onSearch={list.setFind} canManageForms={canShare}>
         {canEdit ? (
           <ViewMenu
             hasView={!!view}
@@ -73,7 +74,7 @@ export function DatabaseList({
           </button>
         ) : null}
       </DatabaseToolbar>
-      {mode === "automations" ? <AutomationWorkspace sourceId={data.database.id}/> : mode === "templates" ? <RecordTemplates databaseId={data.database.id} fields={fields} canEdit={canEdit} onCreated={query.reload}/> : <>
+      {mode === "automations" ? <AutomationWorkspace sourceId={data.database.id}/> : mode === "templates" ? <RecordTemplates databaseId={data.database.id} fields={fields} canEdit={canEdit} onCreated={query.reload}/> : mode === "forms" && canShare ? <DatabaseForms databaseId={data.database.id} fields={fields} /> : <>
         {view ? <ViewCriteria view={view} fields={fields} canClear={canEdit && !locked} onClear={() => void list.saveView({ ...view, filters: [] }).catch(onError)}/> : null}
         {locked ? <p className="muted">Structure locked by {data.database.structure_locked_by_name ?? "a workspace member"}. Record values remain editable.</p> : null}
         {mode === "chart" && view ? <DatabaseChart databaseId={data.database.id} viewId={view.id} viewRevisionId={view.revisionId} fields={fields} /> : null}

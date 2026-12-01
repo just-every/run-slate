@@ -23,7 +23,7 @@ export function useDatabaseList(id: string) {
   const view = views.find((item) => item.id === active) ?? views[0];
   const viewParam = view && view.id !== views[0]?.id ? view.id : undefined;
   const query = useResource<QueryDto>(view ? `${path}/views/${encodeURIComponent(view.id)}` : null);
-  const [mode, setMode] = useState<DatabaseMode>("records");
+  const [mode, updateMode] = useState<DatabaseMode>("records");
   const [find, setFind] = useState("");
   const fields = resource.data?.fields ?? [];
   const references = useRecordReferences(fields, query.data?.records ?? []);
@@ -38,8 +38,13 @@ export function useDatabaseList(id: string) {
     // The view is list state in the address: no new history entry, no visit and no scroll move.
     void router.navigate({ href: `${url.pathname}${url.search}${url.hash}`, replace: true, resetScroll: false, state: (previous) => ({ ...previous, slatePanelNavigation: true }) });
   }
+  function setMode(next: DatabaseMode) {
+    updateMode(next);
+    if (next === "records") void query.reload();
+  }
   function selectView(next: string) {
-    setMode("records");
+    if (next === view?.id) setMode("records");
+    else updateMode("records");
     showView(next);
   }
   async function reload() {

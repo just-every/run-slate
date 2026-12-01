@@ -40,6 +40,7 @@ row.authority_id=null;},
  'members':(row,ownerEmail)=>{row.status=row.status==='removed'?'removed':String(row.email).toLowerCase()===ownerEmail.toLowerCase()?'active':'historical';
 row.is_setup_owner=row.status==='active'?1:0;if(row.status==='active')row.role='owner';},
  'public_exposures':(row,_ownerEmail,now)=>{row.revoked_at=row.revoked_at??now;},
+ 'database_forms':(row,_ownerEmail,now)=>{if(row.published_at)row.closed_at=row.closed_at??now;},
  'notification_outbox':(row,_ownerEmail,now)=>{row.processed_at=now;},
  'ai_runs':(row)=>{if(['queued','running'].includes(String(row.state)))row.state='cancelled';},
  'automation_rules':(row,_ownerEmail,now)=>{row.disabled_at=now;row.disabled_reason='Restored: owner must re-enable authority.';},

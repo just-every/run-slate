@@ -144,6 +144,7 @@ export function RuleForm({
             ["blocks", "Page body edited"],
             ["published", "Page published"],
             ["record-created", "Record created"],
+            ["form-submitted", "Form submitted"],
             ["record-updated", "Record fields changed"],
             ["schedule", "On a schedule"],
           ].map(([value, label]) => (

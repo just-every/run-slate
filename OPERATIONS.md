@@ -107,6 +107,12 @@ Deploy to the same environment and preserve `SLATE_SESSION_SECRET`, account, res
 
 Rer 0.2.5 uses Cloudflare's `d1_migrations` ledger for fresh deployments, which Slate's export inventory accepts. An existing 0.2.1 deployment retaining `_rer_deploy_migrations` needs separate upgrade and export validation. The CLI has a legacy-ledger transition path, but its existence alone does not prove that installation's migration. If your pre-update export refuses a controller ledger or unknown table, preserve the ledger and the refusal, retain your known-good backup and pause the update for review. Never delete or rename tables to obtain a backup.
 
+## Database form spam checks
+
+Anonymous database forms use a honeypot and allow up to ten submissions per address per form per minute. To also require Cloudflare Turnstile, configure a widget for the hostname respondents use and supply `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` as environment bindings on the Slate Worker. Store the secret key as a Worker secret. Respondents load the challenge by clicking **Load spam check**. Temporary verification failures block submissions until the service recovers.
+
+Restored database forms keep their link identifiers, questions, audience, and last publication time. They resume accepting responses when a database manager republishes them.
+
 ## AI owner setup
 
 The default profile is `core-wiki`, which does not expose Ask. Explicit `SLATE_PROFILE=flagship` development configuration grants no authority, enables no AI by itself and proves no flagship acceptance. Without a provider, Ask keeps your draft and disables submission; opening its setup instructions does not submit model work.

@@ -54,6 +54,7 @@ export function validateRule(rule: RuleDefinition) {
       "published",
       "record-created",
       "record-updated",
+      "form-submitted",
       "schedule",
     ].includes(rule.trigger?.event)
   )

@@ -78,6 +78,7 @@ export interface AutomationEvent {
   occurredAt?: string;
   pageId?: string;
   databaseId?: string;
+  formId?: string;
   containerId?: string;
   parentRunId?: string;
   chainRuleIds?: string[];

@@ -52,6 +52,7 @@ export const ruleInput = z.object({
       "published",
       "record-created",
       "record-updated",
+      "form-submitted",
       "schedule",
     ]),
     intervalMinutes: z.number().int().min(1).optional(),

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { ViewDto } from "../../../../client/records";
 
 /** What the database screen shows: the records of the current view, that view's chart, the database's record templates, or its automations. */
-export type DatabaseMode = "records" | "chart" | "templates" | "automations";
+export type DatabaseMode = "records" | "chart" | "templates" | "forms" | "automations";
 
 /**
  * The one toolbar above the records. Left: one view switcher of compact toggle buttons (the saved views, Chart, Templates, Automations), of
@@ -18,6 +18,7 @@ export function DatabaseToolbar({
   onMode,
   search,
   onSearch,
+  canManageForms,
   children,
 }: {
   views: ViewDto[];
@@ -28,6 +29,7 @@ export function DatabaseToolbar({
   onMode: (mode: DatabaseMode) => void;
   search: string;
   onSearch: (value: string) => void;
+  canManageForms?: boolean;
   /** The menus and the primary action. */
   children: ReactNode;
 }) {
@@ -46,6 +48,9 @@ export function DatabaseToolbar({
         <button type="button" aria-pressed={mode === "templates"} onClick={() => onMode(mode === "templates" ? "records" : "templates")}>
           Templates
         </button>
+        {canManageForms ? <button type="button" aria-pressed={mode === "forms"} onClick={() => onMode(mode === "forms" ? "records" : "forms")}>
+          Forms
+        </button> : null}
         <button type="button" aria-pressed={mode === "automations"} onClick={() => onMode(mode === "automations" ? "records" : "automations")}>
           Automations
         </button>

@@ -203,6 +203,7 @@ function pageRelations(unit:NativeUnit):Relation[] {
     // A retained/later-child or native-added record has no removable owner
     // in this snapshot and must keep the definition and its ancestors.
     queries.push({table:'database_records',column:'database_id',target:String(row.values.id)});
+    queries.push({table:'database_forms',column:'database_id',target:String(row.values.id)});
   }
   queries.push({table:'files',column:'page_id',target:unit.id});
   for(const table of ['comment_threads','content_suggestions','content_schedules','public_exposures'])queries.push({table,column:'page_id',target:unit.id});

@@ -32,6 +32,8 @@ import { saveView, queryView, chart } from "./views";
 import { updateRecord } from "./records";
 import { requireRecordDatabase } from "./repository";
 import { readDatabase, readRecord } from "./reads";
+import { requireStepUp } from "../session/step-up";
+import { closeForm, closeFormInput, publishForm, publishFormInput, readFormSettings, requireFormManager } from "./forms/service";
 export function createDatabasesRoutes() {
   const r = new Hono<AppEnvironment>();
   r.post('/from-table',async c=>c.json(await convertTable(featureContext(c),parseInput(z.object({operationKey:z.string().min(8),pageId:z.string(),blockId:z.string(),expectedRevisionId:z.string()}).strict(),await c.req.json()))));
@@ -62,6 +64,17 @@ export function createDatabasesRoutes() {
     ),
   );
   r.get("/:id", async (c) => c.json(await readDatabase(featureContext(c), c.req.param("id"))));
+  r.get("/:id/forms", async c => c.json(await readFormSettings(featureContext(c), c.req.param("id"))));
+  r.post("/:id/forms", async c => {
+    const id = c.req.param("id");
+    const input = parseInput(publishFormInput, await c.req.json());
+    await requireFormManager(featureContext(c), id);
+    if (input.audience !== "members") await requireStepUp(c, "credentials:mint");
+    return c.json(await publishForm(featureContext(c), id, input));
+  });
+  r.post("/:id/forms/close", async c => c.json(await closeForm(
+    featureContext(c), c.req.param("id"), parseInput(closeFormInput, await c.req.json()),
+  )));
   r.post("/:id/lock", async (c) =>
     c.json(
       await setStructureLock(
