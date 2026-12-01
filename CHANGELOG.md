@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 — 2026-12-01
+
+Deploys with Run Edit Run managed mail without editing any file: rer 0.2.153 reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so a relay sender given in the env file is no longer refused as a second sender. No migrations; no app changes.
+
+Back up with `rer export` before updating from 0.4.3. Upgrade in place with rer 0.2.153. Sign in and confirm the workspace opens.
+
 ## 0.4.3 — 2026-11-30
 
 A company's own agent can now connect to Slate: the agent door lists the pages its person can open and reads a page as Slate shows it, under company policy, Pause, audit and idempotency. Adds migrations 0064 to 0068; no shipped migration changes.
