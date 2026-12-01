@@ -61,13 +61,20 @@ function contentGuard(ctx: FeatureContext, page: PageRow, expected: string, life
 export async function revisionStatement(ctx: FeatureContext, pageId: string, id: string, s: RevisionSnapshot, origin = 'autosave', ordinal: number | null = null, label: string | null = null) {
     s = {...s, blocks: [...s.blocks].sort((a,b) => a.treePosition < b.treePosition ? -1 : a.treePosition > b.treePosition ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0)};
     const hash = await snapshotHash(s);
+    const fields = 'id,page_id,author_member_id,origin,content_hash,body_json,properties_json,status_key,ordinal,label,created_at';
+    const values = [id, pageId, ctx.actor.id, origin, hash, JSON.stringify(s.blocks), JSON.stringify(s.properties), s.properties.statusKey, ordinal, label, ctx.now];
+    // Historical import plans record literal rows for new pages. Their source
+    // attachments are independent version-one files, with the schema default.
+    if (ctx.contentOrigin === 'historical-import') {
+        return ctx.db.prepare(`INSERT INTO page_revisions (${fields}) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind(...values);
+    }
     // Capture the attachment versions in the same D1 transaction as the revision.
     return ctx.db.prepare(`INSERT INTO page_revisions
-        (id,page_id,author_member_id,origin,content_hash,body_json,properties_json,status_key,ordinal,label,created_at,attachment_versions_json)
+        (${fields},attachment_versions_json)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,(SELECT json_group_object(attachment,version) FROM (
             SELECT attachment_id AS attachment,MAX(attachment_version) AS version FROM files
             WHERE workspace_id=? AND page_id=? AND attachment_id IS NOT NULL AND deleted_at IS NULL GROUP BY attachment_id)))`)
-        .bind(id, pageId, ctx.actor.id, origin, hash, JSON.stringify(s.blocks), JSON.stringify(s.properties), s.properties.statusKey, ordinal, label, ctx.now, ctx.actor.workspaceId, pageId);
+        .bind(...values, ctx.actor.workspaceId, pageId);
 }
 export function workingRevisionUpdate(ctx: FeatureContext, id: string, revisionId: string, live: boolean) {
     return ctx.db.prepare("UPDATE pages SET working_revision_id=?,revision_id=?,published_revision_id=CASE WHEN ? THEN ? ELSE published_revision_id END,lifecycle=CASE WHEN ? THEN lifecycle WHEN lifecycle IN ('live','live-with-unpublished-changes') THEN 'live-with-unpublished-changes' ELSE lifecycle END,updated_at=? WHERE id=?")
