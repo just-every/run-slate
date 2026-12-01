@@ -72,7 +72,7 @@ export async function databaseEmbedJourney(state, width) {
     await expect(recordTitles(page)).toHaveText(['Alpha launch', 'Beta launch', 'Confidential launch', 'Low priority launch']);
 
     await region(page).getByRole('button', { name: 'Edit database embed' }).click();
-    await dialog.getByRole('button', { name: 'Add condition' }).click();
+    await dialog.getByRole('button', { name: 'Add condition', exact: true }).click();
     await dialog.getByLabel('Field', { exact: true }).selectOption(score.id);
     await dialog.getByLabel('Condition', { exact: true }).selectOption('gte');
     await dialog.getByLabel('Value', { exact: true }).fill('10');

@@ -12472,7 +12472,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-embed-journey.mjs": {
-      "sha256": "c37b2c2b444f763164db3d7aece9cfe7527d8d534f7d0a1ca83c448fb9b3220c",
+      "sha256": "317097d82fb77f86a09373c062cea5bd85e96cc44cd314c4b88204743aec5e40",
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
@@ -12684,7 +12684,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "4cfa1f71314eb193f523da588e716e3b720733bed7580577cd360f81a7903cce",
+      "sha256": "71e55484d11e54808bde6d8df03ed02130074ed2dbb5812596bdc4ecf1d2b4a5",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
