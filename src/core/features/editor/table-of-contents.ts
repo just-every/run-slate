@@ -21,7 +21,7 @@ function displayedHeading(block: DisplayedBlock) {
   const content = block.blockType === 'synced-source'
     ? block.content as SyncedContent<HeadingSpan>
     : block.blockType === 'synced-reference' && block.synced?.state === 'ready'
-      ? block.synced as SyncedContent<HeadingSpan>
+      ? block.synced as unknown as SyncedContent<HeadingSpan>
       : undefined;
   if (content?.format?.type === 'heading') return { level: content.format.level, text: content.text };
 }

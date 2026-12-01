@@ -7252,7 +7252,7 @@
       "executable": false
     },
     "src/core/features/editor/table-of-contents.ts": {
-      "sha256": "02464140afc68f8b749873cef4cebcf4f807ea39ee17a1822cbed52a416fffb1",
+      "sha256": "fd9456d89f0ffb856c4ce07212348605b45ab7884262602d9da7f20a93d0fcb4",
       "executable": false
     },
     "src/core/features/editor/tables/model.ts": {
