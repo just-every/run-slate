@@ -10,6 +10,7 @@ import {createUlid} from '../../shared/ulid';
 import {mutationGuard} from '../../app/operations';
 import {readRetainedZip,retainedArchiveHash} from './archive-r2';
 import {parseNotionFiles} from './notion/workspace';
+import {notionEntryKind} from './notion/paths';
 import {parseConfluenceFiles} from './confluence';
 import {prepareImportPlan} from './persist';
 import {capturePlanningContext,compileNativePlan} from './native-plan';
@@ -23,7 +24,13 @@ export interface StoredReview {stream:Pick<ImportStreamPlan,'fingerprint'>;stage
  * statements do not stay reachable alongside the compressed reviewed plans. */
 async function prepareNativeSource(ctx:ImportRequestContext,job:PreviewJob,mappings:PrincipalMapping[],timings:ImportPreviewTimings) {
   const archiveStarted=performance.now();
-  const archive=await readRetainedZip(ctx.files,job.archive_key,path=>job.format==='notion-workspace'?/\.(md|html?|csv)$/i.test(path):!path.includes('/')&&/\.csv(?:\.gz)?$/i.test(path)||/(?:^|\/)(?:entities\.xml|exportDescriptor\.properties(?:\.gz)?)$/i.test(path));
+  const archive=await readRetainedZip(ctx.files,job.archive_key,path=>{
+    if(job.format==='notion-workspace'){
+      const kind=notionEntryKind(path);
+      return kind==='page'||kind==='database';
+    }
+    return !path.includes('/')&&/\.csv(?:\.gz)?$/i.test(path)||/(?:^|\/)(?:entities\.xml|exportDescriptor\.properties(?:\.gz)?)$/i.test(path);
+  });
   timings.archiveReadAdmissionMs=performance.now()-archiveStarted;
   const parseStarted=performance.now();
   const parsed=job.format==='notion-workspace'?parseNotionFiles(archive.files,{name:job.filename}):parseConfluenceFiles(archive.files,{name:job.filename});

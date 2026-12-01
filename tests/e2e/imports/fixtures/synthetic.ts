@@ -10,7 +10,7 @@ export function syntheticNotionArchive(): Uint8Array {
     // fixture spells the tree the way the real exporter does.
     "Project 11111111-1111-1111-1111-111111111111.md": utf8("# Project\n\n[Task](Project/Task 22222222-2222-2222-2222-222222222222.md)\n\n![Cover](files/cover.png)"),
     "Project/Task 22222222-2222-2222-2222-222222222222.md": utf8("# Task\n\nDone."),
-    "Inventory.csv": utf8("Name,Done,Due\nWidget,Yes,2026-09-08\n"),
+    "Inventory 33333333333333333333333333333333_all.csv": utf8("Name,Done,Due\nWidget,Yes,2026-09-08\n"),
     "files/cover.png": new Uint8Array([137, 80, 78, 71]),
   });
 }

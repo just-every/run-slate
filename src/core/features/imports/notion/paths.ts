@@ -29,11 +29,23 @@ export function withoutExtension(path: string): string {
 
 /** `…/Topics 70fa…_all.csv` and `…/Topics 70fa….md` both stem to `…/Topics 70fa…`. */
 export function stem(path: string): string {
-  return withoutExtension(path).replace(/_all$/, "");
+  return withoutExtension(path).replace(/_all$/i, "");
 }
 
 export function nativeId(path: string): string | undefined {
   return stem(path).split("/").at(-1)?.match(nativeIdSuffix)?.[1]?.toLowerCase();
+}
+
+export function isNotionFilteredView(path: string): boolean {
+  return /_all\.csv$/i.test(path) && shortIdSuffix.test(stem(path));
+}
+
+export function notionEntryKind(path: string): "page" | "database" | "sitemap" | "media" {
+  // Workspace exports may put the sitemap inside their Export-… wrapper.
+  if (/^(?:Export-[a-f0-9-]+(?:-Part-\d+)?\/)?index\.html$/i.test(path)) return "sitemap";
+  if (/\.csv$/i.test(path) && (nativeId(path) || isNotionFilteredView(path))) return "database";
+  if (/\.(?:md|html?)$/i.test(path) && nativeId(path)) return "page";
+  return "media";
 }
 
 export function treeKey(path: string): string {

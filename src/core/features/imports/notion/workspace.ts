@@ -7,7 +7,7 @@ import { createImportReport, reportCreated, reportMissingArchiveFile, reportUnma
 import type { ImportParseOptions, ImportSourceFile, ImportedDatabase, ImportedMedia, ImportedPage, ImportedRecord, NormalizedImport } from "../types";
 import { notionFieldValue, notionFields, type NotionFieldType } from "./fields";
 import { parseNotionMarkdown, walkBlocks, type NotionDocument } from "./markdown";
-import { identityFor, parentKey, resolveArchiveHref, titleFor, treeKey } from "./paths";
+import { identityFor, isNotionFilteredView, notionEntryKind, parentKey, resolveArchiveHref, titleFor, treeKey } from "./paths";
 
 interface NotionPage {
   path: string;
@@ -46,22 +46,23 @@ function bom(text: string): string {
 }
 
 export function parseNotionWorkspace(source: ImportSourceFile, options?: ImportParseOptions): NormalizedImport {
-  return parseNotionFiles(readZipArchive(source.bytes,options?.limits),source,options);
+  return parseNotionFiles(readZipArchive(source.bytes, options?.limits), source);
 }
-export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<ImportSourceFile,'name'>,options?:ImportParseOptions):NormalizedImport {
-  const markdownPaths = [...files.keys()].filter((path) => /\.(?:md|html?)$/i.test(path)).sort();
-  if (!markdownPaths.length) throw new ImportError("IMPORT_FORMAT_INVALID", "The Notion archive has no Markdown or HTML pages.");
-  const csvPaths = [...files.keys()].filter((path) => /\.csv$/i.test(path)).sort();
+export function parseNotionFiles(files: Map<string, Uint8Array>, source: Pick<ImportSourceFile, "name">): NormalizedImport {
+  const paths: Record<ReturnType<typeof notionEntryKind>, string[]> = { page: [], database: [], sitemap: [], media: [] };
+  for (const path of [...files.keys()].sort()) paths[notionEntryKind(path)].push(path);
+  if (!paths.page.length && !paths.database.length) {
+    throw new ImportError("IMPORT_FORMAT_INVALID", "This ZIP does not contain Notion export pages or databases. In Notion, export as Markdown & CSV and upload the downloaded ZIP.");
+  }
 
   const report = createImportReport();
   const containerSourceId = "notion-workspace:archive";
+  for (const path of paths.sitemap) reportUnmapped(report, "Notion export sitemap", undefined, path);
 
-  // Every archive file that is not a page or a database is media. There is no
-  // extension allowlist: a file the archive contains is never reported missing.
+  // Uploaded attachments can themselves be Markdown, HTML or CSV files.
   const mediaBySourceId = new Map<string, ImportedMedia>();
   const mediaByPath = new Map<string, string>();
-  for (const path of [...files.keys()].sort()) {
-    if (/\.(?:md|html?|csv)$/i.test(path)) continue;
+  for (const path of paths.media) {
     const sourceId = `notion-file:${path}`;
     mediaByPath.set(path, sourceId);
     mediaBySourceId.set(sourceId, {
@@ -75,7 +76,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
     });
   }
 
-  const pages: NotionPage[] = markdownPaths.map((path) => {
+  const pages: NotionPage[] = paths.page.map((path) => {
     const identity = identityFor(path, "notion-page");
     const document = /\.html?$/i.test(path) ? {blocks:htmlBlocks(requireArchiveText(files,path),identity.sourceId,report,href=>mediaByPath.get(resolveArchiveHref(path,href)??'')),properties:{},unmapped:[]} : parseNotionMarkdown(requireArchiveText(files, path), identity.sourceId);
     const title = titleFor(path);
@@ -104,11 +105,20 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
   const pagesByPath = new Map(pages.map((entry) => [entry.path, entry]));
   const pagesByKey = index(pages);
 
-  const databases: NotionDatabase[] = csvPaths.map((path) => {
+  const databases: NotionDatabase[] = paths.database.map((path) => {
     const identity = identityFor(path, "notion-database");
     const { header, records } = validateCsvTable(parseCsv(bom(requireArchiveText(files, path))));
     const fields = notionFields(header, records, identity.sourceId);
-    const types = fields.map((field) => field.type as NotionFieldType);
+    const types = fields.map((field) => {
+      const sourceType = field.type as NotionFieldType;
+      if (sourceType === "relation") {
+        // CSV has display values and Notion URLs, but no relation definition.
+        // Slate relations require a destination database and native record IDs.
+        field.type = "text";
+        reportUnmapped(report, "Notion CSV relation configuration", identity.sourceId, `${field.name}: saved the Notion targets as text`);
+      }
+      return sourceType;
+    });
     return {
       path,
       types,
@@ -177,8 +187,8 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
         reportUnmapped(report, "Notion record page is absent from the exported database view", page.page.sourceId, entry.database.title);
       }
     }
-    for (const field of entry.database.fields) {
-      if (field.type !== "text" || field.name === entry.database.fields[0]?.name) continue;
+    for (const [column, field] of entry.database.fields.entries()) {
+      if (entry.types[column] !== "text") continue;
       const values = entry.records.map((record) => record.fields[field.name]).filter(Boolean);
       reportWarning(
         report,
@@ -189,7 +199,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
         field.name,
       );
     }
-    if (!entry.database.parentSourceId && !candidates.length) {
+    if (isNotionFilteredView(entry.path) && !entry.database.parentSourceId && !candidates.length) {
       reportUnmapped(report, "Notion exported a filtered database view as a loose CSV with no host page", entry.database.sourceId, entry.path);
     }
   }

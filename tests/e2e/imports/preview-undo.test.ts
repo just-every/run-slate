@@ -1,5 +1,6 @@
 import {beforeEach,expect,it,vi} from 'vitest';
 import {reviewedPrincipalsJourney} from './reviewed-principals-journey';
+import {reviewedNotionJourney} from './reviewed-notion-journey';
 import {env} from 'cloudflare:test';
 import {createApi} from '../../../src/core/app/hono';
 import {parseImport,type ImportFormat} from '../../../src/core/features/imports';
@@ -16,9 +17,9 @@ async function importDoor() {
  const owner=await seedMember(workspaceId,{email:['synthetic-slate-1','example.test'].join('@'),displayName:'Import owner',role:'owner',isSetupOwner:true});
  const reader=await seedMember(workspaceId,{email:['synthetic-slate-2','example.test'].join('@'),displayName:'Other member',role:'member'});
  const cookie=await sessionFor(owner.memberId),readerCookie=await sessionFor(reader.memberId),app=createApi();
- const request=(path:string,body?:unknown,as=cookie)=>app.request(`https://slate.example/api${path}`,{
-  method:body===undefined?'GET':'POST',headers:{Cookie:as,...(body===undefined||body instanceof FormData?{}:{'Content-Type':'application/json'})},
-  ...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)}),
+ const request=(path:string,body?:unknown,as=cookie,headers?:Record<string,string>)=>app.request(`https://slate.example/api${path}`,{
+  method:body===undefined?'GET':'POST',headers:{Cookie:as,...(headers??(body===undefined||body instanceof FormData?{}:{'Content-Type':'application/json'}))},
+  ...(body===undefined?{}:{body:body instanceof FormData||body instanceof Uint8Array?body as BodyInit:JSON.stringify(body)}),
  },env);
  const call=async(path:string,body?:unknown)=>{const response=await request(path,body),data=await response.json() as any;expect(response.status,JSON.stringify(data)).toBe(200);return data;};
  const upload=async(format:ImportFormat,name:string,bytes:Uint8Array,destination?:{pageId:string;revisionId:string;mode:'append'|'children'})=>{
@@ -214,6 +215,7 @@ it('reviews, applies and reverses real Notion and Confluence content without los
  await cancelsReviewedPreparation();
  for(const mode of ['append','children'] as const)await rollsBackDocumentImport(mode);
  await reviewedPrincipalsJourney(resetCase);
+ await reviewedNotionJourney(await importDoor());
 },240_000);
 
 it('erases historical and shared imported people through confirmed native removal, atomically retires custody and keeps unrelated Undo',async()=>{

@@ -61,6 +61,6 @@ export function notionFieldValue(type: NotionFieldType, raw: string): string | s
   if (!value) return null;
   if (type === "checkbox") return /^yes$/i.test(value);
   if (type === "number") return Number(value);
-  if (type === "multi-select" || type === "relation") return value.split(",").map((part) => part.trim()).filter(Boolean);
+  if (type === "multi-select") return value.split(",").map((part) => part.trim()).filter(Boolean);
   return value;
 }

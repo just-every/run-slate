@@ -49,7 +49,7 @@ export async function columnsCase(request:(method:string,path:string,body?:unkno
  expect(documentXml.indexOf('Plan the response')).toBeLessThan(documentXml.indexOf('Assign the lead'));
  expect(documentXml.indexOf('Assign the lead')).toBeLessThan(documentXml.indexOf('Confirm completion'));
  const notion='<html><body><div class="column-list"><div class="column"><p>Notion incident plan</p></div><div class="column"><p>Notion incident owner</p></div><div class="column"><p>Notion incident completion</p></div></div></body></html>';
- await importFile('notion-workspace','synthetic-slate-1.zip',zipSync({'Response.html':strToU8(notion)}));
+ await importFile('notion-workspace','synthetic-slate-1.zip',zipSync({'Response aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.html':strToU8(notion)}));
  const layout='<ac:layout><ac:layout-section ac:type="two_equal"><ac:layout-cell><p>Confluence incident plan</p></ac:layout-cell><ac:layout-cell><p>Confluence incident owner</p></ac:layout-cell></ac:layout-section></ac:layout>';
  const csv=(rows:string[][])=>rows.map(row=>row.map(cell=>'"'+cell.replaceAll('"','""')+'"').join(',')).join('\n');
  await importFile('confluence-space','synthetic-slate-2.zip',zipSync({
