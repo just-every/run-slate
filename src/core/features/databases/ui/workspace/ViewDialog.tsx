@@ -26,6 +26,10 @@ export function ViewDialog({
   const sortFields = [{ id: "$title", name: "Name" }, ...fields];
   const usedSortFields = new Set(sorts.map(({ rule }) => rule.field));
   const availableSortField = sortFields.find((field) => !usedSortFields.has(field.id));
+  const primaryGroup = view.groups[0];
+  const visibleFieldIds = fields
+    .map(({ id }) => id)
+    .filter((id) => !Array.isArray(view.display.visibleFieldIds) || view.display.visibleFieldIds.includes(id));
 
   function updateSort(key: number, rule: SortRule) {
     setSorts(sorts.map((sort) => (sort.key === key ? { key, rule } : sort)));
@@ -45,20 +49,29 @@ export function ViewDialog({
       onClose={onClose}
       onSubmit={async (form) => {
         const group = String(form.get("groupField") ?? "");
+        const hideEmpty = form.has("hideEmpty");
+        let groups = view.groups;
+        if (group !== (primaryGroup?.field ?? "")) {
+          groups = group ? [{ field: group, hideEmpty }] : [];
+        } else if (primaryGroup && hideEmpty !== Boolean(primaryGroup.hideEmpty)) {
+          groups = [{ ...primaryGroup, hideEmpty }, ...view.groups.slice(1)];
+        }
+        const display = { ...view.display };
+        const dateField = form.get("dateField");
+        if (dateField !== null) display.dateField = String(dateField);
+        const selectedFields = form.getAll("visible").map(String);
+        if (selectedFields.length !== visibleFieldIds.length ||
+            selectedFields.some((id, index) => id !== visibleFieldIds[index])) {
+          display.visibleFieldIds = selectedFields;
+        }
         await onSave({
           ...view,
           name: String(form.get("name")),
           layout,
           filters,
           sorts: sorts.map(({ rule }) => rule),
-          groups: group
-            ? [{ field: group, hideEmpty: form.get("hideEmpty") === "on" }]
-            : [],
-          display: {
-            ...view.display,
-            dateField: String(form.get("dateField") ?? ""),
-            visibleFieldIds: form.getAll("visible").map(String),
-          },
+          groups,
+          display,
         });
       }}
     >
@@ -100,7 +113,7 @@ export function ViewDialog({
       ) : null}
       <label>
         Group by
-        <select name="groupField" defaultValue={view.groups[0]?.field ?? ""}>
+        <select name="groupField" defaultValue={primaryGroup?.field ?? ""}>
           <option value="">No grouping</option>
           {fields
             .filter(
@@ -117,7 +130,7 @@ export function ViewDialog({
         <input
           type="checkbox"
           name="hideEmpty"
-          defaultChecked={view.groups[0]?.hideEmpty}
+          defaultChecked={primaryGroup?.hideEmpty}
         />
         Hide empty groups
       </label>
@@ -195,10 +208,7 @@ export function ViewDialog({
               name="visible"
               type="checkbox"
               value={field.id}
-              defaultChecked={
-                !Array.isArray(view.display.visibleFieldIds) ||
-                view.display.visibleFieldIds.includes(field.id)
-              }
+              defaultChecked={visibleFieldIds.includes(field.id)}
             />
             {field.name}
           </label>

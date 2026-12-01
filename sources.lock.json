@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "dcbb2be2c86183584c6e99ac155dd518b03cf6a342ed9512bf91f9c96702d712",
+      "sha256": "3c11e9847bff40d5f4ed6b5bcdcbc78e2b6741d089fb78ff6adf52fd93c892ab",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "4719a930173f8f6e5111a9c68f8470a887342e1deadc337ccc67d0de7d39b42a",
+      "sha256": "c0688ccbb5bb471ef4e3dd1584ee712adc2fe86161e5dd5dc2fab2ca340c4fdc",
       "executable": false
     },
     "DEMO.md": {
@@ -6992,7 +6992,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewDialog.tsx": {
-      "sha256": "49b187b8539e45fcbeb05fd5b0d35c5ee71f5484d396c5ee326a45fbd91c2271",
+      "sha256": "a6d92bcc3459c93cac1ad6522e6d5c3b336a3081beeed7d1b40f8a239449ca02",
       "executable": false
     },
     "src/core/features/databases/validation.ts": {
@@ -12468,7 +12468,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-sort-journey.mjs": {
-      "sha256": "a8f1f619675da67cc4d612502e102bfd67b1e8b6f02a5ee8aa2e7e646139f766",
+      "sha256": "be76fc64ebabd4a3f1061d75b7a901e4ae2d3156b30bd4d8ee874a19e0cd67f6",
       "executable": false
     },
     "tests/qualification/ui-convergence/decision-edit-journey.mjs": {
@@ -13000,7 +13000,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "6dfa0a21d45d8c21803138d66420bdb3accf75ecc63ccdb43c35cfe804cd64ff",
+      "sha256": "b98083e003a2ed81033edc656530bb8cebf6528674204fa516bb0946a6d86eb1",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {

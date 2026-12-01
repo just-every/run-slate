@@ -1591,7 +1591,7 @@ Core · published · **partial**
 1. Both are stored on the view, are shown in force above the records, and are cleared in one action.
 2. Filter rules with and/or and ordered sorts are stored on the view, shown and cleared in one action.
 
-**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "DB-005 — ordered view sorts break ties, persist and clear with filters at 390px" verifies editing and persisting sort priority and directions, a secondary sort breaking a tie, visible criteria, and one-click clearing of the filter and sorts across reload.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "DB-005 — ordered view sorts break ties, persist and clear with filters at 390px" verifies editing and persisting sort priority and directions, a secondary sort breaking a tie, visible criteria, and one-click clearing with or without an active filter across reload. Native view readback checks that grouping, calculations and display settings survive editing and clearing.
 **Gap.** Full filter-field and AND/OR coverage and validated CI-run proof remain pending.
 
 #### DB-006 — Group
