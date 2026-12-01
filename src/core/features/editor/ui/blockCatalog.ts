@@ -3,6 +3,7 @@ import {
   AudioLines,
   ChevronsDownUp,
   Code,
+  Database,
   Heading1,
   Heading2,
   Heading3,
@@ -52,6 +53,7 @@ export type InsertKind =
   | "content-query"
   | "table-of-contents"
   | "task-report"
+  | "database-view"
   | "status";
 
 export interface InsertEntry {
@@ -101,6 +103,7 @@ const advanced: InsertEntry[] = [
   {kind:"columns",name:"Columns",icon:Columns3,description:"Two to five columns, stacked on phones"},
   {kind:"table-of-contents",name:"Table of contents",icon:ListTree,description:"Links to headings in this page"},
   {kind:"task-report",name:"Task report",icon:ListTodo,description:"Live tasks the current reader can access"},
+  { kind: "database-view", name: "Database", icon: Database, description: "Embed a live saved database view" },
   {kind:"status",name:"Status label",shortcut:"/status",icon:Info,description:"An inline label with text and colour"},
   { kind: "content-query", name: "Content query", icon: ListTree, description: "A live list of pages" },
 ];

@@ -18,6 +18,8 @@ export function newBlock(
       return {id,type:"table-of-contents",minLevel:1,maxLevel:2,style:"nested"};
     case "task-report":
       return {id,type:"task-report",definition:{groupBy:"page",orderBy:"due",direction:"asc",limit:20}};
+    case "database-view":
+      return { id, type: "database-view", definition: null };
     case "text":
       return { id, type: "paragraph", text };
     case "heading-1":

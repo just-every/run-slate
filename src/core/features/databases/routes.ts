@@ -9,6 +9,7 @@ import {
   parseInput,
   viewInput,
   databaseInput,
+  embeddedViewInput,
   lockInput,
   fieldInput,
   recordCreateInput,
@@ -103,7 +104,7 @@ export function createDatabasesRoutes() {
         featureContext(c),
         c.req.param("id"),
         c.req.param("viewId"),
-        await c.req.json(),
+        parseInput(embeddedViewInput, await c.req.json()),
       ),
     ),
   );

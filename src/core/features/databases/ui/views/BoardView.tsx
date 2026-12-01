@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Plus } from "lucide-react";
 import { Button, Switch, cn } from "../../../../ui";
 import { knowledgeNoun } from "../../../../shared/knowledge/vocabulary";
@@ -40,9 +41,10 @@ export function BoardView({
   recordLink: RecordAnchor;
   onMoveRecord: (recordId: string, groupId: string) => void;
   onOpenLink: (linkId: string) => void;
-  onNewRecordInGroup: (groupId: string) => void;
+  onNewRecordInGroup?: (groupId: string) => void;
   className?: string;
 }) {
+  const hideEmptyLabel = useId();
   const shown = hideEmptyGroups ? groups.filter((group) => group.count > 0) : groups;
   const hiddenCount = groups.length - shown.length;
 
@@ -54,10 +56,10 @@ export function BoardView({
           {hiddenCount > 0 ? ` · ${hiddenCount} empty group${hiddenCount === 1 ? "" : "s"} hidden` : ""}
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-tiny text-ink-muted" id="board-hide-empty">
+          <span className="text-tiny text-ink-muted" id={hideEmptyLabel}>
             Hide empty groups
           </span>
-          <Switch disabled={!canEditStructure} aria-labelledby="board-hide-empty" checked={hideEmptyGroups} onCheckedChange={onHideEmptyGroupsChange} />
+          <Switch disabled={!canEditStructure} aria-labelledby={hideEmptyLabel} checked={hideEmptyGroups} onCheckedChange={onHideEmptyGroupsChange} />
         </div>
       </div>
 
@@ -97,7 +99,7 @@ export function BoardView({
                 ) : null}
               </div>
 
-              <Button
+              {onNewRecordInGroup ? <Button
                 className="justify-start"
                 disabled={!canEditRecords}
                 onClick={() => onNewRecordInGroup(group.id)}
@@ -106,7 +108,7 @@ export function BoardView({
               >
                 <Plus aria-hidden="true" className="size-3.5" />
                 New in {group.label}
-              </Button>
+              </Button> : null}
             </section>
           ))}
         </div>

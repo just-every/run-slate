@@ -6,7 +6,7 @@ export function ViewCriteria({
   canClear,
   onClear,
 }: {
-  view: ViewDto;
+  view: Pick<ViewDto, "filters" | "sorts">;
   fields: FieldDto[];
   canClear: boolean;
   onClear: () => void;

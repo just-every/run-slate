@@ -62,6 +62,7 @@ import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
+import { databaseEmbedJourney } from './database-embed-journey.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
 import { reviewRequestJourney } from './review-request-journey.mjs';
 import { hubJourney } from './hub-journey.mjs';
@@ -465,6 +466,7 @@ for (const width of [1440, 390]) {
     await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
       await setupWorkspace(state);
       await contentQueryJourney(state, width);
+      await step("DB-011 — live embedded database views and current reader access", () => databaseEmbedJourney(state, width));
     });
   });
 }

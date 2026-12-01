@@ -18,6 +18,6 @@ export interface RecordViewProps {
   onValueChange: (recordId: string, fieldId: string, next: FieldValue | null) => void;
   onEditValue: (recordId: string, fieldId: string) => void;
   onOpenLink: (linkId: string) => void;
-  onNewRecord: () => void;
+  onNewRecord?: () => void;
   className?: string;
 }

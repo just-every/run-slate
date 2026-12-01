@@ -7,6 +7,7 @@ import { CalloutBlock } from "./CalloutBlock";
 import { CodeBlock } from "./CodeBlock";
 import { ContentQueryBlock } from "./ContentQueryBlock";
 import { DividerBlock } from "./DividerBlock";
+import { DatabaseViewBlock } from "./DatabaseViewBlock";
 import { ExpandableBlock } from "./ExpandableBlock";
 import { HeadingBlock } from "./HeadingBlock";
 import { LinkCardBlock } from "./LinkCardBlock";
@@ -36,6 +37,7 @@ export function BlockView({ block, canEdit, onChange, actions, placeholder, text
     case "file-card": return <FileCardBlock block={block}/>;
     case "table-of-contents": return <TableOfContentsBlock block={block} canEdit={canEdit} onChange={onChange}/>;
     case "task-report": return <TaskReportBlock block={block} canEdit={canEdit} onChange={onChange}/>;
+    case "database-view": return <DatabaseViewBlock block={block} canEdit={canEdit} onChange={onChange} />;
     case "paragraph":
       return (
         <ParagraphBlock block={block} canEdit={canEdit} onChange={onChange} placeholder={placeholder} label={textLabel} />

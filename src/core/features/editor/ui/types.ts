@@ -217,6 +217,10 @@ export interface ContentQueryBlockData extends BlockBase {
 
 export interface TableOfContentsBlockData extends BlockBase, TableOfContentsSettings { type: "table-of-contents" }
 export interface TaskReportBlockData extends BlockBase { type: "task-report"; definition:TaskReportDefinition }
+export interface DatabaseViewBlockData extends BlockBase {
+  type: "database-view";
+  definition: import("zod").infer<typeof import("../../databases/validation").databaseViewBlockContent>["definition"];
+}
 
 export interface ColumnsBlockData extends BlockBase {type:"columns";count:number}
 export interface ColumnBlockData extends BlockBase {type:"column"}
@@ -244,7 +248,8 @@ export type EditorBlock =
   | LinkCardBlockData
   | ContentQueryBlockData
   | TableOfContentsBlockData
-  | TaskReportBlockData;
+  | TaskReportBlockData
+  | DatabaseViewBlockData;
 
 export type EditorBlockType = EditorBlock["type"];
 

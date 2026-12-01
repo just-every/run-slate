@@ -50,6 +50,7 @@ export function describeBlock(block: EditorBlock): string {
       return "link card";
     case "table-of-contents": return "table of contents";
     case "task-report": return "task report";
+    case "database-view": return "database view";
     case "content-query":
       return "content query";
   }
