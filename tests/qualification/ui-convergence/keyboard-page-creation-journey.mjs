@@ -147,4 +147,29 @@ export async function keyboardPageCreationJourney(state, { bob }) {
   assert.equal(refused.body.code, 'PAGE_LOCKED');
   assert.deepEqual(await memberRead(lockedRoute), lockedDocument);
   assert.deepEqual(await api(privatePages), lockedInventory);
+
+  let parentPageId = source.value.pageId;
+  for (let depth = 1; depth <= 13; depth++) {
+    const nested = await ownerWrite('/api/pages', {
+      containerId: space.id, parentPageId, title: `Procedure level ${depth}`,
+    });
+    parentPageId = nested.value.pageId;
+  }
+  const deepest = 'Procedure level 13';
+  await page.reload({ waitUntil: 'networkidle' });
+  await openNavigation(page);
+  await page.mouse.move(viewport.width - 1, viewport.height - 1);
+  // Filtering reveals the entire ancestor chain without changing saved expansion.
+  await tree.getByRole('textbox', { name: 'Filter pages in Handbook', exact: true }).fill(deepest);
+  await expect(create(deepest)).toBeVisible();
+  assert.equal(await tree.evaluate(element => element.scrollWidth - element.clientWidth), 0,
+    'Deep rows fit the sidebar without horizontal scrolling.');
+  await link(deepest).focus();
+  for (const stop of [move(deepest), create(deepest), footer]) {
+    await page.keyboard.press('Tab');
+    await expect(stop).toBeFocused();
+  }
+  await page.keyboard.press('Shift+Tab');
+  await expect(create(deepest).and(page.locator(':focus-visible'))).toBeFocused();
+  await expect(create(deepest)).toBeInViewport({ ratio: 1 });
 }

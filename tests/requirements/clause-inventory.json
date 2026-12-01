@@ -274,7 +274,7 @@
       "id": "PAGE-017",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The Workers-only report does not classify the PAGE-017 browser evidence. The 390px and 1440px Verify registrations in tests/qualification/ui-convergence/journeys.test.mjs call keyboardPageCreationJourney, which checks forward and reverse tab order, child creation by Enter, and member template listing, preview, writable-root application and locked-destination refusal with unchanged content and page inventory. CONTRACT.md records the status and remaining hosted Verify evidence.",
+      "unmetReason": "The Workers-only report does not classify the PAGE-017 browser evidence. The 390px and 1440px Verify registrations in tests/qualification/ui-convergence/journeys.test.mjs call keyboardPageCreationJourney, which checks forward and reverse tab order, child creation by Enter, visibility and focus on a deeply nested row, and member template listing, preview, writable-root application and locked-destination refusal with unchanged content and page inventory. CONTRACT.md records the status and remaining hosted Verify evidence.",
       "supportingTests": []
     },
     {

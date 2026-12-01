@@ -74,8 +74,8 @@
 .slate-app .tree-filter button svg { width: 16px; height: 16px; }
 .slate-app .tree-filter button:hover { background: var(--slate-sidebar-hover); }
 .slate-app .page-tree { margin: 0; padding: 0; list-style: none; }
-.slate-app .page-tree .page-tree { margin-left: 20px; }
-.slate-app .tree-row { display: flex; align-items: center; gap: 0; min-width: 0; min-height: var(--row-height); }
+/* Limit visual indentation so deep rows still have room for their actions. */
+.slate-app .tree-row { display: flex; align-items: center; gap: 0; min-width: 0; min-height: var(--row-height); padding-inline-start: min(calc(var(--tree-depth) * 20px), 80px); }
 .slate-app .tree-row > .navlink { flex: 1; min-width: 0; padding-left: 8px; }
 .slate-app .tree-spacer { flex: none; width: 28px; }
 .slate-app .tree-row .iconbutton { flex: none; width: 32px; min-width: 32px; height: 32px; margin-right: -4px; padding: 0; border: 0; background-color: var(--slate-sidebar); color: var(--slate-ink-muted); }

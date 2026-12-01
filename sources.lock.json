@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "7592998717ca0ad7b68077a7e8838f12128b3f5c361c7e072e63788e058b221e",
+      "sha256": "c121ae1eebb12e6701f942f598d63df3f3b153ea1f5a9abfdee878d3db00130c",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "0f08f812f1beeeafe7ed2d572f3a84863c8661aa04e2ac728d4133c29a171808",
+      "sha256": "8821bb773d00be1dbb3cfbb7d0a15a398074211f0a5b51790881d83d8a2b2a97",
       "executable": false
     },
     "DEMO.md": {
@@ -5872,7 +5872,7 @@
       "executable": false
     },
     "src/core/app/styles/shell.css": {
-      "sha256": "f9c5683ee83a9cd4a1e1bbae1eaf4845fde5abb4d3999ba8401cb2a60720c095",
+      "sha256": "90eeb6c5d93b88f53afb2020378b0cb05c0219f8bab68f168d41bab550c44ec5",
       "executable": false
     },
     "src/core/app/styles/theme.css": {
@@ -5968,7 +5968,7 @@
       "executable": false
     },
     "src/core/app/ui/PageTree.tsx": {
-      "sha256": "365666efe6ae2f5b7f8d10aadb3b53735cb8addfc265008456a5256766d0151d",
+      "sha256": "d8ee82d315e7a9eb8542a4695b6801e85e9abc514f341d2e58a8787dd0dc0d33",
       "executable": false
     },
     "src/core/app/ui/PublicDuplicate.tsx": {
@@ -12676,7 +12676,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/keyboard-page-creation-journey.mjs": {
-      "sha256": "bd400a2e4cab99b145b4cac7e9d9b1bbb61aa9d02d81cfd418da7adb21131ad2",
+      "sha256": "6f590a438b8c1a71d7412b30e3d35b09aff9b97c8f806d0b13c1cdd6f2c2ef73",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -12996,7 +12996,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "90a82c64f77a1fb06d8eccdd03e9a0e654c550ac1537d5613f3ba153de70d0dc",
+      "sha256": "9e265396c34b349942c44bbd6b831c8e1f6185f8a1c39f98c1d5c9539c7eebe7",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {

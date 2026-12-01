@@ -7,7 +7,7 @@ import {useResource} from "../../client/useResource";
 import {mutate, operationKey, errorMessage} from "../../client/transport";
 import {useCreatePage} from "./useCreatePage";
 import {DEFAULT_PAGE_TITLE} from "./pageDestination";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type CSSProperties } from "react";
 import { ArrowUpDown, ChevronRight, Database, FileText, Plus } from "lucide-react";
 import type { PageRef } from "../../shared/api/content";
 export type TreePage = PageRef & {
@@ -46,7 +46,7 @@ export function PageTree({
     )
     .sort(compareTreePages);
   return (
-    <ul className="page-tree">
+    <ul className="page-tree" style={{ "--tree-depth": ancestors.length } as CSSProperties}>
       {children
         .filter((page) => !ancestors.includes(page.id) && (!visibleIds || visibleIds.has(page.id)))
         .map((page) => (
