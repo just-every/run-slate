@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "8e51248844b3b5b25597aaad4b7457069cb95f42eebaabebf460fcff4b475cbb",
+      "sha256": "71f54c67520bff0c06f5bf157fe6ada378e341479cf346f6fd4966b91beb17b8",
       "executable": false
     },
     "CLAUDE.md": {
@@ -1028,7 +1028,7 @@
       "executable": false
     },
     "docs/ADAPTING.md": {
-      "sha256": "73e473f8751eed0e0cdcf71fb3dfeb46e46dd3df0348fbed1671fb89859fd7e5",
+      "sha256": "60300e0a947d4406ed0140140e01f4cbd4219431d4599e37bda0dd87acda06ed",
       "executable": false
     },
     "docs/AGENT-ACCESS.md": {
@@ -1820,7 +1820,7 @@
       "executable": false
     },
     "examples/saltmarsh-outdoor/README.md": {
-      "sha256": "3a5f43d0c948cf02a67cc20468cb8e9bd218215e77df5db76342d6a0bbbefe59",
+      "sha256": "2b46acbe0fde180a90a5fc4f07c0fd580d89eb1db5c095398a4dad2de2d3b6cd",
       "executable": false
     },
     "FLAGSHIP-DELIVERY.md": {
@@ -5156,11 +5156,11 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "fab0dc9b43c3e566a4e04b51c947ee03657861a3eced206e3c81f28ca6510699",
+      "sha256": "363b9541ae52fd09de342d53b52a2b11c47e09c98220089fe848ceb81e86e92d",
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "b704e30841a5f07a411f21f48623822c31aef13f458da8fc686f873365611eec",
+      "sha256": "9bcd1afd41631ff136fd261fdda9496239726072d3dc9c5bc1a45e655f99fa2f",
       "executable": false
     },
     "rer-project.json": {
@@ -9168,11 +9168,11 @@
       "executable": false
     },
     "src/core/features/publishing/document-shell.ts": {
-      "sha256": "d8fcbf8cc7b5f8ff8f6307701ffac264a157dc1ea4f1da90e12bba8745f2265c",
+      "sha256": "c8ad6ad2e72789d55c9735d32d82ac4d69d64485058e5c780127a74bf7d0db2a",
       "executable": false
     },
     "src/core/features/publishing/document-styles.ts": {
-      "sha256": "1aee86e5040bc5a6279246c2c0520e02fc1695e7568486dd16bf4518f81b2ab5",
+      "sha256": "11b4ebdee937800f40f6f3ea773ebb2d377a39f43e8eb1f9f63a17ef77893af7",
       "executable": false
     },
     "src/core/features/publishing/embed-activation.ts": {
@@ -9184,7 +9184,7 @@
       "executable": false
     },
     "src/core/features/publishing/header-render.ts": {
-      "sha256": "7a54efdc470c6898fe0eb5eb0aec0add09383594bf00bae3eae80b9e7ab39da4",
+      "sha256": "6af4360c062cfee105c300d03a420d081bd4beb471405cdc4968a6a5f3cf16b0",
       "executable": false
     },
     "src/core/features/publishing/header.ts": {
@@ -9204,15 +9204,15 @@
       "executable": false
     },
     "src/core/features/publishing/render.ts": {
-      "sha256": "8f8ea6d0c642e8f419efc260ec4b5d1d58c943dc26d737792211e1563d4e6084",
+      "sha256": "6b022c7d76a556c19078d2bf87d332d75f74f6635e493536c4a11ebdbb7905b5",
       "executable": false
     },
     "src/core/features/publishing/routes.ts": {
-      "sha256": "8f209b3048e13060043f39fd55f9a17f42a58434444b693e1e8e2361154f7090",
+      "sha256": "d3f40022a5a5f404d85e5d27c31c9e553591f1a5317dbe27d460dcd1c42db9db",
       "executable": false
     },
     "src/core/features/publishing/service.ts": {
-      "sha256": "2f327b5c4c0bffe887957c08d61295f6bc77051b0a113f32130d7393bc0aa861",
+      "sha256": "3f869d4a9bc3e09066e82b00001133f87fc9cb1c8699ca40374c771572165541",
       "executable": false
     },
     "src/core/features/publishing/toc-render.ts": {
@@ -11191,6 +11191,10 @@
       "sha256": "1b47cb4ac5d34d03925658cf6cfe20ffa8c8564980e86c0dd3f7c202f41fc9c0",
       "executable": false
     },
+    "tests/e2e/publishing/public-reader-brand.test.ts": {
+      "sha256": "6dd484a5f402f4495d4088e1c10768db4c16a34cb11b07ea7136dc9586488a75",
+      "executable": false
+    },
     "tests/e2e/review/fixture.ts": {
       "sha256": "693afad822d1f99adb20445261a8943f81ce80eb89ab38f00e3fedaec779b9c0",
       "executable": false
@@ -11889,6 +11893,10 @@
     },
     "tests/installer/settings.test.mjs": {
       "sha256": "278da0b255ad69ab0a7cefb5672df49d38450b12abbeb3e63e2e7914e5f9d844",
+      "executable": false
+    },
+    "tests/installer/setup-completion.test.mjs": {
+      "sha256": "2cb73e27e593ad797d11ec84adb26bf33a5aaca37ad358e123d813074707edf7",
       "executable": false
     },
     "tests/local-journey/archive-edit.mjs": {
@@ -13012,7 +13020,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "ded6b62dab17339d3b77fa497e6d05049710ae7350647cc093901d5f125a7df5",
+      "sha256": "8259b5b8cc4a8d09e70a85117e92059cfc72c57b5dcd0b583ad365ff68ba7ccb",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {

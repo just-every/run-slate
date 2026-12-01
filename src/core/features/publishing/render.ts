@@ -71,7 +71,7 @@ function renderBlock(b: BlockView, slug: string, links: Record<string, string>, 
     case 'content-query': return `<ul>${(c.results ?? []).map((r: any) => `<li><a href="${html(r.url)}">${html(r.title)}</a></li>`).join('')}</ul>`;
     default: return `<p id="${id}">${text}</p>`;
 } }
-export function renderPublicDocument(exposure: Record<string, any>, links: Record<string, string> = {}, refusedHosts: Set<string> = new Set()) {
+export function renderPublicDocument(exposure: Record<string, any>, links: Record<string, string>, refusedHosts: Set<string>, homePath: string) {
     const properties = JSON.parse(exposure.properties_json), blocks: BlockView[] = JSON.parse(exposure.body_json);
     const byParent = new Map<string | null, BlockView[]>();
     for (const block of blocks) {
@@ -91,7 +91,7 @@ export function renderPublicDocument(exposure: Record<string, any>, links: Recor
         theme: exposure.theme,
         indexable: !!exposure.indexable,
         metadata: socialMetadata(exposure, properties.title),
-        header: renderPublicHeader(exposure),
+        header: renderPublicHeader(exposure, homePath),
         fullWidth: !!properties.fullWidth,
         content: `<style>${layoutStyles}</style><article class="public-document" data-typeface="${html(properties.typeface)}" data-small-text="${!!properties.smallText}">${exposure.newerRevisionExists ? '<p>A newer revision exists. This is the exact selected version.</p>' : ''}${cover}${icon}<h1 class="page-title">${html(properties.title)}</h1>${properties.byline ? `<p class="page-byline">${html(properties.byline)}</p>` : ''}<div class="page-body">${tree(null)}</div></article>`,
     });

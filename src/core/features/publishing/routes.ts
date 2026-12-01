@@ -10,10 +10,10 @@ import { createUlid } from '../../shared/ulid';
 import { Hono } from 'hono';
 import type { AppEnvironment } from '../../app/types';
 import { featureContext } from '../../app/feature-context';
-import { publishPublicPage, publicPage, publicTargets } from './service';
+import { publicBrandHome, publishPublicPage, publicPage, publicTargets } from './service';
 import { labelPageMentions } from '../pages/mention-labels';
 import { renderPublicDocument } from './render';
-import { publicDocumentHeaders, renderUnavailablePublicDocument } from './document-shell';
+import { publicBrandHomePath, publicDocumentHeaders, renderUnavailablePublicDocument } from './document-shell';
 import { ApiProblem } from '../../app/problems';
 import { requirePageLevel } from '../sharing/current-access';
 import { mediaResponse } from '../media/service';
@@ -61,8 +61,9 @@ export function createPublicPagesRoutes() {
         await publicViewStatement(c.env.DB, { viewId: createUlid(), pageId: p.page_id, host: new URL(c.req.url).host, slug: p.slug, now: new Date().toISOString() }).run(); p.body_json=JSON.stringify(await projectPublicSynced(c.env.DB,p,JSON.parse(p.body_json))); const { links, titles } = await publicTargets(c.env.DB, p), shown = await publicHeader(c.env.DB, await publicQueries(c.env.DB, p), c.req.query('q')??'');
         const refusedHosts=new Set<string>();
         for(const block of JSON.parse(p.body_json)){if(block.blockType!=='link-card')continue;const embed=providerEmbed(block.content.url);if(embed&&(await observedEmbed(c.env.DB,p.workspace_id,embedDeployment(c.get('runtimeConfig')?.appUrl??new URL(c.req.url).origin,c.get('runtimeConfig')?.publicPageHost),block.content.url))?.verdict!=='embeddable')refusedHosts.add(new URL(embed.url).hostname);}
+        const homePath = await publicBrandHome(c.env.DB, p, publicBrandHomePath);
         // LINK-004: an anonymous reader sees the title of a mentioned page only when that page is public too.
-        return c.html(renderPublicDocument({ ...shown, body_json: JSON.stringify(labelPageMentions(JSON.parse((shown as Record<string, any>).body_json), id => titles[id] ?? 'Restricted page')) }, links, refusedHosts), 200, { 'X-Robots-Tag': p.indexable ? 'index,follow' : 'noindex,nofollow', ...publicDocumentHeaders });
+        return c.html(renderPublicDocument({ ...shown, body_json: JSON.stringify(labelPageMentions(JSON.parse((shown as Record<string, any>).body_json), id => titles[id] ?? 'Restricted page')) }, links, refusedHosts, homePath), 200, { 'X-Robots-Tag': p.indexable ? 'index,follow' : 'noindex,nofollow', ...publicDocumentHeaders });
         } catch (cause) {
             if (cause instanceof ApiProblem && cause.status === 404)
                 return c.html(renderUnavailablePublicDocument(), 404, { ...publicDocumentHeaders, 'X-Robots-Tag': 'noindex,nofollow' });

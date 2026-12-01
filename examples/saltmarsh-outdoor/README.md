@@ -11,15 +11,15 @@ cp examples/saltmarsh-outdoor/public-reader-brand.json src/ext/public-reader-bra
 rer dev --foreground
 ```
 
-If dev is already running, stop it first with `rer dev --stop`. Sign in with the private link and name the workspace **Saltmarsh Outdoor Co.**, or use **Edit workspace & policies** in Settings. Create a **Customer support** space and a page titled **Returning gear to Saltmarsh**, with this text:
+If dev is already running, stop it first with `rer dev --stop`. Sign in with the private link and name the workspace **Saltmarsh Outdoor Co.** in first-run setup. Use **Customer support** as the first space and **Returning gear to Saltmarsh** as the first page. In an existing workspace, use **Edit workspace & policies** in Settings to rename it. Then use **Create → Space** and **Create page in Customer support** from the space's sidebar tree. Add this text to the page:
 
 > Contact Saltmarsh support with your order number before sending gear back. Once you have a return reference, put it inside the parcel. Please send gear clean and dry so our Biddeford warehouse can inspect it promptly.
 
-If the page is a draft, publish the workspace revision first. Open **More → Public access → Set up public page**, set **Public address** to `returns`, leave search engine indexing off, and choose **Save public page**. Open **Open public page** in a signed-out browser. The title and header should show **Saltmarsh Outdoor Co.**, the wordmark should be harbor blue, and the footer should read **Gear support from our Maine warehouse.**
+If the page is a draft, publish the workspace revision first. In a workspace using the default **Published site** policy, open **More → Public access → Set up public page**, set **Public address** to `returns`, leave search engine indexing off, and choose **Save public page**. Open **Open public page** in a signed-out browser. The browser tab and header should show **Saltmarsh Outdoor Co.**, the wordmark should be harbor blue, and the footer should read **Gear support from our Maine warehouse.**
 
 ## Warehouse returns intake
 
-1. From the sidebar, choose **Create → Space** and create a private space named **Warehouse**. Then use **Create → Database** to create **Returns intake** in that space. Use the default **All records** table.
+1. From the sidebar, choose **Create → Space** and create a space named **Warehouse** with **Private** visibility. In its **Settings** tab, open **Visibility & public access**, set **Public link access** and **Anonymous access** to **Forbidden**, and save. Then use **Create → Database** to create **Returns intake** in that space. Use the default **All records** table.
 2. Choose **Fields → Add field**. Enter **Receiving lane**, select **Text**, then **Save field**. Use this field for the physical location of the parcel.
 3. Choose **Templates → New template**. Set **Template name** to **Inspect incoming return**, **New record name** to **Incoming return**, and **Receiving lane** to **Quarantine bench**. In **Body**, enter “Match the parcel to its return reference. Check for moisture, damage and missing parts. Move gear to restock only after inspection.” Leave **Repeat** on **Does not repeat** and save.
 4. Select **Use template**. Open **All records** and look for **Incoming return** with **Quarantine bench** in its Receiving lane cell. Open the record and check the inspection instructions. Rename the record to a synthetic reference such as **RET-1042 Dry bag** for the rest of the trial.

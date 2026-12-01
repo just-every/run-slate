@@ -81,7 +81,7 @@ npm exec --yes --package=node@22.20.0 -- sh
 
 In that shell, `node --version` should report `v22.20.0` and `pnpm --version` should report `10.12.4`. Retry `rer install` and keep using this shell for setup, dev and checks. After installation, `rer run <script>` also runs a project script with the pinned pnpm.
 
-Look for `RER_SETUP_READY` and exit code 0 when setup finishes. If setup exits with an error after the owner claim, retry with `rer setup --owner-email you@example.test --non-interactive --json` and look for the `setup-ready` event. The retry preserves an already claimed owner. You can run the installed CLI directly with `node node_modules/@runeditrun/rer/bin/rer.mjs` followed by the same arguments if the launcher is the problem.
+Look for `RER_SETUP_READY` and exit code 0 when setup finishes. If setup exits with an error after the owner claim, retry with `rer setup --owner-email you@example.test --non-interactive --json` and look for the `setup-ready` event. The retry preserves an already claimed owner. In a Linux container whose PID 1 does not reap child processes, run rer under a child subreaper, for example `tini -s -- rer setup --owner-email you@example.test` if Tini is installed. You can run the installed CLI directly with `node node_modules/@runeditrun/rer/bin/rer.mjs` followed by the same arguments if the launcher is the problem.
 
 ## Adapt Slate for your business
 

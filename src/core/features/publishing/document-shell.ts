@@ -5,13 +5,17 @@ import { html } from './html';
 import { publicDocumentStyles } from './document-styles';
 
 const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
-const brand = z.object({
+const parsedBrand = z.object({
   name: z.string().trim().min(1).max(80),
-  homePath: z.string().regex(/^\/(?:p\/[A-Za-z0-9][A-Za-z0-9_/-]*)?$/),
+  homePath: z.string().regex(/^\/(?:p\/[A-Za-z0-9][A-Za-z0-9_/-]{0,199})?$/),
   accent: z.object({ light: hexColor, dark: hexColor }).strict().nullable(),
   footer: z.string().trim().min(1).max(200),
   signInLabel: z.string().trim().min(1).max(80),
-}).strict().parse(readerBrand);
+}).strict().safeParse(readerBrand);
+if (!parsedBrand.success) {
+  throw new Error('Invalid src/ext/public-reader-brand.json', { cause: parsedBrand.error });
+}
+const brand = parsedBrand.data;
 const accentStyles = brand.accent
   ? `:root{--accent:${brand.accent.light};--brand-ink:var(--accent)}[data-theme=dark]{--accent:${brand.accent.dark}}`
   : '';
@@ -22,7 +26,11 @@ export const publicDocumentHeaders = {
   'X-Content-Type-Options': 'nosniff',
 };
 
-export const publicBrand = `<a class="public-brand" href="${html(brand.homePath)}" aria-label="${html(brand.name)} home"><img src="/slate-mark.svg" width="34" height="34" alt="">${html(brand.name)}</a>`;
+export const publicBrandHomePath = brand.homePath;
+
+export function renderPublicBrand(homePath = '/') {
+  return `<a class="public-brand" href="${html(homePath)}" aria-label="${html(brand.name)} home"><img src="/slate-mark.svg" width="34" height="34" alt=""><span>${html(brand.name)}</span></a>`;
+}
 
 export function publicDocumentShell({ title, theme, indexable = false, metadata = '', header, content, fullWidth = false }: {
   title: string; theme?: string; indexable?: boolean; metadata?: string; header: string; content: string; fullWidth?: boolean;
@@ -33,7 +41,7 @@ export function publicDocumentShell({ title, theme, indexable = false, metadata 
 export function renderUnavailablePublicDocument() {
   return publicDocumentShell({
     title: 'Page unavailable',
-    header: `<header class="public-header"><div class="public-header-inner">${publicBrand}</div></header>`,
+    header: `<header class="public-header"><div class="public-header-inner">${renderPublicBrand()}</div></header>`,
     content: `<section class="public-unavailable"><h1 class="page-title">This link is no longer available.</h1><p>The page may be private or its public access may have stopped. Ask the person who shared it for a current link.</p><a class="public-action" href="/signin">${html(brand.signInLabel)}</a></section>`,
   });
 }
