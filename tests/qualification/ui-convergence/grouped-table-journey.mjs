@@ -82,7 +82,8 @@ export async function groupedTableJourney({ origin }, { alice, bob }) {
     await expect(picker.getByRole('option', { name: metadata.name, exact: true })).toHaveCount(0);
     await picker.selectOption(field.id);
     await dialog.getByRole('button', { name: 'Save view', exact: true }).click();
-    await expect(dialog).toHaveCount(0);
+    // The dialog closes after the write and both database and view readbacks.
+    await expect(dialog).toHaveCount(0, { timeout: 15_000 });
     await expect(page.getByText(`Grouped by ${field.name}`, { exact: true })).toBeVisible();
   }
   async function move(source, title, destination, screen = page) {

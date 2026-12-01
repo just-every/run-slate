@@ -12636,7 +12636,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/grouped-table-journey.mjs": {
-      "sha256": "5990c4c3c74b2fb505cac007fbb6fde8460ec5210fe6e3f4d3740c13e2dc5503",
+      "sha256": "07ef5f942a6e7e565c872b231a39d480bd9cb87fcae5765028b4c8839c108d47",
       "executable": false
     },
     "tests/qualification/ui-convergence/guest-console-journey.mjs": {
