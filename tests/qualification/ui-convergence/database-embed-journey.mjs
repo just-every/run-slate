@@ -39,6 +39,7 @@ export async function databaseEmbedJourney(state, width) {
   const hostPath = `/app/pages/${host.pageId}`;
   const region = browserPage => browserPage.getByRole('region', { name: 'Database view', exact: true });
   const recordTitles = browserPage => region(browserPage).locator('tbody [data-record-id]');
+  const hydrated = locator => locator.evaluate(element => Object.keys(element).some(key => key.startsWith('__reactProps')));
   const readSource = async () => {
     const result = await api(viewPath);
     return { view: result.view, ids: result.records.map(record => record.pageId) };
@@ -59,8 +60,7 @@ export async function databaseEmbedJourney(state, width) {
     await page.goto(origin + hostPath, { waitUntil: 'domcontentloaded' });
     const paragraph = editable(page, paragraphId);
     // The editable is visible in the server HTML before its slash handler attaches.
-    await expect.poll(() => paragraph.evaluate(element =>
-      Object.keys(element).some(key => key.startsWith('__reactProps')))).toBe(true);
+    await expect.poll(() => hydrated(paragraph)).toBe(true);
     await paragraph.press('/');
     const menu = page.getByRole('option', { name: 'Database', exact: true });
     await expect(menu).toBeVisible();
@@ -94,9 +94,13 @@ export async function databaseEmbedJourney(state, width) {
       sorts: [{ field: score.id, direction: 'desc' }, { field: '$title', direction: 'desc' }] };
     await expect.poll(async () => (await api(`/api/pages/${host.pageId}`)).blocks
       .find(block => block.blockType === 'database-view')?.content).toEqual({ definition });
-    // The live view polls after navigation. The settings button is the readiness signal.
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await region(page).getByRole('button', { name: 'Edit database embed' }).click();
+    await expect(recordTitles(page)).toHaveText(['Confidential launch', 'Beta launch', 'Alpha launch']);
+    const editEmbed = region(page).getByRole('button', { name: 'Edit database embed' });
+    // The settings button can also be visible before its click handler attaches.
+    await expect.poll(() => hydrated(editEmbed)).toBe(true);
+    await editEmbed.click();
+    await expect(dialog.getByLabel('Sorting', { exact: true })).toHaveValue('custom', { timeout: 15000 });
     await expect(firstSort.getByLabel('Sort by', { exact: true })).toHaveValue(score.id);
     await expect(secondSort.getByLabel('Sort by', { exact: true })).toHaveValue('$title');
     await expect(secondSort.getByLabel('Direction', { exact: true })).toHaveValue('desc');
