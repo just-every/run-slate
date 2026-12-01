@@ -8,9 +8,8 @@ import { previewPublication } from '../../../src/core/features/lifecycle/publica
 import { publishPage } from '../../../src/core/features/lifecycle/publication';
 import { runContentJobs } from '../../../src/core/features/lifecycle/jobs';
 
-test("Relocation publication review, release and replay preserve current audience authority and atomic subtree state", async () => {
- await scenario("Relocation publication preview and confirmation enforce each current audience boundary", async () => {
-  const cases = [
+test("Relocation publication preview and confirmation enforce each current audience boundary", async () => {
+  await runCases([
     { name: "Relocation SHARE-002 destination view or edit access widening requires full authority on every affected descendant", run: async () => {
  let firstCase=true;
  for (const level of ['view', 'edit'] as const){
@@ -90,16 +89,10 @@ test("Relocation publication review, release and replay preserve current audienc
   expect(response.status).toBe(409); expect(await response.json()).toMatchObject({ code: 'PUBLICATION_PREVIEW_CHANGED' });
   expect(await state()).toEqual(before);
 } }
-  ];
-  for (const entry of cases) {
-    await resetDeployment();
-    try { await entry.run(); }
-    catch (cause) { throw new Error(`Case ${entry.name} failed`, { cause }); }
-  }
+  ]);
+});
 
- });
- await resetDeployment();
- await scenario("Relocation LIFE-003 scheduled same-audience relocation preserves reviewed release and edit-only descendant authority", async () => {
+test("Relocation LIFE-003 scheduled same-audience relocation preserves reviewed release and edit-only descendant authority", async () => {
   const f = await fixture();
   // Scheduling a live page has its own full-access requirement; only the root
   // needs that authority when the descendants keep their existing audience.
@@ -113,9 +106,9 @@ test("Relocation publication review, release and replay preserve current audienc
   expect(await env.DB.prepare('SELECT state,failure FROM content_schedules WHERE page_id=?').bind(f.root.value.pageId).first()).toMatchObject({ state: 'published', failure: null });
   for (const page of [f.root, f.child, f.grandchild]) expect((await env.DB.prepare('SELECT container_id FROM pages WHERE id=?').bind(page.value.pageId).first())!.container_id).toBe(f.target);
 
- });
- await resetDeployment();
- await scenario("Relocation PAGE-004 LIFE-003 SAVE-005 edit-only same-audience reparent and cross-container publication confirms once through native API", async () => {
+});
+
+test("Relocation PAGE-004 LIFE-003 SAVE-005 edit-only same-audience reparent and cross-container publication confirms once through native API", async () => {
  let firstCase=true;
  for (const crossContainer of [false, true]){
  if(!firstCase)await resetDeployment();
@@ -147,11 +140,10 @@ test("Relocation publication review, release and replay preserve current audienc
   expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM page_revisions WHERE page_id=? AND origin='publish'").bind(f.root.value.pageId).first<{ n: number }>())!.n).toBe(1);
  }
 
- });
- await resetDeployment();
- await scenario("Relocation LIFE-002 LIFE-003 edit-only explicitly shared draft relocates and publishes to its unchanged audience", async () => {
+});
+
+test("Relocation LIFE-002 LIFE-003 edit-only explicitly shared draft relocates and publishes to its unchanged audience", async () => {
   const f = await fixture(true, true);
-  const { seedPageGrant } = await import('../../e2e/setup/fixtures');
   await seedPageGrant(f.root.value.pageId, { principalKind: 'member', principalId: f.reader.actor.id, level: 'edit' });
   const review = await f.preview();
   for (const page of review.audience) for (const reader of page.readers) expect(reader.after).toBe(reader.before);
@@ -160,10 +152,10 @@ test("Relocation publication review, release and replay preserve current audienc
   expect(await pageRow(f.owner, f.root.value.pageId)).toMatchObject({ lifecycle: 'live', container_id: f.target });
   expect((await (await f.request('')).json() as any).permissions).toMatchObject({ level: 'edit', canShare: false });
 
- });
- await resetDeployment();
- await scenario("Relocation publication confirmation refuses stale, revoked and concurrently changed reviewed state", async () => {
-  const cases = [
+});
+
+test("Relocation publication confirmation refuses stale, revoked and concurrently changed reviewed state", async () => {
+  await runCases([
     { name: "Relocation SAVE-003 LIFE-003 stale subtree or destination preview refuses without partial writes", run: async () => {
  let firstCase=true;
  for (const change of ['root', 'child', 'new-descendant', 'destination-reader'] as const){
@@ -230,17 +222,13 @@ test("Relocation publication review, release and replay preserve current audienc
   } finally { await env.DB.exec('DROP TRIGGER q9_publication_race;'); }
  }
 } }
-  ];
-  for (const entry of cases) {
-    await resetDeployment();
+  ]);
+});
+
+async function runCases(cases: { name: string; run: () => Promise<void> }[]) {
+  for (const [index, entry] of cases.entries()) {
+    if (index > 0) await resetDeployment();
     try { await entry.run(); }
     catch (cause) { throw new Error(`Case ${entry.name} failed`, { cause }); }
   }
-
- });
-});
-
-async function scenario(name: string, run: () => Promise<void>) {
-  try { await run(); }
-  catch (cause) { throw new Error(`Scenario ${name} failed`, { cause }); }
 }

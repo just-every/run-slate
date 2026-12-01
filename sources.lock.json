@@ -12464,11 +12464,11 @@
       "executable": false
     },
     "tests/qualification/publication-relocation/authority.test.ts": {
-      "sha256": "306d5ffa4de0e2cf19f31e681145d22b0252253c236a0769652b9586e1b4a6aa",
+      "sha256": "59210f0e75ff99176561f1fed0fcc9ee7340d25537b677e3e3d12677be0e697d",
       "executable": false
     },
     "tests/qualification/publication-relocation/fixture.ts": {
-      "sha256": "6c8a04b964159fda5e5606cc87e9382c53b40cbaba08eff2c574f25d9244be87",
+      "sha256": "43f0a7fcb6aa847e13d07092214d3f4ee9fce379de4bb59610812e22482f62f9",
       "executable": false
     },
     "tests/qualification/publication-relocation/vitest.config.ts": {
