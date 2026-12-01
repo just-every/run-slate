@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { resolve, join } from 'node:path';
 import { createPortability, PortabilityError } from '@runeditrun/rer/modules/portability';
 import { exportArchive, importArchive, fileRecords } from '@runeditrun/rer/modules/portability/files';
+import { transferProgress } from '@runeditrun/rer/internal/modules/portability/progress.mjs';
 import { installationPolicy } from '../../src/core/features/portability/installation.ts';
 import { ApiProblem } from '../../src/core/app/problems.ts';
 import { exportFiles } from './portability-files.mjs';
@@ -37,9 +38,13 @@ try {
   const service = await createPortability({ ...target, buckets: { FILES: files },
     migrations: () => installationMigrations(root, target, require('wrangler').unstable_splitSqlQuery) });
   const transient = ['queue delivery attempts', 'collaboration presence and runtime caches', 'derived ZIP exports and deleted or unreferenced FILES objects'];
+  // Stdout carries only the final JSON receipt to the installer.
+  const progress = transferProgress(message => console.error(message));
   // Base owns temporary archive files and job cleanup, including failed imports.
   // Its importer carries the validated later archive's journal into finalization.
-  const receipt = direction === 'export' ? await exportArchive(service, path, transient) : await importArchive(service, path, transient, journalPath);
+  const receipt = direction === 'export'
+    ? await exportArchive(service, path, transient, progress)
+    : await importArchive(service, path, transient, journalPath, progress);
   let warnings = [];
   if (direction === 'import') {
     await normaliseImported(proxy.env.DB, policy, receipt.tables.map(table => table.name));

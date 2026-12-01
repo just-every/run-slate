@@ -1028,7 +1028,7 @@
       "executable": false
     },
     "docs/ADAPTING.md": {
-      "sha256": "657f1adfb968aef2b6119332954e4fc2b344cdc1627d01b14d805040fc40a31a",
+      "sha256": "721f952a21f3be5351b46d6b0a33e483b42e198dfa06d23eef8ca5b80550077b",
       "executable": false
     },
     "docs/AGENT-ACCESS.md": {
@@ -5500,7 +5500,7 @@
       "executable": false
     },
     "scripts/installer/portability-worker.mjs": {
-      "sha256": "cea47e0321b93a0a9ca8bc4f617f8c763eaaa5b777f080916c772fd679531ed9",
+      "sha256": "c1b6c1b3057e8fc3d4e2e282e7e5ecc643cadb36abb0c6b68c5d3bed450f1122",
       "executable": false
     },
     "scripts/installer/portability.mjs": {
