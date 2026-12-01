@@ -920,7 +920,7 @@
       "executable": false
     },
     ".github/scripts/journey-shards.json": {
-      "sha256": "70b7e33e48792a80dd4f8e28f1752b7ba671949e13ed99e4da16e7c66943a036",
+      "sha256": "45f77a74556a3dd0678de5314ab7dd45fc8fe729a4f8e6c318e19d51a7f0a822",
       "executable": false
     },
     ".github/scripts/run-shard.sh": {
@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "dcbb2be2c86183584c6e99ac155dd518b03cf6a342ed9512bf91f9c96702d712",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "4719a930173f8f6e5111a9c68f8470a887342e1deadc337ccc67d0de7d39b42a",
       "executable": false
     },
     "DEMO.md": {
@@ -12467,6 +12467,10 @@
       "sha256": "532f5b1ab84d41d0627860b7641deeecfe09c25ebe37f02da01cf9347a54dc55",
       "executable": false
     },
+    "tests/qualification/ui-convergence/database-sort-journey.mjs": {
+      "sha256": "a8f1f619675da67cc4d612502e102bfd67b1e8b6f02a5ee8aa2e7e646139f766",
+      "executable": false
+    },
     "tests/qualification/ui-convergence/decision-edit-journey.mjs": {
       "sha256": "5353bc8b39e0549cfc289da1d3d0187f67f6530fbb38177942b15935c82b4f70",
       "executable": false
@@ -12672,7 +12676,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "b5b63be3e0d83fdcb53e5622b59248982c17bdf36400843d33ff9f43b9407c74",
+      "sha256": "a973250e2e541eed20e23d0a9ab15a4ca329daa085ae4e1e07f33ea89ece0631",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -12992,11 +12996,11 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "36ba554ebdc50ab300c42ee2cc255cfb5d19fd946633972015fc11262a3d570b",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "ded6b62dab17339d3b77fa497e6d05049710ae7350647cc093901d5f125a7df5",
+      "sha256": "6dfa0a21d45d8c21803138d66420bdb3accf75ecc63ccdb43c35cfe804cd64ff",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {

@@ -62,6 +62,7 @@ import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
+import { databaseSortJourney } from './database-sort-journey.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
 import { reviewRequestJourney } from './review-request-journey.mjs';
 import { hubJourney } from './hub-journey.mjs';
@@ -501,3 +502,7 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('DB-005 — ordered view sorts break ties, persist and clear with filters at 390px', { timeout: 180000 }, async () => {
+  await withWorkspace({ width: 390, height: 844 }, 'core-wiki', databaseSortJourney);
+});
