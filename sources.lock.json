@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "7592998717ca0ad7b68077a7e8838f12128b3f5c361c7e072e63788e058b221e",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "0f08f812f1beeeafe7ed2d572f3a84863c8661aa04e2ac728d4133c29a171808",
       "executable": false
     },
     "DEMO.md": {
@@ -12676,7 +12676,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/keyboard-page-creation-journey.mjs": {
-      "sha256": "6c89531864eda2728c9da829f202149cbce9c268b27407b41ca0313e32c77cbf",
+      "sha256": "bd400a2e4cab99b145b4cac7e9d9b1bbb61aa9d02d81cfd418da7adb21131ad2",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -12996,7 +12996,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "90a82c64f77a1fb06d8eccdd03e9a0e654c550ac1537d5613f3ba153de70d0dc",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {

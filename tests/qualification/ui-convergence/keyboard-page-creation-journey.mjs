@@ -100,11 +100,17 @@ export async function keyboardPageCreationJourney(state, { bob }) {
   const additions = (await memberRead(spacePages)).items.filter(item => !beforeChild.some(before => before.id === item.id));
   assert.deepEqual(additions.map(item => item.id), [child.page.id]);
 
+  await page.goto(origin + '/app/templates', { waitUntil: 'networkidle' });
+  // The initial list can be rendered on the server. Searching makes a browser request.
   const [listed] = await Promise.all([
-    responseFor(page, 'GET', '/api/templates'),
-    page.goto(origin + '/app/templates', { waitUntil: 'networkidle' }),
+    page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET' && url.pathname === '/api/templates' && url.searchParams.get('query') === templateTitle;
+    }),
+    page.getByRole('searchbox', { name: 'Find a template', exact: true }).fill(templateTitle),
   ]);
   assert.equal(listed.status(), 200, await listed.text());
+  assert.deepEqual((await listed.json()).items.map(item => item.id), [template.value.id]);
   const choice = page.getByRole('button').filter({ has: page.getByRole('heading', { name: templateTitle, exact: true, level: 3 }) });
   const [previewed] = await Promise.all([responseFor(page, 'GET', templateRoute), choice.click()]);
   assert.equal(previewed.status(), 200, await previewed.text());

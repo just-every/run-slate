@@ -274,7 +274,7 @@
       "id": "PAGE-017",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "No complete Verify-loaded journey covers PAGE-017 — Page creation is keyboard-complete on a phone and templates honour a locked destination. The phone and desktop Tab then Shift+Tab sequences, writable-root template listing, preview and apply with an unrelated locked page, and locked-destination refusal with unchanged content remain unproven.",
+      "unmetReason": "The Workers-only report does not classify the PAGE-017 browser evidence. The 390px and 1440px Verify registrations in tests/qualification/ui-convergence/journeys.test.mjs call keyboardPageCreationJourney, which checks forward and reverse tab order, child creation by Enter, and member template listing, preview, writable-root application and locked-destination refusal with unchanged content and page inventory. CONTRACT.md records the status and remaining hosted Verify evidence.",
       "supportingTests": []
     },
     {
