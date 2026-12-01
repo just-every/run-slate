@@ -63,6 +63,9 @@ async function assertRaw(context, url, bytes) {
 
 export async function pdfPreviewJourney(state) {
   const { page, context, origin } = state;
+  await ok(context, origin, 'POST', '/api/workspace/first-run', {
+    operationKey: randomUUID(), workspaceName: 'Field notes', containerName: 'Handbook', pageTitle: 'Welcome',
+  });
   const bytes = await fixture();
   const checkOwner = observeBrowser(context, origin);
   const space = (await ok(context, origin, 'POST', '/api/containers', {
@@ -86,6 +89,10 @@ export async function pdfPreviewJourney(state) {
   const { value: file } = await response.json();
   await expect.poll(async () => (await ok(context, origin, 'GET', pagePath))
     .blocks.some(block => block.content.source?.fileId === file.id)).toBe(true);
+  // The actor harness adds a browser-wide header for rate accounting. Match
+  // ordinary browser requests inside the opaque frame, where a custom header
+  // would trigger a CORS preflight for every public renderer asset.
+  await context.setExtraHTTPHeaders({});
   await page.reload({ waitUntil: 'networkidle' });
 
   const frame = await openPreview(page);
@@ -121,6 +128,7 @@ export async function pdfPreviewJourney(state) {
       assert.equal((await denied.json()).code, 'NOT_FOUND');
     }
     await grant(context, origin, pageId, bob.id, 'view');
+    await bob.context.setExtraHTTPHeaders({});
     await bob.page.goto(`${origin}/app/pages/${pageId}`, { waitUntil: 'networkidle' });
     await findPageTwo(await openPreview(bob.page));
   });

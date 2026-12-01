@@ -38,8 +38,9 @@ async function start() {
   const libraryUrl = new URL('pdf.mjs', import.meta.url).href;
   const pdf: typeof PDF = await import(libraryUrl);
   const template = element<HTMLTemplateElement>('pdf-data');
-  const encoded = template.content.textContent ?? '';
-  const data = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+  const binary = atob(template.content.textContent ?? '');
+  const data = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index++) data[index] = binary.charCodeAt(index);
   template.remove();
   const file = new Blob([data], { type: 'application/pdf' });
   download.href = URL.createObjectURL(file);

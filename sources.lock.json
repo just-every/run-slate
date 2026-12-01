@@ -8428,7 +8428,7 @@
       "executable": false
     },
     "src/core/features/media/pdf/viewer.ts": {
-      "sha256": "989aedb25a7a8c4890a2f6d28ef72a1d785b2039a7ab2a442f38de325886a07f",
+      "sha256": "f18486cf020e4bfe4ac161f8decede3b02246ec9653eab6fa88b320dae741172",
       "executable": false
     },
     "src/core/features/media/references.ts": {
@@ -12700,7 +12700,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "71ed67be30c4d466a756b44b1e74b030ff04deddaaa9db9bdd74ece4a9ce5ee2",
+      "sha256": "a26fa04351423414ceef044a867a3bb2e473f32809c84ffdb3dbfe50392a787d",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -12748,7 +12748,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/pdf-preview-journey.mjs": {
-      "sha256": "bdbcf70c834eb64a6807ba03dcf8ae4b743c33dce4d107711a009126ebb3f867",
+      "sha256": "5ddc754d1343061969f728243a4f3b7a8b74071fd7e935242cd84ae36fe267bb",
       "executable": false
     },
     "tests/qualification/ui-convergence/people-journey.mjs": {
