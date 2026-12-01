@@ -63,15 +63,15 @@ export function SyncedBlock({block,canEdit,onChange,actions}:{
     expectedSourceRevisionId:draft.sourceRevisionId,
     text:draft.text,
    },'PATCH');
+   setDraft(undefined);
    await actions?.onSyncedSaved?.();
-   setDraft(current=>current===draft?undefined:current);
   }catch(cause){setError(cause);}
   finally{setSaving(false);}
  }
 
  return <section aria-label="Synced copy">
   <p className="text-ui text-ink-muted">Source: <a href={`/app/pages/${resolution.sourcePageId}`}>{resolution.sourceTitle}</a></p>
-  <SyncedBody id={block.id} content={{...content,text:editable&&draft?draft.text:content.text}} canEdit={editable} copy onChange={text=>setDraft(current=>({text,sourceRevisionId:current?current.sourceRevisionId:resolution.sourceRevisionId}))}/>
+  <SyncedBody id={block.id} content={{...content,text:editable&&draft?draft.text:content.text}} canEdit={editable&&!saving} copy onChange={text=>setDraft(current=>({text,sourceRevisionId:current?current.sourceRevisionId:resolution.sourceRevisionId}))}/>
   {editable?<button disabled={!draft||saving} type="button" onClick={()=>void save()}>{saving?'Saving synced block…':'Save synced block'}</button>:<p className="text-ui text-ink-muted">Read only. Editing requires edit access to both this page and its source.</p>}
   {draft?<p role="status">Unsaved synced text. Save this block before leaving.</p>:null}
   {errorMessageElement}

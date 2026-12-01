@@ -14,7 +14,10 @@ export function markdownBlock(block: BlockView, blocks: BlockView[]): string {
     case 'heading': return `<a id="${headingAnchor(block.id).replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></a>\n${'#'.repeat(Number(c.level ?? 1))} ${text}`;
     case 'code': return `\`\`\`${c.language ?? ''}\n${c.code ?? ''}\n\`\`\``;
     case 'divider': return '---';
-    case 'quote': return `> ${text}`;
+    case 'quote': {
+      const quote = c.attribution ? `${text}\n\n— ${escapeMarkdown(c.attribution)}` : text;
+      return quote.split(/\r?\n/).map(line => `> ${line}`).join('\n');
+    }
     case 'task': return `- [${c.done ? 'x' : ' '}] ${text}`;
     case 'list': return (c.items ?? []).map((item: any, index: number) => `${c.variant === 'numbered' ? `${index + 1}.` : '-'} ${markdownText(item.text)}`).join('\n');
     case 'media': return c.source?.fileId ? `[${escapeMarkdown(c.source.name ?? 'Attachment')}](../media/${c.source.fileId})` : plainContent(block.content);

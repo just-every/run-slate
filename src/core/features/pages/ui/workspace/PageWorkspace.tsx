@@ -10,6 +10,7 @@ import {PageAppearance} from "./PageAppearance";
 import {useWorkspace} from "../../../../app/ui/WorkspaceContext";
 import type {PageSelection} from "./selection";
 import { PageOutline } from "../PageOutline";
+import { tocEntries } from "../../../editor/table-of-contents";
 import { richTextToPlain } from "../../../editor/ui/types";
 import { PagePresentation } from "./PagePresentation";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -121,6 +122,10 @@ function LoadedPage({
   const trail = usePageTrail(document, host?.trail);
   const titleWrite = useRef<Promise<void> | null>(null);
   const editor = usePageEditor(document, invalidateRead, () => titleWrite.current);
+  const outline = tocEntries(
+    editor.blocks.map(block => ({ id: block.id, blockType: block.type, content: block, synced: block.synced })),
+    { minLevel: 1, maxLevel: 3, style: "flat" },
+  );
   const collaboration = useCollaboration(document.page.id, read);
   const keys=draftKeys(member.workspaceId,member.id,document.page.id),titleKey=keys.title;
   const recovered=useRef<{title:string;revision:string;key:string}|null>(null);
@@ -389,20 +394,10 @@ function LoadedPage({
             </p>
           ) : null}
           {error ? <div role="alert">{errorMessage(error)}{title !== savedTitle ? <>{titleConflict ? <button onClick={() => void overwriteTitle()}>Keep my title</button> : <button onClick={() => void saveTitle()}>Retry title save</button>}<button onClick={async () => {const fresh = await contentApi.document(document.page.id); setError(new Error(`Saved title: ${fresh.page.title}. Your unsaved title: ${title}`)); editor.receive(fresh);}}>Compare saved title</button><button onClick={async () => {const fresh=await contentApi.document(document.page.id);setTitle(fresh.page.title);setSavedTitle(fresh.page.title);editor.receive(fresh);titleAttempt.current=undefined;localStorage.removeItem(titleKey);setTitleConflict(false);setError(undefined);}}>Reload saved title</button></> : null}</div> : null}
-          {editor.blocks.some(block => block.type === "heading") ? <details className="page-outline">
+          {outline.length > 0 ? <details className="page-outline">
             <summary>On this page</summary>
             <PageOutline
-              headings={editor.blocks.flatMap((block) =>
-                block.type === "heading"
-                  ? [
-                      {
-                        id: block.id,
-                        level: block.level,
-                        text: richTextToPlain(block.text),
-                      },
-                    ]
-                  : [],
-              )}
+              headings={outline}
               onSelectHeading={(id) =>
                 window.document
                   .querySelector(`[data-block-id="${CSS.escape(id)}"]`)

@@ -18,7 +18,7 @@ export function pdfContent(blocks: BlockView[]): PdfLine[] {
       case 'file-card': text = `${c.provider} file (${c.url})`; break;
       case 'link-card': text = String(c.url ?? ''); break;
       case 'task': text = `[${c.done ? 'x' : ' '}] ${text}`; break;
-      case 'quote': text = `> ${text}`; break;
+      case 'quote': text = `> ${text}${c.attribution ? `\n— ${c.attribution}` : ''}`; break;
       case 'divider': text = '---'; break;
     }
     return [...text.split(/\r?\n/).map((text, index) => ({text, ...(block.blockType === 'heading' && index === 0 ? {anchor: headingAnchor(block.id)} : {})})), {text: ''}];

@@ -961,7 +961,7 @@
         "BLOCK-014",
         "BLOCK-011"
       ],
-      "reason": "Covers structured tables, column bounds, round trips and incumbent layout imports. Synced block regressions cover public source access, rendered heading levels and quote attribution, and readable export and re-import as independent formatted blocks. Side-by-side PDF and Word layout remain open."
+      "reason": "Covers structured tables, column bounds, round trips and incumbent layout imports. Synced block regressions cover public source access, rendered heading levels and heading links, quote attribution in readable exports, and readable archive re-import that preserves formatted block content. Side-by-side PDF and Word layout remain open."
     },
     {
       "file": "tests/e2e/notifications/destinations.test.ts",

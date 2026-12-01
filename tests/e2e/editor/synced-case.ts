@@ -1,10 +1,11 @@
 import {expect} from 'vitest';
 import {unzipSync} from 'fflate';
+import {pdfContent} from '../../../src/core/features/workspace-export/pdf-content';
 export async function syncedCase(request:(method:string,path:string,body?:unknown,actor?:'owner'|'reader'|'public')=>Response|Promise<Response>,readerId:string,db:D1Database){
  const json=async(method:string,path:string,body?:unknown,actor:'owner'|'reader'='owner')=>{const r=await request(method,path,body,actor),data=await r.json<any>();expect(r.status,JSON.stringify(data)).toBe(200);return data;};
  const key=()=>crypto.randomUUID(),containerId=(await json('POST','/containers',{operationKey:key(),name:'Incident source team',visibility:'private'})).value.id;
  const sourceBlock=key(),initial='Contact the incident coordinator.',changed='Contact the duty lead immediately.',sourceTitle='Incident escalation source';
- const heading={id:key(),text:'Escalation steps',format:{type:'heading',level:3}};
+ const heading={id:key(),text:'Escalation steps',format:{type:'heading',level:3,number:'2.1'}};
  const quote={id:key(),text:'Keep a record of the call.',format:{type:'quote',attribution:'Harbor Dispatch'}};
  const create=async(title:string,blocks:any[]) =>(await json('POST','/pages',{operationKey:key(),containerId,title,blocks})).value.pageId as string;
  const source=await create(sourceTitle,[
@@ -12,7 +13,8 @@ export async function syncedCase(request:(method:string,path:string,body?:unknow
   ...[heading,quote].map(({id,text,format},index)=>({id,blockType:'synced-source',content:{text:[{text}],format},treePosition:String(index+1)})),
  ]);
  const copies=await Promise.all(['Response plan','Duty guide'].map(title=>create(title,
-  [sourceBlock,heading.id,quote.id].map((sourceBlockId,index)=>({id:key(),blockType:'synced-reference',content:{sourcePageId:source,sourceBlockId},treePosition:String(index)})),
+  [...[sourceBlock,heading.id,quote.id].map((sourceBlockId,index)=>({id:key(),blockType:'synced-reference',content:{sourcePageId:source,sourceBlockId},treePosition:String(index)})),
+   {id:key(),blockType:'table-of-contents',content:{minLevel:3,maxLevel:3,style:'flat'},treePosition:'3'}],
  )));
  let one=await json('GET',`/pages/${copies[0]}`),block=one.blocks[0];expect(block.synced).toMatchObject({state:'ready',sourceTitle,canEdit:true});
  const edit={operationKey:key(),expectedCopyRevisionId:block.revisionId,expectedSourceRevisionId:block.synced.sourceRevisionId,text:[{text:changed}]};
@@ -39,18 +41,32 @@ export async function syncedCase(request:(method:string,path:string,body?:unknow
  expect(html).not.toContain(heading.text);expect(html).not.toContain(quote.format.attribution);
  await publish(source,'synthetic-slate-9');response=await request('GET','/p/synthetic-slate-8',undefined,'public');html=await response.text();expect(html).toContain(changed);expect(html).toContain(sourceTitle);
  expect(html).toContain(`<h3 id="block-${two.blocks[1].id}">${heading.text}</h3>`);
+ expect(html).toContain(`href="#block-${two.blocks[1].id}">${heading.text}</a>`);
  expect(html).toContain(`<blockquote id="${two.blocks[2].id}">${quote.text}<cite>${quote.format.attribution}</cite></blockquote>`);
  await publish(source,'synthetic-slate-9',true);await publish(copies[1],'synthetic-slate-8',true);
  const exported=await request('POST','/exports/readable',{scope:'page',id:copies[0],format:'html',includeComments:false});expect(exported.status).toBe(200);
- const bytes=new Uint8Array(await exported.arrayBuffer()),archive=JSON.parse(new TextDecoder().decode(unzipSync(bytes)['slate-readable.json']));expect(archive.pages[0].blocks[0].blockType).toBe('paragraph');expect(JSON.stringify(archive.pages[0].blocks)).toContain(sourceTitle);expect(JSON.stringify(archive.pages[0].blocks)).not.toContain('sourcePageId');
- expect(archive.pages[0].blocks.slice(1)).toMatchObject([
-  {blockType:'heading',content:{level:heading.format.level,text:[{text:heading.text}]}},
+ const bytes=new Uint8Array(await exported.arrayBuffer()),files=unzipSync(bytes),decode=new TextDecoder();
+ const archive=JSON.parse(decode.decode(files['slate-readable.json']));
+ const exportedBlocks=archive.pages[0].blocks;
+ expect(exportedBlocks[0].blockType).toBe('paragraph');expect(JSON.stringify(exportedBlocks)).toContain(sourceTitle);expect(JSON.stringify(exportedBlocks)).not.toContain('sourcePageId');
+ expect(exportedBlocks.slice(1,3)).toMatchObject([
+  {blockType:'heading',content:{level:heading.format.level,number:heading.format.number,text:[{text:heading.text}]}},
   {blockType:'quote',content:{attribution:quote.format.attribution,text:[{text:quote.text}]}},
  ]);
+ expect(decode.decode(files[`pages/${copies[0]}.html`])).toContain(`<blockquote>${quote.text}<cite>${quote.format.attribution}</cite></blockquote>`);
+ const markdownExport=await request('POST','/exports/readable',{scope:'page',id:copies[0],format:'markdown',includeComments:false});
+ expect(markdownExport.status).toBe(200);
+ const markdown=decode.decode(unzipSync(new Uint8Array(await markdownExport.arrayBuffer()))[`pages/${copies[0]}.md`]);
+ expect(markdown).toContain(`### ${heading.text}`);
+ expect(markdown).toContain(`> ${quote.text}\n> \n> — ${quote.format.attribution}`);
+ expect(pdfContent(exportedBlocks)).toContainEqual({text:`— ${quote.format.attribution}`});
  const form=new FormData();form.set('operationKey',key());form.set('format','slate-readable');form.set('file',new File([new Uint8Array(bytes)],'synthetic-slate-10.zip'));
  const imported=await json('POST','/imports',form),job=await json('POST',`/imports/${imported.id}/run`,{});expect(job.state).toBe('completed');
- const importedPage=(await json('GET','/pages')).items.find((p:any)=>p.title==='Response plan'&&p.id!==copies[0]);expect(importedPage).toBeDefined();const importedDoc=await json('GET',`/pages/${importedPage.id}`);expect(importedDoc.blocks.map((b:any)=>b.blockType)).toEqual(['paragraph','heading','quote']);expect(JSON.stringify(importedDoc.blocks)).toContain(changed);
+ const importedPage=(await json('GET','/pages')).items.find((p:any)=>p.title==='Response plan'&&p.id!==copies[0]);expect(importedPage).toBeDefined();const importedDoc=await json('GET',`/pages/${importedPage.id}`);
+ const blockFields=({blockType,content}:any)=>({blockType,content});
+ expect(importedDoc.blocks.map(blockFields)).toEqual(exportedBlocks.map(blockFields));
  const word=await request('POST','/exports/readable',{scope:'page',id:copies[0],format:'docx',includeComments:false});expect(word.status).toBe(200);const xml=new TextDecoder().decode(unzipSync(new Uint8Array(await word.arrayBuffer()))['word/document.xml']);expect(xml).toContain(changed);expect(xml).toContain(sourceTitle);
+ expect(xml).toContain('w:val="Heading3"');expect(xml).toContain(quote.format.attribution);
  const duplicated=await json('POST',`/pages/${copies[0]}/duplicate`,{operationKey:key(),containerId}),duplicate=await json('GET',`/pages/${duplicated.value.pageId}`);expect(duplicate.blocks[0].blockType).toBe('paragraph');expect(JSON.stringify(duplicate.blocks)).toContain(changed);expect(JSON.stringify(duplicate.blocks)).toContain(sourceTitle);
  const revisionBytes=await db.prepare('SELECT * FROM page_revisions WHERE page_id=? AND id=?').bind(copies[1],two.workingRevisionId).first();
  const retainedBefore=await json('GET',`/revisions/${copies[1]}/${two.workingRevisionId}`);

@@ -7,5 +7,5 @@ export function DocumentHeadings({blocks,children}:{blocks:EditorBlock[];childre
   return <Headings.Provider value={blocks}>{children}</Headings.Provider>;
 }
 export function useDocumentHeadings(settings:TableOfContentsSettings) {
-  return tocEntries(useContext(Headings).map(block=>({id:block.id,blockType:block.type,content:block})),settings);
+  return tocEntries(useContext(Headings).map(block=>({id:block.id,blockType:block.type,content:block,synced:block.synced})),settings);
 }

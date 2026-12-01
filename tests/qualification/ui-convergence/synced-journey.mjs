@@ -15,10 +15,12 @@ export async function syncedJourney(state,width){
  ].map(variant=>({...variant,id:key()}));
  const container=(await ok(context,origin,'POST','/api/containers',{operationKey:key(),name:'Incident source team',visibility:'private'})).value.id;
  const create=async(title,blocks)=>(await ok(context,origin,'POST','/api/pages',{operationKey:key(),containerId:container,title,blocks})).value.pageId;
- const source=await create(title,variants.map(({id,kind,initial,format},index)=>({
+ const contents=treePosition=>({id:key(),blockType:'table-of-contents',content:{minLevel:3,maxLevel:3,style:'flat'},treePosition});
+ const source=await create(title,[...variants.map(({id,kind,initial,format},index)=>({
   id,blockType:kind,content:{text:[{text:initial}],...format},treePosition:String(index),
- })));
- const copies=await Promise.all(['Response plan','Duty guide'].map(name=>create(name,[])));
+ })),contents(String(variants.length))]);
+ const copies=await Promise.all(['Response plan','Duty guide'].map(name=>create(name,[contents('0')])));
+ const heading=variants.find(variant=>variant.kind==='heading');
  const browser=context.browser(),viewport={width,height:width===390?844:1000};
  const owner=await browser.newContext({viewport,hasTouch:true,isMobile:width===390,storageState:await context.storageState(),permissions:['clipboard-read','clipboard-write'],locale:'en-US'});
  const reader=await browser.newContext({viewport,hasTouch:true,isMobile:width===390,locale:'en-US'}),errors=[];
@@ -40,12 +42,14 @@ export async function syncedJourney(state,width){
    await tap(page.getByRole('menuitem',{name:'Make synced',exact:true}));
    const linkButton=block.getByRole('button',{name:'Copy synced block link',exact:true});
    await expect(linkButton).toBeVisible();
+   await expect.poll(async()=>(await api(`/api/pages/${source}`)).blocks.find(item=>item.id===variant.id)?.blockType).toBe('synced-source');
    await expectFormatting(block,variant,variant.initial);
    await tap(linkButton);
    const link=await page.evaluate(()=>navigator.clipboard.readText());
    assert.equal(link,`${origin}/app/pages/${source}#synced-block=${variant.id}`);
    links.push(link);
   }
+  await expect(page.getByRole('navigation',{name:'Page contents'}).getByRole('link',{name:heading.initial,exact:true})).toHaveAttribute('href',`#block-${heading.id}`);
   await checkpoint(page,'synced sources made');
 
   for(const id of copies){
@@ -65,6 +69,7 @@ export async function syncedJourney(state,width){
   await state.page.goto(`${origin}/app/pages/${copies[1]}`,{waitUntil:'networkidle'});
   await expect(liveCopies(state.page)).toHaveCount(variants.length);
   const ordinaryCopyIds=await liveCopies(state.page).evaluateAll(copies=>copies.map(copy=>copy.closest('[data-block-id]').dataset.blockId));
+  const headingAnchor=`#block-${ordinaryCopyIds[variants.indexOf(heading)]}`;
   await page.goto(`${origin}/app/pages/${copies[0]}`,{waitUntil:'networkidle'});
   for(const [index,variant] of variants.entries()){
    const copy=liveCopies(page).nth(index),other=liveCopies(state.page).nth(index);
@@ -72,10 +77,13 @@ export async function syncedJourney(state,width){
    await saveAndMeasureSyncedCopy(page,copy,other,variant.changed);
    await expectFormatting(other,variant,variant.changed);
   }
+  await expect(state.page.getByRole('navigation',{name:'Page contents'}).getByRole('link',{name:heading.changed,exact:true})).toHaveAttribute('href',headingAnchor);
+  await state.page.locator('details.page-outline > summary').click();
+  await expect(state.page.getByRole('navigation',{name:'Page outline'}).getByRole('button',{name:heading.changed,exact:true})).toBeVisible();
   await checkpoint(page,'synced copies edited');
 
   const readerId=(await api('/api/members')).items.find(member=>member.displayName==='Morgan Reader').id;
-  await ok(context,origin,'POST','/api/sharing',{operationKey:key(),targetKind:'page',targetId:copies[0],principalKind:'member',principalId:readerId,level:'view'});
+  await ok(context,origin,'POST','/api/sharing',{operationKey:key(),targetKind:'page',targetId:copies[0],principalKind:'member',principalId:readerId,level:'edit'});
   await reader.addCookies([{name:'slate_session',value:state.readerCookie.split('=')[1],url:origin}]);
   const denied=await reader.newPage();
   async function expectAccessNeeded(){
@@ -84,6 +92,8 @@ export async function syncedJourney(state,width){
    for(const variant of variants)await expect(denied.locator('body')).not.toContainText(variant.changed);
    await expect(denied.locator('body')).not.toContainText(title);
    await expect(denied.locator('body')).not.toContainText(attribution);
+   await expect(denied.getByRole('navigation',{name:'Page contents'})).toHaveCount(0);
+   await expect(denied.locator('details.page-outline')).toHaveCount(0);
   }
   await expectAccessNeeded();
   await checkpoint(denied,'synced source access needed');
@@ -112,6 +122,7 @@ export async function syncedJourney(state,width){
    const retained=editor.getByRole('region',{name:'Static copy',exact:true});
    await expect(retained).toHaveCount(index===0?variants.length:0);
    for(const [blockIndex,variant] of variants.entries())await expectFormatting(index===0?retained.nth(blockIndex):editor,variant,variant.changed);
+   await expect(editor.getByRole('navigation',{name:'Page contents'}).getByRole('link',{name:heading.changed,exact:true})).toBeVisible();
    await expect(editor).toContainText(`Source: ${title}`);
    await checkpoint(page,`synced static copies after deletion on page ${index+1}`);
   }

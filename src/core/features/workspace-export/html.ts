@@ -22,7 +22,7 @@ export function htmlBlock(block: BlockView, blocks: BlockView[]): string {
     case 'heading': return `<h${c.level} id="${html(headingAnchor(block.id))}">${text}</h${c.level}>`;
     case 'code': return `<pre><code class="language-${html(c.language ?? '')}">${html(c.code ?? '')}</code></pre>`;
     case 'divider': return '<hr>';
-    case 'quote': return `<blockquote>${text}</blockquote>`;
+    case 'quote': return `<blockquote>${text}${c.attribution ? `<cite>${html(c.attribution)}</cite>` : ''}</blockquote>`;
     case 'callout': return `<aside>${text}</aside>`;
     case 'task': return `<p>${c.done ? '☑' : '☐'} ${text}</p>`;
     case 'list': { const tag = c.variant === 'numbered' ? 'ol' : 'ul'; return `<${tag}>${(c.items ?? []).map((item: any) => `<li>${htmlText(item.text)}</li>`).join('')}</${tag}>`; }
