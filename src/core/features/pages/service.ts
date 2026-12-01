@@ -14,7 +14,7 @@ import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation, requestHash, mutationGuard } from '../../app/operations';
 import { ApiProblem } from '../../app/problems';
 import { createUlid } from '../../shared/ulid';
-import { requirePageLevel, requireContainerLevel } from '../sharing/current-access';
+import { currentSubject, requirePageLevel, requireContainerLevel } from '../sharing/current-access';
 import type { PageDocument } from '../../shared/api/content';
 import type { PageCreateInput, PageUpdateInput, PageProperties } from './types';
 import { pageRow, pageBlocks, properties, revisionStatement, pageGuard, writable, ref, contentEvent, revisionRow } from './repository';
@@ -91,10 +91,14 @@ export async function readPage(ctx: FeatureContext, id: string): Promise<PageDoc
     ]);
     const { props, mentions, blocks } = content;
     const verificationNow = v ? verificationState({ status_key: v.statusKey, revision_id: v.revisionId, expires_at: v.expiresAt }, p, ctx.now) : null;
-    return { lock: p.locked_at ? { lockedAt: p.locked_at, lockedByMemberId: locker ? p.locked_by_member_id : null, lockedByDisplayName: locker?.displayName ?? 'Former member' } : null, authorDisplayName: author?.displayName ?? 'Former member', ownerDisplayName: owner?.displayName ?? null, contributors: contributors.results, schedule, verification: v ? { ...v, ownerDisplayName: v.ownerDisplayName ?? 'Former member', ownerActive: !!v.ownerActive, state: verificationNow, lapsed: !!v.expiresAt && v.expiresAt <= ctx.now, current: verificationNow === 'current' } : undefined, mentions, page: { ...ref(p), ...projections.get(id), title: props.title }, blocks, properties: props, parentPageId: p.parent_page_id, createdAt: p.created_at, updatedAt: p.updated_at, authorMemberId: p.author_member_id, workingRevisionId: p.working_revision_id, publishedRevisionId: p.published_revision_id, permissions: { level: access.decision.level!, canEdit: canEdit && !p.archived_at && !p.locked_at, canUnlock: canEdit && !p.archived_at, canShare: access.decision.level === 'full' }, policyProfile };
+    return { ...(p.is_card ? { verificationRequired: true } : {}), lock: p.locked_at ? { lockedAt: p.locked_at, lockedByMemberId: locker ? p.locked_by_member_id : null, lockedByDisplayName: locker?.displayName ?? 'Former member' } : null, authorDisplayName: author?.displayName ?? 'Former member', ownerDisplayName: owner?.displayName ?? null, contributors: contributors.results, schedule, verification: v ? { ...v, ownerDisplayName: v.ownerDisplayName ?? 'Former member', ownerActive: !!v.ownerActive, state: verificationNow, lapsed: !!v.expiresAt && v.expiresAt <= ctx.now, current: verificationNow === 'current' } : undefined, mentions, page: { ...ref(p), ...projections.get(id), title: props.title }, blocks, properties: props, parentPageId: p.parent_page_id, createdAt: p.created_at, updatedAt: p.updated_at, authorMemberId: p.author_member_id, workingRevisionId: p.working_revision_id, publishedRevisionId: p.published_revision_id, permissions: { level: access.decision.level!, canEdit: canEdit && !p.archived_at && !p.locked_at, canUnlock: canEdit && !p.archived_at, canShare: access.decision.level === 'full' }, policyProfile };
 }
 export async function createPage(ctx: FeatureContext, input: PageCreateInput) {
-    return commitOperation(ctx, { operationKey: input.operationKey, action: 'pages.create', request: input, authorize: () => destination(ctx, input.containerId, input.parentPageId), prepare: async ({ revisionId }) => {
+    return commitOperation(ctx, { operationKey: input.operationKey, action: 'pages.create', request: input, authorize: async () => {
+      if (input.pageKind === 'card' && (await currentSubject(ctx)).isGuest)
+          throw new ApiProblem(403, 'FORBIDDEN', 'Only workspace members can create cards.');
+      await destination(ctx, input.containerId, input.parentPageId);
+    }, prepare: async ({ revisionId }) => {
       if(input.properties)await validateUploadedAppearance(ctx,'',input.properties);
       return prepareCreatePage(ctx,input,revisionId);
     } }); }
@@ -111,6 +115,9 @@ export async function prepareCreatePage(ctx: FeatureContext, input: PageCreateIn
         throw new ApiProblem(400, 'INVALID_LIFECYCLE', 'New pages must be draft or live.');
     const p: PageProperties = { title: input.title, icon: null, coverFileId: null, ownerMemberId: ctx.actor.id, statusKey: null, labels: [], typeface: 'default', smallText: false, fullWidth: false, ...input.properties };
     validateProperties(p);
+    const isCard = input.pageKind === 'card';
+    if (isCard) validateCardTitle(p.title);
+    const ownerGuards = isCard ? [await cardOwnerGuard(ctx, p.ownerMemberId)] : [];
     if (p.statusKey) {
         const status = await ctx.db.prepare('SELECT requires_verification FROM status_entries WHERE workspace_id=? AND key=? AND retired_at IS NULL').bind(ctx.actor.workspaceId,p.statusKey).first<{requires_verification:number}>();
         if (!status) throw new ApiProblem(400, 'UNKNOWN_STATUS', 'Choose an active status.');
@@ -118,9 +125,22 @@ export async function prepareCreatePage(ctx: FeatureContext, input: PageCreateIn
     }
     const blocks = await Promise.all((await canonicalGroupLabels(ctx,validateBlockTree(input.blocks ?? []))).map(async b => ({ ...b, content: await normalizeTask(ctx, b), parentBlockId: b.parentBlockId ?? null, pageId: id, revisionId: createUlid() })));
     const destinationChecks = await creationDestinationGuards(ctx, input.containerId, input.parentPageId,created);
-    const statements = [...await syncedGuards(ctx,blocks),...destinationChecks, ctx.db.prepare('INSERT INTO pages (id,workspace_id,container_id,parent_page_id,database_id,page_kind,title,icon,cover_file_id,author_member_id,owner_member_id,lifecycle,working_revision_id,published_revision_id,status_key,tree_position,typeface,small_text,full_width,created_at,updated_at,revision_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id, ctx.actor.workspaceId, input.containerId, input.parentPageId ?? null, input.databaseId ?? null, input.pageKind ?? 'page', p.title, p.icon, p.coverFileId, ctx.actor.id, p.ownerMemberId, lifecycle, revisionId, lifecycle === 'live' ? revisionId : null, p.statusKey, input.treePosition ?? `${ctx.now}:${id}`, p.typeface, +p.smallText, +p.fullWidth, ctx.now, ctx.now, revisionId), ...blocks.map(b => ctx.db.prepare('INSERT INTO page_blocks (id,page_id,parent_block_id,block_type,content_json,tree_position,revision_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)').bind(b.id, id, b.parentBlockId, b.blockType, JSON.stringify(b.content), b.treePosition, b.revisionId, ctx.now, ctx.now)), ...p.labels.map(label => ctx.db.prepare('INSERT INTO page_labels (page_id,label,created_at) VALUES (?,?,?)').bind(id, label, ctx.now)), await revisionStatement(ctx, id, revisionId, { blocks, properties: p }), ...(post ? [ctx.db.prepare('INSERT INTO blog_posts (page_id,workspace_id,posted_at,author_member_id,created_at) VALUES (?,?,?,?,?)').bind(id, ctx.actor.workspaceId, post.postedAt, post.authorMemberId === undefined ? ctx.actor.id : post.authorMemberId, ctx.now)] : []), ...contentEvent(ctx, id, revisionId, 'created', {}, [], post ? 'post-created' : 'created'),...await taskEffects(ctx,id,blocks,[],revisionId,{containerId:input.containerId,parentPageId:input.parentPageId,lifecycle}),...await mentionEffects(ctx,id,input.containerId,blocks,[],revisionId)];
+    const statements = [...await syncedGuards(ctx,blocks),...destinationChecks,...ownerGuards, ctx.db.prepare('INSERT INTO pages (id,workspace_id,container_id,parent_page_id,database_id,page_kind,title,icon,cover_file_id,author_member_id,owner_member_id,lifecycle,working_revision_id,published_revision_id,status_key,tree_position,typeface,small_text,full_width,created_at,updated_at,revision_id,is_card) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id, ctx.actor.workspaceId, input.containerId, input.parentPageId ?? null, input.databaseId ?? null, isCard ? 'page' : input.pageKind ?? 'page', p.title, p.icon, p.coverFileId, ctx.actor.id, p.ownerMemberId, lifecycle, revisionId, lifecycle === 'live' ? revisionId : null, p.statusKey, input.treePosition ?? `${ctx.now}:${id}`, p.typeface, +p.smallText, +p.fullWidth, ctx.now, ctx.now, revisionId, +isCard), ...blocks.map(b => ctx.db.prepare('INSERT INTO page_blocks (id,page_id,parent_block_id,block_type,content_json,tree_position,revision_id,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)').bind(b.id, id, b.parentBlockId, b.blockType, JSON.stringify(b.content), b.treePosition, b.revisionId, ctx.now, ctx.now)), ...p.labels.map(label => ctx.db.prepare('INSERT INTO page_labels (page_id,label,created_at) VALUES (?,?,?)').bind(id, label, ctx.now)), await revisionStatement(ctx, id, revisionId, { blocks, properties: p }), ...(post ? [ctx.db.prepare('INSERT INTO blog_posts (page_id,workspace_id,posted_at,author_member_id,created_at) VALUES (?,?,?,?,?)').bind(id, ctx.actor.workspaceId, post.postedAt, post.authorMemberId === undefined ? ctx.actor.id : post.authorMemberId, ctx.now)] : []), ...contentEvent(ctx, id, revisionId, 'created', {}, [], post ? 'post-created' : 'created'),...await taskEffects(ctx,id,blocks,[],revisionId,{containerId:input.containerId,parentPageId:input.parentPageId,lifecycle}),...await mentionEffects(ctx,id,input.containerId,blocks,[],revisionId)];
     return { statements, entity: { id, kind: 'page', revisionId }, value: { pageId: id, revisionId } };
 }
+function validateCardTitle(title: string) {
+    if (!/^.+[?？؟]$/su.test(title.trim()))
+        throw new ApiProblem(400, 'INVALID_CARD_TITLE', 'Write the card title as a question ending in a question mark.');
+}
+
+async function cardOwnerGuard(ctx: FeatureContext, ownerId: string | null) {
+    const activeMember = "SELECT EXISTS(SELECT 1 FROM members WHERE id=? AND workspace_id=? AND status='active' AND member_kind='member') AS active";
+    const bindings = [ownerId, ctx.actor.workspaceId];
+    if (!ownerId || !await ctx.db.prepare(activeMember).bind(...bindings).first<number>('active'))
+        throw new ApiProblem(400, 'INVALID_OWNER', 'Choose an active workspace member to own the card.');
+    return mutationGuard(ctx.db, activeMember, bindings);
+}
+
 export function validateProperties(p: Partial<PageProperties>) {
     validateAppearance(p);
     if (p.title !== undefined && (typeof p.title !== 'string' || p.title.length > 1000))
@@ -141,7 +161,9 @@ export async function updatePage(ctx: FeatureContext, id: string, input: PageUpd
             const p = mergeAppearance(before, input.properties);
             if (await requestHash(p) === await requestHash(before))
                 return { noChange: true, statements: [pageGuard(ctx, page, input.expectedRevisionId)], entity: { id, kind: 'page', revisionId: page.revision_id }, value: { pageId: id, revisionId: page.revision_id } };
-            if (p.ownerMemberId) {
+            if (page.is_card && input.properties.title !== undefined) validateCardTitle(p.title);
+            const ownerGuards = page.is_card && input.properties.ownerMemberId !== undefined ? [await cardOwnerGuard(ctx, p.ownerMemberId)] : [];
+            if (!page.is_card && p.ownerMemberId) {
                 const owner = await ctx.db.prepare("SELECT id FROM members WHERE id=? AND workspace_id=? AND status='active'").bind(p.ownerMemberId, ctx.actor.workspaceId).first();
                 if (!owner)
                     throw new ApiProblem(400, 'INVALID_OWNER', 'Choose an active member.');
@@ -150,7 +172,7 @@ export async function updatePage(ctx: FeatureContext, id: string, input: PageUpd
             const policy = await contentPolicy(ctx);
             const live = policy['page.lifecycle.v1'] === 'always-live' && page.lifecycle !== 'draft' && page.lifecycle !== 'scheduled';
             const blocks = await pageBlocks(ctx.db, id);
-            return { statements: [pageGuard(ctx, page, input.expectedRevisionId), ctx.db.prepare('UPDATE pages SET title=?,icon=?,cover_file_id=?,owner_member_id=?,typeface=?,small_text=?,full_width=?,working_revision_id=?,revision_id=?,published_revision_id=CASE WHEN ? THEN ? ELSE published_revision_id END,lifecycle=CASE WHEN ? THEN lifecycle WHEN lifecycle IN (\'live\',\'live-with-unpublished-changes\') THEN \'live-with-unpublished-changes\' ELSE lifecycle END,updated_at=? WHERE id=?').bind(p.title, p.icon, p.coverFileId, p.ownerMemberId, p.typeface, +p.smallText, +p.fullWidth, revisionId, revisionId, +live, revisionId, +live, ctx.now, id), ctx.db.prepare('DELETE FROM page_labels WHERE page_id=?').bind(id), ...p.labels.map(label => ctx.db.prepare('INSERT INTO page_labels VALUES (?,?,?)').bind(id, label, ctx.now)), await revisionStatement(ctx, id, revisionId, { blocks, properties: p }), ...contentEvent(ctx, id, revisionId, 'properties')], entity: { id, kind: 'page', revisionId }, value: { pageId: id, revisionId } };
+            return { statements: [pageGuard(ctx, page, input.expectedRevisionId), ...ownerGuards, ctx.db.prepare('UPDATE pages SET title=?,icon=?,cover_file_id=?,owner_member_id=?,typeface=?,small_text=?,full_width=?,working_revision_id=?,revision_id=?,published_revision_id=CASE WHEN ? THEN ? ELSE published_revision_id END,lifecycle=CASE WHEN ? THEN lifecycle WHEN lifecycle IN (\'live\',\'live-with-unpublished-changes\') THEN \'live-with-unpublished-changes\' ELSE lifecycle END,updated_at=? WHERE id=?').bind(p.title, p.icon, p.coverFileId, p.ownerMemberId, p.typeface, +p.smallText, +p.fullWidth, revisionId, revisionId, +live, revisionId, +live, ctx.now, id), ctx.db.prepare('DELETE FROM page_labels WHERE page_id=?').bind(id), ...p.labels.map(label => ctx.db.prepare('INSERT INTO page_labels VALUES (?,?,?)').bind(id, label, ctx.now)), await revisionStatement(ctx, id, revisionId, { blocks, properties: p }), ...contentEvent(ctx, id, revisionId, 'properties')], entity: { id, kind: 'page', revisionId }, value: { pageId: id, revisionId } };
         } });
 }
 

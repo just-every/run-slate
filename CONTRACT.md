@@ -4274,7 +4274,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `SEARCH-014` | Old Confluence URLs find their Slate record | target | missing | — | not implemented |
 | `STAT-006` | Review requests and expert queues | target | done | `tests/qualification/ui-convergence/review-request-journey.mjs` — "reviewRequestJourney" |  |
 | `STAT-007` | Verification rules | target | partial | `tests/e2e/review/verification-rules.test.ts`, `tests/qualification/ui-convergence/review-request-journey.mjs` | Missing the cited-source-change journey for SOURCE-003 and SOURCE-004; the cited Workers and browser journeys cover page citations, flags, nightly receipts and notices, with no connected-source change. |
-| `CARD-001` | Knowledge cards and collections | target | partial | `src/core/features/containers/service.ts` | Missing a complete public-door journey for knowledge cards and collections; the cited material shows only part of the capability. |
+| `CARD-001` | Knowledge cards and collections | target | partial | `tests/qualification/ui-convergence/knowledge-cards-journey.mjs` — "knowledgeCardsJourney"; `tests/e2e/search/knowledge-cards.test.ts` | The public browser journey covers acceptance point 1. Guru import and card presentation in answers, chat and the extension remain open. |
 | `CARD-002` | Browser extension | target | missing | — | not implemented |
 | `CARD-003` | Required reading and announcements | target | missing | — | not implemented |
 | `DB-013` | Database forms | target | missing | — | not implemented |

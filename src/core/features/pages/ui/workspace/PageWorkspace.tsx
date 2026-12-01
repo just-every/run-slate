@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import {PageReactions} from './ReactionControls';
 import {PublicPageBanner} from './PublicPageBanner';
 import { PageStatusBadge } from "./PageStatusBadge";
+import { CardLengthWarning } from "./CardLengthWarning";
+import { plainContent } from "../../../editor/validation";
 import { PageReadMetadata } from "./PageReadMetadata";
 import { SaveStatus } from "../../../editor/ui/SaveStatus";
 import {PageAppearance} from "./PageAppearance";
@@ -380,6 +382,7 @@ function LoadedPage({
           {recovered.current && title!==savedTitle ? <SaveStatus state="unsaved" recoveredDraft onRetry={()=>void saveTitle()}/> : null}
           {titleFailure ? <SaveStatus state="failed" failureMessage={titleFailure} onRetry={() => void saveTitle()} /> : null}
           {host?.properties}
+          {document.verificationRequired && document.permissions.canEdit ? <CardLengthWarning text={editor.blocks.map(plainContent).join(" ")} /> : null}
           {collaboration.presence.length > 1 ? (
             <p className="muted">
               Here now:{" "}

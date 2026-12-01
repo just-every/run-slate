@@ -9,6 +9,7 @@ export interface PageRow {
     parent_page_id: string | null;
     database_id: string | null;
     page_kind: string;
+    is_card: number;
     title: string;
     icon: string | null;
     cover_file_id: string | null;
@@ -56,7 +57,7 @@ export interface PageCreateInput {
     containerId: string;
     parentPageId?: string | null;
     title: string;
-    pageKind?: 'page' | 'record' | 'database';
+    pageKind?: 'page' | 'record' | 'database' | 'card';
     databaseId?: string | null;
     lifecycle?: PageLifecycle;
     blocks?: BlockInput[];

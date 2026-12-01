@@ -24,7 +24,8 @@ async function containerRows(ctx:FeatureContext, subject:MemberSubject, filter:{
         const canEdit = level === 'full' || level === 'edit';
         const canManage = level === 'full' || (row.visibility !== 'personal' && !!workspaceOwner);
         if (!canManage && !canEdit && !level) return [];
-        return [{...row,owners:owners.filter(owner => owner.containerId === row.id).map(({memberId,displayName}) => ({memberId,displayName})),permissions:{canManage,canCreatePages:canEdit && !row.archivedAt && !row.trashedAt}}];
+        const canCreatePages = canEdit && !row.archivedAt && !row.trashedAt;
+        return [{...row,owners:owners.filter(owner => owner.containerId === row.id).map(({memberId,displayName}) => ({memberId,displayName})),permissions:{canManage,canCreatePages,canCreateCards:canCreatePages && !subject.isGuest}}];
     });
 }
 export async function readContainer(ctx:FeatureContext,id:string) {

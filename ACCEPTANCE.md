@@ -3669,8 +3669,8 @@ Core · target · **partial**
 1. a browser journey creates a card and finds it as a compact result with its verification badge, and a 600-word card shows the length warning and saves intact.
 2. A Guru import creates cards in collections that keep their owners and their verification intervals as imported metadata.
 
-**Evidence.** `src/core/features/containers/service.ts`
-**Gap.** Missing a complete public-door journey for knowledge cards and collections; the cited material shows only part of the capability.
+**Evidence.** `tests/qualification/ui-convergence/knowledge-cards-journey.mjs` — "knowledgeCardsJourney"; `tests/e2e/search/knowledge-cards.test.ts`
+**Gap.** The public browser journey covers acceptance point 1. Guru import and card presentation in answers, chat and the extension remain open.
 
 #### CARD-002 — Browser extension
 

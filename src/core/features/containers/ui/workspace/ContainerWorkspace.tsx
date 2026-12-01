@@ -1,6 +1,7 @@
 import {useWorkspace} from '../../../../app/ui/WorkspaceContext';
 import {ContainerWatch} from './ContainerWatch';
 import {ContainerHome} from './ContainerHome';
+import {ContainerCards} from './ContainerCards';
 import {ContainerBlog} from '../../../blog/ui/ContainerBlog';
 import {ReadableExportDialog} from "../../../workspace-export/ui/ReadableExportDialog";
 import { TreeCreatePage } from "../../../../app/ui/TreeCreatePage";
@@ -34,7 +35,7 @@ export type Container = {
   owners: { memberId: string; displayName: string }[];
   archivedAt: string | null;
   memberCount: number;
-  permissions: { canManage: boolean; canCreatePages: boolean };
+  permissions: { canManage: boolean; canCreatePages: boolean; canCreateCards: boolean };
 };
 function visibilityLabel(value: string) { return ({default:"Workspace access",open:"Open to the team",closed:"Members only",private:"Private",personal:"Personal"} as Record<string,string>)[value] ?? value; }
 /** `embedded` shows only the spaces panel inside Settings, which supplies the top bar and title. */
@@ -164,7 +165,7 @@ export function ContainerWorkspace({containerId,embedded}:{containerId?:string;e
 }
 function ContainerDetail({ id, updated }: { id: string; updated: () => void }) {
   const resource = useResource<Container>(`/api/containers/${id}`);
-  const pages = useResource<{ items: (TreePage&{labels?:string[]})[] }>(
+  const pages = useResource<{ items: (TreePage&{labels?:string[];pageKind:string})[] }>(
     `/api/pages?containerId=${id}`,
   );
   const [query, setQuery] = useState("");
@@ -197,10 +198,13 @@ function ContainerDetail({ id, updated }: { id: string; updated: () => void }) {
       {resource.data ? (
         <section className="space-detail">
           <h3>{resource.data.name}</h3><div className="space-actions"><FavouriteControl kind="container" id={id}/><ContainerWatch id={id}/><button className="secondary-button" onClick={()=>setExporting(true)}>Export space</button></div>{exporting?<ReadableExportDialog id={id} container onClose={()=>setExporting(false)}/>:null}
-          <nav className="tabs" aria-label="Space navigation">{['home','content','blog','settings','templates','trash','bulk'].map(value=><button aria-pressed={tab===value} key={value} onClick={()=>setTab(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}</nav>
+          <nav className="tabs" aria-label="Space navigation">{['home','content','cards','blog','settings','templates','trash','bulk'].map(value=><button aria-pressed={tab===value} key={value} onClick={()=>setTab(value)}>{value[0].toUpperCase()+value.slice(1)}</button>)}</nav>
           <a href={`/app/search?containerId=${id}`}>Search this space</a>
           {tab==='home'?<ContainerHome key={id} containerId={id} name={resource.data.name} onSaved={()=>{void resource.reload();void pages.reload();updated();}}/>:null}
           {tab==='blog'?<ContainerBlog containerId={id}/>:null}
+          {tab==='cards'?<RequestState loading={pages.loading} error={pages.error} retry={pages.reload}>
+            <ContainerCards containerId={id} cards={available.filter(page=>page.pageKind==='card')} canCreate={resource.data.permissions.canCreateCards}/>
+          </RequestState>:null}
           {tab==='templates'?<TemplatesWorkspace defaultContainerId={id} embedded/>:tab==='trash'?<WorkspaceArchive containerId={id} embedded/>:tab==='bulk'?<ContainerBulk pages={available} onSaved={pages.reload}/>:null}
           {tab==='content'?<>
           <p>{resource.data.description}</p>

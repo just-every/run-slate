@@ -32,7 +32,7 @@ export function minHashSimilarity(left: ShingleMinHash, right: ShingleMinHash): 
 /** Input order chooses the representative, so ranking and grouping agree.
  * Shared-hash postings avoid an all-pairs scan; a qualifying pair necessarily
  * shares at least threshold * max(sketch lengths) hashes. */
-export function groupNearDuplicates<T extends { key: string; kind: string; minHash?: ShingleMinHash }>(rows: T[], threshold: number): string[][] {
+export function groupNearDuplicates<T extends { key: string; kind: string; isCard?: number; minHash?: ShingleMinHash }>(rows: T[], threshold: number): string[][] {
   const groups: string[][] = [], representatives: T[] = [], postings = new Map<number, number[]>();
   for (const row of rows) {
     const signature = row.kind === 'page' ? row.minHash : undefined;
@@ -41,7 +41,9 @@ export function groupNearDuplicates<T extends { key: string; kind: string; minHa
       const counts = new Map<number, number>();
       for (const value of signature.hashes) for (const index of postings.get(value) ?? []) counts.set(index, (counts.get(index) ?? 0) + 1);
       for (const [index, count] of [...counts].sort((a, b) => a[0] - b[0])) {
-        const other = representatives[index]!.minHash!;
+        const representative = representatives[index]!;
+        if (Boolean(representative.isCard) !== Boolean(row.isCard)) continue;
+        const other = representative.minHash!;
         if (count >= Math.ceil(threshold * Math.max(signature.hashes.length, other.hashes.length)) && minHashSimilarity(signature, other) >= threshold) { group = index; break; }
       }
     }

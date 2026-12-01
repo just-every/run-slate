@@ -2,6 +2,13 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/search/knowledge-cards.test.ts",
+      "testName": "card search preserves the page filter and keeps identical pages and cards separately discoverable",
+      "kind": "supporting-regression",
+      "clauses": ["CARD-001"],
+      "reason": "The page creation and search routes preserve the card subtype and existing page filter, and identical bodies do not hide the card behind an ordinary page. The card starts unverified and its owner cannot be cleared through the page update route."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

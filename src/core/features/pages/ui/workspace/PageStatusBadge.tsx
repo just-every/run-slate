@@ -13,6 +13,9 @@ export function PageStatusBadge({document}:{document:DocumentView}){
  const status=statuses.data?.items.find(s=>s.key===key);
  const verificationOnly=document.policyProfile['page.status.v1']==='verification-only';
  const verification=document.verification as Verification|undefined;
+ const statusUrl=`/app/pages/${encodeURIComponent(document.page.id)}?detail=status`;
+ if(document.verificationRequired&&(!status?.requiresVerification||!verification?.state))
+   return <a className="page-status-chip" href={statusUrl}>Verification required</a>;
  if(!status||(verificationOnly&&!status.requiresVerification))return null;
  const swatch=!verificationOnly?<span className="status-colour" aria-hidden="true" style={{backgroundColor:status.color}}/>:null;
  if(!status.requiresVerification)return <span className="page-status-chip">{swatch}{status.label}</span>;
@@ -20,5 +23,5 @@ export function PageStatusBadge({document}:{document:DocumentView}){
  const expiry=verification.expiresAt?`until ${displayDate(verification.expiresAt)}`:'no expiry';
  const label=verification.state==='current'?`${status.label} · ${verification.ownerDisplayName} · ${expiry}`:verification.state==='lapsed'?'Verification lapsed':'Changed since verification';
  const detail=`${verification.ownerDisplayName} verified the revision ${verification.revisionId} on ${displayDate(verification.verifiedAt)}; ${verification.expiresAt?`${verification.state==='lapsed'?'lapsed':'expires'} ${displayDate(verification.expiresAt)}`:'no expiry'}.`;
- return <a className="page-status-chip" data-state={verification.state} href={`/app/pages/${encodeURIComponent(document.page.id)}?detail=status`} title={detail}>{swatch}{label}</a>;
+ return <a className="page-status-chip" data-state={verification.state} href={statusUrl} title={detail}>{swatch}{label}</a>;
 }

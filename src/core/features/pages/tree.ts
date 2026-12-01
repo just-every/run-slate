@@ -57,7 +57,7 @@ export async function listPages(ctx: FeatureContext, containerId?: string, label
             statusKey=props.statusKey??null;
         }
         if(label&&!visibleLabels.some(value=>value.toLocaleLowerCase()===label.toLocaleLowerCase()))continue;
-        out.push({ ...ref(p), ...schedules.get(p.id), title, icon, statusKey, labels:visibleLabels, parentPageId: p.parent_page_id, treePosition: p.tree_position, pageKind: p.page_kind, containerLabel: p.containerLabel ?? '', sharedWithMe, permissions: { level: access.level!, canEdit: !p.locked_at && (access.level === 'edit' || access.level === 'full'), canUnlock: access.level === 'edit' || access.level === 'full' } });
+        out.push({ ...ref(p), ...schedules.get(p.id), title, icon, statusKey, labels:visibleLabels, parentPageId: p.parent_page_id, treePosition: p.tree_position, pageKind: p.is_card ? 'card' : p.page_kind, containerLabel: p.containerLabel ?? '', sharedWithMe, permissions: { level: access.level!, canEdit: !p.locked_at && (access.level === 'edit' || access.level === 'full'), canUnlock: access.level === 'edit' || access.level === 'full' } });
     }
     return { items: out };
 }
@@ -176,7 +176,9 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                             return Object.fromEntries(Object.entries(value).map(([key, val]) => [key, key === 'fileId' && typeof val === 'string' ? fileIds.get(val) ?? val : key === 'url' && typeof val === 'string' && val.startsWith('/api/media/') ? `/api/media/${fileIds.get(val.slice(11)) ?? val.slice(11)}` : key === 'commentAnchorId' ? undefined : remap(val)]));
                         return value;
                     }
-                    const plan = await prepareCreatePage(ctx, { operationKey: input.operationKey, id: ids.get(p.id)!, containerId: input.containerId, parentPageId: p.id === id ? input.parentPageId : ids.get(p.parent_page_id!) ?? null, title: s.properties.title, properties: { ...s.properties, statusKey: null, ownerMemberId: ctx.actor.id, icon: s.properties.icon?.startsWith('file:') ? `file:${fileIds.get(s.properties.icon.slice(5))}` : s.properties.icon, coverFileId: s.properties.coverFileId ? fileIds.get(s.properties.coverFileId) ?? null : null }, blocks: s.blocks.map(b => ({ ...b, content: remap(b.content), id: bid.get(b.id)!, parentBlockId: b.parentBlockId ? bid.get(b.parentBlockId) : null })) }, p.id === id ? revisionId : createUlid());
+                    if (p.is_card && (await currentSubject(ctx)).isGuest)
+                        throw new ApiProblem(403, 'FORBIDDEN', 'Only workspace members can create cards.');
+                    const plan = await prepareCreatePage(ctx, { operationKey: input.operationKey, id: ids.get(p.id)!, ...(p.is_card ? { pageKind: 'card' } : {}), containerId: input.containerId, parentPageId: p.id === id ? input.parentPageId : ids.get(p.parent_page_id!) ?? null, title: s.properties.title, properties: { ...s.properties, statusKey: null, ownerMemberId: ctx.actor.id, icon: s.properties.icon?.startsWith('file:') ? `file:${fileIds.get(s.properties.icon.slice(5))}` : s.properties.icon, coverFileId: s.properties.coverFileId ? fileIds.get(s.properties.coverFileId) ?? null : null }, blocks: s.blocks.map(b => ({ ...b, content: remap(b.content), id: bid.get(b.id)!, parentBlockId: b.parentBlockId ? bid.get(b.parentBlockId) : null })) }, p.id === id ? revisionId : createUlid());
                     statements.push(...plan.statements, ...fileStatements);
                 }
                 if (copied)

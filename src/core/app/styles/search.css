@@ -74,6 +74,10 @@
 .slate-app .result-meta .trust-state { padding: 0; border-radius: 0; background: none; color: inherit; }
 .slate-app .result-meta .trust-state--verified { color: var(--slate-ink-strong); }
 .slate-app .result-meta .trust-state--lapsed { color: var(--slate-danger); }
+.slate-app .search-results > .result-card { padding-block: 10px; }
+.slate-app .search-results .result-card .result-body > a > p { -webkit-line-clamp: 1; }
+.slate-app .result-card .result-meta .trust-state { padding: .15rem .45rem; border-radius: .25rem; background: var(--slate-sidebar-hover); }
+.slate-app .result-card .result-meta .trust-state--verified { background: var(--slate-accent-soft); color: var(--slate-accent); }
 .slate-app .search-results .similar-pages li { padding: 8px 0; }
 .slate-app .search-empty { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }
 .slate-app .search-empty p { width: 100%; margin: 0; }

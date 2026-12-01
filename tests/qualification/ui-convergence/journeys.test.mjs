@@ -83,6 +83,7 @@ import { groupMentionJourney } from './group-mentions-journey.mjs';
 import { taskReportJourney } from './task-report-journey.mjs';
 import { myTasksJourney } from './my-tasks-journey.mjs';
 import { trustRankingJourney } from './trust-ranking-journey.mjs';
+import { knowledgeCardsJourney } from './knowledge-cards-journey.mjs';
 import { chatJourney } from './chat-journey.mjs';
 import { todayOutcomesJourney } from './today-outcomes-journey.mjs';
 
@@ -229,6 +230,13 @@ for (const width of [1440]) {
     });
   });
 }
+
+test('CARD-001 — a long card saves intact and only authorized search readers see its verification badge', { timeout: 240000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await knowledgeCardsJourney(state);
+  });
+});
 
 for (const width of [1440]) {
   test(`named review request, reviewer queue, exact verify and overdue escalation at ${width}px`, { timeout: 240000 }, async () => {

@@ -9,6 +9,7 @@ import {personInitials} from '../../../../shared/person-identity';
 export interface SearchResultView {
   id:string;title:string;snippet:string;kind:string;href:string;highlights:string[];updatedAt:string;
   containerId?:string|null;status?:string|null;
+  pageKind?:'card';
   trust?:PageTrust;
   similarPages?:{id:string;title:string;href:string;trust?:PageTrust}[];
 }
@@ -20,9 +21,10 @@ function highlightedHref(href:string,terms:string[]) {
 /** Who, when and where: the owner and last update, then the space and the page's verification state (SEARCH-011). */
 function ResultMeta({result,space}:{result:SearchResultView;space?:string}) {
   const {trust}=result,owner=trust?.owner?.displayName,updated=trust?.updatedAt??result.updatedAt;
+  const trustLabel=trust?.state==='unverified'&&result.pageKind==='card'?'Verification required':trust&&states[trust.state];
   return <div className="result-meta meta">
     <p>{owner?<span className="result-person"><span className="meta-avatar" aria-hidden="true">{personInitials(owner)}</span>{owner}</span>:null}<span>{owner?' · ':''}Updated <time dateTime={updated}>{displayDate(updated)}</time></span></p>
-    {space||trust?<p>{space?<span className="result-space"><Folder aria-hidden="true"/>{space}</span>:null}{trust?<span>{space?' · ':''}<span className={`trust-state trust-state--${trust.state}`}>{states[trust.state]}</span>{trust.expiresAt?<> · Expires <time dateTime={trust.expiresAt}>{displayDate(trust.expiresAt)}</time></>:null}</span>:null}</p>:null}
+    {space||trust?<p>{space?<span className="result-space"><Folder aria-hidden="true"/>{space}</span>:null}{trust?<span>{space?' · ':''}<span className={`trust-state trust-state--${trust.state}`}>{trustLabel}</span>{trust.expiresAt?<> · Expires <time dateTime={trust.expiresAt}>{displayDate(trust.expiresAt)}</time></>:null}</span>:null}</p>:null}
   </div>;
 }
 /**
@@ -34,10 +36,10 @@ export function SearchResults({items,spaceName,statusLabel}:{items:SearchResultV
     const space=result.containerId&&result.kind!=='container'?spaceName(result.containerId):undefined;
     const status=result.kind==='record'&&result.status?statusLabel(result.status):undefined;
     const snippet=formatSearchSnippet(result.snippet).trim();
-    return <li key={`${result.kind}:${result.id}`}>
+    return <li key={`${result.kind}:${result.id}`} className={result.pageKind==='card'?'result-card':undefined}>
       <div className="result-body">
         <a href={highlightedHref(result.href,result.highlights)}>
-          <span className="eyebrow">{kinds[result.kind]??result.kind}</span>
+          <span className="eyebrow">{result.pageKind==='card'?'Card':kinds[result.kind]??result.kind}</span>
           <h2>{result.kind==='comment-thread'?'Comment on ':''}<HighlightedText text={result.title} terms={result.highlights}/></h2>
           {status||snippet?<p>{status?<span className="status-tag">{status}</span>:null}<HighlightedText text={snippet} terms={result.highlights}/></p>:null}
         </a>
