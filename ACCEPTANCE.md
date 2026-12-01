@@ -3615,8 +3615,8 @@ Core · target · **partial**
 2. Searching each phrase returns that file and its page with a snippet from the file.
 3. A browser journey opens the viewer at the matching page. - A member without access to the page gets no result, snippet, facet or total for any of the phrases. - Uploading version 2 without the phrase makes the phrase stop matching once indexing settles. - A file larger than the text limit shows "partially indexed". - With AI on and a provider fake at the network edge, a scanned PDF's phrase becomes searchable. - An import of the `IMP-007` fixture has its attachment text searchable before the import is Completed (`PORT-004`).
 
-**Evidence.** `tests/e2e/search/attachments.test.ts` — "Attachment body search follows page access and attachment removal"
-**Gap.** Word (.docx), plain text, Markdown and CSV file blocks are searchable by their text. Search shows the parent page, highlights the excerpt and uses the authorized download. Other formats, version-aware viewers, OCR, answer citations, full import readiness and the latency bound remain open.
+**Evidence.** `tests/e2e/search/attachments.test.ts` — "Attachment body search follows page access and attachment removal"; `tests/e2e/search/fts-upgrade.test.ts` — "Prior-data search upgrade backfills existing text, preserves pending work and rebuilds from canonical content"
+**Gap.** Word (.docx), plain text, Markdown and CSV file blocks are searchable by their text. Search shows the parent page, highlights the excerpt and uses the authorized download. Other formats, file-type filters, version-aware viewers, OCR, answer citations, full import readiness and the latency bound remain open.
 
 #### SEARCH-014 — Old Confluence URLs find their Slate record
 

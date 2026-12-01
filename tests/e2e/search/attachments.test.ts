@@ -1,7 +1,10 @@
 import { env } from 'cloudflare:test';
 import { strToU8, zipSync } from 'fflate';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import seed from '../../../seed.json';
+import { SearchResults } from '../../../src/core/features/search/ui/workspace/SearchResults';
 import { searchFixture } from './route-fixture';
 
 const wordType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -53,6 +56,13 @@ test('Attachment body search follows page access and attachment removal', async 
       href: file.url, highlights: [file.phrase], attachmentTextStatus: file.type === 'text/plain' ? 'partial' : 'indexed',
     });
     expect(result.data.items[0].snippet).toContain(file.excerpt);
+    if (file.type === wordType) {
+      const html = renderToStaticMarkup(createElement(SearchResults, {
+        items: result.data.items, spaceName: () => 'Collection', statusLabel: () => undefined,
+      }));
+      expect(html).toContain('<mark>Cobalt orchard &amp; vines</mark>');
+      expect(html).toContain(`<a href="/app/pages/${pageId}">${title}</a>`);
+    }
     const download = await request(result.data.items[0].href.slice('/api'.length), 'reader');
     expect(download.status).toBe(200);
     const expectedBytes = typeof file.body === 'string' ? strToU8(file.body) : file.body;
@@ -72,4 +82,33 @@ test('Attachment body search follows page access and attachment removal', async 
     expect((await find('"cobalt orchard & vines"', actor)).data).toMatchObject({total: 0, items: []});
     expect((await find('"ivory juniper"', actor)).data.total).toBe(1);
   }
+
+  const workspace = await (await request('/workspace')).json<any>();
+  const policy = await mutate('/workspace', {
+    ...op(), expectedRevisionId: workspace.revisionId, name: workspace.name, mark: workspace.mark,
+    description: workspace.description, guestAccess: workspace.guestAccess,
+    publicLinkAccess: workspace.publicLinkAccess, anonymousAccess: workspace.anonymousAccess,
+    policies: {...workspace.policies, 'page.lifecycle.v1': 'draft-then-publish'},
+  }, 'PUT');
+  expect(policy.status, JSON.stringify(policy.data)).toBe(200);
+  const renamedTitle = 'Revised field notes';
+  const renamed = await mutate(`/pages/${pageId}`, {
+    ...op(), expectedRevisionId: removed.data.receipt.revisionId, properties: {title: renamedTitle},
+  }, 'PATCH');
+  expect(renamed.status, JSON.stringify(renamed.data)).toBe(200);
+  const revised = await mutate(`/pages/${pageId}/blocks`, {
+    ...op(), expectedRevisionId: renamed.data.receipt.revisionId, blocks: [blocks[0], blocks[1], blocks[3]],
+  }, 'PUT');
+  expect(revised.status, JSON.stringify(revised.data)).toBe(200);
+  const wordQuery = '"cobalt orchard & vines"';
+  const markdownQuery = '"ivory juniper"';
+  expect((await find(wordQuery, 'owner')).data.items[0]).toMatchObject({parentTitle: renamedTitle});
+  expect((await find(wordQuery, 'reader')).data).toMatchObject({total: 0, items: []});
+  expect((await find(markdownQuery, 'reader')).data.items[0]).toMatchObject({parentTitle: title});
+  expect((await find(markdownQuery, 'owner')).data.total).toBe(0);
+
+  const published = await mutate(`/pages/${pageId}/publish`, {...op(), expectedRevisionId: revised.data.receipt.revisionId});
+  expect(published.status, JSON.stringify(published.data)).toBe(200);
+  expect((await find(wordQuery, 'reader')).data.items[0]).toMatchObject({parentTitle: renamedTitle});
+  expect((await find(markdownQuery, 'reader')).data.total).toBe(0);
 });

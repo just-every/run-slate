@@ -1,7 +1,7 @@
 import { XMLValidator } from 'fast-xml-parser';
 import seed from '../../../../seed.json';
 import { listZipDirectory, validateZipLocalHeader, zipDirectoryInfo } from '../imports/archive';
-import { retainedZipBody } from '../imports/archive-r2';
+import { inflateArchiveEntry } from '../imports/archive-stream';
 import { orderedText, orderedXml, valueFor, type OrderedNode } from '../imports/docx-xml';
 import { ImportError } from '../imports/errors';
 import { importSafetyLimits } from '../imports/safety';
@@ -44,8 +44,8 @@ async function wordText(bucket: R2Bucket, key: string): Promise<string> {
   const object = await bucket.head(key);
   if (!object) return '';
   const range = async (offset: number, length: number) => {
+    if (length < 0 || offset + length > object.size) throw new ImportError('IMPORT_ARCHIVE_INVALID', 'The Word archive is incomplete.');
     if (!length) return new Uint8Array();
-    if (offset + length > object.size) throw new ImportError('IMPORT_ARCHIVE_INVALID', 'The Word archive is incomplete.');
     const part = await bucket.get(key, {range: {offset, length}, onlyIf: {etagMatches: object.etag}});
     if (!part || !('body' in part)) throw new Error('The retained Word attachment changed during indexing.');
     const bytes = new Uint8Array(await part.arrayBuffer());
@@ -60,7 +60,8 @@ async function wordText(bucket: R2Bucket, key: string): Promise<string> {
   if (!entry || Math.max(entry.compressedBytes, entry.expandedBytes) > maximumWordXmlBytes) return '';
   const header = await range(entry.localHeaderOffset, Math.min(131100, object.size - entry.localHeaderOffset));
   const start = validateZipLocalHeader(header, entry, 0, object.size);
-  const body = retainedZipBody(bucket, key, object.etag, {...entry, start});
+  const compressed = await range(start, entry.compressedBytes);
+  const body = inflateArchiveEntry(compressed, entry.method, entry.expandedBytes);
   const xml = await new Response(body).text();
   if (/<!\s*(?:doctype|entity)\b/i.test(xml) || XMLValidator.validate(xml) !== true) return '';
   const document = orderedXml(xml, wordBody).find(node => 'document' in node);

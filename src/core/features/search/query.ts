@@ -71,7 +71,7 @@ export async function searchQuery(ctx: FeatureContext, subject: MemberSubject, i
  CASE WHEN ${published} THEN json_extract(r.properties_json,'$.labels') ELSE (SELECT json_group_array(label) FROM page_labels WHERE page_id=v.page_id) END AS labels_json,
  CASE WHEN ${published} THEN json_extract(r.properties_json,'$.statusKey') WHEN v.page_id IS NOT NULL THEN v.page_status ELSE v.status END AS projected_status,
  CASE WHEN ${published} THEN v.published_revision_id ELSE v.working_revision_id END AS selected_revision,
- CASE WHEN ${published} THEN COALESCE(json_extract(r.properties_json,'$.title'),v.page_title) ELSE v.page_title END AS selected_page_title,
+ CASE WHEN ${published} THEN json_extract(r.properties_json,'$.title') ELSE v.page_title END AS selected_page_title,
  CASE WHEN ${published} AND v.kind<>'comment-thread' THEN r.created_at ELSE v.updated_at END AS selected_updated_at,
  CASE WHEN ${published} THEN r.created_at ELSE v.page_updated END AS trust_updated_at
  FROM variants v LEFT JOIN page_revisions r ON r.id=v.published_revision_id AND r.page_id=v.page_id AND r.deleted_at IS NULL

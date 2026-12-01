@@ -10,7 +10,7 @@ import type {AttachmentTextStatus} from '../../../media/search-text';
 export interface SearchResultView {
   id:string;title:string;snippet:string;kind:string;href:string;highlights:string[];updatedAt:string;
   containerId?:string|null;status?:string|null;
-  parentTitle?:string;parentHref?:string;attachmentTextStatus?:AttachmentTextStatus;
+  parentTitle?:string|null;parentHref?:string;attachmentTextStatus?:AttachmentTextStatus;
   trust?:PageTrust;
   similarPages?:{id:string;title:string;href:string;trust?:PageTrust}[];
 }
@@ -45,7 +45,7 @@ export function SearchResults({items,spaceName,statusLabel}:{items:SearchResultV
           <h2>{result.kind==='comment-thread'?'Comment on ':''}<HighlightedText text={result.title} terms={result.highlights}/></h2>
           {status||snippet?<p>{status?<span className="status-tag">{status}</span>:null}<HighlightedText text={snippet} terms={result.highlights}/></p>:null}
         </a>
-        {result.parentHref&&result.parentTitle?<p>In <a href={result.parentHref}>{result.parentTitle}</a>{indexing?` · ${indexing}`:null}</p>:null}
+        {result.parentHref?<p>In <a href={result.parentHref}>{result.parentTitle??'Parent page'}</a>{indexing?` · ${indexing}`:null}</p>:null}
         {result.similarPages?.length?<details className="similar-pages">
           <summary>{result.similarPages.length} similar {result.similarPages.length===1?'page':'pages'}</summary>
           <ul>{result.similarPages.map(item=><li key={item.id}>

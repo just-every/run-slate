@@ -1,7 +1,7 @@
 import { labelPageMentions } from '../pages/mention-labels';
 import type { FeatureContext } from '../../app/feature-context';
 import type { AttachmentTextStatus } from '../media/search-text';
-export interface SearchDocument { kind:string; id:string; pageId:string|null; containerId:string|null; title:string; text:string; status:string|null; lifecycle:string|null; archivedAt:string|null; trashedAt:string|null; authorId:string|null; updatedAt:string; revisionId:string; contributors:string[]; parentTitle?:string; attachmentTextStatus?:AttachmentTextStatus }
+export interface SearchDocument { kind:string; id:string; pageId:string|null; containerId:string|null; title:string; text:string; status:string|null; lifecycle:string|null; archivedAt:string|null; trashedAt:string|null; authorId:string|null; updatedAt:string; revisionId:string; contributors:string[]; parentTitle?:string|null; attachmentTextStatus?:AttachmentTextStatus }
 export interface RawSearchDocument extends Omit<SearchDocument,'contributors'> { contributors:string }
 export interface SearchDocumentSelection { sql:string; bindings:(string|number)[] }
 /** Canonical retained content for generation-guarded refresh and reader-specific records. */

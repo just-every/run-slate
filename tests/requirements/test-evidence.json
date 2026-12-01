@@ -753,7 +753,7 @@
       "testName": "Attachment body search follows page access and attachment removal",
       "kind": "supporting-regression",
       "clauses": ["SEARCH-013"],
-      "reason": "Workers HTTP journey covers file-only text matches, filenames, excerpts and highlight terms, parent pages, authorized downloads, the text cap, exclusion before attaching and after removal, and inaccessible files contributing zero results or counts."
+      "reason": "Workers HTTP journey covers file-only text matches, rendered highlights, parent pages, authorized downloads, the text cap, exclusion before attaching and after removal, and inaccessible files contributing zero results or counts. It checks that editors and view-only readers search only the attachments and titles visible in their page revisions."
     },
     {
       "file": "tests/e2e/search/fts-permissions.test.ts",
@@ -776,10 +776,11 @@
         "SEARCH-001",
         "SEARCH-002",
         "SEARCH-003",
+        "SEARCH-013",
         "PORT-002",
         "PORT-006"
       ],
-      "reason": "Local D1 prior-data upgrade preserves canonical rows, pending dirty work, saved search and completed import metadata; checks FTS migration backfill before route repair, then compares public search responses before and after canonical rebuild. Real CLI and native archive transfer are separate evidence; this does not establish complete portability or hosted acceptance."
+      "reason": "Local D1 prior-data upgrade preserves canonical rows, pending dirty work, saved searches and completed import metadata. It checks FTS migration backfill before route repair, then compares public search responses before and after canonical rebuild, including a retained text attachment and its access boundary. Real CLI and native archive transfer are separate evidence."
     },
     {
       "file": "tests/flagship/core/identity-upgrade.test.ts",

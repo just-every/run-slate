@@ -3159,6 +3159,10 @@
         {
           "file": "tests/e2e/search/attachments.test.ts",
           "testName": "Attachment body search follows page access and attachment removal"
+        },
+        {
+          "file": "tests/e2e/search/fts-upgrade.test.ts",
+          "testName": "Prior-data search upgrade backfills existing text, preserves pending work and rebuilds from canonical content"
         }
       ]
     },
