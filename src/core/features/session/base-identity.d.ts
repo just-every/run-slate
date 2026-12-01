@@ -3,6 +3,9 @@ declare module '*modules/operator-auth/http.mjs' {
   export function requireLoopback(request: Request): void;
   export function requirePost(request: Request, config: { origin: string; local: boolean }): void;
 }
+declare module '*modules/operator-auth/input.mjs' {
+  export function readInput(request: Request): Promise<Record<string, unknown>>;
+}
 declare module '*modules/operator-auth/local-cli.mjs' {
   export function isLocalCli(request: Request, config: { local: boolean; SESSION_SECRET: string }): Promise<boolean>;
 }

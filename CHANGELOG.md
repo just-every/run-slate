@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 — 2026-12-01
+
+Deploys with Run Edit Run managed mail without editing any file: rer 0.2.153 reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so the relay sender given in the env file is no longer refused as a second sender. Slate now pins rer 0.2.153: local archive transfer reads applied migrations through rer's ledger reader, the owner link from `rer preview` signs the owner in, and the agent door's Base copy takes rer 0.2.153's fix that refuses a Business token before the first signed policy. No migrations.
+
+Back up with `rer export` before updating from 0.4.4. Upgrade in place with rer 0.2.153. Sign in and confirm the workspace opens.
+
 ## 0.4.4 — 2026-12-01
 
 The setup manifest's signed owner-claim step now names `/auth/owner-claim`, the route where Slate verifies Run Edit Run's signed owner claim; 0.4.3 named `/auth/bootstrap`, which accepts only the setup token. rer's agent-door conformance now signs the owner in through that declared path, with no Slate-specific workaround. Owner-account `rer deploy` still claims the first owner with the setup token at `/auth/bootstrap`. Deploy reads the unprefixed mail names Run Edit Run's mail settings use: `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`. The `SLATE_MAIL_*` names are gone. No migrations.

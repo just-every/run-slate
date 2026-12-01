@@ -1,6 +1,7 @@
 import { isPreviewWorker } from "../../platform/config/preview";
 import { validToken } from '../../../../modules/operator-auth/crypto.mjs';
 import { requirePost } from '../../../../modules/operator-auth/http.mjs';
+import { readInput } from '../../../../modules/operator-auth/input.mjs';
 import { confirmationResponse } from '../../../../modules/operator-auth/identity/email-link/confirmation.mjs';
 import { OWNER_SIGNIN_PATH, OWNER_SIGNIN_SECONDS, ownerSigninDigest } from '../../../../modules/operator-auth/owner-signin-grant.mjs';
 import { mutationGuard } from '../../app/operations';
@@ -66,7 +67,9 @@ export async function previewOwnerSignIn(request: Request, env: AppBindings, con
     return confirmationResponse({ branding, preview: { kind: 'owner', expiresInMinutes: Math.max(1, Math.ceil((grant.expiresAt - now) / 60000)) }, token, method: request.method, action: OWNER_SIGNIN_PATH });
   }
   requirePost(request, { origin: new URL(config.appUrl!).origin, local: config.localDevelopment });
-  const token = (await request.formData()).get('token');
+  // The confirmation page posts a form; rer's local owner entry posts JSON. Base's reader takes both.
+  let token: unknown;
+  try { token = (await readInput(request)).token; } catch { token = undefined; }
   const invalid = () => signInInstead(db, token);
   if (!grantHonoured(env, config) || typeof token !== 'string' || !validToken(token)) return invalid();
   const now = Date.now(), args = await live(token, now);

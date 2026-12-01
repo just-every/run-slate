@@ -99,6 +99,12 @@ with its existing authoring command after staging intentional changes. See the
 [edition authoring guide](../../export/EDITION-AUTHORING.md) for offline refresh,
 adaptations and copy verification.
 
+If an applied migration matches Base byte for byte and sits outside the copy
+inventory, add its exact path to the `ignore` array in `base-copies.json`. This
+covers migrations removed from the inventory to preserve applied SQL and
+one-time forward migrations. Preserve the migration's filename and bytes. See
+the [exact-path ignore rule](../catalogue-ordering/ADOPTING.md#fresh-schema-and-populated-cutover).
+
 ## Refreshing a copy older than 0.2.96
 
 The tagged schemas in `rer-v0.2.93` and `rer-v0.2.94` are identical.
@@ -224,6 +230,7 @@ Business owner is owner, Business team admin is editor, member has no policy
 role. The native role may differ. A custom adapter must expose `businessStopped()` according to the
 [Business stop contract](README.md#wire-and-authority): the shared runtime uses that one
 positive-false rule for token admission, Business references, held calls and relay pulls.
+Absent paired state is a stop: a reader that finds no settings record must return `true`, never `false`.
 Adopt the runtime update without a migration; `operatorAuthPeople` already supplies the reader.
 Keep `sponsor()` resolving subjects after a stop so signed policy naming Business people is still adopted.
 Local credentials return `sponsor: { id }`,
@@ -616,6 +623,15 @@ Seeds with a native initializer or a different owner binding declare this in
   }
 }
 ```
+
+For seeds without agent tools, this may be the entire file: its only top-level
+key must be `verification`, whose value is an object. No schema or version
+metadata is required. `rer verify` then reports
+`Agent door conformance: undeclared (verification-only agent-surface.json)` and
+returns `{declared:false}` for the agent-door step. Adding any other top-level
+key retains full agent validation and conformance. The size runner still reads
+`verification.owner` and `verification.publicHosts`; offline `rer check` still
+validates a present file as a full agent declaration.
 
 For a native setup-token binding, set `verification.owner.tokenField` to its
 environment binding name, for example `H2H_SETUP_TOKEN`.
