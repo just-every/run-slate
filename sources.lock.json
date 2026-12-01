@@ -1040,7 +1040,7 @@
       "executable": false
     },
     "docs/BACKUP.md": {
-      "sha256": "fcf7b014622fed11c439f04c3f87f392238ae7b7f73e5a2ab3fabb4fe962a345",
+      "sha256": "63e2c9859451557d3bd206dba395c8822bf5b6f7754c80cdae7c22cb14ca444c",
       "executable": false
     },
     "docs/CHAT-NOTIFICATIONS.md": {
@@ -1084,7 +1084,7 @@
       "executable": false
     },
     "docs/INSTALL.md": {
-      "sha256": "d044cb87a9e1cfc41d7c1ceab8bcc792c6c73244acb252d1ea8ae142a11c3a07",
+      "sha256": "9de606723da7c3b07fd5882ed06f9f19f8403b01cb2b1e56c5b157e4ca913fe8",
       "executable": false
     },
     "docs/MAIL-DELIVERY.md": {

@@ -60,12 +60,11 @@ Restoring replaces an empty workspace with the one in the archive. Read the rule
 
 ### On your computer
 
-Use a separate checkout at the same Git revision that made the backup. For an adapted wiki, use a clone of the repository that contains that revision or a separate worktree of your own checkout. Keep your existing checkout and its data.
+Use a separate checkout at the same Git revision that made the backup. Run these commands from a checkout that contains the backed-up revision. For an adapted wiki, that is the repository that contains your business's commits.
 
 ```sh
-git clone https://github.com/just-every/run-slate.git slate-restore
-cd slate-restore
-git checkout <backup-source-revision>
+git worktree add --detach ../slate-restore <backup-source-revision>
+cd ../slate-restore
 rer install
 rer setup --owner-email you@example.test
 rer dev
