@@ -8,8 +8,11 @@ const mathElement = (node: Tree.ChildNode): node is Tree.Element =>
   'tagName' in node && node.namespaceURI === 'http://www.w3.org/1998/Math/MathML';
 const children = (node: Tree.Element) => node.childNodes.filter(mathElement);
 const valueOf = (node: Tree.ChildNode): string => 'value' in node ? node.value : 'childNodes' in node ? node.childNodes.map(valueOf).join('') : '';
-const mathRun = (value: string, style = '') =>
-  `<m:r>${style ? `<m:rPr><m:sty m:val="${style}"/></m:rPr>` : ''}<m:t xml:space="preserve">${xml(value)}</m:t></m:r>`;
+const mathScripts = new Set(['double-struck', 'fraktur', 'script', 'sans-serif', 'monospace']);
+function mathRun(value: string, style = '', script = '') {
+  const properties = (script ? `<m:scr m:val="${script}"/>` : '') + (style ? `<m:sty m:val="${style}"/>` : '');
+  return `<m:r>${properties ? `<m:rPr>${properties}</m:rPr>` : ''}<m:t xml:space="preserve">${xml(value)}</m:t></m:r>`;
+}
 
 function officeMath(node: Tree.Element): string {
   const items = children(node), attr = (name: string) => node.attrs.find(a => a.name === name)?.value;
@@ -28,7 +31,8 @@ function officeMath(node: Tree.Element): string {
     case 'ms': {
       const variant = attr('mathvariant');
       const style = variant === 'bold-italic' ? 'bi' : variant === 'bold' ? 'b' : variant === 'italic' ? 'i' : variant === 'normal' || node.tagName !== 'mi' ? 'p' : '';
-      return mathRun(valueOf(node), style);
+      const script = variant && mathScripts.has(variant) ? variant : '';
+      return mathRun(valueOf(node), style, script);
     }
     case 'mspace':
       return mathRun(' ', 'p');

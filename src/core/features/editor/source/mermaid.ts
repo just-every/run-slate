@@ -71,7 +71,8 @@ function serializeSvg(node: DefaultTreeAdapterTypes.ChildNode): string {
   if (tagName === 'text') attributes.push(' font-family="Noto Sans, sans-serif"');
   const classes = node.attrs.find(attr => attr.name === 'class')?.value;
   if (classes?.startsWith('xychart-')) attributes.push(chartAppearance(classes));
-  return `<${tagName}${attributes.join('')}>${node.childNodes.map(serializeSvg).join('')}</${tagName}>`;
+  const background = tagName === 'svg' ? '<rect width="100%" height="100%" fill="#ffffff"/>' : '';
+  return `<${tagName}${attributes.join('')}>${background}${node.childNodes.map(serializeSvg).join('')}</${tagName}>`;
 }
 
 /** Only static SVG geometry and text cross this boundary. The renderer's CSS,

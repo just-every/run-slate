@@ -84,7 +84,7 @@ contract('BLOCK-013', 'native block writes validate rendering source and incumbe
     ['equation', source], ['mermaid', diagram],
   ]);
 
-  const equation = String.raw`\underline{x}+\cancel{y}`;
+  const equation = String.raw`\underline{x}+\cancel{y}\in\mathbb{R}`;
   const mixedLines = 'flowchart LR\r\n  A --> B\r';
   const inline = String.raw` \text{\$ < &} `;
   const payloads: Pick<BlockView, 'blockType' | 'content'>[] = [
@@ -107,10 +107,11 @@ contract('BLOCK-013', 'native block writes validate rendering source and incumbe
   const math = wordEquation(equation, true);
   expect(math).toContain('<m:barPr><m:pos m:val="bot"/>');
   expect(math).toContain('<m:strikeBLTR m:val="1"/>');
+  expect(math).toContain('<m:scr m:val="double-struck"/>');
   const word = parseImport('docx', {name: 'equations.docx', bytes: zipSync({
     'word/document.xml': strToU8(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="${mathNamespace}"><w:body><w:p>${math}</w:p></w:body></w:document>`),
   })});
-  expect(word.pages[0]?.blocks[0]?.text).toBe('x+y');
+  expect(word.pages[0]?.blocks[0]?.text).toBe('x+y∈R');
   expect(word.report.unmapped).toEqual([expect.objectContaining({label: 'Word equations were imported as text; their mathematical structure was dropped', detail: '1'})]);
 
   const published = renderPublicDocument({slug: 'equations', properties_json: JSON.stringify({title: 'Equations'}), body_json: JSON.stringify([
@@ -120,4 +121,5 @@ contract('BLOCK-013', 'native block writes validate rendering source and incumbe
   ])});
   expect(published.match(/<math /g)).toHaveLength(2);
   expect(published).toMatch(/<svg [^>]*>.*Review/s);
+  expect(published).toContain('<rect width="100%" height="100%" fill="#ffffff"/>');
 });

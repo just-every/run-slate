@@ -7224,7 +7224,7 @@
       "executable": false
     },
     "src/core/features/editor/source/mermaid.ts": {
-      "sha256": "0dedfbc96d23ea6c778b8a3523914e517cb2654391f3007a47cee4f0b97161d6",
+      "sha256": "065c837590063f3e983abb90ff719dfb1a8b68ab2e0442c0c7f3af1864d5918a",
       "executable": false
     },
     "src/core/features/editor/synced/audience.ts": {
@@ -10232,7 +10232,7 @@
       "executable": false
     },
     "src/core/features/workspace-export/docx-equation.ts": {
-      "sha256": "c59161161127072fab24ccc1133c35afecdc8245e2f27e4bf56695022a1e2760",
+      "sha256": "c3127dc6fbdc374f5e028bf82ab5643d28c7f520b94c52b49aa6ce0d1d9d7783",
       "executable": false
     },
     "src/core/features/workspace-export/docx-media.ts": {
@@ -11012,7 +11012,7 @@
       "executable": false
     },
     "tests/e2e/imports/equations-diagrams.test.ts": {
-      "sha256": "17d9929a89dc791f31e05ddf50f39955dc421b30082877b105be99fb8852d932",
+      "sha256": "20137e5382137781521ee4e7d855f37c50a6bf4fa0e02b5e32488143e9815e3c",
       "executable": false
     },
     "tests/e2e/imports/fixtures/builders.ts": {
