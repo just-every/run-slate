@@ -7404,7 +7404,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/SourceBlock.tsx": {
-      "sha256": "96679918e551f1e2fa4fbaee65441797bc0a2217595e9f65e959139ed405fb37",
+      "sha256": "25b9471bd5f19d92c282ebd1ba7cf986786485673ba161676eb2f881b86a511f",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/StatusLabelDialog.tsx": {
@@ -7488,7 +7488,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/types.ts": {
-      "sha256": "0c5540e9cc2d68e8d9ecab2dc1bfb22ee2a19e0c16ef49702dda2a92951f642b",
+      "sha256": "40d1a72b20220c6fe2f0deb823ee92562197d66a1d5a0758ae6023d446d72470",
       "executable": false
     },
     "src/core/features/editor/ui/useTouchBlockDrag.ts": {
@@ -12528,7 +12528,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/equations-diagrams-journey.mjs": {
-      "sha256": "31d17affb80bb565896cf740d35d7021a30d3128fa186a9d9cfd89af00bc84f0",
+      "sha256": "59312aaa568576b620871f81fbb54515cb4b4c441c30803c7c615c7082ee0f4f",
       "executable": false
     },
     "tests/qualification/ui-convergence/error-diagnostics.mjs": {

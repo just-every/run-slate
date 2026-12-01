@@ -16,6 +16,7 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
     blocks: [{id: blockId, blockType: 'paragraph', content: {text: [{text: 'Use '}]}, treePosition: 'a'}],
   });
   let blockAssetRequests = false;
+  const blockedAssets = [];
   const external = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -23,9 +24,16 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
       external.push(url.href);
       return route.abort();
     }
-    return blockAssetRequests && !url.pathname.startsWith('/api/') ? route.abort() : route.continue();
+    if (blockAssetRequests && !url.pathname.startsWith('/api/')) {
+      blockedAssets.push(url.pathname);
+      return route.abort();
+    }
+    return route.continue();
   });
   await page.goto(`${origin}/app/pages/${pageId}`, {waitUntil: 'networkidle'});
+  // The editor has loaded. From here on, only the native save API is available.
+  // Block requests before first use so a lazy renderer cannot warm its cache.
+  blockAssetRequests = true;
   const prose = page.locator(`[data-block-id="${blockId}"] [data-slate-editable]`);
   await prose.press('End');
   await prose.press('/');
@@ -51,11 +59,6 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
   const preview = page.getByRole('img', {name: 'Mermaid diagram', exact: true});
   await expect(preview).toBeVisible();
   await preview.evaluate(image => image.decode());
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
-
-  // Once the installed app assets are loaded, block resource requests entirely.
-  // Native autosave stays available so the same rendered edits can be exported.
-  blockAssetRequests = true;
   const equationSource = String.raw`\frac{3}{7}`;
   const diagramSource = 'flowchart LR\n  A[Draft] --> B[Review]\n  click A "https://external.invalid/diagram"\n';
   await equation.fill(equationSource);
@@ -68,6 +71,7 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
   assert.match(svg, /<(polyline|path) /);
   assert.doesNotMatch(svg, /external\.invalid|<style|<script|<foreignObject|<image|\shref=/i);
   assert.deepEqual(external, []);
+  assert.ok(blockedAssets.every(path => /\/KaTeX_[^/]+\.woff2?$/.test(path)), blockedAssets.join(', '));
 
   const readBlocks = async id => (await api(`/api/pages/${id}`)).blocks;
   await expect.poll(async () => {

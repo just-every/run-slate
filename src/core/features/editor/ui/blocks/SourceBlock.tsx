@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react';
 import { renderEquation } from '../../source/equation';
 import { equationSourceLimit, mermaidSourceLimit } from '../../source/limits';
+import { renderDiagram } from '../../source/mermaid';
 import type { BlockRenderProps, SourceBlockData } from '../types';
 
 function MermaidPreview({source}: {source: string}) {
   const [preview, setPreview] = useState<{source: string; svg?: string}>();
   useEffect(() => {
-    let current = true;
     const timer = setTimeout(() => {
-      void import('../../source/mermaid').then(({renderDiagram}) => {
-        if (current) setPreview({source, svg: renderDiagram(source)?.svg});
-      }).catch(() => {
-        if (current) setPreview({source});
-      });
+      setPreview({source, svg: renderDiagram(source)?.svg});
     }, 180);
-    return () => { current = false; clearTimeout(timer); };
+    return () => clearTimeout(timer);
   }, [source]);
   if (preview?.source !== source) return <p role="status">Rendering diagram…</p>;
   return preview.svg

@@ -195,7 +195,6 @@ export interface ContentQueryDefinition {
   container?: string;
   ancestor?: string;
   pageType?: string;
-  equation?: true;
   status?: string;
   contributor?: string;
   dateRange?: string;
