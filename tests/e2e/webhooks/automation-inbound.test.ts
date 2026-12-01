@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { scheduledAutomation } from "../../../src/core/features/automation/events";
 import { createUlid } from "../../../src/core/shared/ulid";
 import { apiFixture } from "../public-api/support";
+import { seedMember, seedWorkspace, sessionFor } from "../setup/fixtures";
 import { resetDeployment } from "../setup/reset-deployment";
 
 const origin = "https://slate.test";
@@ -60,6 +61,14 @@ test("AUTO-007 signed webhook requests review once and logs unsigned and replaye
   const credentialsPath = `${rules}/${ruleId}/webhook-credentials`;
   expect((await request(credentialsPath, "POST")).status).toBe(401);
   expect((await request(credentialsPath, "POST", owner)).status).toBe(403);
+  const { workspaceId } = await seedWorkspace({ name: "Other company" });
+  const { memberId } = await seedMember(workspaceId, {
+    role: "owner", email: "other-company@example.test", displayName: "Other company owner",
+  });
+  const outsider = await sessionFor(memberId, { freshProof: true });
+  expect((await request(credentialsPath, "POST", outsider)).status).toBe(401);
+  expect((await request(`${rules}/${ruleId}/runs`, "GET", outsider)).status).toBe(401);
+  expect((await request(`${rules}/sources/${databaseId}/webhook-pages`, "GET", outsider)).status).toBe(401);
   const credential = await request(credentialsPath, "POST", actor);
   expect(credential.status).toBe(200);
   expect(credential.headers.get("cache-control")).toBe("no-store");
@@ -89,6 +98,8 @@ test("AUTO-007 signed webhook requests review once and logs unsigned and replaye
     return { status: response.status, data };
   };
   expect(await deliver(body)).toMatchObject({ status: 401, data: { code: "WEBHOOK_SIGNATURE_REQUIRED" } });
+  const unknown = await request(`${rules}/webhooks/${createUlid()}`, "POST");
+  expect(unknown).toMatchObject({ status: 401, data: { code: "WEBHOOK_SIGNATURE_REQUIRED" } });
   expect(await deliver(body + " ", signature)).toMatchObject({ status: 401, data: { code: "WEBHOOK_SIGNATURE_REQUIRED" } });
   const unmerged = JSON.stringify({ ...fixture, pull_request: { merged: false } });
   expect(await deliver(unmerged, await sign(unmerged, secret))).toEqual({ status: 200, data: { status: "ignored" } });
@@ -118,6 +129,19 @@ test("AUTO-007 signed webhook requests review once and logs unsigned and replaye
   }
   expect((await request(logPath, "GET", owner)).status).toBe(403);
 
+  const renamed = await request(rules, "POST", actor, {
+    ...input, name: "Review after deployment", id: ruleId, expectedRevisionId: saved.data.value.revisionId,
+    operationKey: createUlid(), trigger: { event: "webhook", webhook: { eventName: "release-ready", pageId } },
+  });
+  expect(renamed.status).toBe(201);
+  const rotated = await request(credentialsPath, "POST", actor);
+  expect(rotated.status).toBe(200);
+  const nextSecret = rotated.data.secret as string;
+  expect(nextSecret !== secret).toBe(true);
+  const next = JSON.stringify({ event: "release-ready", id: "synthetic-release" });
+  expect(await deliver(next, await sign(next, secret))).toMatchObject({ status: 401, data: { code: "WEBHOOK_SIGNATURE_REQUIRED" } });
+  expect(await deliver(body, await sign(body, nextSecret))).toEqual({ status: 200, data: { status: "ignored" } });
+
   // Revoke inherited page editing while retaining the rule's source database
   // edit grant and a page view grant. The webhook still cannot request review.
   const view = await request("/api/sharing", "POST", owner, {
@@ -133,8 +157,8 @@ test("AUTO-007 signed webhook requests review once and logs unsigned and replaye
   });
   expect(restricted.status).toBe(200);
   expect((await request(`/api/pages/${pageId}`, "GET", actor)).data.permissions.canEdit).toBe(false);
-  const next = JSON.stringify({ ...fixture, number: 82 });
-  expect((await deliver(next, await sign(next, secret), "second-merge")).status).toBe(202);
+  expect((await request(credentialsPath, "POST", actor)).status).toBe(403);
+  expect((await deliver(next, await sign(next, nextSecret), "custom-release")).status).toBe(202);
   await scheduledAutomation(env);
   const after = await request(`/api/status/requests/page/${pageId}`, "GET", owner);
   expect(after.status, JSON.stringify(after.data)).toBe(200);

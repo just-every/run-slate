@@ -29,9 +29,22 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     }
     await api(source,sourceCookie,'/api/publishing/archive-root',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationKey:randomUUID(),expectedRevisionId:'archive-root-current',host:new URL(source.origin).host,slug:'research/portable',theme:'dark',indexable:false,socialPreview:{title:'Portable knowledge',description:'Retain publication settings'}})});
     const published=await fetch(source.origin+'/p/research/portable');assert.equal(published.status,200);assert.match(await published.text(),/Restorable research/);
+    const ruleResponse=await fetch(source.origin+'/api/automation',{method:'POST',headers:{Cookie:sourceCookie,Origin:source.origin,'Content-Type':'application/json'},body:JSON.stringify({
+      operationKey:randomUUID(),name:'Review portable research',scope:'site',
+      trigger:{event:'webhook',webhook:{pageId:'archive-root',eventName:'research-ready'}},conditions:[],
+      actions:[{type:'request-review',assigneeKind:'member',assigneeId:owner.id,dueInDays:7,note:'Check the research.'}],
+    })});
+    assert.equal(ruleResponse.status,201);
+    const rule=(await ruleResponse.json()).value;
+    const deliveryPath=`/api/automation/webhooks/${rule.id}`;
+    assert.equal((await fetch(source.origin+deliveryPath,{method:'POST'})).status,401);
+    const logPath=`/api/automation/${rule.id}/runs`;
+    assert.equal((await(await api(source,sourceCookie,logPath)).json()).webhookRejections[0].reason,'unsigned');
     const first=path.join(scratch,'source.zip'),second=path.join(scratch,'restored.zip');
     const exportReceipt=await source.cli('export',first,sourceCookie);const before=unpack(await readFile(first));
     assert.equal(exportReceipt.counts.pages,3);assert.equal(before.manifest.tables.containers.length,2);assert.equal(before.manifest.tables.page_revisions.length,6);assert.equal(before.manifest.tables.comments.length,2);assert.equal(before.manifest.tables.files.length,2);assert.equal(before.manifest.tables.groups.length,1);assert.equal(before.manifest.tables.members.length,3);assert.equal(before.manifest.tables.public_exposures.length,1);assert.equal(before.manifest.tables.public_exposures[0].revoked_at,null);
+    assert.equal(before.manifest.tables.automation_rules.find(row=>row.id===rule.id).disabled_at,null);
+    assert.equal(before.manifest.tables.automation_webhook_rejections,undefined);
     await source.close();
     target=await runtime(path.join(scratch,'target'));
     assert.notEqual(target.persist,source.persist);
@@ -94,6 +107,9 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     const [index]=await target.sql('SELECT (SELECT COUNT(DISTINCT page_id) FROM search_text WHERE page_id IS NOT NULL) AS indexed,(SELECT COUNT(*) FROM search_dirty) AS pending');
     assert.deepEqual(index.results,[{indexed:3,pending:0}],'Search is already rebuilt before a page or search request can repair it.');
     await target.start();const targetCookie=await signIn(target);
+    const restoredLog=await(await api(target,targetCookie,logPath)).json();
+    assert.deepEqual(restoredLog.webhookRejections,[]);
+    assert.ok(restoredLog.items.some(run=>run.state==='configuration-changed'));
     const outboxBefore=await inbox(target.origin);
     for(const email of ['archive-member@example.invalid','archive-guest@example.invalid']){
       const inactive=await fetch(target.origin+'/api/auth/magic',{method:'POST',headers:{Origin:target.origin,'Content-Type':'application/json'},body:JSON.stringify({email,requestKey:randomUUID()})});

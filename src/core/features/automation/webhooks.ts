@@ -1,9 +1,13 @@
 import type { Context } from "hono";
+import seed from "../../../../seed.json";
 import { featureContext } from "../../app/feature-context";
 import { enforceRateLimit } from "../../app/http-security";
 import { ApiProblem } from "../../app/problems";
 import type { AppEnvironment } from "../../app/types";
 import { sessionDigest } from "../../platform/auth/token";
+import { database } from "../databases/repository";
+import { requireRequestManager } from "../page-status/request-access";
+import { listPages } from "../pages/tree";
 import { requireStepUp } from "../session/step-up";
 import { admitAutomationEvent } from "./jobs";
 import { authorizeDefinition, ruleRow } from "./service";
@@ -12,6 +16,7 @@ import type { RuleDefinition, RuleRow, WebhookTrigger } from "./types";
 const maxBodyBytes = 1024 * 1024;
 const encoder = new TextEncoder();
 type Rejection = "unsigned" | "invalid-signature" | "replayed";
+const signatureRequired = () => new ApiProblem(401, "WEBHOOK_SIGNATURE_REQUIRED", "A valid webhook signature is required.");
 
 function ruleTrigger(rule: RuleRow): WebhookTrigger | undefined {
   const trigger = JSON.parse(rule.trigger_json) as RuleDefinition["trigger"];
@@ -23,11 +28,20 @@ function signingSecret(sessionSecret: string, rule: RuleRow) {
   return sessionDigest(sessionSecret, JSON.stringify(["automation-webhook:v1", rule.workspace_id, rule.id, rule.revision_id]));
 }
 
+export async function webhookSourcePages(c: Context<AppEnvironment>, databaseId: string) {
+  const ctx = featureContext(c);
+  await database(ctx, databaseId, "edit");
+  const { items } = await listPages(ctx, undefined, undefined, databaseId);
+  return c.json({ items: items.map(({ id, title }) => ({ id, title })) });
+}
+
 export async function webhookCredentials(c: Context<AppEnvironment>, id: string) {
   const ctx = featureContext(c);
   const rule = await ruleRow(ctx, id, true);
   await authorizeDefinition(ctx, rule);
-  if (!ruleTrigger(rule)) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
+  const trigger = ruleTrigger(rule);
+  if (!trigger) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
+  await requireRequestManager(ctx, trigger.pageId);
   await requireStepUp(c, "credentials:mint");
   return c.json({
     path: `/api/automation/webhooks/${rule.id}`,
@@ -36,11 +50,11 @@ export async function webhookCredentials(c: Context<AppEnvironment>, id: string)
 }
 
 export async function receiveWebhook(c: Context<AppEnvironment>, id: string) {
-  await enforceRateLimit(c, "automation-webhook", 240);
+  await enforceRateLimit(c, "automation-webhook", seed.limits.publicRequestsPerIpPerMinute);
   const db = c.env.DB;
   const rule = await db.prepare("SELECT * FROM automation_rules WHERE id=?").bind(id).first<RuleRow>();
   const trigger = rule && ruleTrigger(rule);
-  if (!rule || !trigger) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
+  if (!rule || !trigger) throw signatureRequired();
 
   const now = new Date().toISOString();
   const reject = async (reason: Rejection): Promise<never> => {
@@ -49,7 +63,7 @@ export async function receiveWebhook(c: Context<AppEnvironment>, id: string) {
       VALUES (?,?,?,?,1) ON CONFLICT(rule_id, hour, reason) DO UPDATE SET count=count+1,last_at=MAX(last_at,excluded.last_at)`)
       .bind(rule.id, now.slice(0, 13), reason, now).run();
     if (reason === "replayed") throw new ApiProblem(409, "WEBHOOK_REPLAYED", "This delivery was already received.");
-    throw new ApiProblem(401, "WEBHOOK_SIGNATURE_REQUIRED", "A valid webhook signature is required.");
+    throw signatureRequired();
   };
 
   const header = c.req.header("x-hub-signature-256");

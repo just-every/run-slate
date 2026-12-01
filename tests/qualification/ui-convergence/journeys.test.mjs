@@ -501,3 +501,43 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('AUTO-007 configures a signed webhook from a database in the records-as-rows profile', { timeout: 180000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async ({ page, context, origin, api }) => {
+    const change = async (method, route, data) => {
+      const result = await call(context, origin, method, route, { operationKey: crypto.randomUUID(), ...data });
+      assert.ok(result.status >= 200 && result.status < 300, `${method} ${route} returned ${result.status}`);
+      return result.body;
+    };
+    await change('POST', '/api/workspace/first-run', { workspaceName: 'Release docs', containerName: 'Engineering', pageTitle: 'Welcome' });
+    const { id: _workspaceId, revisionId, ...workspace } = await api('/api/workspace');
+    await change('PUT', '/api/workspace', { ...workspace, expectedRevisionId: revisionId, policies: {
+      ...workspace.policies, 'record.page-parity.v1': 'record-is-row',
+    } });
+    const containerId = (await api('/api/containers')).items.find(item => item.name === 'Engineering').id;
+    const database = (await change('POST', '/api/databases', { containerId, title: 'Releases' })).value;
+    const record = (await change('POST', `/api/databases/${database.id}/records`, { title: 'March release', values: {} })).value;
+    assert.equal((await api('/api/pages')).items.some(item => item.id === record.pageId), false);
+
+    await page.goto(`${origin}/app/databases/${database.id}`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Automations', exact: true }).click();
+    await page.getByRole('button', { name: 'New automation', exact: true }).click();
+    const form = page.getByRole('dialog', { name: 'Create automation' });
+    await form.getByLabel('Name', { exact: true }).fill('Review release notes');
+    await form.getByLabel('When', { exact: true }).selectOption('webhook');
+    await form.getByLabel('Page to review').selectOption({ label: 'March release' });
+    await form.getByLabel('Reviewer', { exact: true }).selectOption({ label: 'Alex Owner' });
+    await expect(form.getByLabel('Due in days')).toHaveValue('7');
+    await form.getByRole('button', { name: 'Save automation' }).click();
+    await expect(form).toBeHidden();
+    const rule = (await api('/api/automation')).items.find(item => item.name === 'Review release notes');
+    assert.deepEqual(JSON.parse(rule.trigger_json), { event: 'webhook', webhook: { pageId: record.pageId, eventName: 'pull-request-merged' } });
+    const show = page.getByRole('button', { name: 'Show webhook connection' });
+    await show.click();
+    await expect(page.getByLabel('Webhook URL')).toHaveValue(`${origin}/api/automation/webhooks/${rule.id}`);
+    const hasSecret = await page.getByLabel('Signing secret').evaluate(input => /^[a-f0-9]{64}$/.test(input.value));
+    assert.equal(hasSecret, true);
+    await page.getByRole('button', { name: 'Hide webhook connection' }).click();
+    await expect(page.getByLabel('Signing secret')).toHaveCount(0);
+  });
+});

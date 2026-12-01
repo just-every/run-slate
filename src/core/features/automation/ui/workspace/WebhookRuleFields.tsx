@@ -1,6 +1,5 @@
 import { RequestState } from "../../../../app/ui/RequestState";
 import { useResource } from "../../../../client/useResource";
-import { databaseAddress } from "../../../../shared/knowledge/addresses";
 import type { ReviewTarget } from "../../../page-status/request-types";
 import type { Action, RuleDraft } from "./automationTypes";
 
@@ -10,16 +9,15 @@ export function WebhookRuleFields({ draft, onChange }: { draft: RuleDraft; onCha
   const webhook = draft.trigger.webhook!;
   const action: Action = draft.actions[0] ?? newReviewAction;
   const { scope, sourceDatabaseId, containerId } = draft;
-  const pages = useResource<{ items: { id: string; title: string; href: string; containerLabel: string }[] }>(
-    scope === "site" || (scope === "source" && sourceDatabaseId)
-      ? "/api/pages"
+  const pages = useResource<{ items: { id: string; title: string; containerLabel?: string }[] }>(
+    scope === "source"
+      ? sourceDatabaseId ? `/api/automation/sources/${encodeURIComponent(sourceDatabaseId)}/webhook-pages` : null
+      : scope === "site" ? "/api/pages"
       : containerId ? `/api/pages?containerId=${encodeURIComponent(containerId)}` : null,
   );
   const targets = useResource<{ items: ReviewTarget[] }>(
     webhook.pageId ? `/api/status/requests/page/${encodeURIComponent(webhook.pageId)}/targets` : null,
   );
-  const choices = pages.data?.items.filter(page => scope !== "source" ||
-    (sourceDatabaseId && page.href.startsWith(`${databaseAddress(sourceDatabaseId)}/records/`)));
   const selectedTarget = targets.data?.items.find(item => item.kind === action.assigneeKind && item.id === action.assigneeId);
   return (
     <>
@@ -39,7 +37,7 @@ export function WebhookRuleFields({ draft, onChange }: { draft: RuleDraft; onCha
             actions: [{ ...action, assigneeKind: undefined, assigneeId: undefined }],
           })}>
             <option value="" disabled>Choose a page</option>
-            {choices?.map(page => <option key={page.id} value={page.id}>
+            {pages.data?.items.map(page => <option key={page.id} value={page.id}>
               {scope === "site" && page.containerLabel ? `${page.title} · ${page.containerLabel}` : page.title}
             </option>)}
           </select>

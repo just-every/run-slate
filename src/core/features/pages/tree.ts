@@ -18,19 +18,22 @@ import { validatePlacement, prepareOrder, treeTopologyGuard, destinationGuards, 
 import { pageTargets } from '../databases/addresses';
 import { pageAddress } from '../../shared/knowledge/addresses';
 export async function descendants(ctx: FeatureContext, id: string) { return (await ctx.db.prepare('WITH RECURSIVE tree(id) AS (SELECT id FROM pages WHERE id=? AND workspace_id=? UNION SELECT p.id FROM pages p JOIN tree t ON p.parent_page_id=t.id WHERE p.deleted_at IS NULL) SELECT p.* FROM pages p JOIN tree t ON t.id=p.id').bind(id, ctx.actor.workspaceId).all<PageRow>()).results; }
-export async function listPages(ctx: FeatureContext, containerId?: string, label?:string) {
+export async function listPages(ctx: FeatureContext, containerId?: string, label?:string, recordDatabaseId?: string) {
     if(label&&label.length>80)throw new ApiProblem(400,'INVALID_LABEL','Use a label of at most 80 characters.');
     const subject = await currentSubject(ctx);
     const [profile, result] = await Promise.all([
         contentPolicy(ctx),
-        ctx.db.prepare('SELECT p.*,c.name AS containerLabel,r.id AS publishedRevision,r.properties_json AS publishedProperties FROM pages p LEFT JOIN containers c ON c.id=p.container_id LEFT JOIN page_revisions r ON r.page_id=p.id AND r.id=p.published_revision_id WHERE p.workspace_id=? AND p.deleted_at IS NULL AND p.archived_at IS NULL AND p.trashed_at IS NULL AND (? IS NULL OR p.container_id=?) ORDER BY p.tree_position,p.id')
-            .bind(ctx.actor.workspaceId, containerId ?? null, containerId ?? null).all<PageRow & {containerLabel:string|null;publishedRevision:string|null;publishedProperties:string|null}>()
+        ctx.db.prepare(`SELECT p.*,c.name AS containerLabel,r.id AS publishedRevision,r.properties_json AS publishedProperties FROM pages p LEFT JOIN containers c ON c.id=p.container_id LEFT JOIN page_revisions r ON r.page_id=p.id AND r.id=p.published_revision_id WHERE p.workspace_id=? AND p.deleted_at IS NULL AND p.archived_at IS NULL AND p.trashed_at IS NULL AND (? IS NULL OR p.container_id=?)
+            AND (? IS NULL OR p.id IN (SELECT page_id FROM database_records WHERE database_id=?)) ORDER BY p.tree_position,p.id`)
+            .bind(ctx.actor.workspaceId, containerId ?? null, containerId ?? null, recordDatabaseId ?? null, recordDatabaseId ?? null).all<PageRow & {containerLabel:string|null;publishedRevision:string|null;publishedProperties:string|null}>()
     ]);
     const rows = result.results;
     const labels=new Map<string,string[]>();
     const storedLabels=await ctx.db.prepare('SELECT l.page_id,l.label FROM page_labels l JOIN pages p ON p.id=l.page_id WHERE p.workspace_id=? AND (? IS NULL OR p.container_id=?) ORDER BY l.label').bind(ctx.actor.workspaceId,containerId??null,containerId??null).all<{page_id:string;label:string}>();
     for(const row of storedLabels.results)labels.set(row.page_id,[...(labels.get(row.page_id)??[]),row.label]);
-    const candidates = rows.filter(p => !(profile['record.page-parity.v1'] === 'record-is-row' && p.page_kind === 'record'));
+    const candidates = !recordDatabaseId && profile['record.page-parity.v1'] === 'record-is-row'
+        ? rows.filter(p => p.page_kind !== 'record')
+        : rows;
     const [schedules, accesses] = await Promise.all([
         authorScheduleProjections(ctx, rows.map(p => p.id)),
         resolveCurrentAccessMany(ctx, candidates.map(p => p.id), { subject })

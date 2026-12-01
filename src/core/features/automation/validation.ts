@@ -3,6 +3,7 @@ import type { JsonValue } from "../../shared/api/common";
 import type { Filter } from "../databases/values";
 const id = z.string().min(1).max(160),
   values = z.record(z.string(), z.unknown());
+export { id as automationId };
 export const webhookTrigger = z.object({
   pageId: id,
   eventName: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,79}$/),

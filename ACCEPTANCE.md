@@ -3821,7 +3821,7 @@ Core · target · **partial**
 1. a Workers journey posts a signed GitHub-shaped webhook and sees the matching rule run once and request review on the linked page.
 2. An unsigned or replayed delivery is rejected and logged.
 
-**Evidence.** `tests/e2e/webhooks/automation-inbound.test.ts` — "AUTO-007 signed webhook requests review once and logs unsigned and replayed deliveries": local Workers HTTP rule setup and run history, one GitHub-shaped merge requesting review as the rule actor, rejection logging and current authority.
+**Evidence.** `tests/e2e/webhooks/automation-inbound.test.ts` — "AUTO-007 signed webhook requests review once and logs unsigned and replayed deliveries": local Workers HTTP rule setup and run history, one GitHub-shaped merge requesting review as the rule actor, rejection logging, signing-secret rotation and current authority. `tests/qualification/ui-convergence/journeys.test.mjs` — "AUTO-007 configures a signed webhook from a database in the records-as-rows profile": browser setup and connection details.
 **Gap.** Local signed inbound delivery and review-request slice only. Live provider delivery, dedicated GitHub/GitLab, Vector/Jira and Drive integrations, and the other follow-through actions remain unproven.
 
 #### AUTO-008 — Accountable follow-through

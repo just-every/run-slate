@@ -8,7 +8,16 @@
       "clauses": [
         "AUTO-007"
       ],
-      "reason": "Local Workers HTTP exercises a signed GitHub-shaped payload, durable concurrent and later replay rejection, signature refusals, rule-scoped logs, one review on the configured page under the rule actor, and the actor's loss of edit permission. Other actions, dedicated provider integrations and live delivery remain unproven."
+      "reason": "Local Workers HTTP exercises a signed GitHub-shaped payload, durable concurrent and later replay rejection, signature refusals, rule-scoped logs, one review on the configured page under the rule actor, secret rotation, custom-event matching, company isolation and the actor's loss of edit permission. Other actions, dedicated provider integrations and live delivery remain unproven."
+    },
+    {
+      "file": "tests/qualification/ui-convergence/journeys.test.mjs",
+      "testName": "AUTO-007 configures a signed webhook from a database in the records-as-rows profile",
+      "kind": "supporting-regression",
+      "clauses": [
+        "AUTO-007"
+      ],
+      "reason": "The emitted core-wiki browser UI lists source records hidden from the page tree, saves a signed review rule and shows its connection details."
     },
     {
       "file": "tests/flagship/content/http.test.ts",
