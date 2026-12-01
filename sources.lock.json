@@ -5480,7 +5480,7 @@
       "executable": false
     },
     "scripts/installer/portability-migrations.mjs": {
-      "sha256": "6ba57e6148540c555a93589883e05edb33b9209ba5235ab1bd8af7684f306e7d",
+      "sha256": "a8b495c545e8e47f9a2a6c10bb718fae9d6016afafa81c2f515b8d3ccb459ffc",
       "executable": false
     },
     "scripts/installer/portability-worker.mjs": {
