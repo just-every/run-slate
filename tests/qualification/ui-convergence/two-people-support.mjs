@@ -70,11 +70,14 @@ export async function ok(context, origin, method, route, data) {
   return result.body;
 }
 
-/** A restricted page in the first space, holding known paragraph blocks. */
+/** A restricted page in the first space, holding known text blocks. */
 export async function restrictedPage({ context, origin }, title, lines) {
   const spaces = await ok(context, origin, 'GET', '/api/containers');
   const space = spaces.items.find(item => item.name === 'Handbook');
-  const blocks = lines.map((text, index) => ({ id: randomUUID(), blockType: 'paragraph', content: { text: [{ text }] }, treePosition: `a${index}` }));
+  const blocks = lines.map((line, index) => {
+    const { text, blockType = 'paragraph' } = typeof line === 'string' ? { text: line } : line;
+    return { id: randomUUID(), blockType, content: { text: [{ text }] }, treePosition: `a${index}` };
+  });
   const created = await ok(context, origin, 'POST', '/api/pages', { operationKey: randomUUID(), containerId: space.id, title, blocks });
   const pageId = created.value.pageId;
   // Restriction narrows traversal only, so the owner keeps the page through a direct grant.

@@ -50,7 +50,7 @@ export async function concurrentEditingJourney(state, people) {
   const { alice, bob, record, shot } = people, { origin } = state;
   const tag = randomBytes(4).toString('hex');
   const refreshes = await refreshGate(alice.page);
-  const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, ['Alpha line.', 'Beta line.', 'Gamma line.']);
+  const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, ['Alpha line.', { text: 'Beta line.', blockType: 'quote' }, 'Gamma line.']);
   const { pageId, blockIds: [first, second, third] } = page;
   await grant(alice.context, origin, pageId, bob.id, 'edit');
   const opened = Date.now();
@@ -98,7 +98,7 @@ export async function concurrentEditingJourney(state, people) {
   });
   await accessible(alice.page, 'two people different blocks');
 
-  // (b) Same block. Alice drafts in the second block from its old revision while Bob saves it.
+  // (b) A same-block CAS conflict on a quote. Paragraph changes merge in the COLLAB-001 journey.
   const conflict = async (bobWords, aliceWords) => {
     const drafting = keepTyping(alice.page, second, aliceWords);
     await alice.page.waitForTimeout(600);

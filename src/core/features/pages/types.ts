@@ -79,6 +79,7 @@ export interface BlockUpdateInput {
     operationKey: string;
     expectedRevisionId: string;
     content: JsonValue;
+    mergeText?: boolean;
 }
 export interface RevisionRow {
     id: string;

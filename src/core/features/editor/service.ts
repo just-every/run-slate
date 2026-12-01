@@ -12,33 +12,55 @@ import { pageRow, pageBlocks, properties, pageGuard, revisionStatement, writable
 import type { BlockInput, BlockUpdateInput } from '../pages/types';
 import type { BlockView } from '../../shared/api/content';
 import type { JsonValue } from '../../shared/api/common';
-import { validateBlockContent, validateBlockTree, plainContent } from './validation';
+import { validateBlockContent, validateBlockTree, plainContent, paragraphContentSchema } from './validation';
 import { contentPolicy } from '../pages/policy';
 import { labelForReader, labelPageMentions } from '../pages/mentions';
+import { mergeParagraph } from './merge-paragraph';
 /** Equal once every page mention's label is dropped: a reader's copy carries labels chosen for them, never the stored title. */
 async function sameContent(a: JsonValue, b: JsonValue) { const bare = (value: JsonValue) => labelGroups(labelPageMentions(value, () => ''), () => ''); return await requestHash(bare(a)) === await requestHash(bare(b)); }
 function revisionUpdate(ctx: FeatureContext, id: string, revisionId: string, live: boolean) { return ctx.db.prepare("UPDATE pages SET working_revision_id=?,revision_id=?,published_revision_id=CASE WHEN ? THEN ? ELSE published_revision_id END,lifecycle=CASE WHEN ? THEN lifecycle WHEN lifecycle IN ('live','live-with-unpublished-changes') THEN 'live-with-unpublished-changes' ELSE lifecycle END,updated_at=? WHERE id=?").bind(revisionId, revisionId, +live, revisionId, +live, ctx.now, id); }
-export async function updateBlock(ctx: FeatureContext, pageId: string, blockId: string, input: BlockUpdateInput) {
-    // Retry only snapshot contention from a different block. The submitted block CAS is never rebased.
+async function paragraphAt(ctx: FeatureContext, pageId: string, blockId: string, blockRevisionId: string, snapshotId?: string) {
+    const row = await ctx.db.prepare(`SELECT json_extract(b.value,'$.content') AS content
+        FROM page_revisions r, json_each(r.body_json) b
+        WHERE r.page_id=? AND r.deleted_at IS NULL ${snapshotId ? 'AND r.id=?' : ''}
+        AND json_extract(b.value,'$.id')=? AND json_extract(b.value,'$.revisionId')=?
+        AND json_extract(b.value,'$.blockType')='paragraph' LIMIT 1`)
+        .bind(pageId, ...(snapshotId ? [snapshotId] : []), blockId, blockRevisionId).first<{content:string}>();
+    return row ? paragraphContentSchema.parse(JSON.parse(row.content)) : undefined;
+}
+
+async function commitBlock(ctx: FeatureContext, pageId: string, blockId: string, input: BlockUpdateInput) {
+    // Retry CAS contention against fresh data while retaining the original operation and base.
     for (let attempt = 0;; attempt++) {
         try {
             return await commitOperation(ctx, { operationKey: input.operationKey, action: 'pages.block.update', request: { pageId, blockId, ...input }, authorize: async () => { await requirePageLevel(ctx, pageId, 'edit'); }, prepare: async ({ revisionId }) => {
                     const page = await pageRow(ctx, pageId);
                     writable(page);
                     const blocks = await pageBlocks(ctx.db, pageId), block = blocks.find(b => b.id === blockId);
+                    if (!block && input.mergeText)
+                        throw new ApiProblem(409, 'BLOCK_CONFLICT', 'This paragraph was removed. Your unsaved text remains here.', { blockId });
                     if (!block)
                         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-                    if (block.revisionId !== input.expectedRevisionId)
+                    const merge = input.mergeText && block.blockType === 'paragraph';
+                    const base = merge && block.revisionId !== input.expectedRevisionId
+                        ? await paragraphAt(ctx, pageId, blockId, input.expectedRevisionId)
+                        : undefined;
+                    if (input.mergeText && !merge || block.revisionId !== input.expectedRevisionId && !base)
                         throw new ApiProblem(409, 'BLOCK_CONFLICT', 'This block changed. Keep your unsaved text and compare.', { blockId, currentRevisionId: block.revisionId, serverContent: await labelForReader(ctx, block.content) });
                     let content = await canonicalGroupLabels(ctx,validateBlockContent(block.blockType, input.content));
+                    if (base) {
+                        const text = mergeParagraph(base.text, paragraphContentSchema.parse(block.content).text, paragraphContentSchema.parse(content).text);
+                        content = validateBlockContent('paragraph', { text });
+                    }
                     content = await normalizeTask(ctx, { ...block, content }, block);
+                    const blockGuard = mutationGuard(ctx.db, 'SELECT revision_id=? FROM page_blocks WHERE id=? AND page_id=?', [block.revisionId, blockId, pageId]);
                     if (await sameContent(content, block.content))
-                        return { noChange: true, statements: [pageGuard(ctx, page, page.revision_id), mutationGuard(ctx.db, 'SELECT revision_id=? FROM page_blocks WHERE id=? AND page_id=?', [input.expectedRevisionId, blockId, pageId])], entity: { id: pageId, kind: 'page', revisionId: page.revision_id }, value: { pageId, revisionId: page.revision_id, blockRevisionId: block.revisionId, previousRevisionId: page.revision_id } };
+                        return { noChange: true, statements: [pageGuard(ctx, page, page.revision_id), blockGuard], entity: { id: pageId, kind: 'page', revisionId: page.revision_id }, value: { pageId, revisionId: page.revision_id, blockRevisionId: block.revisionId, previousRevisionId: page.revision_id, ...(merge ? {textRevisionId: page.working_revision_id} : {}) } };
                     const blockRevisionId = createUlid();
                     const next = blocks.map(b => b.id === blockId ? { ...b, content, revisionId: blockRevisionId } : b);
                     validateBlockTree(next);
                     const policy = await contentPolicy(ctx), live = policy['page.lifecycle.v1'] === 'always-live' && !['draft', 'scheduled'].includes(page.lifecycle);
-                    return { statements: [...await syncedGuards(ctx,next,blocks),pageGuard(ctx, page, page.revision_id), mutationGuard(ctx.db, 'SELECT revision_id=? FROM page_blocks WHERE id=? AND page_id=?', [input.expectedRevisionId, blockId, pageId]), ctx.db.prepare('UPDATE page_blocks SET content_json=?,revision_id=?,updated_at=? WHERE id=?').bind(JSON.stringify(content), blockRevisionId, ctx.now, blockId), revisionUpdate(ctx, pageId, revisionId, live), await revisionStatement(ctx, pageId, revisionId, { blocks: next, properties: await properties(ctx, page) }), ctx.db.prepare('INSERT OR IGNORE INTO page_contributors VALUES (?,?,?)').bind(pageId, ctx.actor.id, ctx.now), ...contentEvent(ctx, pageId, revisionId, 'block', { blockId, blockRevisionId }, [], 'block', !await ownTaskCompletion(ctx, { ...block, content }, block)), ...anchorUpdates(ctx, pageId, next),...await taskEffects(ctx,pageId,next,blocks,revisionId),...await mentionEffects(ctx,pageId,page.container_id,content,block.content,revisionId,undefined,block.blockType==='task'?[(content as Record<string,any>).assigneeMemberId]:[])], entity: { id: pageId, kind: 'page', revisionId }, value: { pageId, revisionId, blockRevisionId, previousRevisionId: page.revision_id } };
+                    return { statements: [...await syncedGuards(ctx,next,blocks),pageGuard(ctx, page, page.revision_id), blockGuard, ctx.db.prepare('UPDATE page_blocks SET content_json=?,revision_id=?,updated_at=? WHERE id=?').bind(JSON.stringify(content), blockRevisionId, ctx.now, blockId), revisionUpdate(ctx, pageId, revisionId, live), await revisionStatement(ctx, pageId, revisionId, { blocks: next, properties: await properties(ctx, page) }), ctx.db.prepare('INSERT OR IGNORE INTO page_contributors VALUES (?,?,?)').bind(pageId, ctx.actor.id, ctx.now), ...contentEvent(ctx, pageId, revisionId, 'block', { blockId, blockRevisionId }, [], 'block', !await ownTaskCompletion(ctx, { ...block, content }, block)), ...anchorUpdates(ctx, pageId, next),...await taskEffects(ctx,pageId,next,blocks,revisionId),...await mentionEffects(ctx,pageId,page.container_id,content,block.content,revisionId,undefined,block.blockType==='task'?[(content as Record<string,any>).assigneeMemberId]:[])], entity: { id: pageId, kind: 'page', revisionId }, value: { pageId, revisionId, blockRevisionId, previousRevisionId: page.revision_id, ...(merge ? {textRevisionId: revisionId} : {}) } };
                 } });
         }
         catch (e) {
@@ -46,6 +68,17 @@ export async function updateBlock(ctx: FeatureContext, pageId: string, blockId: 
                 throw e;
         }
     }
+}
+export async function updateBlock(ctx: FeatureContext, pageId: string, blockId: string, input: BlockUpdateInput) {
+    const result = await commitBlock(ctx, pageId, blockId, input);
+    const { textRevisionId, ...value } = result.value;
+    if (!textRevisionId) return { ...result, value };
+    // Only the snapshot pointer lives in the receipt. Its text and mention labels
+    // pass through today's access checks on the first response and on replay.
+    await requirePageLevel(ctx, pageId, 'edit');
+    const paragraph = await paragraphAt(ctx, pageId, blockId, value.blockRevisionId, textRevisionId);
+    if (!paragraph) throw new ApiProblem(409, 'BLOCK_CONFLICT', 'The saved paragraph is no longer available. Reload before saving.');
+    return { ...result, value: { ...value, text: (await labelForReader(ctx, paragraph)).text } };
 }
 export function anchorUpdates(ctx: FeatureContext, pageId: string, blocks: import('../../shared/api/content').BlockView[]) {
     const ids = new Map<string, string>();

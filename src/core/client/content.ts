@@ -1,6 +1,6 @@
 import type { PageDocument, BlockView, PageRef } from "../shared/api/content";
 import type { MutationReceipt, PageResult } from "../shared/api/common";
-import type { EditorBlock } from "../features/editor/ui/types";
+import type { EditorBlock, RichText } from "../features/editor/ui/types";
 import { mutate, operationKey, request } from "./transport";
 
 export interface PageProperties {
@@ -14,7 +14,7 @@ export interface PageProperties {
 }
 export type DocumentView = PageDocument & { properties?: PageProperties; parentPageId?: string | null };
 export type ContentReceipt = {
-  value: { pageId: string; revisionId: string; blockRevisionId?: string; previousRevisionId?: string };
+  value: { pageId: string; revisionId: string; blockRevisionId?: string; previousRevisionId?: string; text?: RichText };
   receipt: MutationReceipt;
 };
 
@@ -101,11 +101,12 @@ export const contentApi = {
     block: EditorBlock,
     expectedRevisionId: string,
     key: string,
+    mergeText?: true,
   ) => {
     const { id, type: _type, indent: _indent, layoutParentId: _layoutParentId, synced:_synced, copyRevisionId:_copyRevisionId, ...content } = block;
     return mutate<ContentReceipt>(
       `/api/pages/${encodeURIComponent(pageId)}/blocks/${encodeURIComponent(id)}`,
-      { operationKey: key, expectedRevisionId, content },
+      { operationKey: key, expectedRevisionId, content, mergeText },
       "PATCH",
     );
   },

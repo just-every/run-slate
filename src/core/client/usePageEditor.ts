@@ -3,6 +3,7 @@ import type { EditorBlock, BlockSaveState } from "../features/editor/ui/types";
 import { contentApi, editorBlocks, type DocumentView } from "./content";
 import { ApiError, TransportError, errorMessage, operationKey } from "./transport";
 import { saveBlockType } from "./saveBlockType";
+import { mergeParagraph } from "../features/editor/merge-paragraph";
 
 import {
   draftKeys,
@@ -69,6 +70,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     new Map<string, Pending>(restored.current?.edits ?? []),
   );
   const busy = useRef(new Set<string>());
+  const disconnected = useRef(new Set<string>());
   const saving = useRef(new Map<string, Promise<void>>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const alive = useRef(true);
@@ -129,6 +131,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     const edit = pending.current.get(id);
     if (!edit) return;
     busy.current.add(id);
+    disconnected.current.delete(id);
     status(id, { status: "saving" });
     try {
       await pendingTitle?.();
@@ -139,6 +142,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         edit.block,
         edit.revision,
         edit.key,
+        edit.mergeText,
       );
       if (!receipt.value.blockRevisionId)
         throw new Error(
@@ -146,25 +150,36 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         );
       revisions.current.set(id, receipt.value.blockRevisionId);
       blockTypes.current.set(id, edit.block.type);
-      if (receipt.value.previousRevisionId === synced.current)
-        synced.current = receipt.value.revisionId;
       if (alive.current) {
         updateRevision(receipt.value.revisionId);
         setWorkingRevisionId(receipt.value.revisionId);
       }
       const latest = current.current.find((block) => block.id === id);
+      let next = latest;
+      if (receipt.value.text && latest?.type === "paragraph" && edit.block.type === "paragraph") {
+        const text = latest === edit.block
+          ? receipt.value.text
+          : mergeParagraph(edit.block.text, receipt.value.text, latest.text);
+        next = { ...latest, text, copyRevisionId: receipt.value.blockRevisionId };
+        current.current = current.current.map(block => block.id === id ? next! : block);
+        setBlocks(current.current);
+      }
+      if (receipt.value.previousRevisionId === synced.current)
+        synced.current = receipt.value.revisionId;
       pending.current.delete(id);
-      if (latest && latest !== edit.block) {
+      if (next && latest !== edit.block) {
         pending.current.set(id, {
-          block: latest,
+          block: next,
           key: operationKey(),
           revision: receipt.value.blockRevisionId,
+          mergeText: edit.mergeText,
         });
       } else
         status(id, {
           status: "saved",
         });
     } catch (error) {
+      if (edit.mergeText && error instanceof TransportError) disconnected.current.add(id);
       status(
         id,
         error instanceof ApiError && error.status === 409
@@ -212,6 +227,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         block,
         key: operationKey(),
         revision: expectedRevision ?? revisions.current.get(id)!,
+        mergeText: block.type === "paragraph" && blockTypes.current.get(id) === "paragraph" ? true : undefined,
       });
     persistDraft();
     if (
@@ -364,6 +380,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
       });
       await save(id, true);
     } else {
+      disconnected.current.delete(id);
       pending.current.delete(id);
       const restored = editorBlocks(fresh.blocks).find(
         (block) => block.id === id,
@@ -388,6 +405,9 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
   }
   return {
     receive,
+    reconnect() {
+      for (const id of disconnected.current) void save(id);
+    },
     blockRevisions: () => Object.fromEntries(revisions.current),
     readBlocks: () => current.current,
     async flush() {

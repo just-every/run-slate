@@ -10,7 +10,8 @@ import { pageDetails } from './details';
 import { pageLinkCard } from './link-card';
 import { openPage } from './open';
 import { pageOpenStatements } from '../analytics/service';
-import { validatedJson, createPageSchema, updatePageSchema, updateBlockSchema, replaceBlocksSchema } from './input';
+import { validatedJson, createPageSchema, updatePageSchema, collaborationBlockSchema, replaceBlocksSchema } from './input';
+import { invalidateContentRooms } from '../collaboration/invalidation';
 import { bulkPages } from './bulk';
 import { ApiProblem } from '../../app/problems';
 import { contentQuery, treeExpansion } from './queries';
@@ -58,7 +59,13 @@ export function createPagesRoutes() {
     r.patch('/:id/synced/:blockId',async c=>c.json(await editSyncedCopy(featureContext(c),c.req.param('id'),c.req.param('blockId'),await c.req.json())));
     r.get('/:id', async (c) => c.json(await readPage(featureContext(c), c.req.param('id'))));
     r.patch('/:id', async (c) => { const ctx=featureContext(c),id=c.req.param('id'); const result=await updatePage(ctx,id,await validatedJson(c,updatePageSchema)); return c.json({...result,document:await readPage(ctx,id)}); });
-    r.patch('/:id/blocks/:blockId', async (c) => c.json(await updateBlock(featureContext(c), c.req.param('id'), c.req.param('blockId'), await validatedJson(c, updateBlockSchema))));
+    r.patch('/:id/blocks/:blockId', async (c) => {
+        const id = c.req.param('id');
+        const input = await validatedJson(c, collaborationBlockSchema);
+        const result = await updateBlock(featureContext(c), id, c.req.param('blockId'), input);
+        if (input.mergeText && !result.receipt.unchanged) await invalidateContentRooms(c.env, [id]);
+        return c.json(result);
+    });
     r.put('/:id/blocks', async (c) => c.json(await replaceBlocks(featureContext(c), c.req.param('id'), await validatedJson(c, replaceBlocksSchema))));
     r.post('/:id/lock', async c => c.json(await setPageLock(featureContext(c), c.req.param('id'), await c.req.json(), true)));
     r.post('/:id/unlock', async c => c.json(await setPageLock(featureContext(c), c.req.param('id'), await c.req.json(), false)));

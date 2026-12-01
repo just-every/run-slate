@@ -121,7 +121,7 @@ function LoadedPage({
   const trail = usePageTrail(document, host?.trail);
   const titleWrite = useRef<Promise<void> | null>(null);
   const editor = usePageEditor(document, invalidateRead, () => titleWrite.current);
-  const collaboration = useCollaboration(document.page.id, read);
+  const collaboration = useCollaboration(document.page.id, read, document.permissions.canEdit, editor.reconnect);
   const keys=draftKeys(member.workspaceId,member.id,document.page.id),titleKey=keys.title;
   const recovered=useRef<{title:string;revision:string;key:string}|null>(null);
   const [title, setTitle] = useState(()=>{try{const value=localStorage.getItem(titleKey);if(value && document.permissions.canEdit)recovered.current=JSON.parse(value);}catch{}return recovered.current?.title??document.page.title;});
