@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 59 | 239 | 34 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 59 | 239 | 40 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3940,7 +3940,7 @@ Core · target · **partial** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPU
 
 #### IMP-011 — Confluence space permissions become container grants
 
-Core · target · **missing** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPUT-003 · Rules D-2
+Core · target · **partial** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPUT-003 · Rules D-2
 
 **Requirement.** Both Confluence imports carry each space's permissions, not only its page restrictions. Where the source supplies them (the Confluence Cloud REST API's space permissions and space role assignments under `IMP-007`, and the `SpacePermission` objects in a Server or Data Center `entities.xml` under `IMP-003`), the Preview (`IMP-001`) lists every principal (user, group, team, all licensed users and anonymous) with its source role and the proposed Slate grant: - view only becomes `view`, view and comment becomes `comment`, add or edit pages (with or without delete) becomes `edit`, and space admin becomes `full` and a container administrator (`CONT-009`); - a group or team maps only through a reviewed source-ID mapping to a Slate group, and a user only to an existing active member, under `IMP-016`'s rules; all licensed users, or the default users group, maps to the container's general grant at that level, scoped to the container (`SHARE-005`); - anonymous access is reported and never published (`PORT-005`, `WEB-001`); - finer permissions with no Slate level (export, delete own, set restrictions) collapse to the nearest level that does not widen access, and each collapse is named. After Apply, the container's grants match the reviewed mapping, page restrictions still narrow access inside it as `IMP-003` requires, and a member covered by no mapped grant cannot open any imported page. A Confluence Cloud CSV export carries no space permissions, so it imports with the container closed to everyone except the importing member and the workspace owners until the reviewed grants are set, and the report says so.
 
@@ -3950,8 +3950,8 @@ Core · target · **missing** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPU
 3. The anonymous access appears in the report and no page is published.
 4. A member in neither group cannot open any page, a member of group A can read but not edit, and a page restriction inside the space still narrows access.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/e2e/imports/space-permissions.test.ts`
+**Gap.** Server and Data Center XML archive Preview and Apply are exercised through native HTTP with synthetic data. Page grants that require intersections across different source or destination principals are listed in the loss report. Cloud REST permissions, role assignments and recorded provider evidence remain pending.
 
 #### IMP-012 — Confluence personal spaces become personal containers
 

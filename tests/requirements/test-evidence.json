@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/imports/space-permissions.test.ts",
+      "testName": "IMP-011 — reviews Server and Data Center space grants and applies the reviewed access without publishing pages",
+      "kind": "supporting-regression",
+      "clauses": [
+        "IMP-011"
+      ],
+      "reason": "Uploads a synthetic entities.xml archive through native HTTP and exercises Preview, reviewed source-ID mapping, Apply and Resume. Checks the proposed and retained roles, foreign-workspace mapping refusal, exact container grants, administrator access, viewer edit denial, an editor's successful edit, independent view and edit restrictions, restriction inheritance across ancestors, omitted personal-space general access, retained permission-field omissions, zero public exposures, isolation of the retained review and access when importing into an existing page. The Cloud REST path and recorded provider evidence remain pending."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

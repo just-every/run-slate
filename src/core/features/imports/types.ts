@@ -176,6 +176,17 @@ export interface ImportedContainer extends SourceIdentity {
   personal: boolean;
   labels: string[];
   grants: ImportedGrant[];
+  /** Present when a Confluence XML archive supplies a space permission ledger. */
+  spacePermissions?: ImportedSpacePermission[];
+}
+
+export interface ImportedSpacePermission {
+  principalKind: "member" | "group" | "licensed" | "anonymous";
+  principalSourceId: string;
+  label: string;
+  roles: string[];
+  level?: GrantLevel;
+  unmappedRoles: string[];
 }
 
 /**

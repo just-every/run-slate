@@ -4009,8 +4009,8 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 43 | 183 | 1 | 227 |
-| Target and push further | 16 | 55 | 40 | 111 |
-| All | 59 | 238 | 41 | 338 |
+| Target and push further | 16 | 56 | 39 | 111 |
+| All | 59 | 239 | 40 | 338 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
@@ -4292,7 +4292,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `IMP-008` | Guru import | target | missing | — | not implemented |
 | `IMP-009` | Folder imports from Google Drive and SharePoint | target | partial | `tests/e2e/imports/drive-sharepoint-import.test.ts` — "IMP-009 — Member folder imports preserve a nested twelve-document tree, resolving links and actor-only access with a per-file omission report" (Verify Slate: workers); `tests/qualification/ui-convergence/folder-journey.mjs` — "folderJourney", loaded by the existing readable-export journey (Verify Slate: ui-content-desktop shards, 1440) | Carried partial pending a fresh-judge claim on the existing recorded-provider and browser journeys. Real Drive/SharePoint accounts and consent are R-4 field proof and do not gate DONE. |
 | `IMP-010` | Confluence macros, tasks and diagrams map to Slate blocks | target | partial | `src/core/features/imports/confluence/storage.ts` | Missing a complete public-door journey for confluence macros, tasks and diagrams map to slate blocks; the cited material shows only part of the capability. |
-| `IMP-011` | Confluence space permissions become container grants | target | missing | — | not implemented |
+| `IMP-011` | Confluence space permissions become container grants | target | partial | `tests/e2e/imports/space-permissions.test.ts` | Server and Data Center XML archive Preview and Apply are exercised through native HTTP with synthetic data. Page grants that require intersections across different source or destination principals are listed in the loss report. Cloud REST permissions, role assignments and recorded provider evidence remain pending. |
 | `IMP-012` | Confluence personal spaces become personal containers | target | partial | `src/core/features/imports/confluence/space.ts` | Missing a complete public-door journey for confluence personal spaces become personal containers; the cited material shows only part of the capability. |
 | `IMP-013` | Old Confluence links resolve in Slate | target | partial | `src/core/platform/db/knowledge-operations-schema.ts` | Missing a complete public-door journey for old confluence links resolve in slate; the cited material shows only part of the capability. |
 | `IMP-014` | Links between spaces imported in separate passes | target | missing | — | not implemented |

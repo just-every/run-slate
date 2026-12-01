@@ -1,5 +1,5 @@
 import {normalizedNativeSource,nativeSourceMapping} from './native-source';
-import {nativeCreationReport,restrictionReport} from './review-report';
+import {nativeCreationReport,restrictionReport,spacePermissionReport} from './review-report';
 import {storeReportSection,type ReportSection} from './report-store';
 import {storeNormalizedSource} from './source-store';
 import {nativeStreamPlanBytes} from './native-stream-size';
@@ -35,15 +35,15 @@ async function prepareNativeSource(ctx:ImportRequestContext,job:PreviewJob,mappi
   await validatePrincipalMappings(ctx,mappings,parsed);
   const capture=capturePlanningContext(ctx);
   const target=job.destination_page_id?{pageId:job.destination_page_id,expectedRevisionId:job.expected_page_revision_id!}:undefined;
-  const {statements:plannedStatements,mediaSources,stagedKeys}=await prepareImportPlan(capture.ctx,job.id,parsed,target,mappings,false);
+  const {statements:plannedStatements,mediaSources,stagedKeys,appliedPageGrants}=await prepareImportPlan(capture.ctx,job.id,parsed,target,mappings,false);
   const statements=plannedStatements.map(capture.statement);plannedStatements.length=0;
   // Complete bodies now belong to captured SQL. Keep only parser metadata used
   // by reports while transferring statements into complete native units.
   for(const page of parsed.pages){page.blocks=[];for(const revision of page.revisions)revision.blocks=[];}
   const units=await compileNativePlan(ctx,statements,true);statements.length=0;
-  const creations=nativeCreationReport(units,parsed),access=restrictionReport(parsed,mappings);
+  const creations=nativeCreationReport(units,parsed),access=restrictionReport(parsed,mappings,appliedPageGrants);
   const identities={pageIds:units.filter(unit=>unit.kind==='page').map(unit=>unit.id),containerIds:units.filter(unit=>unit.kind==='container').map(unit=>unit.id),historicalMembers:units.filter(unit=>unit.kind==='member').length,historicalGroups:units.filter(unit=>unit.kind==='group').length};
-  const prepared={stored:normalizedNativeSource(units,true),creations,access,principals:sourcePrincipals(parsed),unmapped:parsed.report.unmapped,warnings:parsed.report.warnings,archiveETag:archive.etag,mediaSources,stagedKeys,...identities};
+  const prepared={stored:normalizedNativeSource(units,true),creations,access,principals:sourcePrincipals(parsed),spacePermissions:spacePermissionReport(parsed,mappings,!target),unmapped:parsed.report.unmapped,warnings:parsed.report.warnings,archiveETag:archive.etag,mediaSources,stagedKeys,...identities};
   timings.nativePlanningMs=performance.now()-planningStarted;
   return prepared;
 }
@@ -70,7 +70,7 @@ export async function previewImport(ctx:ImportRequestContext,job:PreviewJob,mapp
     const review:StoredReview={stream:{fingerprint:stream.fingerprint},sourceKey:`${key}/source`,planBytes,archiveETag:prepared.archiveETag,archiveHash:await retainedArchiveHash(ctx.files,job.archive_key,prepared.archiveETag),mediaSources:prepared.mediaSources,stagedKeys:prepared.stagedKeys,pageIds:prepared.pageIds,containerIds:prepared.containerIds};
     await ctx.files.put(key,JSON.stringify(review),{httpMetadata:{contentType:'application/json'}});
     const sections:Record<string,ReportSection>={},items:Record<string,unknown[]>={};
-    for(const [kind,entries] of Object.entries({wouldCreate:creations.created,unmapped:prepared.unmapped,warnings:prepared.warnings})){
+    for(const [kind,entries] of Object.entries({wouldCreate:creations.created,unmapped:prepared.unmapped,warnings:prepared.warnings,...(prepared.spacePermissions.length?{spacePermissions:prepared.spacePermissions}:{})})){
       const stored=await storeReportSection(ctx,job.id,`${key}/report/${kind}`,entries);sections[kind]=stored.section;items[kind]=stored.first;reportKeys.push(...stored.keys);
     }
     const report={created:[],...items,sections,principals:prepared.principals,mappings,planBytes,planBytesLimit:PLAN_BYTES_LIMIT,capExceeded:planBytes>PLAN_BYTES_LIMIT,streamPages:stream.pages.length,fingerprint:stream.fingerprint,counts:creations.counts,physicalRows:creations.physicalRows,sourceCounts:creations.sourceCounts,access:{...access,historicalMembers:prepared.historicalMembers,historicalGroups:prepared.historicalGroups},originalCustody:'Exact supplied archive retained in Slate R2. Kit artifacts describe a normalized identity/hash manifest. Complete native content is retained in canonical Kit target effects.'};

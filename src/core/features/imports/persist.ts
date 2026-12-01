@@ -13,9 +13,25 @@ import {revisionStatement} from '../pages/repository';
 import {prepareImportedMedia} from '../media/service';
 import {prepareImportedDatabase,prepareImportedRecord} from '../databases/import-plan';
 import {fieldTypes,type Field,type Values} from '../databases/values';
-import type {NormalizedImport,ImportedBlock,ImportedPage} from './types';
+import type {NormalizedImport,ImportedBlock,ImportedContainer,ImportedGrant,ImportedPage} from './types';
 import {importBlocks,resolveImportLinks} from './blocks';
 import {prepareImportGrants,prepareImportPrincipals} from './principals';
+const grantLevels = ['view', 'comment', 'edit', 'full'] as const;
+const principalKey = (kind: string, id: string) => JSON.stringify([kind, id]);
+
+function reviewedContainerGrants(container: ImportedContainer, destinationIds: Map<string, string>, actorId: string) {
+ const strongest = new Map<string, ImportedGrant>();
+ for (const grant of container.grants) {
+  if (grant.general && container.personal) continue;
+  const id = grant.general ? grant.principalSourceId : destinationIds.get(principalKey(grant.principalKind, grant.principalSourceId));
+  if (!id || grant.principalKind === 'member' && id === actorId) continue;
+  const key = principalKey(grant.principalKind, id);
+  const previous = strongest.get(key);
+  if (!previous || grantLevels.indexOf(grant.level) > grantLevels.indexOf(previous.level)) strongest.set(key, grant);
+ }
+ return strongest;
+}
+
 export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:NormalizedImport,target?:{pageId:string;expectedRevisionId:string},mappings:PrincipalMapping[]=[],stageMedia=true){
  // Historical arrival preserves source authorship; it is not an interactive authoring session.
  ctx={...ctx,contentOrigin:'historical-import'};
@@ -26,7 +42,27 @@ export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:N
  try{
  if(target)statements.push(mutationGuard(ctx.db,'SELECT revision_id=? AND deleted_at IS NULL FROM pages WHERE id=?',[target.expectedRevisionId,target.pageId]));
  for(const database of parsed.databases){if(database.pageSourceId)ids.set(`database-page:${database.sourceId}`,idFor('page',database.pageSourceId));ids.set(`page:${database.sourceId}`,idFor('database-page',database.sourceId));}
- statements.push(...prepareImportPrincipals(ctx,parsed,idFor,mappings));if(parent)for(const container of parsed.containers)ids.set(`container:${container.sourceId}`,parent.page.containerId);for(const container of parsed.containers){if(parent)continue;const id=idFor('container',container.sourceId);const plan=await prepareCreateContainer(ctx,{operationKey:jobId,id,name:container.name,key:null,visibility:'private'},createUlid());statements.push(...plan.statements,...prepareImportGrants(ctx,'container',id,id,container.grants,container.personal,idFor));counts.containers++;creation.container(id);if(container.personal)parsed.report.warnings.push({kind:'container',sourceId:container.sourceId,label:container.name,detail:'Imported as a private container owned by the importing member; historical personal ownership does not activate source accounts.'});}
+ statements.push(...prepareImportPrincipals(ctx,parsed,idFor,mappings));
+ const destinationIds=new Map(mappings.map(mapping=>[principalKey(mapping.kind,mapping.sourceId),mapping.targetId]));
+ const reviewedGrants=new Map<string,Map<string,ImportedGrant>>();
+ const containerBySource=new Map(parsed.containers.map(container=>[container.sourceId,container]));
+ for(const container of parsed.containers){
+  const reviewed=container.spacePermissions===undefined?undefined:reviewedContainerGrants(container,destinationIds,ctx.actor.id);
+  if(reviewed)reviewedGrants.set(container.sourceId,reviewed);
+  if(parent){
+   ids.set(`container:${container.sourceId}`,parent.page.containerId);
+   if(reviewed)parsed.report.warnings.push({kind:'container',sourceId:container.sourceId,label:container.name,detail:'Imported as child pages with restricted inheritance. Space grants require an import into a new container.'});
+   continue;
+  }
+  const id=idFor('container',container.sourceId);
+  const plan=await prepareCreateContainer(ctx,{operationKey:jobId,id,name:container.name,key:null,visibility:'private'},createUlid());
+  const grants=reviewed?[...reviewed.values()]:container.grants;
+  statements.push(...plan.statements,...prepareImportGrants(ctx,'container',id,id,grants,container.personal,idFor));
+  counts.containers++;creation.container(id);
+  if(container.personal)parsed.report.warnings.push({kind:'container',sourceId:container.sourceId,label:container.name,detail:'Imported as a private container owned by the importing member; historical personal ownership does not activate source accounts.'});
+ }
+ const appliedPageGrants=new Map<string,ImportedGrant[]>();
+ const restrictedAncestors=new Map<string,Set<string>>();
  resolveImportLinks(parsed,sourceId=>idFor('page',sourceId));
  const ordered:ImportedPage[]=[];const remaining=new Map(parsed.pages.map(p=>[p.sourceId,p]));while(remaining.size){let moved=0;for(const [id,page]of remaining){if(!page.parentSourceId||!remaining.has(page.parentSourceId)){ordered.push(page);remaining.delete(id);moved++;}}if(!moved)throw new ApiProblem(400,'IMPORT_TREE_CYCLE','Archive page tree is cyclic.');}
  // XML media has an explicit content owner. Other formats retain reference inference.
@@ -36,7 +72,43 @@ export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:N
  const knownMembers=new Set([...parsed.members.map(m=>m.sourceId),...mappings.filter(m=>m.kind==='member').map(m=>m.sourceId)]);
  const scopedIds=(pageId:string)=>(kind:string,id:string)=>kind==='file'?ids.get(`file:${pageId}:${id}`)??idFor(kind,id):idFor(kind,id);
  const recordByPage=new Map(parsed.records.filter(r=>r.pageSourceId).map(r=>[r.pageSourceId!,r]));
- for(const page of ordered){let statusKey:string|null=null;if(page.status){const status=await ctx.db.prepare('SELECT key FROM status_entries WHERE workspace_id=? AND key=? AND requires_verification=0 AND retired_at IS NULL').bind(ctx.actor.workspaceId,page.status).first<{key:string}>();statusKey=status?.key??null;if(!statusKey)parsed.report.unmapped.push({kind:'construct',sourceId:page.sourceId,label:page.status,detail:'Original status retained in source archive and revision history; no matching active unverified destination status was granted.'});}const containerId=idFor('container',page.containerSourceId);const record=recordByPage.get(page.sourceId);const blocks=importBlocks(page.blocks,scopedIds(page.sourceId),parsed.media);const revisionId=createUlid();const pageId=idFor('page',page.sourceId);pageIds.add(pageId);const plan=await prepareCreatePage(ctx,{operationKey:jobId,id:pageId,containerId,parentPageId:page.parentSourceId?idFor('page',page.parentSourceId):parent?.page.id??null,title:page.title,pageKind:record?'record':'page',databaseId:record?idFor('database',record.databaseSourceId):null,lifecycle:page.lifecycle==='draft'?'draft':'live',blocks,properties:{...page.display,labels:page.labels,icon:page.icon??null,coverFileId:page.coverMediaSourceId?scopedIds(page.sourceId)('file',page.coverMediaSourceId):null,statusKey}},revisionId,page.post?{postedAt:page.post.postedAt,authorMemberId:page.post.authorSourceId&&knownMembers.has(page.post.authorSourceId)?idFor('member',page.post.authorSourceId):null}:undefined);statements.push(...plan.statements,...prepareImportGrants(ctx,'page',pageId,containerId,page.grants,parsed.containers.find(c=>c.sourceId===page.containerSourceId)?.personal??false,idFor));statements.push(...prepareImportedPageMetadata(ctx,pageId,{accessInheritance:(page.restricted||page.grants.some(g=>!g.general))?'restricted':'inherit',lifecycle:page.lifecycle==='scheduled'?'draft':page.lifecycle}));if((page.restricted||page.grants.some(g=>!g.general)))statements.push(...prepareImportGrants(ctx,'page',pageId,containerId,[{principalKind:'member',principalSourceId:'importing-actor',level:'full',general:false}],false,(kind,id)=>id==='importing-actor'?ctx.actor.id:idFor(kind,id)));counts.pages++;counts.versions++;if(page.comments)statements.push(...prepareImportedComments(ctx,page.comments,pageId,revisionId,idFor));
+ for(const page of ordered){
+ const container=containerBySource.get(page.containerSourceId);
+ const spaceGrants=reviewedGrants.get(page.containerSourceId);
+ const ancestor=page.parentSourceId?restrictedAncestors.get(page.parentSourceId):undefined;
+ const restricted=page.restricted||page.grants.some(grant=>!grant.general)||!!(parent&&spaceGrants&&!page.parentSourceId);
+ let pageGrants=page.grants;
+ if(spaceGrants&&restricted){
+  const audience=new Set<string>();
+  // Native restricted pages cut off ancestor grants. Preserve each source
+  // boundary by intersecting the direct audience with the reviewed audiences.
+  pageGrants=page.grants.flatMap(grant=>{
+   const id=destinationIds.get(principalKey(grant.principalKind,grant.principalSourceId));
+   if(!id||grant.general||grant.principalKind==='member'&&id===ctx.actor.id)return [];
+   const key=principalKey(grant.principalKind,id);
+   if(parent||ancestor&&!ancestor.has(key)){
+    const boundary=parent?'the existing destination page':'a restricted Confluence ancestor';
+    parsed.report.unmapped.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:`Restriction for ${grant.principalSourceId} was omitted to preserve access at ${boundary}.`});
+    return [];
+   }
+   const spaceGrant=spaceGrants.get(key);
+   if(!spaceGrant){
+    parsed.report.unmapped.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:`Restriction for ${grant.principalSourceId} requires a reviewed space grant to the same principal.`});
+    return [];
+   }
+   audience.add(key);
+   if(grantLevels.indexOf(grant.level)>grantLevels.indexOf(spaceGrant.level)){
+    parsed.report.warnings.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:`Restriction for ${grant.principalSourceId} was capped at the reviewed space grant (${spaceGrant.level}).`});
+    return [{...grant,level:spaceGrant.level}];
+   }
+   return [grant];
+  });
+  restrictedAncestors.set(page.sourceId,audience);
+  appliedPageGrants.set(page.sourceId,pageGrants);
+ }else if(ancestor){
+  restrictedAncestors.set(page.sourceId,ancestor);
+ }
+ let statusKey:string|null=null;if(page.status){const status=await ctx.db.prepare('SELECT key FROM status_entries WHERE workspace_id=? AND key=? AND requires_verification=0 AND retired_at IS NULL').bind(ctx.actor.workspaceId,page.status).first<{key:string}>();statusKey=status?.key??null;if(!statusKey)parsed.report.unmapped.push({kind:'construct',sourceId:page.sourceId,label:page.status,detail:'Original status retained in source archive and revision history; no matching active unverified destination status was granted.'});}const containerId=idFor('container',page.containerSourceId);const record=recordByPage.get(page.sourceId);const blocks=importBlocks(page.blocks,scopedIds(page.sourceId),parsed.media);const revisionId=createUlid();const pageId=idFor('page',page.sourceId);pageIds.add(pageId);const plan=await prepareCreatePage(ctx,{operationKey:jobId,id:pageId,containerId,parentPageId:page.parentSourceId?idFor('page',page.parentSourceId):parent?.page.id??null,title:page.title,pageKind:record?'record':'page',databaseId:record?idFor('database',record.databaseSourceId):null,lifecycle:page.lifecycle==='draft'?'draft':'live',blocks,properties:{...page.display,labels:page.labels,icon:page.icon??null,coverFileId:page.coverMediaSourceId?scopedIds(page.sourceId)('file',page.coverMediaSourceId):null,statusKey}},revisionId,page.post?{postedAt:page.post.postedAt,authorMemberId:page.post.authorSourceId&&knownMembers.has(page.post.authorSourceId)?idFor('member',page.post.authorSourceId):null}:undefined);statements.push(...plan.statements,...prepareImportGrants(ctx,'page',pageId,containerId,pageGrants,container?.personal??false,idFor));statements.push(...prepareImportedPageMetadata(ctx,pageId,{accessInheritance:restricted?'restricted':'inherit',lifecycle:page.lifecycle==='scheduled'?'draft':page.lifecycle}));if(restricted)statements.push(...prepareImportGrants(ctx,'page',pageId,containerId,[{principalKind:'member',principalSourceId:'importing-actor',level:'full',general:false}],false,(kind,id)=>id==='importing-actor'?ctx.actor.id:idFor(kind,id)));counts.pages++;counts.versions++;if(page.comments)statements.push(...prepareImportedComments(ctx,page.comments,pageId,revisionId,idFor));
  for(const revision of page.revisions){const historical=importBlocks(revision.blocks,(kind,id)=>kind==='block'?idFor(kind,`${revision.sourceId}:${id}`):scopedIds(page.sourceId)(kind,id),parsed.media).map(b=>({...b,parentBlockId:b.parentBlockId??null,pageId,revisionId:createUlid()}));statements.push(await revisionStatement({...ctx,now:revision.createdAt??ctx.now},pageId,idFor('revision',revision.sourceId),{blocks:historical,properties:{title:revision.title??page.title,icon:page.icon??null,coverFileId:null,ownerMemberId:ctx.actor.id,statusKey:revision.status??null,labels:revision.labels??page.labels,typeface:'default',smallText:false,fullWidth:false}},revision.origin,revision.ordinal??null,revision.label&&revision.comment?`${revision.label} — ${revision.comment}`:revision.label??revision.comment??null));counts.versions++;}
  if(Object.keys(page.properties).length)parsed.report.warnings.push({kind:'page',sourceId:page.sourceId,label:page.title,detail:`Source property ledger retained in report: ${JSON.stringify(page.properties)}`});
  }
@@ -44,6 +116,6 @@ export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:N
  for(const record of parsed.records){const database=databases.get(record.databaseSourceId);if(!database)throw new ApiProblem(400,'IMPORT_DATABASE_MISSING','Record database is missing.');const pageId=record.pageSourceId?idFor('page',record.pageSourceId):idFor('record-page',record.sourceId);pageIds.add(pageId);if(!record.pageSourceId){const sourceDb=parsed.databases.find(d=>d.sourceId===record.databaseSourceId)!;const title=String(Object.values(record.fields)[0]??'Imported record');const page=await prepareCreatePage(ctx,{operationKey:jobId,id:pageId,containerId:idFor('container',sourceDb.containerSourceId),parentPageId:idFor('database-page',record.databaseSourceId),databaseId:database.id,pageKind:'record',title,lifecycle:'live',blocks:importBlocks(record.blocks,idFor,parsed.media),properties:{labels:record.labels}},createUlid());statements.push(...page.statements);counts.pages++;counts.versions++;}const values:Values={};for(const [key,value]of Object.entries(record.fields)){const sourceField=parsed.databases.find(d=>d.sourceId===record.databaseSourceId)!.fields.find(f=>f.sourceId===key||f.name===key);if(sourceField)values[idFor('field',sourceField.sourceId)]=value;else parsed.report.unmapped.push({kind:'construct',sourceId:record.sourceId,label:key,detail:`Unmapped record value: ${JSON.stringify(value)}`});}statements.push(...prepareImportedRecord(ctx,{databaseId:database.id,pageId,revisionId:createUlid(),values}));counts.records++;}
  statements.push(...pendingFiles);for(const [key,id]of ids){const split=key.indexOf(':');statements.push(ctx.db.prepare('INSERT INTO federation_import_mappings (id,import_job_id,source_kind,source_id,target_kind,target_id,created_at) VALUES (?,?,?,?,?,?,?)').bind(createUlid(),jobId,key.slice(0,split),key.slice(split+1),key.slice(0,split),id,ctx.now));}
  for(const entry of parsed.report.created){if(entry.sourceId)entry.targetId=ids.get(`${entry.kind==='version'?'revision':entry.kind}:${entry.sourceId}`);}
- return {statements,counts,authorize,stagedKeys,mediaSources,pageIds:[...pageIds]};
+ return {statements,counts,authorize,stagedKeys,mediaSources,pageIds:[...pageIds],appliedPageGrants};
  }catch(error){if(stageMedia)for(const key of stagedKeys)await ctx.files.delete(key);throw error;}
 }

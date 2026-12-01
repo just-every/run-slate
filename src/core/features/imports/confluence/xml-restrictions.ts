@@ -1,41 +1,6 @@
-import {nameMatches, property, propertyIds, propertyValues, type ConfluenceEntity} from './xml-entities';
+import {identityIndex, nameMatches, xmlPermissionPrincipal, property, propertyIds, propertyValues, type ConfluenceEntity} from './xml-entities';
 import {reportUnmapped} from '../report';
 import type {ImportedGrant, ImportedMember, ImportReport} from '../types';
-
-function identityIndex(entities: ConfluenceEntity[], kind: string) {
-  const index = new Map<string, ConfluenceEntity[]>();
-  for (const entity of entities.filter(item => nameMatches(item, kind))) {
-    const values = index.get(entity.id) ?? []; values.push(entity); index.set(entity.id, values);
-  }
-  return index;
-}
-
-/** Source keys and usernames are archive identities, never destination account
- * lookups. Multiple authority assertions must agree before a grant is emitted. */
-type RestrictionPrincipal = {kind: 'group'; sourceId: string} | {kind: 'member'; sourceId: string; displayName: string} | {reason: string};
-function restrictionPrincipal(permission: ConfluenceEntity, users: Map<string, ConfluenceEntity[]>): RestrictionPrincipal {
-  const groups = propertyValues(permission, 'groupName', 'groupname');
-  const names = propertyValues(permission, 'userName', 'username');
-  const refs = propertyIds(permission, 'userSubject', 'user');
-  if (groups.length > 1 || names.length > 1 || refs.length > 1) return {reason: 'conflicting user or group identity assertions'};
-  if (groups.length && (names.length || refs.length)) return {reason: 'both user and group identities are asserted'};
-  if (groups.length) return {kind: 'group' as const, sourceId: `confluence-group:${groups[0]}`};
-  const matches = refs.length ? users.get(refs[0]!) : undefined;
-  if (matches && matches.length !== 1) return {reason: `duplicate user identity ${refs[0]}`};
-  const user = matches?.[0];
-  if (refs.length && !user && names.length && names[0] !== refs[0]) return {reason: 'unresolved user reference conflicts with explicit username'};
-  let key = names[0] ?? refs[0];
-  if (user) {
-    const keys = propertyValues(user, 'key'), usernames = propertyValues(user, 'name'), lowerNames = propertyValues(user, 'lowerName');
-    if (keys.length > 1 || usernames.length > 1 || lowerNames.length > 1) return {reason: `conflicting identity properties on user ${user.id}`};
-    // key is canonical; name/lowerName are explicit source aliases. They need
-    // not equal the opaque key, but a supplied username must match an alias.
-    key = keys[0] ?? usernames[0] ?? lowerNames[0] ?? user.id;
-    if (names.length && ![key, ...usernames, ...lowerNames].includes(names[0]!)) return {reason: `username conflicts with referenced user ${user.id}`};
-  }
-  if (!key) return {reason: 'missing user or group identity'};
-  return {kind: 'member' as const, sourceId: `confluence-member:${key}`, displayName: user ? property(user, 'name', 'displayName') ?? key : key};
-}
 
 /** Server/DC permission sets are restrictions, including empty sets. Preserve
  * every record of duplicate identities before deriving content or principals. */
@@ -44,6 +9,7 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
   const grants = new Map<string, ImportedGrant[]>();
   const members = new Map<string, ImportedMember>();
   const closed = new Set<string>();
+  const viewRestricted = new Set<string>();
   const sets = identityIndex(entities, 'ContentPermissionSet');
   const users = identityIndex(entities, 'ConfluenceUserImpl');
   const permissions = identityIndex(entities, 'ContentPermission');
@@ -55,6 +21,9 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
   for (const [id, records] of sets) {
     const contents = [...new Set(records.flatMap(set => propertyIds(set, 'contentId', 'content')))];
     for (const content of contents) restricted.add(content);
+    if (records.some(set => propertyValues(set, 'type', 'permissionType').some(type => type.toUpperCase() === 'VIEW'))) {
+      for (const content of contents) viewRestricted.add(content);
+    }
     for (const set of records) for (const permission of propertyIds(set, 'permissions')) {
       const owners = reverseSets.get(permission) ?? new Set<string>(); owners.add(id); reverseSets.set(permission, owners);
     }
@@ -75,8 +44,9 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
     const types = [...new Set([permission, ...referencedSets].flatMap(entity => propertyValues(entity, 'type', 'permissionType')).map(type => type.toUpperCase()))];
     if (types.length > 1) { close(contents, `confluence-permission:${id}`, 'conflicting permission types', types); continue; }
     const type = types[0] ?? '';
+    if (type === 'VIEW') viewRestricted.add(content);
     const level = ({VIEW:'view',EDIT:'edit',COMMENT:'comment',FULL:'full'} as const)[type as 'VIEW'|'EDIT'|'COMMENT'|'FULL'];
-    const principal = restrictionPrincipal(permission, users);
+    const principal = xmlPermissionPrincipal(permission, users);
     if ('reason' in principal) { close(contents, `confluence-permission:${id}`, principal.reason, propertyIds(permission, 'userSubject', 'user')); continue; }
     if (!level) {
       reportUnmapped(report, 'Unmapped Confluence restriction remains closed', `confluence-page:${content}`, `Permission ${permission.id}; type ${type || '(missing)'}`);
@@ -89,6 +59,16 @@ export function xmlRestrictions(entities: ConfluenceEntity[], report: ImportRepo
     grants.set(content,list);
   }
   for (const content of closed) grants.delete(content);
+  for (const content of viewRestricted) {
+    const list = grants.get(content) ?? [];
+    const viewers = new Set(list.filter(grant => grant.level === 'view').map(grant => grant.principalSourceId));
+    const allowed = list.filter(grant => viewers.has(grant.principalSourceId));
+    for (const grant of list) if (!viewers.has(grant.principalSourceId)) {
+      reportUnmapped(report, 'Confluence page grant could not be combined with its view restriction', `confluence-page:${content}`,
+        `${grant.principalSourceId} (${grant.level}) has no matching source view grant.`);
+    }
+    grants.set(content, allowed);
+  }
   return {restricted,grants,members:[...members.values()]};
 }
 
