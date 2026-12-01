@@ -932,7 +932,16 @@
       "clauses": [
         "SHARE-009"
       ],
-      "reason": "Default-profile request and D1 journey checks group, member and address deduplication, note length and authorization, private sender activity, explicit grants, duplicate-safe replay and revocation. Browser and guest evidence runs through the emitted Worker. Notification email and complete clause acceptance remain open."
+      "reason": "Default-profile request and D1 journey checks group, member and address deduplication, the expanded group limit, note length and authorization, private sender activity, explicit grants, duplicate-safe replay and revocation. Browser and guest evidence runs through the emitted Worker. Notification email and complete clause acceptance remain open."
+    },
+    {
+      "file": "tests/flagship/discovery/page-shares.test.ts",
+      "testName": "SHARE-009 — explicit draft shares deliver after access without notifying watchers",
+      "kind": "supporting-regression",
+      "clauses": [
+        "SHARE-009"
+      ],
+      "reason": "Default-profile Workers journey proves explicit draft shares follow current reader access and retry without duplicates, container watchers get no draft notice, and personal drafts cannot be shared."
     },
     {
       "file": "tests/flagship/discovery/group-mentions.test.ts",

@@ -16,6 +16,8 @@ export function registerNotificationCreationEligibility(event:NotificationEvent,
 export function notificationStatements(ctx:FeatureContext,event:NotificationFact,options:{containerIds?:string[];editingSession?:boolean;containerWatchers?:boolean}={}):D1PreparedStatement[] {
  if(!event.id||!notificationEvents.includes(event.event)||(!event.pageId&&!event.containerId&&!(event.recipientIds?.length)))throw new ApiProblem(400,'INVALID_NOTIFICATION_EVENT','A scoped event and recipient or record are required.');
  const watched=(watchedEvents as readonly string[]).includes(event.event);
+ // Automatic page changes stay silent for drafts. Explicit shares use the recipient's grant.
+ const requiresPublication = watched && (event.event.startsWith('page-') || event.event === 'post-published');
  if(!watched&&!event.recipientIds?.length)return [];
  const governed=!!(event.detail?.reviewRequestId||event.detail?.runId||event.detail?.decisionId||event.detail?.inquiryId||event.detail?.experimentId);
  const extra=ctx.localDevelopment&&event.event==='maintenance'&&!governed
@@ -39,6 +41,6 @@ export function notificationStatements(ctx:FeatureContext,event:NotificationFact
  .bind(ctx.actor.workspaceId,event.pageId??null,event.containerId??null,ctx.now,JSON.stringify(event.detail??{}),...extra.values,
  event.pageId??null,+(options.containerWatchers??true),event.pageId??null,JSON.stringify(options.containerIds??[]),...idValues,
  ctx.actor.workspaceId,event.actorId===undefined?ctx.actor.id:event.actorId,event.event,event.pageId??null,event.containerId??null,event.commentId??null,
- JSON.stringify(event.recipientIds??[]),event.pageId??null,event.event,+watched,event.pageId??null,JSON.stringify(event.detail??{}),ctx.now,+(event.event.startsWith('page-')||event.event==='post-published'),event.pageId??null)];
+ JSON.stringify(event.recipientIds??[]),event.pageId??null,event.event,+watched,event.pageId??null,JSON.stringify(event.detail??{}),ctx.now,+requiresPublication,event.pageId??null)];
 }
 export interface OutboxRow {id:string;workspace_id:string;actor_member_id:string|null;event:NotificationEvent;page_id:string|null;container_id:string|null;comment_id:string|null;recipients_json:string;watched_recipients_json:string;detail_json:string;created_at:string}

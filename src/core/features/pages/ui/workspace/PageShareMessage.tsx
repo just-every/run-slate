@@ -26,7 +26,7 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
   onGrant: () => void;
 }) {
   const [recipients, setRecipients] = useState<Recipient[]>([]);
-  const [email, setEmail] = useState("");
+  const [emailList, setEmailList] = useState("");
   const [note, setNote] = useState("");
   const [delivery, setDelivery] = useState<ShareDelivery>();
   const [pending, setPending] = useState(false);
@@ -35,6 +35,8 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
   const grantAttempts = useRef(new Map<string, string>());
   const [chosenLevel, setChosenLevel] = useState<AccessLevel>();
   const availableLevels = accessLevels.filter(candidate => levels.includes(candidate));
+  const addresses = [...new Set(emailList.split(",").map(email => email.trim().toLowerCase()).filter(Boolean))];
+  const recipientCount = recipients.length + addresses.length;
   const level = chosenLevel && availableLevels.includes(chosenLevel) ? chosenLevel : availableLevels[0];
 
   function add(recipient: Recipient) {
@@ -46,7 +48,7 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
   async function send() {
     const targets = [
       ...recipients.map(({ kind, id }) => ({ kind, id })),
-      ...(email.trim() ? [{ kind: "email", email: email.trim().toLowerCase() }] : []),
+      ...addresses.map(email => ({ kind: "email", email })),
     ];
     const signature = JSON.stringify({ targets, note });
     if (shareAttempt.current?.signature !== signature) shareAttempt.current = { signature, key: operationKey() };
@@ -62,7 +64,7 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
       setDelivery({ key, ...value, invitationsSent: [] });
       setChosenLevel(undefined);
       setRecipients([]);
-      setEmail("");
+      setEmailList("");
       setNote("");
       shareAttempt.current = null;
       grantAttempts.current.clear();
@@ -117,7 +119,7 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
       <form className="detail-form" onSubmit={event => { event.preventDefault(); void send(); }}>
         <label>
           Add an inbox recipient
-          <select value="" disabled={pending || recipients.length + Number(!!email.trim()) >= recipientLimit} onChange={event => {
+          <select value="" disabled={pending || recipientCount >= recipientLimit} onChange={event => {
             const recipient = options.find(option => `${option.kind}:${option.id}` === event.target.value);
             if (recipient) add(recipient);
           }}>
@@ -135,16 +137,18 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
           </li>)}
         </ul> : null}
         <label>
-          Recipient email address (optional)
-          <input type="email" maxLength={254} value={email} disabled={pending || recipients.length >= recipientLimit}
-            onChange={event => setEmail(event.target.value)} />
+          Recipient email addresses (optional)
+          <input type="email" multiple value={emailList} disabled={pending || recipients.length >= recipientLimit}
+            aria-describedby={`share-email-help-${pageId}`} onChange={event => setEmailList(event.target.value)} />
+          <small id={`share-email-help-${pageId}`}>Separate addresses with commas.</small>
         </label>
         <label>
           Message (optional)
           <textarea value={note} onChange={event => setNote(event.target.value)}
             disabled={pending} maxLength={limits.shareNoteCharacters} rows={3} />
         </label>
-        <button className="primary-button" type="submit" disabled={pending || (!recipients.length && !email.trim())}>
+        {recipientCount > recipientLimit ? <p role="alert">Choose up to {recipientLimit} recipients.</p> : null}
+        <button className="primary-button" type="submit" disabled={pending || !recipientCount || recipientCount > recipientLimit}>
           Send to inbox
         </button>
       </form>

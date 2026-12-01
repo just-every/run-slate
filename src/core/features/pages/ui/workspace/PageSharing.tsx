@@ -45,6 +45,11 @@ export function PageSharing({ document, address }: { document: DocumentView; add
   const groups = useResource<{ items: GroupView[] }>(
     document.permissions.canShare && member.role === "owner" ? "/api/groups" : null,
   );
+  const shareGroups = useResource<{ items: Pick<GroupView, "id" | "name">[] }>(
+    document.permissions.canShare && member.role !== "owner" && members.data
+      ? `/api/pages/${encodeURIComponent(document.page.id)}/mention-groups`
+      : null,
+  );
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -219,7 +224,7 @@ export function PageSharing({ document, address }: { document: DocumentView; add
               ...[...(members.data?.items ?? []), ...(guests.data?.items ?? [])]
                 .filter(recipient => recipient.id !== member.id)
                 .map(recipient => ({ kind: "member" as const, id: recipient.id, label: recipient.displayName })),
-              ...(groups.data?.items ?? [])
+              ...(groups.data?.items ?? shareGroups.data?.items ?? [])
                 .map(group => ({ kind: "group" as const, id: group.id, label: group.name })),
             ]}
             levels={grants.data?.levels ?? []}

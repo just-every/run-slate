@@ -3537,7 +3537,7 @@ Core · target · **partial** · Cites BASE-ROLE-001
 3. The second is offered to the sender as a grant and receives nothing until it is added, then gets one item.
 
 **Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs`, `tests/flagship/discovery/page-shares.test.ts`
-**Gap.** Local browser and Workers journeys exercise plain-text inbox delivery, sender activity, current access, explicit grants, guest acceptance, and duplicate-safe retry. Notification email under NOTIF-005 and NOTIF-006 remains open.
+**Gap.** Local browser and Workers journeys exercise plain-text inbox delivery, sender activity, current access, explicit grants for published pages and drafts, multiple guest offers, guest acceptance, and duplicate-safe retry. Notification email under NOTIF-005 and NOTIF-006 remains open.
 
 #### TMPL-007 — Starter templates
 

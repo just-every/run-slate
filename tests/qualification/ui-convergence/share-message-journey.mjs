@@ -108,11 +108,13 @@ export async function shareMessageJourney(state, { alice, bob }) {
     const address = 'handover-guest@test.invalid';
     const guestNote = 'Please read the handover before our call.';
     const mailBefore = await mailbox(origin);
-    await panel.getByLabel('Recipient email address (optional)').fill(address);
+    const otherAddress = 'another-guest@test.invalid';
+    await panel.getByLabel('Recipient email addresses (optional)').fill(`${address}, ${otherAddress}`);
     await panel.getByLabel('Message (optional)').fill(guestNote);
     await panel.getByRole('button', { name: 'Send to inbox' }).click();
     const invite = panel.getByRole('button', { name: `Invite ${address} as a guest`, exact: true });
     await expect(invite).toBeVisible();
+    await expect(panel.getByRole('button', { name: `Invite ${otherAddress} as a guest`, exact: true })).toBeVisible();
     assert.equal((await mailbox(origin)).length, mailBefore.length, 'A proposed invitation sends no mail.');
     await invite.click();
     await expect(panel.getByText(`Invited ${address}. The message will arrive after they accept.`)).toBeVisible();

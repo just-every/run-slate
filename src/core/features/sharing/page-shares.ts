@@ -35,6 +35,10 @@ export async function sendPageShare(ctx: FeatureContext, pageId: string, input: 
       if (subject.isGuest) throw new ApiProblem(403, 'FORBIDDEN', 'Guests cannot use the workspace sharing directory.');
     },
     prepare: async ({ revisionId }) => {
+      const personal = await ctx.db.prepare(`SELECT 1 FROM pages p JOIN containers c ON c.id=p.container_id
+        WHERE p.id=? AND p.workspace_id=? AND c.visibility='personal'`).bind(pageId, ctx.actor.workspaceId).first();
+      if (personal) throw new ApiProblem(403, 'PERSONAL_PRIVATE', 'A personal container cannot be shared.');
+
       const memberIds = input.recipients.flatMap(recipient => recipient.kind === 'member' ? [recipient.id] : []);
       const groupIds = input.recipients.flatMap(recipient => recipient.kind === 'group' ? [recipient.id] : []);
       const emails = [...new Set(input.recipients.flatMap(recipient => recipient.kind === 'email' ? [recipient.email.toLowerCase()] : []))];
@@ -43,20 +47,25 @@ export async function sendPageShare(ctx: FeatureContext, pageId: string, input: 
           WHERE workspace_id=? AND status='active' AND (member_kind<>'guest' OR guest_expires_at IS NULL OR guest_expires_at>?)
           AND (id IN (SELECT value FROM json_each(?)) OR lower(email) IN (SELECT value FROM json_each(?))
             OR id IN (SELECT gm.member_id FROM group_members gm JOIN groups g ON g.id=gm.group_id
-              WHERE g.workspace_id=? AND g.id IN (SELECT value FROM json_each(?)))) ORDER BY display_name, id`)
-          .bind(ctx.actor.workspaceId, ctx.now, JSON.stringify(memberIds), JSON.stringify(emails), ctx.actor.workspaceId, JSON.stringify(groupIds))
+              WHERE g.workspace_id=? AND g.id IN (SELECT value FROM json_each(?)))) ORDER BY display_name, id LIMIT ?`)
+          .bind(ctx.actor.workspaceId, ctx.now, JSON.stringify(memberIds), JSON.stringify(emails), ctx.actor.workspaceId,
+            JSON.stringify(groupIds), limits.shareRecipientLimit + 2)
           .all<{ id: string; displayName: string; email: string }>(),
         ctx.db.prepare('SELECT id FROM groups WHERE workspace_id=? AND id IN (SELECT value FROM json_each(?))')
           .bind(ctx.actor.workspaceId, JSON.stringify(groupIds)).all<{ id: string }>(),
       ]);
+      const invitationEmails = emails.filter(email => !members.results.some(member => member.email === email));
+      const recipients = members.results.filter(member => member.id !== ctx.actor.id);
+      if (recipients.length + invitationEmails.length > limits.shareRecipientLimit) {
+        throw new ApiProblem(400, 'SHARE_RECIPIENT_LIMIT', `Choose up to ${limits.shareRecipientLimit} people, including group members.`);
+      }
       if (memberIds.some(id => !members.results.some(member => member.id === id))
           || groupIds.some(id => !groups.results.some(group => group.id === id))) {
         throw new ApiProblem(400, 'PRINCIPAL_INVALID', 'A selected recipient is unavailable.');
       }
       const eligible: string[] = [];
       const needsAccess: PageShareResult['needsAccess'] = [];
-      for (const { id, displayName } of members.results) {
-        if (id === ctx.actor.id) continue;
+      for (const { id, displayName } of recipients) {
         const recipient = await recipientContext(ctx, id);
         if (!recipient) continue;
         try {
@@ -71,7 +80,7 @@ export async function sendPageShare(ctx: FeatureContext, pageId: string, input: 
       const value: PageShareResult = {
         sent: eligible.length,
         needsAccess,
-        needsInvitation: emails.filter(email => !members.results.some(member => member.email === email)),
+        needsInvitation: invitationEmails,
       };
       return {
         entity: { id: pageId, kind: 'page', revisionId },

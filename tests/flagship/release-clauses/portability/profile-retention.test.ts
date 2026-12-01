@@ -17,6 +17,10 @@ let skillTrial:SkillTrialSet;
 let connectionId:string;
 let staticCopyId:string;
 const staticText='Retained archive source content';
+const shareNote='Please read the retained handover.';
+let shareActivityId:string;
+let shareNoticeId:string;
+let shareOutboxId:string;
 let imported:{importId:string;importArchiveKey:string};
 beforeAll(async()=>{
   await resetNative();
@@ -56,7 +60,22 @@ beforeAll(async()=>{
   const refused=await apiRequest('/api/exports/workspace',profileCookie,'core-wiki',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({operationKey:randomOperationKey('private-static-export')})});const refusedBody=await refused.json<any>();expect(refused.status,JSON.stringify(refusedBody)).toBe(403);expect(refusedBody.code).toBe('EXPORT_SCOPE_INCOMPLETE');expect(refusedBody.message).toContain('retained static');expect(JSON.stringify(refusedBody)).not.toContain(privateText);
   // Blind deletion of the copy remains permitted; it removes its retained private payload.
   await call('POST',`/api/archive/${privateCopy}`,{operationKey:randomOperationKey('private-copy-trash'),expectedRevisionId:hidden.page.revisionId,action:'trash'});await call('POST',`/api/archive/${privateCopy}/permanent-delete`,{operationKey:randomOperationKey('private-copy-delete'),confirmedPageIds:[privateCopy]});
+  const shared=await call('POST',`/api/sharing/pages/${pages.rootId}/send`,{
+    operationKey:randomOperationKey('share-message-archive'),recipients:[{kind:'member',id:source.readerId}],note:shareNote,
+  });
+  expect(shared.value.sent).toBe(1);
+  shareActivityId=shared.receipt.activityId;
+  shareOutboxId=shared.receipt.revisionId;
+  const shares=(await readerCall('GET','/api/notifications')).items.filter((item:any)=>item.event==='page-shared');
+  expect(shares).toMatchObject([{pageId:pages.rootId,detail:{shareNote}}]);
+  shareNoticeId=shares[0].id;
   sourceArchive=await exportNativeArchive(source);
+  expect(sourceArchive.manifest.tables.notifications!.find(row=>row.id===shareNoticeId)).toMatchObject({
+    outbox_id:shareOutboxId,recipient_member_id:source.readerId,source_page_id:pages.rootId,
+  });
+  expect(sourceArchive.manifest.tables.notification_outbox!.find(row=>row.id===shareOutboxId)).toMatchObject({
+    actor_member_id:source.ownerId,detail_json:JSON.stringify({shareNote}),page_id:pages.rootId,
+  });
   expect(sourceArchive.manifest.tables.synced_static_content!.length).toBeGreaterThan(0);
 },10000);
 afterAll(async()=>{await resetNative();},10000);
@@ -160,6 +179,14 @@ try {
   const owner=await env.DB.prepare('SELECT id,email,role,status,is_setup_owner FROM members WHERE id=?').bind(source.ownerId).first<{id:string;email:string;role:string;status:string;is_setup_owner:number}>();
   expect(owner).toEqual({id:source.ownerId,email:source.ownerEmail,role:'owner',status:'active',is_setup_owner:1});
   const cookie=await sessionFor(source.ownerId,{freshProof:true});
+  const restoredShare=await apiRequest('/api/activity?action=sharing.send',cookie,'');
+  expect(restoredShare.status).toBe(200);
+  expect(await restoredShare.json()).toMatchObject({items:[{id:shareActivityId,shareNote}]});
+  expect(await env.DB.prepare('SELECT * FROM notifications WHERE id=?').bind(shareNoticeId).first()).toEqual(
+    sourceArchive.manifest.tables.notifications!.find(row=>row.id===shareNoticeId));
+  expect(await env.DB.prepare('SELECT detail_json FROM notification_outbox WHERE id=?').bind(shareOutboxId).first()).toEqual({
+    detail_json:JSON.stringify({shareNote}),
+  });
   const staticRead=await (await apiRequest(`/api/pages/${staticCopyId}`,cookie,'')).json<any>();expect(staticRead.blocks[0].synced).toMatchObject({static:true,text:[{text:staticText}]});
   expect((await env.DB.prepare('SELECT * FROM synced_static_content ORDER BY id').all()).results).toEqual([...sourceArchive.manifest.tables.synced_static_content!].sort((a,b)=>String(a.id).localeCompare(String(b.id))));
   const inactive=await apiRequest(`/api/pages/${staticCopyId}`,await sessionFor(source.readerId!),'' );expect(inactive.status).toBe(401);expect(await inactive.text()).not.toContain(staticText);

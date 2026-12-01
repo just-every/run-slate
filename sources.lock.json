@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "01080a88585bdda6e28ad820e4e75d4817564c32951bf5334d16bdb8c04143ff",
+      "sha256": "762c53db55db6125753cbce33d01510a3b5e377fb7318c733e04990c819fcfe5",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c9bb6991d0b18db8b66fbf223398d2187c5aca8d714a0dd54d36fd976f82b4fe",
+      "sha256": "8c2052c80cc7f9cbcec4fc601ead38e135b2cf4e91e3fe2515f9ff86dba0768d",
       "executable": false
     },
     "DEMO.md": {
@@ -8544,7 +8544,7 @@
       "executable": false
     },
     "src/core/features/notifications/events.ts": {
-      "sha256": "3353564a01f8adc642a9dcaafcd61a6f3d526db7b932896caaa86c58e4e9b346",
+      "sha256": "b358548f341561ee66b4be420304d2958853879bfbe66e71468f2b3996b86bce",
       "executable": false
     },
     "src/core/features/notifications/following.ts": {
@@ -8576,7 +8576,7 @@
       "executable": false
     },
     "src/core/features/notifications/service.ts": {
-      "sha256": "efb9332650ccaa4703c08f074165407bf52f882c25f4115d793b1c8c8874b4f0",
+      "sha256": "2a03c15e20543bf56e70099f83ed9ada1c704411005781a296d48b8a6a4c9a7e",
       "executable": false
     },
     "src/core/features/notifications/slack.ts": {
@@ -8952,11 +8952,11 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageShareMessage.tsx": {
-      "sha256": "3de2ead41822732f01c3c4c46bd84e7c5f2b2c3dc9fa634dd87578af3dcb185e",
+      "sha256": "3fd8fd0ea59835e1f9c74935e1b2a34c8d1364fa2c5e24555fd1b2f5f7fa2a75",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageSharing.tsx": {
-      "sha256": "545c9c939cf3675859bfc665c88f6b9c8196817d8cce4b58d1ca5dfadd291a31",
+      "sha256": "e5344e7080efacbe172f2b9b65d599784e5134f19c1ad08d3d65b6d8a98475e4",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageStatusBadge.tsx": {
@@ -9868,7 +9868,7 @@
       "executable": false
     },
     "src/core/features/sharing/page-shares.ts": {
-      "sha256": "377a7a2fa67990effb76b0b98477d6b2758e449ceaa56834d95b7353abda2e75",
+      "sha256": "0a4dd249818dd778d9c0c1f751abb5d92d5abdd67ac0a1b242b492ebaa21596a",
       "executable": false
     },
     "src/core/features/sharing/recipients.ts": {
@@ -11496,7 +11496,7 @@
       "executable": false
     },
     "tests/flagship/discovery/page-shares.test.ts": {
-      "sha256": "a39566f2547272a9f4a2ee72ef0c4c1e49a6d0d79e56158712260859aaa0834e",
+      "sha256": "769b3ceeef7194a46be250a8cb260ffb961743d89a41fb34627e1eceb35f3031",
       "executable": false
     },
     "tests/flagship/discovery/space-hub.test.ts": {
@@ -11732,7 +11732,7 @@
       "executable": false
     },
     "tests/flagship/release-clauses/portability/profile-retention.test.ts": {
-      "sha256": "971cc5611b6f5c1bfd25fde9936d778c27775823c8687e5c72397504a81429bb",
+      "sha256": "f697275ee18410265ca9b35055f39680864d9ea0265f7887de607f5a6de96554",
       "executable": false
     },
     "tests/flagship/release-clauses/portability/staged-recovery.test.ts": {
@@ -12804,7 +12804,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/share-message-journey.mjs": {
-      "sha256": "86f37a7922ae9a4f759b3037b95897718694a21daa213c23c4deac4fae858fb9",
+      "sha256": "041bd147303be320e44a9f40faa757291a70ff74ccf089beef0036d9a5921557",
       "executable": false
     },
     "tests/qualification/ui-convergence/shared-navigation-journey.mjs": {
@@ -13008,7 +13008,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "793ab1aca6c607791b84723595cef9d0fec6002806eb1c4b32ea7cc22fa761e4",
+      "sha256": "60d87811ae7588b717cfaf6673de032eae6ced1f4e4b1528303c7b7d42353726",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13024,7 +13024,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "ddbe131e0cdeeffde883a06343967a5b12bd60ddb8dc5f373f50f648c45f980e",
+      "sha256": "a9ca4b932cf27161be217bbe1c936d205613985b6f4b48d1c1553812810fbe3f",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {
