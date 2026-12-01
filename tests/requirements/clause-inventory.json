@@ -3203,7 +3203,7 @@
       "id": "DB-014",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The DB-014 dashboard tiles persist and share a reader-scoped date range registrations at 390px and 1440px in tests/qualification/ui-convergence/journeys.test.mjs invoke dashboardJourney. They save and reload three charts and a saved view, verify that one inclusive date range changes all four, and check the restricted reader's exact rows, counts, sum and response contents. Validated CI-run proof is pending. This Workers inventory retains DB-014 as unproven.",
+      "unmetReason": "The DB-014 dashboard tiles persist and share a reader-scoped date range registrations at 390px and 1440px in tests/qualification/ui-convergence/journeys.test.mjs invoke dashboardJourney and passed in local Chromium against the emitted Worker. They save and reload three charts and a saved view, verify that one inclusive date range changes all four, and check the restricted reader's exact rows, counts, sum and response contents. Validated CI-run proof is pending. This Workers inventory retains DB-014 as unproven.",
       "supportingTests": []
     },
     {

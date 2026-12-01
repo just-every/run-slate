@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "303dec66d87082ac4787ba4d84517beab4eace84753f7f5af5f5325a5cf647e1",
+      "sha256": "a8b90dba2c65c011696d0c7bdd670ce90fdd6f9f4186ea6de192dc0492fbe541",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "03cfa8725eb73ff009357c2621b805876d0336e7630063abd995846bbcdbde24",
+      "sha256": "80266d4ab93e6c99453e6657209ce594c81719dc1daaf8e009812762b910dbf9",
       "executable": false
     },
     "DEMO.md": {
@@ -7316,7 +7316,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DashboardBlock.tsx": {
-      "sha256": "44c33cd95cb83282f81996c5288079c6727bf03a08205e53b0a0c2de7330cef9",
+      "sha256": "9122bf142193d4e2c9a30262bce6535c80255d2e6aafd0d1cc9e5f37f07f8491",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DashboardDialog.tsx": {
@@ -12484,7 +12484,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/dashboard-journey.mjs": {
-      "sha256": "40e8b5cad9aff6ad3c77c708cf21902315d2b075dc9475a36b9bbb72ac61abe5",
+      "sha256": "d89f45856e2fe6575f331d811ca203582765431a5ac38bdc193769b58b0cfcd4",
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
@@ -12696,7 +12696,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "916aaf5af66862918c2bc0d56facc717833ce7ffee953968baf8b19931b66226",
+      "sha256": "66616668e87509109fb61e8ea9b9426e487489141e9e357de99469c49ff216e6",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -13016,7 +13016,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "9b319496b9071f392b654514e31859c13f050e86a855ce5f1a44386d4e5e303b",
+      "sha256": "4e4550ad3c4e82f6d7cade686bbab1ed12c2af3829f386ab56d4ed1c911235d5",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {

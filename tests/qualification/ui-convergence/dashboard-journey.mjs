@@ -21,7 +21,7 @@ async function assertDashboard(dashboard, expected) {
     await expect(figure).toContainText(sourceName);
     await expect(figure.locator('strong').filter({ hasNotText: sourceName })).toHaveCount(series.length);
     for (const [label, value] of series)
-      await expect(figure.locator('div').filter({ has: figure.getByText(label, { exact: true }) }).locator('strong')).toHaveText(String(value));
+      await expect(figure.getByText(label, { exact: true }).locator('..').locator('strong')).toHaveText(String(value));
   }
   const view = tiles.nth(3);
   await expect(view.getByRole('link', { name: sourceName, exact: true })).toBeVisible();
@@ -31,6 +31,9 @@ async function assertDashboard(dashboard, expected) {
 
 /** Build, save and filter a dashboard through the native page editor and reader. */
 export async function dashboardJourney({ origin }, { alice, bob }) {
+  await ok(alice.context, origin, 'POST', '/api/workspace/first-run', {
+    operationKey: randomUUID(), workspaceName: 'Delivery operations', containerName: 'Handbook', pageTitle: 'Welcome',
+  });
   const dashboardPage = await restrictedPage({ context: alice.context, origin }, 'Delivery dashboard', []);
   await grant(alice.context, origin, dashboardPage.pageId, bob.id, 'view');
   async function mutate(route, data, method = 'POST') {
@@ -44,16 +47,17 @@ export async function dashboardJourney({ origin }, { alice, bob }) {
   }, 'PUT');
   const base = `/api/databases/${database.id}`;
   let revision = database.revisionId;
-  for (const [id, name, type] of [
+  const fields = [
     ['delivery-date', 'Delivery date', 'date'],
     ['delivery-stage', 'Stage', 'text'],
     ['delivery-team', 'Team', 'text'],
     ['delivery-market', 'Market', 'text'],
     ['delivery-cost', 'Cost', 'number'],
     ['delivery-included', 'Included', 'checkbox'],
-  ]) {
+  ];
+  for (const [position, [id, name, type]] of fields.entries()) {
     revision = (await mutate(`${base}/fields`, {
-      expectedRevisionId: revision, field: { id, name, type, config: {}, position: 0 },
+      expectedRevisionId: revision, field: { id, name, type, config: {}, position },
     })).revisionId;
   }
   const view = {
@@ -97,13 +101,13 @@ export async function dashboardJourney({ origin }, { alice, bob }) {
     const kind = group ? 'Chart' : 'Saved view';
     await dialog.getByRole('button', { name: `Add ${kind.toLowerCase()}`, exact: true }).click();
     const tile = dialog.getByRole('group', { name: `${kind} ${index + 1}`, exact: true });
-    await tile.getByLabel('Database', { exact: true }).selectOption(database.id);
-    await tile.getByLabel('Saved view', { exact: true }).selectOption(view.id);
-    await tile.getByLabel('Date field').selectOption('delivery-date');
-    if (group) await tile.getByLabel('Group', { exact: true }).selectOption(group);
+    await tile.getByRole('combobox', { name: 'Database', exact: true }).selectOption(database.id);
+    await tile.getByRole('combobox', { name: 'Saved view', exact: true }).selectOption(view.id);
+    await tile.getByRole('combobox', { name: 'Date field', exact: true }).selectOption('delivery-date');
+    if (group) await tile.getByRole('combobox', { name: 'Group', exact: true }).selectOption(group);
     if (group === 'delivery-team') {
-      await tile.getByLabel('Measure').selectOption('delivery-cost');
-      await tile.getByLabel('Calculation').selectOption('sum');
+      await tile.getByRole('combobox', { name: 'Measure', exact: true }).selectOption('delivery-cost');
+      await tile.getByRole('combobox', { name: 'Calculation', exact: true }).selectOption('sum');
     }
   }
   await dialog.getByRole('button', { name: 'Save dashboard' }).click();

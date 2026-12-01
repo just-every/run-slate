@@ -75,7 +75,8 @@ export function DashboardBlock({ block, canEdit, onSave }: {
     <section aria-label="Database dashboard" className="my-2 min-w-0 rounded-card border border-line bg-surface">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <p className="font-medium">Database dashboard</p>
-        {canEdit && onSave ? <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)}>Edit dashboard</Button> : null}
+        {canEdit && onSave ? <Button type="button" size="sm" variant="ghost" disabled={page?.revisionId === ""}
+          onClick={() => setEditing(true)}>Edit dashboard</Button> : null}
       </header>
       {!page ? <p className="p-3 text-small text-ink-muted">This dashboard runs on a page.</p>
         : !configured ? <p className="p-3 text-small text-ink-muted">No dashboard tiles yet.</p>
@@ -98,6 +99,7 @@ export function DashboardBlock({ block, canEdit, onSave }: {
             <Button type="submit" size="sm" variant="secondary">Apply range</Button>
             <Button type="reset" size="sm" variant="ghost">Clear range</Button>
           </form>
+          <p className="text-small text-ink-muted">Dates use UTC.</p>
           {rangeError ? <p role="alert" className="text-small text-danger">{rangeError}</p> : null}
           <RequestState loading={data.loading} error={data.error} retry={data.reload}>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-3">

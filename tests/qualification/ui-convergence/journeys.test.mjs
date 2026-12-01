@@ -506,7 +506,6 @@ for (const width of [390, 1440]) {
 for (const width of [390, 1440]) {
   test(`DB-014 — dashboard tiles persist and share a reader-scoped date range at ${width}px`, { timeout: 180000 }, async () => {
     await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
-      await setupWorkspace(state);
       await withSecondPerson(state, width, people => dashboardJourney(state, people));
     });
   });

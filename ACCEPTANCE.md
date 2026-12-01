@@ -3723,7 +3723,7 @@ Core · target · **partial**
 1. a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values.
 
 **Evidence.** `tests/qualification/ui-convergence/dashboard-journey.mjs` — "dashboardJourney"
-**Gap.** The registered 390px and 1440px browser journeys save and reload three charts and a saved view, filter all four tiles by date, and check restricted-reader rows and aggregates. Validated CI-run proof is pending.
+**Gap.** Local Chromium passed at 390px and 1440px against the emitted Worker. Three charts and a saved view persist after reload, one date range changes all four tiles, and the restricted reader receives only authorized rows and aggregates. Validated CI-run proof is pending.
 
 #### DB-015 — Record templates and recurring records
 
