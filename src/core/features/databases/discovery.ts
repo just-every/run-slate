@@ -100,7 +100,7 @@ export async function resolveReferences(
   for (const id of new Set(input.fileIds ?? [])) {
     const file = await ctx.db
       .prepare(
-        "SELECT id,original_name,content_type,page_id FROM files WHERE workspace_id=? AND id=? AND deleted_at IS NULL",
+        "SELECT id,original_name,content_type,page_id FROM files WHERE workspace_id=? AND id=? AND attachment_id IS NULL AND deleted_at IS NULL",
       )
       .bind(ctx.actor.workspaceId, id)
       .first<{
@@ -153,7 +153,7 @@ export async function referenceOptions(
   } else if (field.type === "file") {
     const rows = await ctx.db
       .prepare(
-        "SELECT id FROM files WHERE workspace_id=? AND deleted_at IS NULL ORDER BY id",
+        "SELECT id FROM files WHERE workspace_id=? AND attachment_id IS NULL AND deleted_at IS NULL ORDER BY id",
       )
       .bind(ctx.actor.workspaceId)
       .all<{ id: string }>();

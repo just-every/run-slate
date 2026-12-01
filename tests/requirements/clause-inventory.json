@@ -3130,8 +3130,29 @@
       "id": "BLOCK-022",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Attachment renditions (BLOCK-021), multi-version source imports (including IMP-007), and per-version deletion remain open.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — retains same-name uploads and restores through the native attachment door"
+        },
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — keeps discarded and unpublished attachment bytes out of published history"
+        },
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — restores workspace attachment bytes, metadata and revision pins"
+        },
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — readable exports re-import the selected and pinned bytes and report history omissions"
+        },
+        {
+          "file": "tests/e2e/imports/parsers.test.ts",
+          "testName": "Confluence XML reports older attachment files it cannot import as versions"
+        }
+      ]
     },
     {
       "id": "WORK-016",

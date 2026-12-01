@@ -5,7 +5,7 @@ export function bodyReferencesFile(blocks: BlockView[], id: string) {
     return blocks.some(b => b.blockType === 'media' && referencesSource((b.content as any).source, id));
 }
 export function referencesSource(source: {fileId?:string;url?:string} | null | undefined, id:string) {
-    return source?.fileId === id || source?.url === `/api/media/${id}`;
+    return source?.fileId === id || source?.url?.split('?')[0] === `/api/media/${id}`;
 }
 /** Only typed file properties authorize a file; arbitrary text containing an ID does not. */
 export async function propertyReferencesFile(ctx: FeatureContext, pageId: string, properties: PageProperties, id: string) {

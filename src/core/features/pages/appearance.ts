@@ -21,7 +21,7 @@ export function validateAppearance(properties:Partial<PageProperties>) {
 export async function validateUploadedAppearance(ctx:FeatureContext,pageId:string,properties:Partial<PageProperties>) {
   for(const [kind,id] of [['icon',properties.icon?.startsWith('file:')?properties.icon.slice(5):null],['cover',properties.coverFileId]] as const) {
     if(!id)continue;
-    const file=await ctx.db.prepare('SELECT page_id FROM files WHERE id=? AND workspace_id=? AND deleted_at IS NULL').bind(id,ctx.actor.workspaceId).first<{page_id:string}>();
+    const file=await ctx.db.prepare('SELECT page_id FROM files WHERE id=? AND workspace_id=? AND attachment_id IS NULL AND deleted_at IS NULL').bind(id,ctx.actor.workspaceId).first<{page_id:string}>();
     if(!file)throw new ApiProblem(400,kind==='icon'?'INVALID_ICON':'INVALID_COVER','Choose an available uploaded file.');
     // Existing references may be shared across authored pages. Reuse requires current access
     // to the source file; target access never becomes authority over its source.

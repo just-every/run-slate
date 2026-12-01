@@ -1,3 +1,4 @@
+import { attachmentVersionsJourney } from './attachment-versions-journey.mjs';
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -531,3 +532,8 @@ test('DB-013 — published forms map conditional guest and anonymous answers and
     await databaseFormsJourney(state);
   }, {}, { scheduled: true });
 });
+
+for (const width of [1440, 390]) {
+  test(`BLOCK-022 attachment versions and earlier page revisions at ${width}px`, { timeout: 120_000 }, () =>
+    withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', attachmentVersionsJourney));
+}

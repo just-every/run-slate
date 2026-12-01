@@ -326,7 +326,9 @@
       "file": "tests/e2e/imports/readable-database-embed.test.ts",
       "testName": "readable archives retain embed criteria and report the unavailable saved view",
       "kind": "supporting-regression",
-      "clauses": ["DB-011"],
+      "clauses": [
+        "DB-011"
+      ],
       "reason": "The native readable ZIP round trip retains the complete embed definition, including literal filter values and ordered sorts. It reports the missing saved view and marks the imported block unavailable even in the source workspace. The embed route rejects a foreign session and refuses a host page in another workspace."
     },
     {
@@ -1095,6 +1097,51 @@
         "CARD-001"
       ],
       "reason": "A synthetic Guru Collection ZIP and Card Manager CSV exercise reviewed ownership, ordered nested pages, card creation, native links and attachments, the import loss report, source verification metadata, workspace isolation and exact-revision Slate verification. An archive produced by Guru and the complete knowledge-card journey are still needed for acceptance."
+    },
+    {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — retains same-name uploads and restores through the native attachment door",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Native HTTP coverage for same-name versioning, stable IDs, notes, uploader and hash, exact bytes, restore replay, revision pinning, page-scoped replacement, concurrent upload cleanup and denial without page access. The responsive browser callers are registered separately."
+    },
+    {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — keeps discarded and unpublished attachment bytes out of published history",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Exercises explicit publishing, draft discard, later unrelated edits, and exact-revision download access."
+    },
+    {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — restores workspace attachment bytes, metadata and revision pins",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Exports and restores a native ZIP into a fresh deployment, then checks all three versions, metadata, hashes, original bytes and the earlier revision."
+    },
+    {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — readable exports re-import the selected and pinned bytes and report history omissions",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Readable export and import preserve the names, types and bytes selected by live and pinned blocks and report omitted attachment history."
+    },
+    {
+      "file": "tests/e2e/imports/parsers.test.ts",
+      "testName": "Confluence XML reports older attachment files it cannot import as versions",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Accounts for older attachment version files retained only in a Confluence Server/DC XML source archive. This does not establish versioned import acceptance."
     }
   ]
 }

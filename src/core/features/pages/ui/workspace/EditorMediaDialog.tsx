@@ -1,28 +1,40 @@
+import { useRef } from "react";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import { request, operationKey } from "../../../../client/transport";
-import type { EditorBlock } from "../../../editor/ui/types";
+import type { EditorBlock, MediaSource } from "../../../editor/ui/types";
 export function EditorMediaDialog({
   pageId,
   block,
   mode,
+  droppedFile,
+  beforeUpload,
+  onUpload,
   onChange,
   onClose,
 }: {
   pageId: string;
   block: EditorBlock;
-  mode: "upload" | "link";
+  mode: "upload" | "link" | "replace";
+  droppedFile?: File;
+  beforeUpload: () => Promise<void>;
+  onUpload: (source: MediaSource) => Promise<void>;
   onChange: (block: EditorBlock) => void;
   onClose: () => void;
 }) {
+  const uploadKey = useRef<string | undefined>(undefined);
   if (block.type !== "media") return null;
+  const replacing = mode === "replace";
   return (
     <ActionDialog
-      title={mode === "upload" ? "Add a file" : "Add a media link"}
-      action={mode === "upload" ? "Upload file" : "Use link"}
+      title={replacing ? "Replace file" : mode === "upload" ? "Add a file" : "Add a media link"}
+      action={replacing ? "Replace file" : mode === "upload" ? "Upload file" : "Use link"}
       onClose={onClose}
       onSubmit={async (form) => {
-        if (mode === "upload") {
-          form.set("operationKey", operationKey());
+        if (mode !== "link") {
+          await beforeUpload();
+          if (droppedFile) form.set("file", droppedFile);
+          form.set("operationKey", uploadKey.current ??= operationKey());
+          if (replacing && block.attachment) form.set("attachmentId", block.attachment.id);
           form.set("pageId", pageId);
           const result = await request<{
             value: {
@@ -33,15 +45,12 @@ export function EditorMediaDialog({
               sizeBytes: number;
             };
           }>("/api/media", { method: "POST", body: form });
-          onChange({
-            ...block,
-            source: {
-              fileId: result.value.id,
-              url: result.value.url,
-              name: result.value.name,
-              contentType: result.value.contentType,
-              sizeLabel: `${Math.ceil(result.value.sizeBytes / 1024)} KB`,
-            },
+          await onUpload({
+            fileId: result.value.id,
+            url: result.value.url,
+            name: result.value.name,
+            contentType: result.value.contentType,
+            sizeLabel: `${Math.ceil(result.value.sizeBytes / 1024)} KB`,
           });
         } else {
           const url = new URL(String(form.get("url")));
@@ -61,16 +70,22 @@ export function EditorMediaDialog({
         }
       }}
     >
-      {mode === "upload" ? (
-        <label>
-          File
-          <input
-            type="file"
-            name="file"
-            required
-            accept={block.kind === "file" ? undefined : `${block.kind}/*`}
-          />
-        </label>
+      {mode !== "link" ? (
+        <>
+          {droppedFile ? <p>{droppedFile.name}</p> : <label>
+            File
+            <input
+              type="file"
+              name="file"
+              required
+              accept={block.kind === "file" ? undefined : `${block.kind}/*`}
+            />
+          </label>}
+          <label>
+            Version note (optional)
+            <input name="note" maxLength={500} />
+          </label>
+        </>
       ) : (
         <>
           <label>

@@ -145,7 +145,7 @@ export function PageEditorBody({
     id: string;
     saved: EditorBlock;
   } | null>(null);
-  const [media, setMedia] = useState<{ id: string; mode: "upload" | "link" }>();
+  const [media, setMedia] = useState<{ id: string; mode: "upload" | "link" | "replace"; file?: File }>();
   const [selected, setSelected] = useState<string[]>([]);
 
   async function apply(next: EditorBlock[]) {
@@ -281,12 +281,14 @@ export function PageEditorBody({
           onMakeSynced:id=>{void apply(editor.blocks.map(b=>b.id===id&&b.type==='paragraph'?{...b,type:'synced-source' as const}:b));},
           onSyncedSaved:async()=>{editor.receive(await contentApi.document(document.page.id));},
           onConvertTable: id=>{void (async()=>{await editor.flush();const fresh=await contentApi.document(document.page.id);const converted=await mutate<{value:{databaseId:string}}>('/api/databases/from-table',{operationKey:operationKey(),pageId:document.page.id,blockId:id,expectedRevisionId:fresh.page.revisionId});window.location.assign(`/app/databases/${converted.value.databaseId}`);})().catch(setError);},
-          onChooseFile: (id) => setMedia({ id, mode: "upload" }),
+          onChooseFile: (id, file) => setMedia({ id, mode: "upload", file }),
+          onReplaceFile: (id, file) => setMedia({ id, mode: "replace", file }),
           onAddFileLink: (id) => setMedia({ id, mode: "link" }),
-          onDownloadFile: (id) => {
-            const block = editor.blocks.find((item) => item.id === id);
-            if (block?.type === "media" && block.source)
-              window.open(block.source.url, "_blank", "noopener");
+          onDownloadFile: url => { window.open(url, "_blank", "noopener"); },
+          onRestoreFile: async (fileId, version, key) => {
+            await editor.flush();
+            await mutate(`/api/media/${encodeURIComponent(fileId)}/versions/${version}/restore`, { operationKey: key });
+            editor.receive(await contentApi.document(document.page.id));
           },
           onCopyCode: (id) => {
             const block = editor.blocks.find((item) => item.id === id);
@@ -357,6 +359,22 @@ export function PageEditorBody({
           pageId={document.page.id}
           block={editor.blocks.find((block) => block.id === media.id)!}
           mode={media.mode}
+          droppedFile={media.file}
+          beforeUpload={editor.flush}
+          onUpload={async source => {
+            const fresh = await contentApi.document(document.page.id);
+            editor.receive(fresh);
+            const blocks = editor.readBlocks();
+            const target = blocks.find(block => block.id === media.id);
+            if (target?.type !== "media" || media.mode === "replace") return;
+            if (blocks.some(block => block.id !== target.id && block.type === "media" && (block.attachment?.id ?? block.source?.fileId) === source.fileId)) {
+              await editor.structure(blocks.filter(block => block.id !== target.id));
+            } else {
+              editor.change(target.id, { ...target, source, attachment: undefined });
+              await editor.flush();
+              editor.receive(await contentApi.document(document.page.id));
+            }
+          }}
           onChange={(block) => editor.change(block.id, block)}
           onClose={() => setMedia(undefined)}
         />

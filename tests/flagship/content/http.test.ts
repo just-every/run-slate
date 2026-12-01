@@ -362,11 +362,39 @@ it("publication, human verification and media enforce current reader authority",
  }
  await env.DB.prepare("UPDATE containers SET public_link_access='forbidden' WHERE id=?").bind(f.containerId).run();expect((await f.app.request(`https://local.test/p/media-${pageId}`,{},env)).status).toBe(404);}},
 {name:"anonymous media rejects draft attachment but allows exact published attachment",run:async(fixture=repairFixture,page=repairPage,paragraph=repairParagraph)=>{
- const f=await fixture(),p=await page(f);const upload=async()=>{const form=new FormData();form.set('operationKey',createUlid());form.set('pageId',p.pageId);form.set('file',new File(['secret bytes'],'private.txt',{type:'text/plain'}));const r=await f.app.request('https://local.test/api/media',{method:'POST',headers:{'x-test-actor':f.a},body:form},env);expect(r.status).toBe(200);return(await r.json<any>()).value;};
+ const f=await fixture(),p=await page(f);const upload=async(name='private.txt', bytes='secret bytes')=>{const form=new FormData();form.set('operationKey',createUlid());form.set('pageId',p.pageId);form.set('file',new File([bytes],name,{type:'text/plain'}));const r=await f.app.request('https://local.test/api/media',{method:'POST',headers:{'x-test-actor':f.a},body:form},env);expect(r.status).toBe(200);return(await r.json<any>()).value;};
  const visible=await upload();const write=await f.request('PUT',`/api/pages/${p.pageId}/blocks`,{operationKey:createUlid(),expectedRevisionId:p.revisionId,blocks:[{id:createUlid(),blockType:'media',treePosition:'1',content:{kind:'file',source:{url:visible.url,fileId:visible.id,name:'private.txt'},caption:'',alt:''}}]});expect(write.status).toBe(200);
- const pub=await f.request('POST',`/api/publishing/${p.pageId}`,{operationKey:createUlid(),expectedRevisionId:write.data.value.revisionId,host:'local.test',slug:`repair-${p.pageId}`});expect(pub.status).toBe(200);const hidden=await upload();
+ const pub=await f.request('POST',`/api/publishing/${p.pageId}`,{operationKey:createUlid(),expectedRevisionId:write.data.value.revisionId,host:'local.test',slug:`repair-${p.pageId}`});expect(pub.status).toBe(200);const hidden=await upload('unlisted.txt');
  expect((await f.app.request(`https://local.test/p/repair-${p.pageId}/media/${hidden.id}`,{},env)).status).toBe(404);
  const allowed=await f.app.request(`https://local.test/p/repair-${p.pageId}/media/${visible.id}`,{},env);expect(allowed.status).toBe(200);expect(await allowed.text()).toBe('secret bytes');
+ const replacement=await upload('private.txt','updated bytes');
+ expect(replacement).toMatchObject({id:visible.id,version:2});
+ const media=`https://local.test/p/repair-${p.pageId}/media/${visible.id}`;
+ const latest=await f.app.request(media,{},env);expect(latest.status).toBe(200);expect(await latest.text()).toBe('updated bytes');
+ expect((await f.app.request(media+'?version=1',{},env)).status).toBe(404);
+ const exact=await f.app.request(media+`?revision=${write.data.value.revisionId}`,{},env);expect(exact.status).toBe(200);expect(await exact.text()).toBe('secret bytes');
+ const pinned = await f.request('PUT', `/api/pages/${p.pageId}/blocks`, {
+   operationKey: createUlid(), expectedRevisionId: (await f.request('GET', `/api/pages/${p.pageId}`)).data.page.revisionId,
+   blocks: [{id: createUlid(), blockType: 'media', treePosition: '1', content: {
+     kind: 'file', source: {url: visible.downloadUrl, fileId: visible.id, name: 'private.txt'}, caption: '', alt: '',
+   }}],
+ });
+ expect(pinned.status).toBe(200);
+ expect((await f.app.request(media, {}, env)).status).toBe(404);
+ expect((await f.app.request(media + '?version=2', {}, env)).status).toBe(404);
+ const sharedPin = await f.app.request(media + '?version=1', {}, env);
+ expect(sharedPin.status).toBe(200);
+ expect(await sharedPin.text()).toBe('secret bytes');
+ const copy = await f.request('POST', `/api/pages/${p.pageId}/duplicate`, { operationKey: createUlid(), containerId: f.containerId });
+ expect(copy.status).toBe(200);
+ const copiedPage = await f.request('GET', `/api/pages/${copy.data.value.pageId}`);
+ const copiedFile = copiedPage.data.blocks[0].attachment;
+ expect(copiedFile).toMatchObject({version: 1, name: 'private.txt'});
+ expect(copiedFile.id).not.toBe(visible.id);
+ const copiedBytes = await f.app.request(`https://local.test${copiedFile.url}`, { headers: {'x-test-actor': f.a} }, env);
+ expect(copiedBytes.status).toBe(200);
+ expect(await copiedBytes.text()).toBe('secret bytes');
+ expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM files WHERE page_id=?').bind(copy.data.value.pageId).first('n')).toBe(1);
 }}
  ]);
 }}

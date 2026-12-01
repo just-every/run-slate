@@ -18,6 +18,7 @@ import { ApiProblem } from '../../app/problems';
 import { requirePageLevel } from '../sharing/current-access';
 import { mediaResponse } from '../media/service';
 import { snapshotDisplayAllowed } from '../media/references';
+import { attachmentFile, bodyExposesVersion, mediaVersion, projectAttachmentVersions } from '../media/versions';
 async function authorizePublic(c: import('hono').Context<AppEnvironment>, p: Record<string, any>) {
     if (c.env.RER_DEMO === '1' && !c.get('member'))
         throw new ApiProblem(404, 'NOT_FOUND', 'This link is no longer available.');
@@ -49,16 +50,19 @@ export function createPublicPagesRoutes() {
     }).get('/:slug/media/:id', async (c) => {
         const p = await publicPage(c.env.DB, new URL(c.req.url).host, c.req.param('slug'), c.req.query('revision'));
         await authorizePublic(c, p);
-        const f = await c.env.DB.prepare('SELECT * FROM files WHERE id=? AND page_id=? AND deleted_at IS NULL').bind(c.req.param('id'), p.page_id).first<Record<string, any>>();
-        if (!f)
-            throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+        const id = c.req.param('id'), version = mediaVersion(c.req.query('version'));
         const blocks = JSON.parse(p.body_json), props = JSON.parse(p.properties_json);
-        if (!(props.coverFileId === f.id || props.icon === `file:${f.id}` || blocks.some((b: any) => b.blockType === 'media' && (b.content.source?.fileId === f.id || b.content.source?.url === `/api/media/${f.id}`))))
+        const selected = JSON.parse(p.attachment_versions_json)[id] ?? 1;
+        const requested = version ?? selected;
+        const appearance = requested === selected && (props.coverFileId === id || props.icon === `file:${id}`);
+        if (!appearance && !bodyExposesVersion(blocks, id, selected, requested))
             throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-        const inline = snapshotDisplayAllowed(props, blocks, f.id, f.content_type, c.req.query('display'));
+        const f = await attachmentFile(c.env.DB, p.workspace_id, p.page_id, id, requested);
+        if (!f) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+        const inline = snapshotDisplayAllowed(props, blocks, id, f.content_type, c.req.query('display'));
         return mediaResponse(c.env.FILES, f, inline);
     }).get('/*', async (c) => { try { const p = await publicPage(c.env.DB, new URL(c.req.url).host, decodeURIComponent(new URL(c.req.url).pathname.slice(3)),c.req.query('revision')); await authorizePublic(c, p); if (!c.get('member'))
-        await publicViewStatement(c.env.DB, { viewId: createUlid(), pageId: p.page_id, host: new URL(c.req.url).host, slug: p.slug, now: new Date().toISOString() }).run(); p.body_json=JSON.stringify(await projectPublicSynced(c.env.DB,p,JSON.parse(p.body_json))); const { links, titles } = await publicTargets(c.env.DB, p), shown = await publicHeader(c.env.DB, await publicQueries(c.env.DB, p), c.req.query('q')??'');
+        await publicViewStatement(c.env.DB, { viewId: createUlid(), pageId: p.page_id, host: new URL(c.req.url).host, slug: p.slug, now: new Date().toISOString() }).run(); p.body_json=JSON.stringify(await projectPublicSynced(c.env.DB,p,await projectAttachmentVersions(c.env.DB,p.workspace_id,p.page_id,JSON.parse(p.body_json),JSON.parse(p.attachment_versions_json)))); const { links, titles } = await publicTargets(c.env.DB, p), shown = await publicHeader(c.env.DB, await publicQueries(c.env.DB, p), c.req.query('q')??'');
         const refusedHosts=new Set<string>();
         for(const block of JSON.parse(p.body_json)){if(block.blockType!=='link-card')continue;const embed=providerEmbed(block.content.url);if(embed&&(await observedEmbed(c.env.DB,p.workspace_id,embedDeployment(c.get('runtimeConfig')?.appUrl??new URL(c.req.url).origin,c.get('runtimeConfig')?.publicPageHost),block.content.url))?.verdict!=='embeddable')refusedHosts.add(new URL(embed.url).hostname);}
         // LINK-004: an anonymous reader sees the title of a mentioned page only when that page is public too.

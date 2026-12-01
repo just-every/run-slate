@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 242 | 31 | 332 |
+| Core | 59 | 243 | 30 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 242 | 37 | 338 |
+| Full target | 59 | 243 | 36 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3446,7 +3446,7 @@ Core · target · **missing**
 
 #### BLOCK-022 — Attachment versions
 
-Core · target · **missing** · Cites BASE-DATA-003
+Core · target · **partial** · Cites BASE-DATA-003
 
 **Requirement.** Uploading a file to a page that already has an attachment of the same name creates the next version of that attachment, not a second file. This holds for a drop, the file picker, `API-001` and every import. A "Replace file" action on a file block does the same under any file name. - **Each version** keeps its uploader, time, size, content hash and an optional note. - **The attachment's history** lists every version. Each version previews (`BLOCK-021`) and downloads. Restoring a version makes it the new latest version and deletes none. - **File blocks and links** show the latest version unless they are pinned to one. A page revision (`REV-001`) opened from history shows the attachment version that was current at that revision. - **Versions follow the page.** They inherit its access, move with it, count towards `seed.json → limits.attachmentStorageBytesPerDeployment`, are included in exports with their history (`PORT-001`), and are erased with the attachment under `BASE-DATA-003`. - **Deleting one version** needs edit access, is recorded in activity and leaves the other versions.
 
@@ -3455,8 +3455,8 @@ Core · target · **missing** · Cites BASE-DATA-003
 2. It finds one attachment with versions 1 and 2, each downloadable with its own bytes and hash, uploader and time, and the file block shows version 2. - Restoring version 1 creates version 3 with version 1's bytes.
 3. The page revision from before the second upload shows version 1. - A browser journey at 1440 and 390 does the same through the file block's history. - A member without page access gets no version. - Exporting and re-importing the workspace keeps all three versions in order. - The `IMP-007` fixture's attachment with two versions imports with both.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/e2e/media/attachment-versions.test.ts` — BLOCK-022 — retains same-name uploads and restores through the native attachment door; `tests/qualification/ui-convergence/journeys.test.mjs` — BLOCK-022 attachment versions and earlier page revisions at 1440px and 390px; `tests/e2e/media/attachment-versions.test.ts` — BLOCK-022 — keeps discarded and unpublished attachment bytes out of published history; `tests/e2e/media/attachment-versions.test.ts` — BLOCK-022 — restores workspace attachment bytes, metadata and revision pins; `tests/e2e/media/attachment-versions.test.ts` — BLOCK-022 — readable exports re-import the selected and pinned bytes and report history omissions
+**Gap.** Attachment renditions (BLOCK-021), multi-version source imports (including IMP-007), and per-version deletion remain open.
 
 ### Organizing and finding
 

@@ -1,3 +1,4 @@
+import { projectAttachmentVersions } from '../media/versions';
 import { rejectErasedPage } from '../pages/erased';
 import {projectSynced} from '../editor/synced/read';
 import {syncedGuards} from '../editor/synced/guards';
@@ -74,11 +75,12 @@ export async function readPage(ctx: FeatureContext, id: string): Promise<PageDoc
             }
             const snapshotProperties: PageProperties = JSON.parse(delivered.properties_json);
             const publishedOnly = !canEdit && p.published_revision_id && p.published_revision_id !== p.working_revision_id;
-            const [props, mentions] = await Promise.all([
+            const [props, mentions, withAttachments] = await Promise.all([
                 filterRecordProperties(ctx, id, { ...snapshotProperties, ...(!publishedOnly ? {statusKey: p.status_key} : {}), ownerMemberId: p.owner_member_id }),
                 resolveMentions(ctx, blocks),
+                projectAttachmentVersions(ctx.db, ctx.actor.workspaceId, id, blocks, JSON.parse(delivered.attachment_versions_json)),
             ]);
-            return { props, mentions, blocks: await projectSynced(ctx,await canonicalGroupLabels(ctx,labelPageMentions(blocks, mention => mentions[mention]?.label ?? 'Unavailable page'))) };
+            return { props, mentions, blocks: await projectSynced(ctx,await canonicalGroupLabels(ctx,labelPageMentions(withAttachments, mention => mentions[mention]?.label ?? 'Unavailable page'))) };
         })(),
         ctx.db.prepare('SELECT display_name AS displayName FROM members WHERE id=?').bind(p.author_member_id).first<{ displayName: string }>(),
         p.owner_member_id ? ctx.db.prepare('SELECT display_name AS displayName FROM members WHERE id=? AND workspace_id=?').bind(p.owner_member_id, ctx.actor.workspaceId).first<{ displayName: string }>() : Promise.resolve(null),
