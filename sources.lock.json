@@ -7908,7 +7908,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/markdown.ts": {
-      "sha256": "e81789955c8dfa6b9201820f30d152bfc8dfb6f1a85d594d69f7ec020526943f",
+      "sha256": "85226110f0e8af9b994e69fa34639f358e71e4cd6973201f0514cedf4d07f778",
       "executable": false
     },
     "src/core/features/imports/notion/paths.ts": {
@@ -11012,7 +11012,7 @@
       "executable": false
     },
     "tests/e2e/imports/equations-diagrams.test.ts": {
-      "sha256": "7155fe6c589075972f0be196b586b209372e8a170913e094b0a9fd2ef9d970db",
+      "sha256": "41cd526f6809eae63ea7b82ea69f17f155841a8ecd05b22fcdc6a367fa0c7a80",
       "executable": false
     },
     "tests/e2e/imports/fixtures/builders.ts": {

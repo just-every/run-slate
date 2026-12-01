@@ -47,11 +47,15 @@ contract('BLOCK-013', 'native block writes validate rendering source and incumbe
   expect(rejected.status).toBe(400);
   expect((await (await request('GET', `/pages/${pageId}`)).json<{blocks: unknown[]}>()).blocks).toEqual(saved.blocks);
 
+  const functionSource = String.raw`f: X \to Y`;
   const notion = parseImport('notion-workspace', {
     name: 'notion-equations.zip',
-    bytes: zipSync({'Equations 11111111-1111-1111-1111-111111111111.md': strToU8(`# Equations\n\n$$\n${source}\n$$\n`)}),
+    bytes: zipSync({'Equations 11111111-1111-1111-1111-111111111111.md': strToU8(`# Equations\n\n$$${functionSource}$$\n\n$$\n${source}\n$$\n`)}),
   });
-  expect(notion.pages[0]?.blocks).toEqual([expect.objectContaining({kind: 'equation', text: source})]);
+  expect(notion.pages[0]?.blocks).toEqual([
+    expect.objectContaining({kind: 'equation', text: functionSource}),
+    expect.objectContaining({kind: 'equation', text: source}),
+  ]);
 
   const diagram = 'flowchart LR\n  A["a < b & c"] --> B[Review]\n';
   const macro = (language: string, code: string) => `<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">${language}</ac:parameter><ac:plain-text-body><![CDATA[${code}]]></ac:plain-text-body></ac:structured-macro>`;

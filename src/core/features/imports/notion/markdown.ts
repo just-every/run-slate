@@ -312,8 +312,9 @@ export function parseNotionMarkdown(markdown: string, sourceId: string): NotionD
     index += 1;
     while (index < lines.length && !lines[index]!.text) index += 1;
     while (index < lines.length && lines[index]!.text) {
-      const property = lines[index]!.text.match(propertyMarker);
-      if (!property || viewMarker.test(lines[index]!.text) || bulletMarker.test(lines[index]!.text) || headingMarker.test(lines[index]!.text)) break;
+      const line = lines[index]!.text;
+      const property = line.match(propertyMarker);
+      if (!property || line.startsWith('$$') || viewMarker.test(line) || bulletMarker.test(line) || headingMarker.test(line)) break;
       properties[property[1]!.trim()] = property[2]!.trim();
       index += 1;
     }
