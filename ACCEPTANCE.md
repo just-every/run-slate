@@ -1604,8 +1604,8 @@ Core · published · **partial**
 1. A view groups its records by a select, status, person, checkbox or date field, shows the count in each group, allows a record to be moved between groups where the field permits it, and hides empty groups on request.
 2. Grouping shows counts, moves records between groups and hides empty groups.
 
-**Evidence.** `CONTRACT.md` — requirement text only; no validated CI-run proof.
-**Gap.** No validated CI-run proof for this acceptance point: "A view groups its records by a select, status, person, checkbox or date field, shows the count in each group, allows a record to be moved between groups where the field permits it, and hides empty groups on request."
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — “DB-006 — saved table grouping moves records and counts only readable rows at 390px” and “DB-006 — saved table grouping moves records and counts only readable rows at 1440px”, through `tests/qualification/ui-convergence/grouped-table-journey.mjs` (groupedTableJourney): saves and reloads group settings, groups by select, status, person, checkbox and date, hides empty groups, moves records and compares counts across native sessions. `tests/flagship/structured/http.test.ts` — “Worker HTTP rejects missing expired revoked and denied sessions and persists authorized input” checks authorized bucket membership, counts and the saved hide-empty setting.
+**Gap.** Grouped-table behavior is exercised locally. Validated CI proof remains pending.
 
 #### DB-007 — Calculations
 

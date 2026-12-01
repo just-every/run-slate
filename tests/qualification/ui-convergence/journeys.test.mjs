@@ -62,6 +62,7 @@ import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
+import { groupedTableJourney } from './grouped-table-journey.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
 import { reviewRequestJourney } from './review-request-journey.mjs';
 import { hubJourney } from './hub-journey.mjs';
@@ -481,6 +482,15 @@ for (const width of [390, 1440]) {
       const editing = performance.now();
       try { await decisionEditJourney(proposal, width); }
       finally { t.diagnostic(`DEC-006 editing at ${width}px: ${Math.round(performance.now() - editing)} ms`); }
+    });
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`DB-006 — saved table grouping moves records and counts only readable rows at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await withSecondPerson(state, width, people => groupedTableJourney(state, people));
     });
   });
 }

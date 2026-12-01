@@ -1129,8 +1129,13 @@
       "id": "DB-006",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "No complete semantic journey is registered for DB-006 — Group. The original planned placeholder, if present, is not implementation evidence. The requirement remains open; lack of registration is not a claim that all its behavior is absent.",
-      "supportingTests": []
+      "unmetReason": "The core-wiki browser journey covers persisted table grouping by all five supported field types, reader-specific counts, hiding empty groups and moves. The Workers regression covers the saved-view response. Validated CI evidence for the full clause remains pending.",
+      "supportingTests": [
+        {
+          "file": "tests/flagship/structured/http.test.ts",
+          "testName": "Worker HTTP rejects missing expired revoked and denied sessions and persists authorized input"
+        }
+      ]
     },
     {
       "id": "DB-007",

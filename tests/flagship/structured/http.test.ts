@@ -342,11 +342,11 @@ async function chartHttpJourney({call, mutate, cookie, memberCookie, readerId, o
   const base = `/databases/${created.id}`;
   let revision = created.revisionId;
   for (const field of [
-    {id: "chart-stage", name: "Stage", type: "status", config: {options: ["Open", "Closed"]}, position: 0},
+    {id: "chart-stage", name: "Stage", type: "status", config: {options: ["Open", "Closed", "Backlog"]}, position: 0},
     {id: "chart-amount", name: "Amount", type: "number", config: {}, position: 1},
     {id: "chart-included", name: "Included", type: "checkbox", config: {}, position: 2},
   ]) revision = (await mutate("POST", base + "/fields", {expectedRevisionId: revision, field})).revisionId;
-  const source = {id: "chart-filtered", name: "Included native work", layout: "table", filters: [{field: "chart-included", op: "eq", value: true}], sorts: [{field: "$title", direction: "asc"}], groups: [], calculations: {}, display: {}, position: 0};
+  const source = {id: "chart-filtered", name: "Included native work", layout: "table", filters: [{field: "chart-included", op: "eq", value: true}], sorts: [{field: "$title", direction: "asc"}], groups: [{field: "chart-stage", hideEmpty: false}], calculations: {}, display: {}, position: 0};
   revision = (await mutate("POST", base + "/views", {expectedRevisionId: revision, view: source})).revisionId;
   const rows: any[] = [];
   for (const [title, stage, amount, included, restricted] of [
@@ -369,7 +369,16 @@ async function chartHttpJourney({call, mutate, cookie, memberCookie, readerId, o
   for (const actor of [cookie, memberCookie]) {
     const result = await call("GET", path, actor);
     expect(result.status).toBe(200);
-    expect(result.body.records.map((record: any) => record.pageId)).toEqual(rows.filter(row => row.included && (actor === cookie || !row.restricted)).map(row => row.pageId));
+    const visible = rows.filter(row => row.included && (actor === cookie || !row.restricted));
+    expect(result.body.records.map((record: any) => ({pageId: record.pageId, canEdit: record.canEdit})))
+      .toEqual(visible.map(row => ({pageId: row.pageId, canEdit: actor === cookie})));
+    expect(result.body.groups).toEqual([{
+      field: "chart-stage",
+      groups: ["Open", "Closed", null, "Backlog"].map(value => {
+        const pageIds = visible.filter(row => row.values["chart-stage"] === value).map(row => row.pageId);
+        return {value, count: pageIds.length, pageIds};
+      }),
+    }]);
     for (const calculation of ["count", "sum", "average", "minimum", "maximum"]) {
       const buckets = new Map<string, (number | null)[]>();
       for (const record of result.body.records) {
@@ -388,7 +397,13 @@ async function chartHttpJourney({call, mutate, cookie, memberCookie, readerId, o
   }
   source.name = "Renamed native source";
   source.filters.push({field: "chart-stage", op: "eq", value: "Open"} as any);
+  source.groups[0]!.hideEmpty = true;
   await mutate("POST", base + "/views", {expectedRevisionId: revision, view: source});
+  const grouped = await call("GET", path, memberCookie);
+  expect(grouped.body.groups).toEqual([{
+    field: "chart-stage",
+    groups: [{value: "Open", count: 2, pageIds: rows.slice(0, 2).map(row => row.pageId)}],
+  }]);
   const renamed = await call("GET", path + "/chart?group=chart-stage&numeric=chart-amount&calculation=sum", memberCookie);
   expect(renamed.body).toEqual({viewId: source.id, viewName: source.name, series: [{label: "Open", value: 30}]});
   const before = (await call("GET", path)).body;
