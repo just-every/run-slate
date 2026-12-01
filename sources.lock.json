@@ -7176,7 +7176,7 @@
       "executable": false
     },
     "src/core/features/editor/diagrams/download.ts": {
-      "sha256": "629daab99448ec1102f1e1a343acfa4f425a8b0a2d9a4c7df8c6547fc57e9914",
+      "sha256": "2b18b328a0ad3ed9f5586b224f82d6a6552fa3c57c65ed96b8fbb0c2250abe92",
       "executable": false
     },
     "src/core/features/editor/diagrams/editor-document.ts": {
@@ -10232,7 +10232,7 @@
       "executable": false
     },
     "src/core/features/workspace-export/docx-media.ts": {
-      "sha256": "9538cc92ad56d1d7f23d6f067f2afa6b4cc1d669aca84109728bc4360b8e8709",
+      "sha256": "65824cdb0409863be9f9e0ae7f0e9380139c39b7055eb127790c2db07beccb3b",
       "executable": false
     },
     "src/core/features/workspace-export/docx-parts.ts": {
@@ -10932,7 +10932,7 @@
       "executable": false
     },
     "tests/e2e/editor/diagram-case.ts": {
-      "sha256": "f38313badb77c4a9c1228d232357d7bf09455905b5c424beb3567e77dc3c0041",
+      "sha256": "849b86087eb2041a9baecc5ccbc07b133a95d45498030334125b7d7ab9b3c717",
       "executable": false
     },
     "tests/e2e/editor/embed-refusals-journey.ts": {

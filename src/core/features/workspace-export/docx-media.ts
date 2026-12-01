@@ -3,6 +3,7 @@ import type { BlockView } from '../../shared/api/content';
 import { ApiProblem } from '../../app/problems';
 import { serveMedia } from '../media/service';
 import type { DiagramContent } from '../editor/diagrams/content';
+import { sanitizeDiagramPreview } from '../editor/diagrams/validation';
 import { xml } from './docx-xml';
 export interface WordImage { path:string;type:string;extension:string;bytes:Uint8Array;relationship:string;id:number }
 const imageTypes:Record<string,string>={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/svg+xml':'svg'};
@@ -14,7 +15,7 @@ export async function wordImages(ctx:FeatureContext,blocks:BlockView[]):Promise<
       if (!preview) continue;
       const id = images.size + 1;
       images.set(`diagram:${block.id}`, { path: `media/image${id}.svg`, type: 'image/svg+xml', extension: 'svg',
-        bytes: new TextEncoder().encode(preview), relationship: `image${id}`, id });
+        bytes: new TextEncoder().encode(sanitizeDiagramPreview(preview)), relationship: `image${id}`, id });
       continue;
     }
     const content=block.content as {kind?:string;source?:{fileId?:string;url?:string}|null};

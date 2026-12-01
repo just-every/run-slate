@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:test';
 import { expect } from 'vitest';
+import { strFromU8, unzipSync } from 'fflate';
 import { createApi } from '../../../src/core/app/hono';
 import { resetDeployment } from '../setup/reset-deployment';
 import { seedMember, seedWorkspace, sessionFor } from '../setup/fixtures';
@@ -68,6 +69,14 @@ export async function diagramCase() {
     host: new URL(origin).host, slug: 'assembly', revoke,
   });
   await expose(false);
+  // A restored archive can contain a valid but unnormalized SVG. Check
+  // both reader-facing representations using the bytes in that snapshot.
+  await env.DB.prepare('UPDATE page_revisions SET body_json=? WHERE id=?')
+    .bind(JSON.stringify([{ ...stored, content: { source, preview } }]), doc.publishedRevisionId).run();
+  const word = await request('POST', '/api/exports/readable', { id: pageId, scope: 'page', format: 'docx' });
+  expect(word.status).toBe(200);
+  const entries = unzipSync(new Uint8Array(await word.arrayBuffer()));
+  expect(strFromU8(entries['word/media/image1.svg']!)).toBe(stored.content.preview);
   const image = await publishedPreview();
   expect(image.headers.get('content-type')).toContain('image/svg+xml');
   expect(await image.text()).toBe(stored.content.preview);
