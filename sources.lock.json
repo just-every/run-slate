@@ -12948,7 +12948,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-editing.mjs": {
-      "sha256": "0265f20aa80afcaaa5294459ddb7040231be761f0b8844af191d74dd20823850",
+      "sha256": "c95a9dfd726d9ea20e6aa0a20f9f3ec2c907dab84f7d9e4749c12fcc3e84b0ec",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-history.mjs": {

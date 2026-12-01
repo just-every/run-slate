@@ -52,6 +52,12 @@ export async function concurrentEditingJourney(state, people) {
   const refreshes = await refreshGate(alice.page);
   const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, ['Alpha line.', 'Beta line.', 'Gamma line.']);
   const { pageId, blockIds: [first, second, third] } = page;
+  const titlePath = `/api/pages/${pageId}`;
+  let titleWriteGate;
+  await alice.page.route(url => url.pathname === titlePath, async route => {
+    if (route.request().method() === 'PATCH') await titleWriteGate;
+    await route.continue();
+  });
   await grant(alice.context, origin, pageId, bob.id, 'edit');
   const opened = Date.now();
   await Promise.all([alice, bob].map(person => person.page.goto(`${origin}/app/pages/${pageId}`, { waitUntil: 'networkidle' })));
@@ -152,18 +158,28 @@ export async function concurrentEditingJourney(state, people) {
   const title = alice.page.getByRole('textbox', { name: 'Page title', exact: true });
   let bobTitleRevision;
   const titleConflict = async (bobTitle, aliceSuffix) => {
-    await title.click();
-    await alice.page.keyboard.press('End');
-    await alice.page.keyboard.type(aliceSuffix);
-    const bobTitleBox = bob.page.getByRole('textbox', { name: 'Page title', exact: true });
-    const bobSave = await savedAfterCommit(bob.page, undefined, async () => {
-      await bobTitleBox.fill(bobTitle);
-      await bobTitleBox.blur();
-    });
-    bobTitleRevision = bobSave.revisionId;
-    const refused = alice.page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === `/api/pages/${pageId}`);
-    await title.blur();
-    assert.equal((await refused).status(), 409, 'A title saved against a superseded page revision is rejected with 409.');
+    // Even if Alice's autosave fires before she blurs, submit her original
+    // revision only after Bob's real write has committed.
+    let release;
+    titleWriteGate = new Promise(resolve => { release = resolve; });
+    try {
+      await title.click();
+      await alice.page.keyboard.press('End');
+      await alice.page.keyboard.type(aliceSuffix);
+      const bobTitleBox = bob.page.getByRole('textbox', { name: 'Page title', exact: true });
+      const bobSave = await savedAfterCommit(bob.page, undefined, async () => {
+        await bobTitleBox.fill(bobTitle);
+        await bobTitleBox.blur();
+      });
+      bobTitleRevision = bobSave.revisionId;
+      const refused = alice.page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === titlePath);
+      release();
+      await title.blur();
+      assert.equal((await refused).status(), 409, 'A title saved against a superseded page revision is rejected with 409.');
+    } finally {
+      titleWriteGate = undefined;
+      release();
+    }
     const alert = alice.page.locator('.page-document [role="alert"]').filter({ hasText: /Compare saved title/ });
     await expect(alert.getByRole('button', { name: 'Keep my title', exact: true })).toBeVisible();
     await expect(alert.getByRole('button', { name: 'Reload saved title', exact: true })).toBeVisible();
