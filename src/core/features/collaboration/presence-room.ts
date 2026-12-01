@@ -7,19 +7,18 @@ import { requirePageLevel } from '../sharing/current-access';
 import { can } from '../sharing/access';
 import { personDisplayName, personInitials } from '../../shared/person-identity';
 import type { Collaborator, PresencePosition } from './presence';
-import { presencePage, presenceUpdate, publishedPresenceBlocks } from './service';
+import { presencePage, presenceUpdate, sharedPresenceBlocks } from './service';
 
 export interface PresenceAttachment extends PresencePosition {
     cookie: string;
     pageId: string;
     lastActiveAt: number;
-    lastUpdateAt: number;
 }
 
 export const presenceTag = 'page-presence';
 
 export async function collaborationAccess(env: AppBindings, attachment: {cookie: string; pageId: string}, db = env.DB) {
-    const session = createSessionService(env.DB, {
+    const session = createSessionService(db, {
         sessionSecret: env.SESSION_SECRET!,
         identityEnabled: env.SSO_ENABLED === 'true',
     });
@@ -44,7 +43,7 @@ export class PresenceRoom {
 
     async connect(cookie: string, pageId: string) {
         const attachment: PresenceAttachment = {
-            cookie, pageId, lastActiveAt: Date.now(), lastUpdateAt: 0, cursor: null, viewport: null,
+            cookie, pageId, lastActiveAt: Date.now(), cursor: null, viewport: null,
         };
         await collaborationAccess(this.env, attachment);
         const pair = new WebSocketPair();
@@ -56,14 +55,12 @@ export class PresenceRoom {
 
     async message(socket: WebSocket, message: string | ArrayBuffer) {
         const attachment = socket.deserializeAttachment() as PresenceAttachment;
-        const now = Date.now();
-        if (now - attachment.lastUpdateAt < 25) return;
         try {
             if (typeof message !== 'string' || message.length > 2048) throw new Error();
             const input = presenceUpdate.parse(JSON.parse(message));
             socket.serializeAttachment({
-                ...attachment, cursor: input.cursor, viewport: input.viewport, lastUpdateAt: now,
-                lastActiveAt: input.active ? now : attachment.lastActiveAt,
+                ...attachment, cursor: input.cursor, viewport: input.viewport,
+                lastActiveAt: input.active ? Date.now() : attachment.lastActiveAt,
             } satisfies PresenceAttachment);
         } catch {
             socket.close(1008, 'Invalid presence update');
@@ -72,11 +69,12 @@ export class PresenceRoom {
     }
 
     publish() {
-        // Keep one roster read in progress and coalesce updates waiting behind it.
+        // Coalesce rapid updates before reading the latest positions and current access.
         if (this.scheduled) return this.scheduled;
-        const current = this.pending.then(() => {
+        const current = this.pending.then(async () => {
+            await new Promise(resolve => setTimeout(resolve, 25));
             this.scheduled = undefined;
-            return this.broadcast();
+            await this.broadcast();
         });
         this.scheduled = current;
         this.pending = current.catch(() => {});
@@ -106,8 +104,6 @@ export class PresenceRoom {
             for (const peer of peers) peer.socket.close(1008, 'Access ended');
             return;
         }
-        const split = page.published && page.published !== page.working && peers.some(peer => !peer.canEdit)
-            ? await publishedPresenceBlocks(db, pageId, page.published) : null;
         const roster = new Map<string, Collaborator>();
         for (const {actor, canEdit, attachment} of peers) {
             if ((roster.get(actor.id)?.lastActiveAt ?? 0) > attachment.lastActiveAt) continue;
@@ -123,15 +119,25 @@ export class PresenceRoom {
             });
         }
         const collaborators = [...roster.values()];
+        const workingReaders = new Set(peers.filter(peer => peer.canEdit).map(peer => peer.actor.id));
+        const shared = page.published && page.published !== page.working && peers.some(peer => !peer.canEdit)
+            ? await sharedPresenceBlocks(db, pageId, page.working, page.published, collaborators)
+            : null;
+        const forAudience = (canReadWorking: boolean) => shared
+            ? collaborators.map(person => canReadWorking === workingReaders.has(person.id) ? person : {
+                ...person,
+                cursor: person.cursor && shared.has(person.cursor.blockId) ? person.cursor : null,
+                viewport: person.viewport?.blockId && shared.has(person.viewport.blockId) ? person.viewport : null,
+            })
+            : collaborators;
         const observedAt = Date.now();
+        const frame = (canReadWorking: boolean) =>
+            JSON.stringify({type: 'presence', collaborators: forAudience(canReadWorking), observedAt});
+        const workingFrame = frame(true);
+        const publishedFrame = shared ? frame(false) : workingFrame;
         for (const {socket, canEdit} of peers) {
             if (socket.readyState !== WebSocket.OPEN) continue;
-            const visible = split && !canEdit ? collaborators.map(person => ({
-                ...person,
-                cursor: person.cursor && split.has(person.cursor.blockId) ? person.cursor : null,
-                viewport: person.viewport?.blockId && !split.has(person.viewport.blockId) ? null : person.viewport,
-            })) : collaborators;
-            socket.send(JSON.stringify({type: 'presence', collaborators: visible, observedAt}));
+            socket.send(canEdit ? workingFrame : publishedFrame);
         }
     }
 }

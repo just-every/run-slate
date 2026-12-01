@@ -3049,7 +3049,7 @@
       "id": "COLLAB-002",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The Workers report validates the core-wiki presence socket authorization and view-only payload. It does not collect the COLLAB-002 three-member browser journey named in CONTRACT.md.",
+      "unmetReason": "The Workers report validates core-wiki presence authorization, position updates and published revision boundaries. It does not collect the COLLAB-002 three-member browser journey named in CONTRACT.md.",
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",

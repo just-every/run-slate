@@ -66,7 +66,7 @@
       "clauses": [
         "COLLAB-002"
       ],
-      "reason": "Core-wiki native WebSocket upgrade requires a current session and page grant. Anonymous, foreign-workspace, cross-origin and ungranted requests are refused. After a view grant, a reader's viewport reaches the owner without a cursor or page content. Browser acceptance is recorded separately in CONTRACT.md."
+      "reason": "Core-wiki native WebSocket upgrade requires a current session and page grant. Anonymous, foreign-workspace, cross-origin and ungranted requests are refused. After a view grant, the owner's roster receives the reader's viewport without a cursor, including the last update in a burst. A reader on the published revision receives cross-revision positions only for unchanged blocks. Browser acceptance is recorded separately in CONTRACT.md."
     },
     {
       "file": "tests/flagship/content/http.test.ts",

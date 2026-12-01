@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "4328426bb06a201b0fe439d747861a426b16af154799779ffe5d8677ea3b94a9",
+      "sha256": "5c862255e9bdbecdc5323b15ddaba9710e9050cc9aadf0b7f508829ef687110c",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "7e18d622a9e233b71664b014135c53760ad7e72df42ffc51c662d85633f2e409",
+      "sha256": "9c035521777504088d24352301eb011b1c5afa71eaac5698d89c2ce7698ab251",
       "executable": false
     },
     "DEMO.md": {
@@ -6500,7 +6500,7 @@
       "executable": false
     },
     "src/core/features/collaboration/presence-room.ts": {
-      "sha256": "5f59b7f4077a53d9d4a35206d7eb4861c60fe7b1bfdbdea9e4567ae517e6b6a6",
+      "sha256": "e760098d37c339f3d5f30dae6bc9b0bd26605dd837ffb56b5eaee0f7e819e3cd",
       "executable": false
     },
     "src/core/features/collaboration/presence.ts": {
@@ -6516,7 +6516,7 @@
       "executable": false
     },
     "src/core/features/collaboration/service.ts": {
-      "sha256": "4225f8ed68c2bfca191e7cefd565151d4658d211a7b0456294872fe29a881946",
+      "sha256": "289a63b6c3b711cc5f32c6fa9e854635688231eb6961b7cbf4f54972a01995eb",
       "executable": false
     },
     "src/core/features/comments/content.ts": {
@@ -11360,7 +11360,7 @@
       "executable": false
     },
     "tests/flagship/content/http.test.ts": {
-      "sha256": "ba52b3d0463f5e4c201cb9d09decff4493bbe88f230ab937e8e636033fa993d7",
+      "sha256": "9d1a47ed8900c00f0e06a1c996449e764067a0980f89089618ffa0c55fea02d0",
       "executable": false
     },
     "tests/flagship/content/journeys.ts": {
@@ -13012,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "0aa0c21adbe860ad5678fc9dc5e7c782f5600e57048882f9e1f31497d7837532",
+      "sha256": "212b9f35f8381dda721d809d11add9ba47efbbbe6cb40b024ac40a679588e17a",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13028,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "818c8dfcf27b37297d54b431b4a8bbd2d5cae3ad9463a9f2f52fa22a5d7a516a",
+      "sha256": "d9a55823a016df98f24da695ec8e801cac7edc9f96c966b28432a63a89f1d014",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

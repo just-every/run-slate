@@ -3238,7 +3238,7 @@ Core · target · **done**
 1. a browser journey with three members in which one sees two named cursors move within 500ms of typing and follows a collaborator to another heading.
 2. The anonymous published view of the same page shows no presence.
 
-**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "COLLAB-002 three core-wiki members see live cursors and follow a viewport". A view-only member sees both named cursors move within 500 ms of typing, sees selections, follows another heading and sees the idle status. Revocation removes the collaborator. The anonymous published page has no presence.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "COLLAB-002 three core-wiki members see live cursors and follow a viewport". A view-only member sees both named cursors move within 500 ms of typing, sees selections, follows another heading and sees the idle status. Revocation removes the collaborator. The anonymous published page has no presence. Supporting Workers evidence: `tests/flagship/content/http.test.ts` — "the native presence socket scopes positions to current page readers" checks current authorization, the last position in a burst and isolation of published and working coordinates on changed blocks.
 **Gap.** None.
 
 #### COLLAB-003 — Offline edits that merge
