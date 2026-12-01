@@ -6928,7 +6928,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseWorkspace.tsx": {
-      "sha256": "1fcce9facf1a52edf7e2a0da3f2939fb1c79d825968c8f0b8db887025ab8ffcd",
+      "sha256": "46fe3aea6e971f8eced741c85a25634985662d8b3032ec3d64dd305842e49a0d",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DeletedItem.tsx": {
@@ -12492,7 +12492,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/deleted-structured-links.mjs": {
-      "sha256": "4192b1d86b18c7d2f5217d32e50188a44b5ad77eea28ea2dc84dc229785a70cb",
+      "sha256": "3607a69cf434860eae959d71c220db968206e7ab8a1f02709c06f07d5b6a4d5c",
       "executable": false
     },
     "tests/qualification/ui-convergence/developer-access-journey.mjs": {

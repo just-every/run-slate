@@ -32,7 +32,7 @@ export async function deletedStructuredLinksJourney(state) {
   const savedCascade = new URL(await page.getByRole('main').getByRole('link', { name: cascadeTitle, exact: true }).getAttribute('href'), origin).pathname;
   await page.getByRole('main').getByRole('link', { name: recordTitle, exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Page title' })).toHaveValue(recordTitle);
-  await expect(page.locator('.record-fields')).toContainText(value);
+  await expect(page.locator('.record-fields-list')).toContainText(value);
   const savedRecord = new URL(page.url()).pathname;
 
   async function erase(pageId, confirmedPageIds) {

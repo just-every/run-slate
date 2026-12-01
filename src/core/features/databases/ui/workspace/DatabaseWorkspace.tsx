@@ -97,13 +97,14 @@ export function DatabaseWorkspace({ id, recordId }: { id: string; recordId?: str
 
   const data = list.resource.data;
   if (!data || !page) {
+    const missingRecord = recordId && list.tombstone;
     return (
       <>
         <TopBar trail={trail} />
         <section className="main">
           <RequestState loading={list.resource.loading || list.page.loading || record.resource.loading}
-            error={list.tombstone && recordId ? record.resource.error : list.resource.error ?? list.page.error}
-            retry={() => void list.reload().catch(setError)} />
+            error={missingRecord ? record.resource.error : list.resource.error ?? list.page.error}
+            retry={missingRecord ? record.resource.reload : () => void list.reload().catch(setError)} />
         </section>
       </>
     );
