@@ -12,6 +12,8 @@ import { useTaskPage } from "./TaskPageContext";
 
 type ViewResult = QueryDto & { view: ViewDto; fields: FieldDto[] };
 const ignore = () => {};
+const refreshIntervalMs = 2000;
+const requestTimeoutMs = 4500;
 
 export function queryEmbeddedView(pageId: string, definition: DatabaseViewDefinition, signal?: AbortSignal) {
   const { databaseId, viewId, filters, sorts } = definition;
@@ -27,24 +29,25 @@ function LiveDatabaseView({ pageId, definition }: { pageId: string; definition: 
   useEffect(() => {
     const criteria = JSON.parse(serialized) as DatabaseViewDefinition;
     const controller = new AbortController();
-    let running = false;
+    let timer: number | undefined;
     async function refresh() {
-      if (running) return;
-      running = true;
+      const start = performance.now();
       try {
-        const result = await queryEmbeddedView(pageId, criteria, controller.signal);
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(requestTimeoutMs)]);
+        const result = await queryEmbeddedView(pageId, criteria, signal);
         if (!controller.signal.aborted) setState({ result });
       } catch (error) {
         if (!controller.signal.aborted) setState({ error });
       } finally {
-        running = false;
+        if (!controller.signal.aborted) {
+          timer = window.setTimeout(refresh, Math.max(0, refreshIntervalMs - (performance.now() - start)));
+        }
       }
     }
     void refresh();
-    const timer = window.setInterval(refresh, 2000);
     return () => {
-      window.clearInterval(timer);
       controller.abort();
+      window.clearTimeout(timer);
     };
   }, [pageId, serialized]);
 

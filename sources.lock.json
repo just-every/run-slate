@@ -7304,7 +7304,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DatabaseViewBlock.tsx": {
-      "sha256": "13e17452d7debed13b9246d761a089f2f213d173fff11e9a92b96fcad7e3b25e",
+      "sha256": "625a77d4bd1c68588fe9e6e278ab59099c45e9f2800a467f538df0fc68c265f0",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DatabaseViewDialog.tsx": {
@@ -11044,7 +11044,7 @@
       "executable": false
     },
     "tests/e2e/imports/readable-database-embed.test.ts": {
-      "sha256": "b64a758dce5a60c961d34bb6f8548896e305d832683a65e239deea6087ccb07f",
+      "sha256": "ba6451e7e1184d29e208369823a563b075cf3a05d2da1e150be00397692ce433",
       "executable": false
     },
     "tests/e2e/imports/real-exports.test.ts": {
@@ -13012,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "fe625cdbab94314411bee35b95b806c22fa3f114cb6e913f74f411999c6657b9",
+      "sha256": "46b6869ceb6643f44128f50154354ebcb084cfb19d9cc9bd186c6c4259d8cca6",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {
@@ -13024,7 +13024,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "5679d7c660ec95e60b88558c74b8493553bb1d0361822aeddfaad6bad931e882",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

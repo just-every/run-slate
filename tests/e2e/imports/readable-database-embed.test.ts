@@ -3,7 +3,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { beforeEach, expect, test } from "vitest";
 import { createApi } from "../../../src/core/app/hono";
 import { resetDeployment } from "../setup/reset-deployment";
-import { seedMember, seedWorkspace, sessionFor } from "../setup/fixtures";
+import { seedContainer, seedMember, seedPage, seedWorkspace, sessionFor } from "../setup/fixtures";
 
 beforeEach(resetDeployment);
 
@@ -14,9 +14,9 @@ test("readable archives retain embed criteria and report the unavailable saved v
     role: "owner", email: "owner@slate.test", displayName: "Owner", isSetupOwner: true,
   });
   const cookie = await sessionFor(memberId, { freshProof: true });
-  const request = (method: string, path: string, body?: object) => api.request("https://slate.test/api" + path, {
+  const request = (method: string, path: string, body?: object, session = cookie) => api.request("https://slate.test/api" + path, {
     method,
-    headers: { cookie, origin: "https://slate.test", ...(body instanceof FormData ? {} : { "content-type": "application/json" }) },
+    headers: { cookie: session, origin: "https://slate.test", ...(body instanceof FormData ? {} : { "content-type": "application/json" }) },
     body: body instanceof FormData ? body : body && JSON.stringify(body),
   }, { ...env, SLATE_PROFILE: undefined });
   const json = async (method: string, path: string, body?: object) => {
@@ -77,4 +77,18 @@ test("readable archives retain embed criteria and report the unavailable saved v
   const document = await json("GET", `/pages/${imported.id}`);
   expect(document.blocks[0]).toMatchObject({ blockType: "database-view" });
   expect(document.blocks[0].content).toEqual({ definition, sourceUnavailable: true });
+
+  const foreign = await seedWorkspace({ name: "Another company" });
+  const outsider = await seedMember(foreign.workspaceId, {
+    role: "owner", email: "other@slate.test", displayName: "Other owner",
+  });
+  const foreignSpace = await seedContainer(foreign.workspaceId, {
+    ownerMemberId: outsider.memberId, visibility: "private",
+  });
+  const foreignPage = await seedPage(foreignSpace.containerId, {
+    title: "Other notes", authorMemberId: outsider.memberId,
+  });
+  const foreignSession = await sessionFor(outsider.memberId);
+  expect((await request("POST", query, { pageId: host.pageId, ...embedCriteria }, foreignSession)).status).toBe(401);
+  expect((await request("POST", query, { pageId: foreignPage.pageId, ...embedCriteria })).status).toBe(404);
 });
