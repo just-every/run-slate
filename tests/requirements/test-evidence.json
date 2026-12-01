@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — retains same-name uploads and restores through the native attachment door",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Native HTTP coverage for same-name versioning, stable IDs, notes, uploader and hash, exact bytes, restore replay, revision pinning, page-scoped replacement and denial without page access. The responsive browser callers are registered separately."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

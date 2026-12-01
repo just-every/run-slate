@@ -3126,8 +3126,13 @@
       "id": "BLOCK-022",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Attachment renditions (BLOCK-021), multi-version source imports (including IMP-007), per-version deletion, and a workspace export/re-import acceptance journey remain open.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — retains same-name uploads and restores through the native attachment door"
+        }
+      ]
     },
     {
       "id": "WORK-016",

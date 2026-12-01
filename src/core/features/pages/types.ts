@@ -88,6 +88,7 @@ export interface RevisionRow {
     content_hash: string;
     body_json: string;
     properties_json: string;
+    attachment_versions_json: string;
     status_key: string | null;
     ordinal: number | null;
     label: string | null;

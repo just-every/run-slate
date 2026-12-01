@@ -1,3 +1,4 @@
+import { attachmentVersionsJourney } from './attachment-versions-journey.mjs';
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -500,4 +501,9 @@ for (const width of [390, 1440]) {
       finally { t.diagnostic(`Record detail at ${width}px: ${Math.round(performance.now() - detail)} ms`); }
     });
   });
+}
+
+for (const width of [1440, 390]) {
+  test(`BLOCK-022 attachment versions and earlier page revisions at ${width}px`, { timeout: 120_000 }, () =>
+    withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', attachmentVersionsJourney));
 }

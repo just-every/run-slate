@@ -163,6 +163,7 @@ export const knowledgePageRevisions = sqliteTable("page_revisions", {
   contentHash: text("content_hash").notNull(),
   bodyJson: text("body_json").notNull(),
   propertiesJson: text("properties_json").notNull(),
+  attachmentVersionsJson: text("attachment_versions_json").notNull().default("{}"),
   statusKey: text("status_key"),
   ordinal: integer("ordinal"),
   label: text("label"),
@@ -250,6 +251,11 @@ export const knowledgeFiles = sqliteTable("files", {
   sizeBytes: integer("size_bytes").notNull(),
   createdAt: text("created_at").notNull(),
   deletedAt: text("deleted_at"),
+  attachmentId: text("attachment_id"),
+  attachmentVersion: integer("attachment_version").notNull().default(1),
+  contentSha256: text("content_sha256"),
+  uploadedByMemberId: text("uploaded_by_member_id"),
+  versionNote: text("version_note"),
 }, (table) => [uniqueIndex("files_storage_key_idx").on(table.storageKey), index("files_page_idx").on(table.pageId)]);
 
 export const knowledgeDatabases = sqliteTable("databases", {

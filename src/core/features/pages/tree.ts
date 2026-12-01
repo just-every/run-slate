@@ -11,7 +11,7 @@ import { contentLimits } from '../editor/limits';
 import { ApiProblem } from '../../app/problems';
 import { createUlid } from '../../shared/ulid';
 import { currentSubject, requirePageLevel, requireContainerLevel, resolveCurrentAccess, resolveCurrentAccessMany } from '../sharing/current-access';
-import { pageRow, pageGuard, ref, revisionStatement, snapshot, contentEvent } from './repository';
+import { pageRow, pageGuard, ref, revisionRow, revisionStatement, snapshot, contentEvent } from './repository';
 import { createPage, readPage, destination, prepareCreatePage } from './service';
 import type { PageRow } from './types';
 import { validatePlacement, prepareOrder, treeTopologyGuard, destinationGuards, type MovePlacement } from './tree-order';
@@ -154,10 +154,19 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                         await requirePageLevel(ctx, p.id, 'view');
                     const exposure = input.publicSource ? await publicPage(ctx.db, input.publicSource.host, input.publicSource.slug) : null;
                     const document = exposure ? { blocks: JSON.parse(exposure.body_json) as import('../../shared/api/content').BlockView[], properties: JSON.parse(exposure.properties_json) as import('./types').PageProperties } : await readPage(ctx, p.id), s = { blocks: materializeSynced(exposure?await projectPublicSynced(ctx.db,exposure,document.blocks):document.blocks,document.properties.title), properties: document.properties }, bid = new Map(s.blocks.map(b => [b.id, createUlid()]));
-                    const files = (await ctx.db.prepare('SELECT * FROM files WHERE page_id=? AND deleted_at IS NULL').bind(p.id).all<Record<string, any>>()).results;
+                    const fileVersions = exposure ? exposure.attachment_versions_json : await (async () => {
+                        const current = document as Awaited<ReturnType<typeof readPage>>;
+                        const visible = ['view', 'comment'].includes(current.permissions.level)
+                            ? current.publishedRevisionId ?? current.workingRevisionId : current.workingRevisionId;
+                        return (await revisionRow(ctx, p.id, visible)).attachment_versions_json;
+                    })();
+                    const files = (await ctx.db.prepare(`SELECT f.*,COALESCE(f.attachment_id,f.id) AS root_id
+                        FROM files f LEFT JOIN json_each(?) v ON v.key=COALESCE(f.attachment_id,f.id)
+                        WHERE f.page_id=? AND f.deleted_at IS NULL AND f.attachment_version=COALESCE(v.value,1)`)
+                        .bind(fileVersions, p.id).all<{ root_id: string; size_bytes: number; storage_key: string; content_type: string; original_name: string; content_sha256: string | null }>()).results;
                     const fileIds = new Map<string, string>();
                     const fileStatements: D1PreparedStatement[] = [];
-                    for (const file of files.filter(file => s.properties.coverFileId === file.id || s.properties.icon === `file:${file.id}` || s.blocks.some(b => JSON.stringify(b.content).includes(file.id)))) {
+                    for (const file of files.filter(file => s.properties.coverFileId === file.root_id || s.properties.icon === `file:${file.root_id}` || s.blocks.some(b => JSON.stringify(b.content).includes(file.root_id)))) {
                         copied += file.size_bytes;
                         if (used + copied > contentLimits.attachmentStorageBytesPerDeployment)
                             throw new ApiProblem(429, 'STORAGE_LIMIT', 'Attachment storage is full.');
@@ -166,8 +175,8 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                             throw new ApiProblem(409, 'MISSING_ATTACHMENT', 'A source attachment is unavailable.');
                         staged.push(key);
                         await ctx.files.put(key, blob.body, { httpMetadata: { contentType: file.content_type } });
-                        fileIds.set(file.id, newId);
-                        fileStatements.push(ctx.db.prepare('INSERT INTO files (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(newId, ctx.actor.workspaceId, ids.get(p.id)!, key, file.original_name, file.content_type, file.size_bytes, ctx.now));
+                        fileIds.set(file.root_id, newId);
+                        fileStatements.push(ctx.db.prepare('INSERT INTO files (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at,content_sha256,uploaded_by_member_id) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(newId, ctx.actor.workspaceId, ids.get(p.id)!, key, file.original_name, file.content_type, file.size_bytes, ctx.now, file.content_sha256, ctx.actor.id));
                     }
                     function remap(value: any): any {
                         if (Array.isArray(value))

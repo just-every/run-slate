@@ -1,4 +1,8 @@
-import {storeImportedSource,sanitizedImportBytes} from './import-source';
+import { createHash } from 'node:crypto';
+import { storeImportedSource, sanitizedImportBytes } from './import-source';
+import { attachmentFile, attachmentRoot, fileHash, versionUrl, type AttachmentVersions, type MediaRow } from './versions';
+import { visibleRevisionRow } from '../versions/service';
+import { contentPolicy } from '../pages/policy';
 import { bodyReferencesFile, propertyReferencesFile, snapshotDisplayAllowed } from './references';
 import { contentLimits } from '../editor/limits';
 import type { FeatureContext } from '../../app/feature-context';
@@ -6,7 +10,7 @@ import { commitOperation,mutationGuard } from '../../app/operations';
 import { ApiProblem } from '../../app/problems';
 import { createUlid } from '../../shared/ulid';
 import { requirePageLevel } from '../sharing/current-access';
-import { pageRow, writable, pageGuard } from '../pages/repository';
+import { pageRow, writable, pageGuard, revisionRow, revisionStatement, snapshot, contentEvent, workingRevisionUpdate } from '../pages/repository';
 import { readPage } from '../pages/service';
 import { sanitizeSvg, fileDisposition } from './sanitize';
 export interface MediaInput {
@@ -16,59 +20,210 @@ export interface MediaInput {
     contentType: string;
     bytes: Uint8Array;
 }
-export async function prepareMedia(ctx: FeatureContext, input: MediaInput) {
-    await requirePageLevel(ctx, input.pageId, 'edit');
-    const page = await pageRow(ctx, input.pageId); writable(page);
-    const media = await prepareImportedMedia(ctx, input);
-    media.statements.unshift(pageGuard(ctx, page, page.revision_id));
-    return media;
+const storageGuard = (ctx: FeatureContext, size: number) => mutationGuard(ctx.db,
+    'SELECT COALESCE(SUM(size_bytes),0)+?<=? FROM files WHERE deleted_at IS NULL',
+    [size, contentLimits.attachmentStorageBytesPerDeployment]);
+
+async function checkStorage(ctx: FeatureContext, size: number) {
+    const used = await ctx.db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS bytes FROM files WHERE deleted_at IS NULL').first<number>('bytes');
+    if ((used ?? 0) + size > contentLimits.attachmentStorageBytesPerDeployment)
+        throw new ApiProblem(429, 'STORAGE_LIMIT', 'Attachment storage is full.');
 }
-/** Import caller authorizes destination and includes the new page in the same transaction. */
-export async function prepareImportedMedia(ctx: FeatureContext, input: MediaInput | (Omit<MediaInput,'bytes'> & {source:{sizeBytes:number;open:()=>ReadableStream<Uint8Array>}}),stage=true) {
-    const size='bytes' in input?input.bytes.byteLength:input.source.sizeBytes;
+
+function validateUpload(input: Pick<MediaInput, 'name' | 'contentType'>, size: number) {
     if (size > contentLimits.uploadBytesPerFile)
         throw new ApiProblem(413, 'FILE_TOO_LARGE', 'File exceeds the deployment upload limit.');
     if (!contentLimits.uploadTypes.includes(input.contentType))
         throw new ApiProblem(400, 'UNSUPPORTED_FILE_TYPE', 'This file type is not allowed.');
     if (!input.name || input.name.length > 255 || !/^[-\w.+]+\/[-\w.+]+$/.test(input.contentType))
         throw new ApiProblem(400, 'INVALID_FILE', 'Invalid filename or media type.');
-    const used=await ctx.db.prepare('SELECT COALESCE(SUM(size_bytes),0) AS bytes FROM files WHERE deleted_at IS NULL').first<{bytes:number}>();if((used?.bytes??0)+size>contentLimits.attachmentStorageBytesPerDeployment)throw new ApiProblem(429,'STORAGE_LIMIT','Attachment storage is full.');const id = createUlid(), storageKey = `pages/${ctx.actor.workspaceId}/${input.pageId}/${id}`;
+}
+/** Import caller authorizes destination and includes the new page in the same transaction. */
+export async function prepareImportedMedia(ctx: FeatureContext, input: MediaInput | (Omit<MediaInput,'bytes'> & {source:{sizeBytes:number;open:()=>ReadableStream<Uint8Array>}}),stage=true) {
+    const size='bytes' in input?input.bytes.byteLength:input.source.sizeBytes;
+    validateUpload(input, size);
+    await checkStorage(ctx, size);
+    const id = createUlid(), storageKey = `pages/${ctx.actor.workspaceId}/${input.pageId}/${id}`;
     const source='bytes' in input?{sizeBytes:size,open:()=>new Blob([input.bytes as Uint8Array<ArrayBuffer>]).stream()}:input.source;
     const storedSize=input.contentType==='image/svg+xml'?(await sanitizedImportBytes(source)).length:size;
     if(stage)await storeImportedSource(ctx.files,storageKey,input.contentType,source,storedSize);
-    return { id, storageKey, statements: [mutationGuard(ctx.db,'SELECT COALESCE(SUM(size_bytes),0)+?<=? FROM files WHERE deleted_at IS NULL',[storedSize,contentLimits.attachmentStorageBytesPerDeployment]),ctx.db.prepare('INSERT INTO files (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(id, ctx.actor.workspaceId, input.pageId, storageKey, input.name, input.contentType, storedSize, ctx.now)], value: { id, pageId: input.pageId, name: input.name, contentType: input.contentType, sizeBytes: storedSize, url: `/api/media/${id}` } };
+    return { id, storageKey, statements: [storageGuard(ctx, storedSize),ctx.db.prepare('INSERT INTO files (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(id, ctx.actor.workspaceId, input.pageId, storageKey, input.name, input.contentType, storedSize, ctx.now)], value: { id, pageId: input.pageId, name: input.name, contentType: input.contentType, sizeBytes: storedSize, url: `/api/media/${id}` } };
 }
-export async function uploadMedia(ctx: FeatureContext, input: MediaInput) {
-    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(input.bytes))), b => b.toString(16).padStart(2, '0')).join('');
-    let staged: string | undefined;
-    try {
-        return await commitOperation(ctx, { operationKey: input.operationKey, action: 'media.upload', request: { pageId: input.pageId, name: input.name, contentType: input.contentType, digest }, authorize: async () => { await requirePageLevel(ctx, input.pageId, 'edit'); }, prepare: async ({ revisionId }) => { const p = await prepareMedia(ctx, input); staged = p.storageKey; return { statements: p.statements, entity: { id: p.id, kind: 'file', revisionId }, value: p.value }; } });
-    }
-    catch (e) {
-        if (staged)
-            await ctx.files.delete(staged);
-        throw e;
+const namedAttachment = `SELECT COALESCE(attachment_id,id) AS id FROM files
+    WHERE workspace_id=? AND page_id=? AND original_name=? AND deleted_at IS NULL
+    ORDER BY created_at,id LIMIT 1`;
+
+function versionNote(value?: string) {
+    const note = value?.trim() || null;
+    if (note && note.length > 500)
+        throw new ApiProblem(400, 'INVALID_NOTE', 'Keep the version note within 500 characters.');
+    return note;
+}
+
+export async function uploadMedia(ctx: FeatureContext, input: MediaInput & { attachmentId?: string; note?: string }) {
+    await requirePageLevel(ctx, input.pageId, 'edit');
+    validateUpload(input, input.bytes.byteLength);
+    const digest = createHash('sha256').update(input.bytes).digest('hex');
+    const bytes = input.contentType === 'image/svg+xml'
+        ? new TextEncoder().encode(sanitizeSvg(new TextDecoder().decode(input.bytes)))
+        : input.bytes;
+    const sha256 = bytes === input.bytes ? digest : createHash('sha256').update(bytes).digest('hex');
+    const note = versionNote(input.note);
+    return writeVersion(ctx, {
+        pageId: input.pageId, operationKey: input.operationKey, action: 'media.upload',
+        request: { pageId: input.pageId, name: input.name, contentType: input.contentType, digest, attachmentId: input.attachmentId ?? null, note },
+        prepare: async () => {
+            const nameScope = [ctx.actor.workspaceId, input.pageId, input.name];
+            const attachmentId = input.attachmentId ?? await ctx.db.prepare(namedAttachment).bind(...nameScope).first<string>('id');
+            return {
+                attachmentId, name: input.name, contentType: input.contentType, sizeBytes: bytes.byteLength, sha256, note,
+                put: (key: string) => ctx.files.put(key, bytes, { sha256, httpMetadata: { contentType: input.contentType } }),
+                guard: attachmentId ? undefined : mutationGuard(ctx.db, `SELECT NOT EXISTS(${namedAttachment})`, nameScope),
+            };
+        },
+    });
+}
+
+async function mediaPage(ctx: FeatureContext, id: string) {
+    const root = await attachmentRoot(ctx, id);
+    if (!root?.page_id) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+    return root.page_id;
+}
+
+export async function restoreMedia(ctx: FeatureContext, id: string, version: number, input: { operationKey: string; note?: string }) {
+    const pageId = await mediaPage(ctx, id), note = versionNote(input.note);
+    return writeVersion(ctx, {
+        pageId, operationKey: input.operationKey, action: 'media.restore', request: { id, version, note },
+        prepare: async () => {
+            const source = await attachmentFile(ctx.db, ctx.actor.workspaceId, pageId, id, version);
+            if (!source) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+            return {
+                attachmentId: id, name: source.original_name, contentType: source.content_type,
+                sizeBytes: source.size_bytes, sha256: await fileHash(ctx.files, source), note,
+                put: async (key: string) => {
+                    const object = await ctx.files.get(source.storage_key);
+                    if (!object) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+                    if (!source.size_bytes) return ctx.files.put(key, new Uint8Array(), { httpMetadata: { contentType: source.content_type } });
+                    const stream = new FixedLengthStream(source.size_bytes);
+                    await Promise.all([object.body.pipeTo(stream.writable), ctx.files.put(key, stream.readable, { httpMetadata: { contentType: source.content_type } })]);
+                },
+            };
+        },
+    });
+}
+
+interface VersionWrite {
+    pageId: string;
+    operationKey: string;
+    action: string;
+    request: object;
+    prepare: () => Promise<{
+        attachmentId: string | null; name: string; contentType: string; sizeBytes: number; sha256: string;
+        note: string | null; put: (key: string) => Promise<unknown>; guard?: D1PreparedStatement;
+    }>;
+}
+
+async function writeVersion(ctx: FeatureContext, input: VersionWrite) {
+    const { pageId, operationKey, action, request } = input, workspaceId = ctx.actor.workspaceId;
+    for (let attempt = 0; ; attempt++) {
+        let staged: string | undefined;
+        try {
+            return await commitOperation(ctx, {
+                operationKey, action, request,
+                authorize: async () => { await requirePageLevel(ctx, pageId, 'edit'); },
+                prepare: async ({ revisionId }) => {
+                    const page = await pageRow(ctx, pageId);
+                    writable(page);
+                    const upload = await input.prepare();
+                    const latest = upload.attachmentId ? await attachmentFile(ctx.db, workspaceId, pageId, upload.attachmentId) : null;
+                    if (upload.attachmentId && !latest) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+                    await checkStorage(ctx, upload.sizeBytes);
+
+                    const fileId = createUlid(), id = upload.attachmentId ?? fileId;
+                    const version = (latest?.attachment_version ?? 0) + 1;
+                    const storageKey = `pages/${workspaceId}/${pageId}/${fileId}`;
+                    const { name, contentType, sizeBytes, sha256, note } = upload;
+                    const statements = [
+                        pageGuard(ctx, page, page.revision_id),
+                        ...(upload.guard ? [upload.guard] : []),
+                        storageGuard(ctx, sizeBytes),
+                        ctx.db.prepare(`INSERT INTO files
+                            (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at,attachment_id,
+                             attachment_version,content_sha256,uploaded_by_member_id,version_note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+                            .bind(fileId, workspaceId, pageId, storageKey, name, contentType, sizeBytes, ctx.now, upload.attachmentId, version, sha256, ctx.actor.id, note),
+                    ];
+                    if (latest) {
+                        const policy = await contentPolicy(ctx);
+                        const live = policy['page.lifecycle.v1'] === 'always-live' && !['draft', 'scheduled'].includes(page.lifecycle);
+                        statements.push(workingRevisionUpdate(ctx, pageId, revisionId, live),
+                            await revisionStatement(ctx, pageId, revisionId, await snapshot(ctx, page)),
+                            ...contentEvent(ctx, pageId, revisionId, 'attachment-version', { attachmentId: id, version }));
+                    }
+                    staged = storageKey;
+                    await upload.put(storageKey);
+                    return { statements, entity: { id, kind: 'file', revisionId }, detail: { pageId, version },
+                        value: { id, pageId, name, contentType, sizeBytes, sha256, version, url: `/api/media/${id}`, downloadUrl: versionUrl(id, version) } };
+                },
+            });
+        } catch (error) {
+            if (!(error instanceof ApiProblem) || !['REVISION_CONFLICT', 'ENTITY_CONFLICT'].includes(error.code) || attempt >= 7)
+                throw error;
+        } finally {
+            // A replay can win the receipt race after this request stages a different object.
+            if (staged && !await ctx.db.prepare('SELECT 1 FROM files WHERE storage_key=?').bind(staged).first())
+                await ctx.files.delete(staged);
+        }
     }
 }
+
 /** Editors may open any file on a page; view and comment readers only the files the page they can see shows them. */
 export async function fileVisibility(ctx: FeatureContext, pageId: string) {
     const access = await requirePageLevel(ctx, pageId, 'view');
     const visible = await readPage(ctx, pageId), limited = access.decision.level === 'view' || access.decision.level === 'comment';
-    return { visible, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
+    return { visible, limited, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
 }
-export async function serveMedia(ctx: FeatureContext, id: string, display?: string) {
-    const f = await ctx.db.prepare('SELECT * FROM files WHERE id=? AND workspace_id=? AND deleted_at IS NULL').bind(id, ctx.actor.workspaceId).first<Record<string, any>>();
-    if (!f?.page_id)
-        throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    const files = await fileVisibility(ctx, f.page_id), visible = files.visible;
-    if (!await files.allows(id))
-        throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    const p = await pageRow(ctx, f.page_id);
-    if (p.trashed_at)
-        throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    return mediaResponse(ctx.files, f, snapshotDisplayAllowed(visible.properties,visible.blocks,id,f.content_type,display));
+
+export async function mediaHistory(ctx: FeatureContext, id: string) {
+    const pageId = await mediaPage(ctx, id), access = await fileVisibility(ctx, pageId);
+    if (!await access.allows(id)) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+    const published = access.limited ? await revisionRow(ctx, pageId, access.visible.publishedRevisionId ?? access.visible.workingRevisionId) : undefined;
+    const ceiling = published ? (JSON.parse(published.attachment_versions_json) as AttachmentVersions)[id] ?? 1 : null;
+    const rows = (await ctx.db.prepare(`SELECT f.*,m.display_name AS uploader FROM files f
+        LEFT JOIN members m ON m.id=f.uploaded_by_member_id AND m.workspace_id=f.workspace_id
+        WHERE COALESCE(f.attachment_id,f.id)=? AND f.workspace_id=? AND f.page_id=? AND f.deleted_at IS NULL
+        AND (? IS NULL OR f.attachment_version<=?) ORDER BY f.attachment_version DESC`)
+        .bind(id, ctx.actor.workspaceId, pageId, ceiling, ceiling).all<MediaRow & { uploader: string | null }>()).results;
+    const items = [];
+    for (const file of rows) {
+        items.push({ version: file.attachment_version, name: file.original_name, contentType: file.content_type,
+            sizeBytes: file.size_bytes, sha256: await fileHash(ctx.files, file), createdAt: file.created_at,
+            uploaderMemberId: file.uploaded_by_member_id, uploaderDisplayName: file.uploader, note: file.version_note,
+            downloadUrl: versionUrl(id, file.attachment_version) });
+    }
+    return { items };
 }
-export async function mediaResponse(files: R2Bucket, f: Record<string, any>, inline: boolean) {
+
+export async function serveMedia(ctx: FeatureContext, id: string, display?: string, version?: number, revision?: string) {
+    const pageId = await mediaPage(ctx, id);
+    const access = revision ? undefined : await fileVisibility(ctx, pageId);
+    if (access && !await access.allows(id)) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+
+    const published = access?.limited ? access.visible.publishedRevisionId ?? access.visible.workingRevisionId : undefined;
+    const exact = revision ? await visibleRevisionRow(ctx, pageId, revision) : published ? await revisionRow(ctx, pageId, published) : undefined;
+    const blocks = exact ? JSON.parse(exact.body_json) : access!.visible.blocks;
+    const properties = exact ? JSON.parse(exact.properties_json) : access!.visible.properties;
+    if (revision && (exact!.deleted_at || (await pageRow(ctx, pageId)).trashed_at ||
+        !(properties.coverFileId === id || properties.icon === `file:${id}` || bodyReferencesFile(blocks, id) ||
+            await propertyReferencesFile(ctx, pageId, properties, id))))
+        throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+    const ceiling = exact ? (JSON.parse(exact.attachment_versions_json) as AttachmentVersions)[id] ?? 1 : undefined;
+    if (version !== undefined && ceiling !== undefined && version > ceiling)
+        throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+    const file = await attachmentFile(ctx.db, ctx.actor.workspaceId, pageId, id, version ?? ceiling);
+    if (!file) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+    return mediaResponse(ctx.files, file, snapshotDisplayAllowed(properties, blocks, id, file.content_type, display));
+}
+export async function mediaResponse(files: R2Bucket, f: Pick<MediaRow, 'storage_key' | 'original_name' | 'content_type'>, inline: boolean) {
     const object = await files.get(f.storage_key);
     if (!object)
         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');

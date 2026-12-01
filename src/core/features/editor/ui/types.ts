@@ -1,3 +1,4 @@
+import type { AttachmentDisplay } from '../../../shared/api/content';
 import type {SyncedResolution} from '../../../shared/api/content';
 import type {FileReference} from '../file-cards/reference';
 import type {TableContent} from '../tables/model';
@@ -54,6 +55,7 @@ interface BlockBase {
   layoutParentId?: string;
   synced?: SyncedResolution;
   copyRevisionId?: string;
+  attachment?: AttachmentDisplay;
 }
 
 export interface ParagraphBlockData extends BlockBase {
@@ -291,9 +293,11 @@ export interface BlockActions {
   onSyncedSaved?: ()=>Promise<void>;
   onConvertTable?: (blockId:string) => void;
   onCopyCode?: (blockId: string) => void;
-  onChooseFile?: (blockId: string) => void;
+  onChooseFile?: (blockId: string, file?: File) => void;
+  onReplaceFile?: (blockId: string, file?: File) => void;
+  onRestoreFile?: (fileId: string, version: number, key: string) => Promise<void>;
   onAddFileLink?: (blockId: string) => void;
-  onDownloadFile?: (blockId: string) => void;
+  onDownloadFile?: (url: string) => void;
   onRetryPreview?: (blockId: string) => void;
   onRerunQuery?: (blockId: string) => void;
   onOpenQueryResult?: (pageId: string) => void;

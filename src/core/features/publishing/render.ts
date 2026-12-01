@@ -53,8 +53,14 @@ function renderBlock(b: BlockView, slug: string, links: Record<string, string>, 
     case 'media': {
         if (!c.source?.fileId)
             return `<p>${html(c.caption || c.source?.name || '')}</p>`;
-        const base = `/p/${encodeURIComponent(slug)}/media/${encodeURIComponent(c.source.fileId)}${revisionId ? `?revision=${encodeURIComponent(revisionId)}` : ''}`, url = `${base}${revisionId ? '&amp;' : '?'}display=${encodeURIComponent(b.id)}`;
-        return c.kind === 'image' ? `<figure><img src="${url}" alt="${html(c.alt)}"><figcaption>${html(c.caption)}</figcaption></figure>` : c.kind === 'audio' ? `<figure><audio controls src="${url}" aria-label="${html(c.alt || c.source.name)}"></audio><figcaption>${html(c.caption)}</figcaption></figure>` : c.kind === 'video' ? `<figure><video controls src="${url}" aria-label="${html(c.alt || c.source.name)}"></video><figcaption>${html(c.caption)}</figcaption></figure>` : `<figure><a href="${base}" aria-label="${html(c.alt || c.source.name)}">${html(c.source.name)}</a><figcaption>${html(c.caption)}</figcaption></figure>`;
+        const query = new URLSearchParams();
+        if (revisionId) query.set('revision', revisionId);
+        if (b.attachment && c.source.url.includes('?version=')) query.set('version', String(b.attachment.version));
+        const route = `/p/${encodeURIComponent(slug)}/media/${encodeURIComponent(c.source.fileId)}`;
+        const base = query.size ? `${route}?${html(query.toString())}` : route;
+        query.set('display', b.id);
+        const url = `${route}?${html(query.toString())}`, name = b.attachment?.name ?? c.source.name;
+        return c.kind === 'image' ? `<figure><img src="${url}" alt="${html(c.alt)}"><figcaption>${html(c.caption)}</figcaption></figure>` : c.kind === 'audio' ? `<figure><audio controls src="${url}" aria-label="${html(c.alt || name)}"></audio><figcaption>${html(c.caption)}</figcaption></figure>` : c.kind === 'video' ? `<figure><video controls src="${url}" aria-label="${html(c.alt || name)}"></video><figcaption>${html(c.caption)}</figcaption></figure>` : `<figure><a href="${base}" aria-label="${html(c.alt || name)}">${html(name)}</a><figcaption>${html(c.caption)}</figcaption></figure>`;
     }
     case 'file-card': return `<p id="${id}"><a href="${html(c.url)}" rel="noopener noreferrer">${html(c.provider)} file</a></p>`;
     case 'link-card': {

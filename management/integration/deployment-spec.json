@@ -410,6 +410,12 @@
       "name": "0069_portability_object_inventory.sql",
       "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
       "sql": "-- rer 0.2.153 keeps large archive object inventories in chunks. Base creates\n-- this private bookkeeping table the first time a portability service is\n-- constructed; installing it here keeps that DDL out of erasure and transfer\n-- requests. Exact Base definition (object-inventory.mjs).\nCREATE TABLE IF NOT EXISTS rer_portability_object_inventory(job TEXT NOT NULL REFERENCES rer_portability_jobs(id) ON DELETE CASCADE, chunk INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(job,chunk));\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0070_attachment_versions.sql",
+      "sha256": "7585ddd0423be3236e519abb839036c55430fc59719e268f6f92454a8e9a84b6",
+      "sql": "-- A version owns its R2 object. The first file keeps its existing ID and URL.\nALTER TABLE files ADD COLUMN attachment_id TEXT;\nALTER TABLE files ADD COLUMN attachment_version INTEGER NOT NULL DEFAULT 1;\nALTER TABLE files ADD COLUMN content_sha256 TEXT;\nALTER TABLE files ADD COLUMN uploaded_by_member_id TEXT;\nALTER TABLE files ADD COLUMN version_note TEXT;\n\nCREATE UNIQUE INDEX files_attachment_version_idx ON files(COALESCE(attachment_id,id),attachment_version);\nCREATE INDEX files_page_name_idx ON files(workspace_id,page_id,original_name) WHERE deleted_at IS NULL;\n\n-- Omitted entries denote version one, including in pre-upgrade snapshots.\nALTER TABLE page_revisions ADD COLUMN attachment_versions_json TEXT NOT NULL DEFAULT '{}';\n"
     }
   ],
   "compatibilityDate": "2026-09-08",
