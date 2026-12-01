@@ -34,6 +34,7 @@ import { createCommentsRoutes } from "../features/comments/routes";
 import { createAutomationRoutes } from "../features/automation/routes";
 import { createTemplatesRoutes } from "../features/templates/routes";
 import { createDatabasesRoutes } from "../features/databases/routes";
+import { createPublicFormRoutes } from "../features/databases/forms/routes";
 import { createWorkspaceRoutes } from "../features/workspace/routes";
 import { createPagesRoutes } from "../features/pages/routes";
 import { createContainersRoutes } from "../features/containers/routes";
@@ -75,6 +76,7 @@ export function mountFeatures(app: Hono<AppEnvironment>): Hono<AppEnvironment> {
   app.route("/api/archive", createArchiveRoutes());
   app.route("/api/media", createMediaRoutes());
   app.route("/api/publishing", createPublishingRoutes());
+  app.route("/p/forms", createPublicFormRoutes());
   app.route("/p", createPublicPagesRoutes());
   app.route("/api/search", createSearchRoutes());
   app.route("/api/navigation", createNavigationRoutes());

@@ -36,6 +36,7 @@ export async function runAutomationMaintenance(
       revision_id: string;
       actor_member_id: string;
       kind: string;
+      detail_json: string;
       database_id: string | null;
       container_id: string;
       page_kind: string;
@@ -96,6 +97,7 @@ export async function runAutomationMaintenance(
             pageId: e.page_id,
             databaseId: e.database_id ?? undefined,
             containerId: e.container_id,
+            ...(e.kind === "form-submitted" ? { formId: JSON.parse(e.detail_json).formId as string } : {}),
             parentRunId,
             depth,
             chainRuleIds,

@@ -9,6 +9,8 @@ export type AppBindings = RuntimeBindings & Omit<SlateWorkerBindings, keyof Runt
   NOOK_NOTIFIER?: import("../features/notifications/nook").NookNotificationDoor;
   /** Origin of the owner-deployed Nook NOOK-080 HTTP door. */
   NOOK_NOTIFICATION_ORIGIN?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
   RER_VERSION?: WorkerVersionMetadata;
 };
 

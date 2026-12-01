@@ -5,6 +5,7 @@ import { commitOperation, mutationGuard } from "../../app/operations";
 import { ApiProblem } from "../../app/problems";
 import { createUlid } from "../../shared/ulid";
 import { destination, prepareCreatePage, readPage } from "../pages/service";
+import { contentEvent } from "../pages/repository";
 import { requirePageLevel } from "../sharing/current-access";
 import { database, fields, revision, unlocked } from "./repository";
 import {
@@ -260,7 +261,7 @@ export async function validateValues(
   values: Values,
 ) {
   const fs = await fields(ctx, id),
-    out: Values = {};
+    out: Values = Object.create(null);
   for (const [key, value] of Object.entries(values)) {
     const f = fs.find((f) => f.id === key);
     if (!f) throw new ApiProblem(400, "UNKNOWN_FIELD", "Unknown field.");
@@ -328,15 +329,22 @@ export async function createRecord(
     title: string;
     values: Values;
   },
+  formId?: string,
 ) {
   return commitOperation(ctx, {
     operationKey: input.operationKey,
-    action: "databases.record.create",
-    request: { id, ...input },
+    action: formId ? "databases.form.submit" : "databases.record.create",
+    request: { id, ...input, ...(formId ? { formId } : {}) },
     authorize: async () => {
       await database(ctx, id, "edit");
     },
-    prepare: ({ revisionId }) => prepareRecord(ctx, id, input, revisionId),
+    prepare: async ({ revisionId }) => {
+      const record = await prepareRecord(ctx, id, input, revisionId);
+      if (formId) {
+        record.statements.push(...contentEvent(ctx, record.value.pageId, revisionId, "form-submitted", { formId }, [], "form-submitted", false));
+      }
+      return record;
+    },
   });
 }
 /** One new record page with validated field values and an optional body, under the database's edit check. */

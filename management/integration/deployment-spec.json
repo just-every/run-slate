@@ -410,6 +410,12 @@
       "name": "0069_portability_object_inventory.sql",
       "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
       "sql": "-- rer 0.2.153 keeps large archive object inventories in chunks. Base creates\n-- this private bookkeeping table the first time a portability service is\n-- constructed; installing it here keeps that DDL out of erasure and transfer\n-- requests. Exact Base definition (object-inventory.mjs).\nCREATE TABLE IF NOT EXISTS rer_portability_object_inventory(job TEXT NOT NULL REFERENCES rer_portability_jobs(id) ON DELETE CASCADE, chunk INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(job,chunk));\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0070_database_forms.sql",
+      "sha256": "bea5b22cb82c27456854b01c662cdf5cbd27846c22512128131779f5ce3cd2d5",
+      "sql": "CREATE TABLE database_forms (\n  id TEXT PRIMARY KEY NOT NULL,\n  database_id TEXT NOT NULL UNIQUE REFERENCES databases(id) ON DELETE CASCADE,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id),\n  publisher_member_id TEXT NOT NULL REFERENCES members(id),\n  title TEXT NOT NULL,\n  audience TEXT NOT NULL CHECK (audience IN ('members', 'guests', 'anonymous')),\n  guest_ids_json TEXT NOT NULL CHECK (json_valid(guest_ids_json)),\n  questions_json TEXT NOT NULL CHECK (json_valid(questions_json)),\n  published_at TEXT,\n  revision_id TEXT NOT NULL\n);\n"
     }
   ],
   "compatibilityDate": "2026-09-08",

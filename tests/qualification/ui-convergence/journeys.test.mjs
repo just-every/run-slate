@@ -501,3 +501,11 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('DB-013 — published forms map conditional guest and anonymous answers and honor abuse and container controls', { timeout: 240000 }, async () => {
+  const { databaseFormsJourney } = await import('./database-forms-journey.mjs');
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await databaseFormsJourney(state);
+  }, {}, { scheduled: true });
+});
