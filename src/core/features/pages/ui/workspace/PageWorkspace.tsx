@@ -322,6 +322,7 @@ function LoadedPage({
           unsaved={editor.hasUnsavedChanges || titleSaving || title !== savedTitle}
           revision={editor.revision}
           flagship={flagship}
+          openArchive={new URLSearchParams(search).get('action') === 'archive'}
           extraItems={host?.moreItems}
           reload={reload}
           onPresent={() => {setPresent(true);setDetail(null);}}

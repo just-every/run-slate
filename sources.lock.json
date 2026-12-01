@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "11516d193a654d6d7570bf5a618d866d3c67daf562b4ccd035b579b42a6d3d11",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "4d84d61e94951f73fb497205db6f0cc870789111d9245ae4e411971864ddeb7f",
       "executable": false
     },
     "DEMO.md": {
@@ -5684,7 +5684,7 @@
       "executable": false
     },
     "src/core/app/background.ts": {
-      "sha256": "684af54176dccb5e408f5b30f2b34e96307d8c222588df20d68b6f9a038a3232",
+      "sha256": "de181d2cc9ec2a7ff0e5afa5dcbedaa818ef9f8f60c513b2dc9fecc3da34b9bb",
       "executable": false
     },
     "src/core/app/editor-config.ts": {
@@ -5812,7 +5812,7 @@
       "executable": false
     },
     "src/core/app/styles/features.css": {
-      "sha256": "8b17621e560a5dfa93696f1c7304447ed09072a45acc4fb17d3a6307a6fb4d63",
+      "sha256": "71ee29f808821f058d847b24ffb1fed48de6246df128c1a35707c971bfc34e27",
       "executable": false
     },
     "src/core/app/styles/forms.css": {
@@ -6233,6 +6233,10 @@
     },
     "src/core/features/ai/ui/types.ts": {
       "sha256": "76e87ea0f269e9b853c32be117f26dc647c1f2214174eb800f30f24798707927",
+      "executable": false
+    },
+    "src/core/features/analytics/last-open.ts": {
+      "sha256": "a885868d1152e41439f1f412b29e407fd3e8aba5b197e9379eba2351b146fc89",
       "executable": false
     },
     "src/core/features/analytics/no-result-searches.ts": {
@@ -8128,7 +8132,7 @@
       "executable": false
     },
     "src/core/features/landing/copy.ts": {
-      "sha256": "a7df93e48ca820df9a232b0abca4b86d4b1161ef0a562df86e8ff7df8bdb838c",
+      "sha256": "95095f7669436a3dd760bdbd792d0e18e2cacce4877459a72a883c48851d0fab",
       "executable": false
     },
     "src/core/features/landing/drawings/CollectionDrawing.tsx": {
@@ -8555,6 +8559,18 @@
       "sha256": "5ccec1e21a9e0788e377ea4d792c11e2b6d02e976f180d65088a40d76c31a04e",
       "executable": false
     },
+    "src/core/features/notifications/knowledge-digest-job.ts": {
+      "sha256": "5f6d729ba865f120b8a22745d579189c7b7e9519f24598449fab521ad71348ef",
+      "executable": false
+    },
+    "src/core/features/notifications/knowledge-digest-types.ts": {
+      "sha256": "bc9b721ad47563383c5a106c79729f68c5c5e4d47d89c13c2a965e3a732b8556",
+      "executable": false
+    },
+    "src/core/features/notifications/knowledge-digest-view.ts": {
+      "sha256": "c2160a47d47b42228c4635da2845a7be2f77bd41dae80356442c56279f8fae65",
+      "executable": false
+    },
     "src/core/features/notifications/nook-http.ts": {
       "sha256": "88b522fb4cb09baad4dbc538dbf6d7765cdbd8471d23c60e4be2f5653da74b5d",
       "executable": false
@@ -8568,7 +8584,7 @@
       "executable": false
     },
     "src/core/features/notifications/purge.ts": {
-      "sha256": "cac993b6bd6207755580f5e6ae9237d183a56cda895e485f83a5abc04f5cf807",
+      "sha256": "533b2184328977a73c79a82d5255f29a1a9a76b364a5397416dd74cb2d77cb4d",
       "executable": false
     },
     "src/core/features/notifications/routes.ts": {
@@ -8576,7 +8592,7 @@
       "executable": false
     },
     "src/core/features/notifications/service.ts": {
-      "sha256": "5c636fb82d8fd2ed14fcc0bd598db7e391b80c59256ec3977847bbe5def4fc80",
+      "sha256": "08ea8db349d901759d417eb5dc89032b2eececa179393632e45e81625bf425b4",
       "executable": false
     },
     "src/core/features/notifications/slack.ts": {
@@ -8596,7 +8612,7 @@
       "executable": false
     },
     "src/core/features/notifications/ui/WorkspaceInbox.tsx": {
-      "sha256": "4f6dc78925ba1bc4d38bf83d35d5d97eeb3828735de2b1df2ef213a9cf2204f8",
+      "sha256": "ccf7f8b5fad5a56af18d745475a675df9c9dc4398fc706350e68b4272aed65a0",
       "executable": false
     },
     "src/core/features/notifications/visibility.ts": {
@@ -8936,7 +8952,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageMoreMenu.tsx": {
-      "sha256": "28230ff34358c582b0eb08dee0401b194f7e6397928d3c37f926da453b707719",
+      "sha256": "2106d8199db5ec5c34cea51136d9ec125e4eaea56ae5b476e852c17e49ff50e8",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PagePresentation.tsx": {
@@ -8968,7 +8984,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageWorkspace.tsx": {
-      "sha256": "dee0954888f5c4d2fa0016c43ae70d8be9f4841bc74cca0ca51644722dd32ef2",
+      "sha256": "0a344ba5eac2a89c8a57acd60d509fbe8eecfa82d40cebdf595fbfb6051a07ed",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PublicationReviewPanel.tsx": {
@@ -11123,6 +11139,10 @@
       "sha256": "542d6e45690db1d06a858351ed3dc8216b455d023ea276517a98920b499d330d",
       "executable": false
     },
+    "tests/e2e/notifications/knowledge-digest.test.ts": {
+      "sha256": "3f6f557c4ee0050a91ff6f45422005cec0943e2a32ee7dfaf86859446d8732a9",
+      "executable": false
+    },
     "tests/e2e/notifications/nook-http-journey.ts": {
       "sha256": "f8b52f7ba22a2e65f94d92ff450fc99c0c9f0915d658fcd4a3e0bd7f06c0815b",
       "executable": false
@@ -13008,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "de746353840adf3ecae4e4639e949c9baac332f1494a6f85fbe8976ab3e58587",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

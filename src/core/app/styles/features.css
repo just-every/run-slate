@@ -50,6 +50,25 @@
   font-size: 14px;
   color: var(--slate-ink-muted);
 }
+.slate-app .inbox-digest {
+  padding: 16px 0;
+}
+.slate-app .inbox-digest-actions {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+.slate-app .inbox-digest-actions li + li {
+  margin-top: 8px;
+}
+.slate-app .inbox-digest-actions a {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.slate-app .inbox-digest-actions span {
+  color: var(--slate-ink-muted);
+  font-size: 14px;
+}
 .slate-app .outcome-arrow {
   position: absolute;
   right: 0;

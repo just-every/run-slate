@@ -62,7 +62,7 @@ export const copy = {
       { icon: "pen", title: "Comments", text: "Discuss any page or record." },
       { icon: "templates", title: "Templates", text: "Start from a page you've saved." },
       { icon: "shieldCheck", title: "Verification", text: "Mark pages verified, with an expiry." },
-      { icon: "inbox", title: "Inbox", text: "Mentions, replies and watched pages." },
+      { icon: "inbox", title: "Inbox", text: "Mentions, replies, watched pages and a weekly maintenance digest for owners." },
       { icon: "box", title: "Containers", text: "Separate trees with their own access." },
       { icon: "archive", title: "Backup and restore", text: "Export the whole wiki and restore it." },
     ],

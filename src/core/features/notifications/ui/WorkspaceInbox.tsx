@@ -6,6 +6,7 @@ import { TopBar } from "../../../app/ui/header/TopBar";
 import { PageTitle } from "../../../app/ui/header/PageTitle";
 import { useWorkspace } from "../../../app/ui/WorkspaceContext";
 import { displayDate } from "../../../app/ui/displayDate";
+import { knowledgeDigestActions, type KnowledgeDigestItem } from "../knowledge-digest-types";
 interface Notice {
   id: string;
   title: string | null;
@@ -14,7 +15,7 @@ interface Notice {
   createdAt: string;
   period: string;
   readAt: string | null;
-  detail?: { outcome?: string; verificationRules?: { unverified: number; flagged: number; pages: { id: string; title: string; change: string }[] } };
+  detail?: { outcome?: string; verificationRules?: { unverified: number; flagged: number; pages: { id: string; title: string; change: string }[] }; knowledgeDigest?: KnowledgeDigestItem[] };
 }
 /** STAT-007: one coalesced notice per owner and run, counts and titles only. */
 function rulesSummary(rules: { unverified: number; flagged: number }) {
@@ -97,7 +98,21 @@ export function WorkspaceInbox() {
               <ul className="outcome-list">
                 {items.map((item) => (
                   <li key={item.id}>
-                    <a href={item.href} onClick={event => {event.preventDefault();void openNotice(item.id);}}>
+                    {item.detail?.knowledgeDigest ? (
+                      <article className="inbox-digest">
+                        <h3>{item.title}{!item.readAt ? <span className="outcome-kind"> · Unread</span> : null}</h3>
+                        <time dateTime={item.createdAt}>{displayDate(item.createdAt, true)}</time>
+                        <ul className="inbox-digest-actions">
+                          {item.detail.knowledgeDigest.map(({ pageId, action, title, href }) => (
+                            <li key={`${pageId}:${action}`}>
+                              <span>{knowledgeDigestActions[action].reason}</span>
+                              <a href={href}>{knowledgeDigestActions[action].label} · {title}</a>
+                            </li>
+                          ))}
+                        </ul>
+                        {!item.readAt ? <button type="button" className="text-button" onClick={() => void act("read", item.id)}>Mark digest read</button> : null}
+                      </article>
+                    ) : <a href={item.href} onClick={event => {event.preventDefault();void openNotice(item.id);}}>
                       <span className="outcome-kind">
                         {item.event.replaceAll("-", " ")}
                         {!item.readAt ? " · Unread" : ""}
@@ -106,7 +121,7 @@ export function WorkspaceInbox() {
                       {item.detail?.verificationRules ? <p>{item.detail.verificationRules.pages.map(page => `${page.title} (${page.change})`).join(", ")}</p> : null}
                       {localDevelopment && item.detail?.outcome ? <p>{item.detail.outcome}</p> : null}
                       <time dateTime={item.createdAt}>{displayDate(item.createdAt, true)}</time>
-                    </a>
+                    </a>}
                   </li>
                 ))}
               </ul>

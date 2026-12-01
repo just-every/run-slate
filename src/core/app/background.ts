@@ -13,6 +13,7 @@ import { consumeIntelligenceJob,scheduleIntelligence } from '../features/runs/wo
 import { handleDiscoveryJob,scheduledDiscovery } from '../features/notifications/jobs';
 import { runContentJobs } from '../features/lifecycle/jobs';
 import { runVerificationRules } from '../features/page-status/rules/run';
+import { deliverKnowledgeDigest } from '../features/notifications/knowledge-digest-job';
 /** Native retries retain one visible failure row; unrecognised jobs never become success. */
 export async function consumeJobs(batch:MessageBatch<unknown>,env:AppBindings){
   for(const message of batch.messages){
@@ -32,6 +33,7 @@ export async function consumeJobs(batch:MessageBatch<unknown>,env:AppBindings){
 }
 export async function scheduledJobs(env:AppBindings,now=new Date().toISOString()){
   const flagship = readLaunchProfile(env.SLATE_PROFILE) === 'flagship';
+  const verificationRules = Promise.resolve().then(() => runVerificationRules(env, now));
   const tasks: [string, () => Promise<unknown>][] = [
     ['audit-retention', () => pruneAudit(env,now)],
     ['webhooks', () => scheduleWebhooks(env,now)],
@@ -39,7 +41,11 @@ export async function scheduledJobs(env:AppBindings,now=new Date().toISOString()
     ['content', () => runContentJobs(env)],
     ['backups', () => scheduledBackups(env,now)],
     // STAT-007: nightly verification rules, in every profile.
-    ['verification-rules', () => runVerificationRules(env)],
+    ['verification-rules', () => verificationRules],
+    ['knowledge-digest', async () => {
+      await verificationRules;
+      await deliverKnowledgeDigest(env.DB, now);
+    }],
     ['discovery', () => scheduledDiscovery(env)],
     ['automation', () => scheduledAutomation(env)],
     // A cron event comes from the runtime itself, not a remote request; the loopback

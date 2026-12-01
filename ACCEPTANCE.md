@@ -4651,8 +4651,8 @@ Core · target · **partial** · Cites BASE-AGENT-002, BASE-AGENT-005, BASE-AGEN
 1. a Workers journey advances a week over a seeded workspace and delivers exactly one digest per owner with the expected items.
 2. Acting on two items applies the actions and leaves no duplicate notices.
 
-**Evidence.** `src/core/features/notifications/events.ts`
-**Gap.** The cited material does not prove the complete revision, authority, audience and outcome journey for this capability under company policy; the held and all-autonomous cases remain unproven. Earlier implementation notes are retained in CHANGELOG.md.
+**Evidence.** `tests/e2e/notifications/knowledge-digest.test.ts` — core-wiki cron and inbox journey with one readable digest per eligible owner and duplicate-safe human verification and reassignment.
+**Gap.** The weekly UTC snapshot links to the existing page verification, verification rule flags, ownership and archive controls. Revision-specific fix proposals from KEEP-002 and the knowledge agent's company-policy execution remain open.
 
 #### KEEP-009 — Measured knowledge health
 

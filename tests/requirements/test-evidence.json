@@ -2,6 +2,13 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/notifications/knowledge-digest.test.ts",
+      "testName": "Weekly knowledge digest gives each owner readable actions once across cron retries",
+      "kind": "supporting-regression",
+      "clauses": ["KEEP-008"],
+      "reason": "The core-wiki Worker advances one week and retries the cron concurrently and again after human actions. The authenticated inbox returns one scoped digest per eligible owner, filters revoked access and exposes no unpublished titles to a viewer. The owner opens and re-verifies the exact revision and reassigns a page through native routes with duplicate-safe receipts. This covers the in-app digest and native human actions. KEEP-001 and KEEP-002 flag-to-fix proposals and company-policy execution are pending."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

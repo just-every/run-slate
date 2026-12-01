@@ -48,6 +48,7 @@ export function PageMoreMenu({
   unsaved,
   revision,
   flagship,
+  openArchive,
   extraItems,
   reload,
   onPresent,
@@ -58,6 +59,7 @@ export function PageMoreMenu({
   unsaved: boolean;
   revision: string;
   flagship: boolean;
+  openArchive: boolean;
   /** Items a host adds to the menu, after Export page. */
   extraItems?: ReactNode;
   reload: () => void;
@@ -67,7 +69,8 @@ export function PageMoreMenu({
   /** A database's page with an empty body: shows its description and puts the caret in it (SL1, Q4). */
   onAddDescription?: () => void;
 }) {
-  const [dialog, setDialog] = useState<PageDialog | null>(null);
+  const [dialog, setDialog] = useState<PageDialog | null>(() =>
+    openArchive && document.permissions.canEdit && document.page.lifecycle !== "archived" ? "archive" : null);
   const [reminder,setReminder]=useState(false);
   const [locking,setLocking]=useState(false);
   const [lockError,setLockError]=useState<unknown>();

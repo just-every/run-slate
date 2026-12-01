@@ -7,9 +7,17 @@ import { encodeCursor,limitValue,timeCursor } from '../search/pagination';
 import { currentPageTitle } from '../search/visibility';
 import { eventReadable } from './outbox';
 import type { NotificationEvent } from './events';
-export interface NotificationRow {id:string;event:NotificationEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
-export interface NotificationView {id:string;event:NotificationEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string}
+import { knowledgeDigestEvent } from './knowledge-digest-types';
+import { knowledgeDigestItems } from './knowledge-digest-view';
+type InboxEvent = NotificationEvent | typeof knowledgeDigestEvent;
+export interface NotificationRow {id:string;event:InboxEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
+export interface NotificationView {id:string;event:InboxEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string}
 export async function visibleNotification(ctx:FeatureContext,row:NotificationRow):Promise<NotificationView|undefined>{
+ if(row.event===knowledgeDigestEvent){
+  const items=await knowledgeDigestItems(ctx,row.detail_json);
+  if(!items.length)return;
+  return {id:row.id,event:row.event,pageId:null,containerId:null,commentId:null,title:'Weekly knowledge maintenance',detail:{knowledgeDigest:items},createdAt:row.created_at,readAt:row.read_at,audience:row.audience,href:'/app/inbox',period:row.created_at.slice(0,10)};
+ }
  if(!await eventReadable(ctx,{event:row.event,page_id:row.source_page_id,container_id:row.source_container_id,detail_json:row.detail_json}))return;
  const title=row.event==='saml-domain-failed'?'SAML domain verification failed':row.event==='backup-failed'?'Scheduled backup failed':row.source_page_id?await currentPageTitle(ctx,row.source_page_id,{includeTrashed:row.event==='page-trashed'}):row.source_container_id?(await ctx.db.prepare('SELECT name AS title FROM containers WHERE id=?').bind(row.source_container_id).first<{title:string}>())?.title??null:null;
  const detail=JSON.parse(row.detail_json);
@@ -40,6 +48,6 @@ export async function today(ctx:FeatureContext) {
  return {decisions:mandatory.filter(r=>['decision-required','run-review'].includes(r.event)),contradictions:mandatory.filter(r=>r.event==='contradiction'),notices:mandatory.filter(r=>!['decision-required','run-review','contradiction'].includes(r.event)),outcomes:[...groups].map(([,entries])=>({day:entries[0].period,summary:`${entries.length} maintenance ${entries.length===1?'outcome':'outcomes'}`,count:entries.length,unreadCount:entries.filter(r=>!r.readAt).length,items:entries})),unreadCount:items.filter(r=>!r.readAt).length};
 }
 export type TodayResolver=(ctx:FeatureContext,notice:NotificationView)=>Promise<boolean>;
-const todayResolvers=new Map<NotificationEvent,TodayResolver>();
+const todayResolvers=new Map<InboxEvent,TodayResolver>();
 /** Owning feature checks its current state; inbox history remains independently retained. */
 export function registerTodayResolver(event:NotificationEvent,resolver:TodayResolver){todayResolvers.set(event,resolver);}
