@@ -2,7 +2,7 @@
 
 ## Run it locally
 
-Use Node.js 22.20.0 and pnpm 10.12.4, with `rer` installed (`npm install -g @runeditrun/rer`; the checkout pins its own `@runeditrun/rer` 0.2.73 in package mode, so change the pin with `pnpm add -D -E @runeditrun/rer@X` then `rer install`). From the checkout root:
+Use Node.js 22.20.0 and pnpm 10.12.4, with `rer` installed (`npm install -g @runeditrun/rer`). The launcher uses the checkout's `@runeditrun/rer` pin in `package.json`. Change the pin with `pnpm add -D -E @runeditrun/rer@X` and then `rer install`. From the checkout root:
 
 ```sh
 rer install
@@ -12,7 +12,17 @@ rer dev
 
 Use your own email. Setup leaves no server running; dev starts the app with Vite HMR and prints a one-click `RER_OPEN` link. Mail is silently suppressed locally. Stop dev with Ctrl-C before checks or data movement.
 
+When the direct toolchain downloads are unavailable in a Linux container, install the pins from the npm registry and use them for the current shell:
+
 ```sh
+npm install --prefix .rer/toolchain --no-audit --no-fund node@22.20.0 pnpm@10.12.4
+export PATH="$PWD/.rer/toolchain/node_modules/.bin:$PATH"
+```
+
+If container setup needs a process reaper, follow the [Tini procedure](README.md#run-it-on-your-computer). For a headless terminal use `rer dev --foreground`. Install the browser prerequisite after installing the project dependencies:
+
+```sh
+pnpm exec playwright install chromium
 rer verify
 rer export --output exports/installation.rer
 rer reset --yes

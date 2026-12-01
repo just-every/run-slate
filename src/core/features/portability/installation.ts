@@ -1,8 +1,8 @@
-import type { Row } from '@runeditrun/rer/modules/portability';
+import type { ArchivePolicy, Row } from '@runeditrun/rer/modules/portability';
 import { ApiProblem } from '../../app/problems';
 import { excludedTables, derivedSearchTables } from './tables';
 import { forbiddenColumns, schema, type DataRow } from './archive';
-import { restoredRow } from './rows';
+import { restoredRecordSchedule, restoredRecordScheduleReason, restoredRow } from './rows';
 // Facts and native identity lineage move; execution authority must be renewed.
 const restoredAt = '1970-01-01T00:00:00.000Z';
 const agentMetadata = 'intelligence_agent_credentials';
@@ -25,11 +25,17 @@ export async function installationPolicy(db: D1Database) {
     secretColumns, replaceableTables: ['import_native_epoch'],
     requiredConfiguration: ['APP_URL', 'SETUP_OWNER_EMAIL', 'SESSION_SECRET', 'LOCAL_DEVELOPMENT', 'MAIL_PROVIDER', 'MAIL_FROM'],
     buckets: { FILES: {} },
+    importSafety: {
+      database_record_templates: { paused_at: [restoredAt], paused_reason: [restoredRecordScheduleReason] },
+    },
+    importRow(_table: string, row: Row) {
+      return { ...row, ...restoredRecordSchedule(row, restoredAt) };
+    },
     exportRow(table: string, input: Row) {
       if (Object.values(input).some(value => value !== null && typeof value !== "string" && typeof value !== "number")) throw new ApiProblem(409, "INVALID_ARCHIVE_ROW", "The native archive requires scalar product records.");
       const row = input as DataRow;
       if (table === agentMetadata) return { ...row, token_hash: 'erased:' + row.id, scope_json: '{}', expires_at: restoredAt, revoked_at: row.revoked_at ?? restoredAt };
       return restoredRow(table, row, table === 'members' ? owner : '', restoredAt, new Map());
     },
-  };
+  } satisfies ArchivePolicy;
 }

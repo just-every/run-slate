@@ -1,5 +1,12 @@
 import {forbiddenColumns,type DataRow} from './archive';
 
+export const restoredRecordScheduleReason = 'Restored: save the schedule again to resume it as yourself.';
+export function restoredRecordSchedule(row: Record<string, unknown>, now: string): DataRow {
+ return row.recurrence_json != null && row.paused_at == null
+  ? { paused_at: now, paused_reason: restoredRecordScheduleReason }
+  : {};
+}
+
 export function safeRow(table:string,row:DataRow,now=new Date().toISOString()):DataRow{
  const out={...row};
  if(table==='provider_embed_observations')out.observed_at='1970-01-01T00:00:00.000Z';
@@ -45,6 +52,7 @@ row.is_setup_owner=row.status==='active'?1:0;if(row.status==='active')row.role='
  'notification_outbox':(row,_ownerEmail,now)=>{row.processed_at=now;},
  'ai_runs':(row)=>{if(['queued','running'].includes(String(row.state)))row.state='cancelled';},
  'automation_rules':(row,_ownerEmail,now)=>{row.disabled_at=now;row.disabled_reason='Restored: owner must re-enable authority.';},
+ 'database_record_templates':(row,_ownerEmail,now)=>{Object.assign(row,restoredRecordSchedule(row,now));},
  'content_schedules':(row)=>{if(row.state==='scheduled')row.state='cancelled';},
  'automation_jobs':(row)=>{row.state='failed';},
  'intelligence_runs':(row,_ownerEmail,now)=>{if(['queued','running','paused','needs-review'].includes(String(row.status))){row.status='paused';row.lease_id=null;row.deadline_at=null;row.failure_reason='RESTORED_AUTHORITY_REQUIRED';row.input_json=JSON.stringify({...JSON.parse(String(row.input_json)),recoveryPausedAt:now});}},

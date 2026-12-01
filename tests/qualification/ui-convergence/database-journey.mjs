@@ -35,6 +35,25 @@ export async function databaseJourney(state) {
   await mutate(base + '/records', { title: 'Other record', values: { [keep.id]: 'Outside the search' } });
   await page.goto(`${origin}/app/databases/${database.id}`, { waitUntil: 'networkidle' });
 
+  await page.getByRole('region', { name: 'Records table', exact: true })
+    .getByRole('button', { name: 'New record', exact: true }).click();
+  const intake = page.getByRole('dialog', { name: 'New record', exact: true });
+  await expect(intake.getByRole('textbox', { name: hidden.name, exact: true })).toHaveCount(0);
+  await intake.getByRole('textbox', { name: 'Name', exact: true }).fill('New intake');
+  await intake.getByRole('textbox', { name: keep.name, exact: true }).fill('Intake reference 042');
+  await intake.getByRole('button', { name: 'Create record', exact: true }).click();
+  await expect(intake).not.toBeVisible();
+  const find = page.getByRole('searchbox', { name: 'Find in this view', exact: true });
+  await find.fill('REFERENCE 042');
+  await expect(page.getByRole('link', { name: 'New intake', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);
+  await find.fill('Do not export hidden details');
+  await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);
+  await expect(page.getByText('No records match this view.', { exact: true })).toBeVisible();
+  await find.fill('Selected');
+  await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
+  await find.fill('');
+
   async function openRemoval() {
     await page.getByRole('button', { name: 'Fields', exact: true }).click();
     await page.getByRole('menuitem', { name: remove.name, exact: true }).click();
@@ -67,12 +86,14 @@ export async function databaseJourney(state) {
   await expect(page.getByRole('textbox', { name: remove.name, exact: true })).toHaveCount(0);
 
   // Export re-reads authorized data rather than downloading the stale rendered snapshot.
+  await find.fill('export');
+  await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   const current = await api(base + '/records/' + record.pageId);
-  const note = 'Fresh, "quoted"\nsecond line';
+  const note = '=Fresh, "quoted"\nsecond line';
   await mutate(base + '/records/' + record.pageId, {
     expectedRevisionId: current.revisionId, values: { [keep.id]: note },
   }, 'PATCH');
-  await page.getByRole('searchbox', { name: 'Find in this view', exact: true }).fill('Selected');
+  await find.fill('second line');
   const downloadEvent = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export view CSV', exact: true }).click();
   const download = await downloadEvent;
@@ -81,6 +102,6 @@ export async function databaseJourney(state) {
   const chunks = [];
   for await (const chunk of stream) chunks.push(chunk);
   const csv = Buffer.concat(chunks).toString('utf8');
-  assert.equal(csv, '"Name","Notes"\r\n"Selected, ""quoted"" record","Fresh, ""quoted""\nsecond line"\r\n');
+  assert.equal(csv, `"Name","Notes"\r\n"Selected, ""quoted"" record","'=Fresh, ""quoted""\nsecond line"\r\n`);
   assert.equal((await api(base + '/records/' + record.pageId)).values[keep.id], note);
 }

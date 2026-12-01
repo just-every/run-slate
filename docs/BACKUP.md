@@ -2,6 +2,8 @@
 
 A Slate backup is one zip file that holds your whole workspace. You can make one from the app or from the command line, and restore it into a new, empty deployment. Only workspace owners can make a backup, and only the owner named in `SLATE_SETUP_OWNER_EMAIL` can restore one.
 
+For local installation backups, use [`rer export` and `rer import`](../README.md#back-up-restore-and-reset). Both archive formats retain database field definitions, values, saved views, record templates and uploaded page covers. **Export view CSV** is for reporting and retains the visible columns and matching rows from one view. Keep the exact adapted Git revision with either archive and follow the [upgrade rehearsal](ADAPTING.md#back-up-and-rehearse-an-upgrade) before changing versions.
+
 ## What a backup holds
 
 - Workspace settings, members, groups and guests.
@@ -83,7 +85,7 @@ From the command line, `node src/core/features/portability/command.mjs restore b
 - **Only the owner is active.** Other members come back as inactive until you invite them again.
 - **Give yourself the spaces you need.** As workspace owner you manage every space's access, but reading a space comes from a grant. Share each space you need with yourself; a page restricted to a former member opens to that person again when you invite them back.
 - **Nothing is published to the web.** Pages that were public are private again until a member publishes them.
-- **Automations are off.** Switch on the ones you still want.
+- **Automations are off.** Switch on the ones you still want. Recurring record templates also come back paused. In the database's **Templates** tab, have an authorized editor choose **Edit and resume**, review the schedule, then click **Save and resume** to start from the next future occurrence in their configured time zone.
 - **Reconnect anything external.** Provider credentials are not in the archive.
 
 Restore into a separate, empty deployment first and check permissions, attachments and public pages before you point your team at it.

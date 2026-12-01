@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { resolve, join } from 'node:path';
 import { createPortability, PortabilityError } from '@runeditrun/rer/modules/portability';
 import { exportArchive, importArchive, fileRecords } from '@runeditrun/rer/modules/portability/files';
+import { transferProgress } from '@runeditrun/rer/internal/modules/portability/progress.mjs';
 import { installationPolicy } from '../../src/core/features/portability/installation.ts';
 import { ApiProblem } from '../../src/core/app/problems.ts';
 import { exportFiles } from './portability-files.mjs';
@@ -12,6 +13,7 @@ import { normaliseImported, dropRemovedMemberAccess } from './restore-normalise.
 import { installationMigrations } from './portability-migrations.mjs';
 const [direction, path, journalPath] = process.argv.slice(2);
 const root = process.cwd(), require = createRequire(join(root, 'package.json'));
+const progress = transferProgress(line => process.send?.({ progress: line }));
 // Symbolic codes stay in the message so a report can be matched; the sentence says what happened.
 const damaged = ['archive_json', 'archive_format', 'content_checksum', 'archive_checksum', 'part_checksum', 'binary_checksum', 'part_order', 'part_count', 'closing_missing', 'data_after_closing', 'row_order', 'rows_missing', 'archive_incomplete'];
 function plainReason(code) {
@@ -25,6 +27,7 @@ try {
   // Validate the complete input, and who will own the restore, before opening resource bindings.
   let owner;
   if (direction === 'import') {
+    progress({ phase: 'checking', direction });
     for (const file of [path, journalPath].filter(Boolean)) for await (const record of fileRecords(file)) {}
     owner = await restoreOwner(path, await configuredOwner(root));
   }
@@ -39,7 +42,9 @@ try {
   const transient = ['queue delivery attempts', 'collaboration presence and runtime caches', 'derived ZIP exports and deleted or unreferenced FILES objects'];
   // Base owns temporary archive files and job cleanup, including failed imports.
   // Its importer carries the validated later archive's journal into finalization.
-  const receipt = direction === 'export' ? await exportArchive(service, path, transient) : await importArchive(service, path, transient, journalPath);
+  const receipt = direction === 'export'
+    ? await exportArchive(service, path, transient, progress)
+    : await importArchive(service, path, transient, journalPath, progress);
   let warnings = [];
   if (direction === 'import') {
     await normaliseImported(proxy.env.DB, policy, receipt.tables.map(table => table.name));

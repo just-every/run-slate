@@ -23,6 +23,14 @@ test('a populated installation comes back on fresh authority under a different o
   const copy = await scratch(); let dev;
   const credentialId = 'synthetic-journey-credential';
   const run = (verb, flags) => copy.run('node', cli(verb, flags));
+  const transfer = async (verb, flags, progress) => {
+    const child = copy.start('node', cli(verb, flags));
+    try {
+      assert.equal(await child.done, 0, `local ${verb} completed`);
+      for (const phase of progress) assert.ok(child.stderrText.includes(phase), `rer shows ${phase}`);
+      return last(child.stdoutText);
+    } finally { await copy.stop(child); }
+  };
   const refused = async (verb, flags) => { const child = copy.start('node', cli(verb, flags)); const code = await child.done; await copy.stop(child); return { code, result: last(child.output), error: child.output.split('\n').filter(line => line.includes('"event":"error"')).map(line => JSON.parse(line)).at(-1) }; };
   const sql = async command => JSON.parse(await copy.run('pnpm', ['exec', 'wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', '.wrangler/state', '--config', 'wrangler.jsonc', '--command', command, '--json']))[0].results;
   // One wrangler process at a time owns the local SQLite file.
@@ -45,6 +53,18 @@ test('a populated installation comes back on fresh authority under a different o
     const alice = await api.signIn('alice@example.test');
     const made = await populate(api, alice.cookie);
     assert.ok(made.pages.length >= 300, 'a few hundred pages in nested trees');
+    const write = async (path, body) => (await api.ok(alice.cookie, 'POST', path, { operationKey: crypto.randomUUID(), ...body })).value;
+    const database = await write('/api/databases', { containerId: made.spaces[0], title: 'Stock movements' });
+    const base = `/api/databases/${database.id}`;
+    const field = { id: crypto.randomUUID(), name: 'Bottling lot', type: 'text', config: {}, position: 0 };
+    const fieldResult = await write(base + '/fields', { expectedRevisionId: database.revisionId, field });
+    const view = { id: crypto.randomUUID(), name: 'Stock receipts', layout: 'table', filters: [], sorts: [], groups: [], calculations: {}, display: { visibleFieldIds: [field.id] }, position: 0 };
+    await write(base + '/views', { expectedRevisionId: fieldResult.revisionId, view });
+    const values = { [field.id]: 'YV26-041' };
+    const record = await write(base + '/records', { title: 'Supplier receipt', values });
+    const recurrence = { frequency: 'weekly', weekdays: [5], time: '15:00' };
+    const template = await write(base + '/templates', { name: 'Friday stocktake', title: 'Stocktake', values, blocks: [], recurrence });
+    assert.ok(template.nextOccurrenceAt, 'the source schedule is running');
     // What Bob's live session can open before export: exactly this must come back.
     const bobOpens = async cookie => Object.fromEntries(await Promise.all(made.restricted.map(async id => [id, (await api.call(cookie, 'GET', `/api/pages/${id}`)).status])));
     const bobBefore = await bobOpens(made.bob.cookie);
@@ -62,7 +82,7 @@ test('a populated installation comes back on fresh authority under a different o
     const before = await snapshot();
     assert.ok(before.sessions[0].n >= 3, 'live sessions for the owner and two members');
     await mkdir(join(copy.root, 'exports'), { recursive: true });
-    const exported = last(await run('export', ['--output', 'exports/populated.rer']));
+    const exported = await transfer('export', ['--output', 'exports/populated.rer'], ['Building the archive', 'Writing the archive', 'Checking the written archive']);
     const archive = join(copy.root, 'exports/populated.rer');
     const text = await readFile(archive, 'utf8');
     for (const secret of [vars.SESSION_SECRET, made.bob.cookie.split('=')[1], made.carol.cookie.split('=')[1], new URL(made.pending.link).searchParams.get('token'), new URL(alice.link).searchParams.get('token')]) assert.ok(!text.includes(secret), 'the archive holds no secret, session or sign-in link');
@@ -97,9 +117,12 @@ test('a populated installation comes back on fresh authority under a different o
     const token = `slate_${crypto.randomUUID().replaceAll('-', '')}`;
     await resealWithRow(archive, join(copy.root, 'exports/doctored-1.rer'), 'public_exposures', row => ({ ...row, revoked_at: null }));
     await resealWithRow(join(copy.root, 'exports/doctored-1.rer'), join(copy.root, 'exports/doctored-2.rer'), 'intelligence_agent_credentials', row => ({ ...row, token_hash: createHash('sha256').update(JSON.stringify(token)).digest('hex'), scope_json: JSON.stringify({ tools: ['read_evidence'], sourceIds: [made.restricted[1]], audience: [aliceId], grantIds: [] }), expires_at: '2099-01-01T00:00:00.000Z', revoked_at: null }));
-    await resealWithRow(join(copy.root, 'exports/doctored-2.rer'), join(copy.root, 'exports/doctored.rer'), 'page_grants', row => row.page_id === made.restricted[1] && row.principal_id === aliceId ? { ...row, principal_id: dave.member.id, level: 'full' } : null);
+    await resealWithRow(join(copy.root, 'exports/doctored-2.rer'), join(copy.root, 'exports/doctored-3.rer'), 'page_grants', row => row.page_id === made.restricted[1] && row.principal_id === aliceId ? { ...row, principal_id: dave.member.id, level: 'full' } : null);
+    await resealWithRow(join(copy.root, 'exports/doctored-3.rer'), join(copy.root, 'exports/doctored.rer'), 'database_record_templates', row => ({ ...row, paused_at: null, paused_reason: null }));
     await run('setup', ['--owner-email', 'alice@example.test']);
-    const doctored = last(await run('import', ['--input', 'exports/doctored.rer', '--yes']));
+    const doctored = await transfer('import', ['--input', 'exports/doctored.rer', '--yes'], ['Checking the whole archive', 'Staging the restore', 'verifying them and publishing the restore']);
+    const scheduleSafety = doctored.safetyChanges.filter(change => change.table === 'database_record_templates');
+    assert.deepEqual(scheduleSafety.map(({ column, rows }) => [column, rows]).sort(), [['paused_at', 1], ['paused_reason', 1]]);
     assert.ok((await sql('SELECT revoked_at FROM public_exposures')).every(row => row.revoked_at), 'the doctored public link is revoked on import');
     assert.deepEqual(await sql("SELECT token_hash,scope_json,revoked_at IS NOT NULL AS revoked FROM intelligence_agent_credentials"), [{ token_hash: 'erased:' + credentialId, scope_json: '{}', revoked: 1 }], 'the doctored credential is erased as export erases it');
     assert.deepEqual(await sql(`SELECT status FROM members WHERE id='${dave.member.id}'`), [{ status: 'removed' }], 'a removed member stays removed');
@@ -113,6 +136,17 @@ test('a populated installation comes back on fresh authority under a different o
     assert.equal((await api.call(null, 'GET', '/api/agent/tools', undefined, { authorization: `Bearer ${token}` })).status, 401, 'the doctored credential authenticates nothing');
     // Re-inviting the removed member opens nothing the doctored archive gave him.
     const restoredAlice = await api.signIn('alice@example.test');
+    const restoredView = await api.ok(restoredAlice.cookie, 'GET', `${base}/views/${view.id}`);
+    assert.deepEqual(restoredView.view.display.visibleFieldIds, [field.id]);
+    assert.ok(restoredView.fields.some(saved => saved.id === field.id && saved.name === field.name && saved.type === field.type));
+    assert.deepEqual(restoredView.records.map(({ pageId, values }) => ({ pageId, values })), [{ pageId: record.pageId, values }]);
+    const restoredTemplate = (await api.ok(restoredAlice.cookie, 'GET', base + '/templates')).items.find(({ id }) => id === template.id);
+    assert.deepEqual(restoredTemplate.recurrence, recurrence);
+    assert.deepEqual(restoredTemplate.values, values);
+    assert.equal(restoredTemplate.timezone, template.timezone);
+    assert.equal(restoredTemplate.lastSaver.id, aliceId);
+    assert.equal(restoredTemplate.nextOccurrenceAt, null);
+    assert.match(restoredTemplate.pausedReason, /save the schedule again/);
     const daveBack = await api.invite(restoredAlice.cookie, { email: 'dave@example.test' });
     assert.equal(daveBack.member.id, dave.member.id, 'Dave returns as the same member');
     for (const id of made.restricted.slice(0, 2)) assert.equal((await api.call(daveBack.cookie, 'GET', `/api/pages/${id}`)).status, 404, 'and opens neither page he lost nor the doctored one');

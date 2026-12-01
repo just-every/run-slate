@@ -7,6 +7,7 @@ import { storedValue, type DatabaseDto, type FieldDto, type QueryDto, type Recor
 import type { DocumentView } from "../../../../client/content";
 import type { FieldValue } from "../types";
 import type { DatabaseMode } from "./DatabaseToolbar";
+import { findViewRecords, visibleViewFields } from "./view-records";
 
 /** A database's list state, kept while its records open and close: the view (`?view=`, omitted for the first), the Find text, the mode and the rows. */
 export function useDatabaseList(id: string) {
@@ -27,8 +28,8 @@ export function useDatabaseList(id: string) {
   const [find, setFind] = useState("");
   const fields = resource.data?.fields ?? [];
   const references = useRecordReferences(fields, query.data?.records ?? []);
-  const records = (query.data?.records ?? []).filter((record) => record.title.toLocaleLowerCase().includes(find.toLocaleLowerCase()));
-  const shown = fields.filter((field) => !Array.isArray(view?.display.visibleFieldIds) || view.display.visibleFieldIds.includes(field.id));
+  const shown = visibleViewFields(fields, view);
+  const records = findViewRecords(query.data?.records ?? [], shown, find);
 
   function showView(next: string | undefined) {
     setActive(next);
