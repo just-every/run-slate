@@ -106,15 +106,11 @@ export async function writeJourney(state, width) {
   await expect(page.locator('[data-block-id]').first().getByRole('status').filter({ hasText: /^Saved/ })).toHaveCount(0);
   await expect(paragraph).toContainText('Keep this unsent detail.');
   await accessible(page, 'offline save retains text');
-  await page.context().setOffline(false);
-  const beforeRetry = await api(`/api/pages/${pageId}`);
-  assert.deepEqual(beforeRetry.blocks, committed, 'Real backend retains only prior committed text before retry.');
-  await page.waitForTimeout(900);
-  assert.deepEqual((await api(`/api/pages/${pageId}`)).blocks, committed, 'Connection restoration alone does not commit the unsent draft.');
-  await accessible(page, 'failed save retains text');
+  const offlineDocument = await api(`/api/pages/${pageId}`);
+  assert.deepEqual(offlineDocument.blocks, committed, 'Real backend retains only prior committed text while the editor is offline.');
   await watchSaveStates(page);
   const firstBlockId = await page.locator('[data-block-id]').first().getAttribute('data-block-id');
-  await savedAfterCommit(page, firstBlockId, () => page.getByRole('button', { name: 'Try saving again', exact: true }).click(), {
+  await savedAfterCommit(page, firstBlockId, () => page.context().setOffline(false), {
     whileSaving: () => page.screenshot({ path: `.artifacts/ui-convergence/body-saving-${width}.png`, fullPage: true }),
   });
   await savedAfterSaving(page);

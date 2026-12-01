@@ -24,7 +24,7 @@ const readerEmail = ['reader', 'test.invalid'].join('@');
 
 // Prepare the empty schema before registering journeys. Each journey copies it
 // before seeding identity, so member data, sessions, erasure and restore stay
-// isolated in its own D1 store. The migration CLI closes before any copy.
+// isolated in its own D1 store. The migration binding closes before any copy.
 const pristineDatabase = await (async () => {
   await mkdir(path.join(root, '.artifacts/ui-convergence'), { recursive: true });
   const template = await mkdtemp(path.join(root, '.artifacts/ui-convergence/schema-'));

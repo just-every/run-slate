@@ -78,11 +78,27 @@ export async function executeD1(persistPath, command) {
   return JSON.parse(output);
 }
 
-export async function applyMigrations(persistPath) {
-  await run("pnpm", [
-    "exec", "wrangler", "d1", "migrations", "apply", "DB", "--local",
-    "--persist-to", persistPath, "--config", localWranglerConfig,
-  ]);
+export async function applyMigrations(persistPath, configPath = path.join(root, localWranglerConfig)) {
+  const { getPlatformProxy } = await import('wrangler');
+  const { readD1Migrations } = await import('@cloudflare/vitest-pool-workers');
+  const migrations = await readD1Migrations(path.join(root, 'migrations/core'));
+  // Wrangler's CLI starts a new local runtime per migration. The fixture uses
+  // one real persisted D1 binding with Wrangler's migration ledger and batches.
+  const proxy = await getPlatformProxy({ configPath, persist: { path: path.join(persistPath, 'v3') }, remoteBindings: false });
+  try {
+    const db = proxy.env.DB;
+    await db.prepare('CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)').run();
+    const applied = new Set((await db.prepare('SELECT name FROM d1_migrations').all()).results.map(row => row.name));
+    for (const migration of migrations) {
+      if (applied.has(migration.name)) continue;
+      await db.batch([
+        ...migration.queries.map(query => db.prepare(query)),
+        db.prepare('INSERT INTO d1_migrations (name) VALUES (?)').bind(migration.name),
+      ]);
+    }
+  } finally {
+    await proxy.dispose();
+  }
 }
 
 export async function countRows(persistPath, table) {

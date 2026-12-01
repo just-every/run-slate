@@ -11416,7 +11416,7 @@
       "executable": false
     },
     "tests/e2e/runtime-harness.mjs": {
-      "sha256": "4d931b09bda3a4005c30219d7a69c1f61c13066be15bec5aeef5a9e27decc6ea",
+      "sha256": "a374c063c507b84bba28e17821f8e6181b06a239414fb403050c2e721d9a17f5",
       "executable": false
     },
     "tests/e2e/saving/failed-writes.test.ts": {
@@ -12168,7 +12168,7 @@
       "executable": false
     },
     "tests/portability/runtime.mjs": {
-      "sha256": "e884acc3bc2665b8e84ca120c34613190d265b162d756b4c1f7176593333e208",
+      "sha256": "2922ee9ae94d9300a036f21c9df6df674221c3653be15b092f40aa5f24758373",
       "executable": false
     },
     "tests/profile/body-blocks-journey.ts": {
@@ -12640,7 +12640,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/browser-support.mjs": {
-      "sha256": "98f0479f8249ca2a0ceb7c33cd233deffcd067b5df9456b6f07bd5b3d29cff96",
+      "sha256": "693520bab980af0c11421383ee37b359a005c834e649951981b930c656e8a8d2",
       "executable": false
     },
     "tests/qualification/ui-convergence/chat-journey.mjs": {
@@ -12912,7 +12912,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "7ddb147daaf17d76c900b811e69e7f67260866913387603a5e613b35e8059157",
+      "sha256": "3fb21940067e5f1c36fa5af80fb4d3b3805e433d8fa4dd9f9ac3adcde7907587",
       "executable": false
     },
     "tests/qualification/ui-convergence/keyboard-page-creation-journey.mjs": {
@@ -13096,7 +13096,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/tables-journey.mjs": {
-      "sha256": "e8117e75070f236a26d712e3e505748132068c7fd0f4c21ca8fde14cb3523edd",
+      "sha256": "51d453217b4ea8f204b2262fa7f3e0284b355c46453cdf76a6727c472c556a22",
       "executable": false
     },
     "tests/qualification/ui-convergence/task-assignment-journey.mjs": {
@@ -13216,7 +13216,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/write-journey.mjs": {
-      "sha256": "df069e4d6f8c48fa8baf45f513ee0090d3a99c9a49d55f17cb7278caeca76cc1",
+      "sha256": "f17578e269557b2954c5cf22c8cb7f9f1a1990ac89a4fe00164afeddd659a960",
       "executable": false
     },
     "tests/release/delivery-runtime.mjs": {
@@ -13248,7 +13248,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "fd56e07cc365a8aa568c12d348e0fd9facd1543737770f22a8773d6c11f8c16d",
+      "sha256": "c259e6bd1ac8d174eb03294d4c4e8d428a2ba58cbfe2f314a915600faab486cc",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {

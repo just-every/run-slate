@@ -53,6 +53,7 @@ export async function tablesJourney({page,context,origin,api}) {
   await expect(page).toHaveURL(/\/app\/databases\//);
   await expect(page.getByRole('button',{name:'Convert back to table',exact:true})).toBeVisible();
   const input=page.getByRole('textbox',{name:'Workstream',exact:true}).first();
+  await expect.poll(() => input.evaluate(element => Object.keys(element).some(key => key.startsWith('__reactProps')))).toBe(true);
   const old=await input.inputValue(),updated='Launch lead updated';
   await input.fill(updated);
   const databaseId=new URL(page.url()).pathname.split('/').pop();

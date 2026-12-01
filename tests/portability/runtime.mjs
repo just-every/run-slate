@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFile,writeFile,rm} from 'node:fs/promises';
 import path from 'node:path';
-import {availablePort,waitForReady,sessionCookie} from '../e2e/runtime-harness.mjs';
+import {applyMigrations,availablePort,waitForReady,sessionCookie} from '../e2e/runtime-harness.mjs';
 import {command,launch,stop,crash,safeEnvironment} from '../qualification/local/process.mjs';
 
 export const ownerEmail='archive-owner@example.invalid';
@@ -41,7 +41,7 @@ export async function runtime(directory, {email=ownerEmail}={}){
       await close();throw Error('Local portability Worker did not become ready.');
     }
   }
-  await invoke(['d1','migrations','apply','DB']);
+  await applyMigrations(persist,configPath);
   return {origin,persist,start,close,email,
     processId:()=>worker?.child.pid,
     async crash(){const result=await crash(worker);worker=undefined;return result;},
