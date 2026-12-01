@@ -3682,7 +3682,7 @@ Core · target · **partial**
 1. an automated Chromium journey loads the packed extension, signs in, opens an allowlisted fixture page, sees a relevant verified card, and confirms through a request log that no page text left the tab before the member opened the extension.
 2. With `ourcompany.atlassian.net` listed as an old hostname and served by a fixture host, navigating to the `IMP-013` fixture's tiny link and page-ID URL lands on their Slate records, the documented public door on the same host is not redirected, and with the member's switch off the tiny link is not redirected.
 
-**Evidence.** `tests/e2e/search/browser-extension.test.mjs`; `tests/e2e/search/extension.test.ts`; `tests/portability/roundtrip.test.mjs`
+**Evidence.** `tests/e2e/search/browser-extension.test.mjs`; `tests/e2e/search/extension.test.ts`
 **Gap.** The workspace-labeled Manifest V3 extension uses native sign-in and readable page and record search. The owner controls exact origins for title suggestions, and the allowlist and its revision survive workspace backup and restore. Local emitted-Worker journeys in Chromium and Microsoft Edge 158.0.4370.45 exercise toolbar activation, exact ports and title-only context. Dedicated card behavior, Ask, Confluence cutover redirects and enterprise install policy remain outstanding.
 
 #### CARD-003 — Required reading and announcements

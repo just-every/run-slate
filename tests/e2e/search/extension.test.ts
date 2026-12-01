@@ -2,6 +2,9 @@ import { env } from 'cloudflare:test';
 import { expect, test } from 'vitest';
 import { createApi } from '../../../src/core/app/hono';
 import type { AppBindings } from '../../../src/core/app/types';
+import { decodeArchive } from '../../../src/core/features/portability/archive';
+import { seedMember, seedWorkspace, sessionFor } from '../setup/fixtures';
+import { resetDatabase } from '../setup/reset-database';
 import { searchFixture } from './route-fixture';
 
 test('Browser extension routes use owner configuration and current native search authority', async () => {
@@ -60,4 +63,52 @@ test('Browser extension routes use owner configuration and current native search
   expect((await request('/results?q=Aurora', 'reader')).body).toEqual({ items: [] });
   await sql("UPDATE sessions SET revoked_at=? WHERE id='reader'", new Date().toISOString());
   expect((await request('/results?title=Aurora', 'reader')).status).toBe(401);
+});
+
+test('Browser extension allowlist and revision survive native backup and restore', async () => {
+  const app = createApi();
+  const origin = new URL(String(env.APP_URL)).origin;
+  const bindings = { ...env, SLATE_PROFILE: undefined } as AppBindings;
+  const settingsPath = '/api/search/extension/settings';
+  const origins = ['https://support.example.invalid', 'https://support.example.invalid:8443'];
+  const owner = { email: 'portability-owner@example.invalid', displayName: 'Owner', role: 'owner', isSetupOwner: true } as const;
+  const bootstrap = async () => {
+    const { workspaceId } = await seedWorkspace();
+    return (await seedMember(workspaceId, owner)).memberId;
+  };
+  const request = (path: string, cookie: string, init: RequestInit = {}) =>
+    app.request(origin + path, { ...init, headers: { cookie, origin, ...init.headers } }, bindings);
+  const json = (method: string, body: object): RequestInit => ({
+    method, body: JSON.stringify(body), headers: { 'content-type': 'application/json' },
+  });
+
+  await resetDatabase(env.DB);
+  const memberId = await bootstrap();
+  const cookie = await sessionFor(memberId, { freshProof: true });
+  const saved = await request(settingsPath, cookie, json('PUT', { operationKey: crypto.randomUUID(), expectedRevisionId: null, origins }));
+  expect(saved.status).toBe(200);
+  const { value } = await saved.json() as { value: { origins: string[]; revisionId: string } };
+  expect(value).toEqual({ origins, revisionId: expect.any(String) });
+
+  const exported = await request('/api/exports/workspace', cookie, json('POST', { operationKey: crypto.randomUUID() }));
+  expect(exported.status).toBe(200);
+  const { id } = await exported.json() as { id: string };
+  const download = await request(`/api/exports/${id}/download`, cookie);
+  expect(download.status).toBe(200);
+  const bytes = await download.arrayBuffer();
+  const { manifest } = await decodeArchive(new Uint8Array(bytes));
+  const revision = manifest.tables.core_entity_revisions?.find(row => row.id === value.revisionId);
+  expect(revision).toMatchObject({ entity_kind: 'extension-configuration' });
+  expect(JSON.parse(String(revision?.content_json))).toEqual({ origins, configurationSequence: 1 });
+
+  await resetDatabase(env.DB);
+  const targetCookie = await sessionFor(await bootstrap(), { freshProof: true });
+  expect(await (await request(settingsPath, targetCookie)).json()).toEqual({ origins: [], revisionId: null });
+  const form = new FormData();
+  form.set('file', new File([bytes], 'workspace.zip', { type: 'application/zip' }));
+  const restored = await request('/api/exports/restore', targetCookie, { method: 'POST', body: form });
+  expect(restored.status, await restored.clone().text()).toBe(200);
+  expect(await restored.json()).toMatchObject({ state: 'completed' });
+  const restoredCookie = await sessionFor(memberId, { freshProof: true });
+  expect(await (await request(settingsPath, restoredCookie)).json()).toEqual(value);
 });
