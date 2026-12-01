@@ -97,11 +97,11 @@ export async function databaseEmbedJourney(state, width) {
       sorts: [{ field: score.id, direction: 'desc' }, { field: '$title', direction: 'desc' }] };
     await expect.poll(async () => (await api(`/api/pages/${host.pageId}`)).blocks
       .find(block => block.blockType === 'database-view')?.content).toEqual({ definition });
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(recordTitles(page)).toHaveText(['Confidential launch', 'Beta launch', 'Alpha launch']);
+    await page.reload({ waitUntil: 'load' });
     const editEmbed = region(page).getByRole('button', { name: 'Edit database embed' });
-    // The settings button can also be visible before its click handler attaches.
+    // The server HTML precedes hydration, which starts the embedded view query.
     await expect.poll(() => hydrated(editEmbed)).toBe(true);
+    await expect(recordTitles(page)).toHaveText(['Confidential launch', 'Beta launch', 'Alpha launch']);
     await editEmbed.click();
     await expect(dialog.getByLabel('Sorting', { exact: true })).toHaveValue('custom', { timeout: 15000 });
     await expect(firstSort.getByLabel('Sort by', { exact: true })).toHaveValue(score.id);
