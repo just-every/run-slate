@@ -7,10 +7,12 @@ import { expect } from '@playwright/test';
 import { ok } from './two-people-support.mjs';
 
 export async function equationsDiagramsJourney({page, context, origin, api}) {
-  const container = (await api('/api/containers')).items.find(item => item.name === 'Handbook');
+  const {value: {containerId}} = await ok(context, origin, 'POST', '/api/workspace/first-run', {
+    operationKey: randomUUID(), workspaceName: 'Engineering', containerName: 'Handbook', pageTitle: 'Welcome',
+  });
   const blockId = randomUUID();
   const {value: {pageId}} = await ok(context, origin, 'POST', '/api/pages', {
-    operationKey: randomUUID(), containerId: container.id, title: 'Formula and diagram',
+    operationKey: randomUUID(), containerId, title: 'Formula and diagram',
     blocks: [{id: blockId, blockType: 'paragraph', content: {text: [{text: 'Use '}]}, treePosition: 'a'}],
   });
   let blockAssetRequests = false;
@@ -36,7 +38,7 @@ export async function equationsDiagramsJourney({page, context, origin, api}) {
   await expect(inlineMath.locator('annotation')).toHaveText(inlineSource);
 
   async function add(name) {
-    await page.getByRole('button', {name: 'Add block', exact: true}).click();
+    await page.getByRole('button', {name: /Add block/}).click();
     await page.getByRole('option', {name, exact: true}).click();
   }
   await add('Equation block');

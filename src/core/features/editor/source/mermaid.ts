@@ -24,6 +24,19 @@ const colours: Readonly<Record<string, string>> = {
 };
 const chartColours = ['#2563eb', '#0f766e', '#a21caf', '#b45309'];
 
+function chartAppearance(className: string): string {
+  const classes = className.split(/\s+/);
+  const series = /(?:^|\s)xychart-color-(\d+)(?=\s|$)/.exec(className)?.[1];
+  const colour = chartColours[Number(series ?? 0) % chartColours.length];
+  if (classes.includes('xychart-grid')) return ' fill="#d4d4d8" opacity="0.65"';
+  if (classes.includes('xychart-bar')) return ` fill="${colour}" stroke="${colour}" stroke-width="1.5"`;
+  if (classes.includes('xychart-line-shadow')) return ` fill="none" stroke="${colour}" stroke-width="5" opacity="0.12"`;
+  if (classes.includes('xychart-line')) return ` fill="none" stroke="${colour}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`;
+  if (classes.includes('xychart-legend-line')) return ` stroke="${colour}"`;
+  if (classes.includes('xychart-dot')) return ` fill="${colour}" stroke="#ffffff" stroke-width="2"`;
+  return '';
+}
+
 function paint(value: string): string | undefined {
   const variable = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
   if (variable) {
@@ -56,12 +69,14 @@ function serializeSvg(node: DefaultTreeAdapterTypes.ChildNode): string {
   const {tagName} = node;
   if (tagName === 'svg') attributes.push(' xmlns="http://www.w3.org/2000/svg"');
   if (tagName === 'text') attributes.push(' font-family="Noto Sans, sans-serif"');
+  const classes = node.attrs.find(attr => attr.name === 'class')?.value;
+  if (classes?.startsWith('xychart-')) attributes.push(chartAppearance(classes));
   return `<${tagName}${attributes.join('')}>${node.childNodes.map(serializeSvg).join('')}</${tagName}>`;
 }
 
 /** Only static SVG geometry and text cross this boundary. The renderer's CSS,
  * including its font imports, is discarded before browser or Word use. */
-export function renderDiagram(source: string): string | undefined {
+export function renderDiagram(source: string): {svg: string; width: number; height: number} | undefined {
   if (!source.trim() || source.length > mermaidSourceLimit) return;
   let generated: string;
   try {
@@ -74,5 +89,5 @@ export function renderDiagram(source: string): string | undefined {
   const width = Number(svg.attrs.find(attr => attr.name === 'width')?.value);
   const height = Number(svg.attrs.find(attr => attr.name === 'height')?.value);
   if (!(width > 0 && width <= 20_000 && height > 0 && height <= 20_000)) return;
-  return serializeSvg(svg);
+  return {svg: serializeSvg(svg), width, height};
 }

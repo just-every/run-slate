@@ -7224,7 +7224,7 @@
       "executable": false
     },
     "src/core/features/editor/source/mermaid.ts": {
-      "sha256": "c00f5c0575baf8b1db60de9fcef8e5225b98c5985dba270f51246c80ac16cf88",
+      "sha256": "0dedfbc96d23ea6c778b8a3523914e517cb2654391f3007a47cee4f0b97161d6",
       "executable": false
     },
     "src/core/features/editor/synced/audience.ts": {
@@ -7404,7 +7404,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/SourceBlock.tsx": {
-      "sha256": "78749bd5636e3b3ab57998f12b815ce6bea73f37a50448622d9b2a4d08144f2e",
+      "sha256": "22059461d12d20ea4bb20dcc6d74456d2e077bcdae6a35d3bf74df1f451fb595",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/StatusLabelDialog.tsx": {
@@ -7732,7 +7732,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/storage.ts": {
-      "sha256": "b0531806ac1295ab8a235597e37acb728ed46eb9a7d2544d1ea3082cff77c5ac",
+      "sha256": "5dd088109f4dab306c12787ef82724427f1a8ea869059adb716b8190ad8aaff5",
       "executable": false
     },
     "src/core/features/imports/confluence/tables.ts": {
@@ -7768,7 +7768,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/xml-storage.ts": {
-      "sha256": "20cc2e5ce2ad76158a83d701cdb1eea015730bd2b688ba6221b33f0b0c729167",
+      "sha256": "b37aa3995a4a2ce7d6e54997835002abab6b36d939643f61b559bcae9c317e0b",
       "executable": false
     },
     "src/core/features/imports/creation-plan.ts": {
@@ -7856,7 +7856,7 @@
       "executable": false
     },
     "src/core/features/imports/markdown.ts": {
-      "sha256": "195c1ef5f0b030bd275484e9b7085c606e318c002a4f5a153734383e695e5780",
+      "sha256": "0ddde80a8ca39f3e36a52da486a8e0ecd27a8984dbac1cecf85f4c7ec1010397",
       "executable": false
     },
     "src/core/features/imports/markup.ts": {
@@ -7908,7 +7908,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/markdown.ts": {
-      "sha256": "2ca09c30c541607b7badc425c38d864cd9607e857c6c518d124dcafbe1239d63",
+      "sha256": "e81789955c8dfa6b9201820f30d152bfc8dfb6f1a85d594d69f7ec020526943f",
       "executable": false
     },
     "src/core/features/imports/notion/paths.ts": {
@@ -10228,7 +10228,7 @@
       "executable": false
     },
     "src/core/features/workspace-export/docx-diagram.ts": {
-      "sha256": "a744c1a56e6ed52ed30181e5e5cd9ff36e6f4839aae2bc55d0dbb7348d8614c2",
+      "sha256": "719fe5844c8496ea4a575ccd3bc4dfdf1050a644f45d9678562e26a0b763d20e",
       "executable": false
     },
     "src/core/features/workspace-export/docx-equation.ts": {
@@ -12528,7 +12528,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/equations-diagrams-journey.mjs": {
-      "sha256": "9060888ef598fd623ecafe6aa17cdd4ef10aa2ba11bf7bfcdbce0ac6ee5c1d18",
+      "sha256": "31d17affb80bb565896cf740d35d7021a30d3128fa186a9d9cfd89af00bc84f0",
       "executable": false
     },
     "tests/qualification/ui-convergence/error-diagnostics.mjs": {
@@ -12712,7 +12712,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "650237a71b44012603e36beac88f733afa5cde818aa9f44456b499cc304f9414",
+      "sha256": "8b24a7f48d9b3ef969173d9e1e0df7204e35f27173b909b3dbe9a54eaddf1ba6",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {

@@ -81,8 +81,14 @@ function imageReference(node: MarkupNode): { attachment?: string; url?: string }
   };
 }
 
+/** The HTML parser treats XML CDATA as comments. Transport it as literal text. */
+export function parseStorageMarkup(xhtml: string): MarkupNode {
+  const escaped = xhtml.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, body: string) => html(body));
+  return parseMarkupFragment(expandSelfClosingTags(escaped));
+}
+
 export function parseStorageFormat(xhtml: string, sourceId: string): StorageResult {
-  const fragment = parseMarkupFragment(expandSelfClosingTags(xhtml.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, body: string) => html(body))));
+  const fragment = parseStorageMarkup(xhtml);
   const constructs: StorageConstruct[] = [];
   const seen = new Set<string>();
   let index = 0;

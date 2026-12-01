@@ -9,7 +9,7 @@ function MermaidPreview({source}: {source: string}) {
     let current = true;
     const timer = setTimeout(() => {
       void import('../../source/mermaid').then(({renderDiagram}) => {
-        if (current) setPreview({source, svg: renderDiagram(source)});
+        if (current) setPreview({source, svg: renderDiagram(source)?.svg});
       }).catch(() => {
         if (current) setPreview({source});
       });

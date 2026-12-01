@@ -1,8 +1,8 @@
 import {serialize, type DefaultTreeAdapterMap} from 'parse5';
-import {attributesOf, childNodes, elementName, expandSelfClosingTags, findElements, parseMarkupFragment, textOf, type MarkupNode} from '../markup';
+import {attributesOf, childNodes, elementName, findElements, parseMarkupFragment, textOf, type MarkupNode} from '../markup';
 import {reportUnmapped} from '../report';
 import type {ImportedBlock, ImportedMedia, ImportReport} from '../types';
-import {parseStorageFormat} from './storage';
+import {parseStorageFormat, parseStorageMarkup} from './storage';
 import {xmlMediaReference} from './xml-media';
 import type {XmlPageResolver} from './xml-resource-context';
 
@@ -13,7 +13,7 @@ const supportedStorage = new Set(['ac:image', 'ac:link', 'ac:link-body', 'ac:pla
  * shared renderer turns storage markup into blocks. Unresolved resources keep
  * text and a named loss; reference tokens cannot be reinterpreted as IDs. */
 export function xmlStorageBlocks(body: string, sourceId: string, owner: string, media: ImportedMedia[], aliases: Map<string, string>, resolvePage: XmlPageResolver, report: ImportReport): ImportedBlock[] {
-  const fragment = parseMarkupFragment(expandSelfClosingTags(body));
+  const fragment = parseStorageMarkup(body);
   const originalValues = new Set<string>();
   const collectValues = (node: MarkupNode) => {
     for (const value of Object.values(attributesOf(node))) originalValues.add(value.trim());

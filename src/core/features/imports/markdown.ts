@@ -14,6 +14,7 @@ const task = /^\s*[-*+]\s+\[([ xX])\]\s+(.+)$/;
 
 const inlineTokens = new RegExp([
   /\\./,
+  /(?<codeFence>`+)(?=[^`]).*?\k<codeFence>(?!`)/,
   /(?<equation>\$(?![$\s])(?:\\.|[^$\\\r\n])+(?<!\s)\$)/,
   /(?<portable><span data-slate-equation>[^<]*<\/span>)/,
   /!?\[(?<label>(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\]\{status:(?:grey|blue|green|yellow|red|purple)\})*)\](?:\{status:(?<colour>grey|blue|green|yellow|red|purple)\}|\((?<target>[^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\))/,

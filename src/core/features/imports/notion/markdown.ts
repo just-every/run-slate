@@ -150,9 +150,13 @@ function parseBlocks(lines: Line[], sourceId: string, cursor: Cursor, unmapped: 
     }
 
     if (line.text.startsWith('$$')) {
-      const close = line.text === '$$' ? lines.findIndex((next, i) => i > index && next.text === '$$') : index;
+      let close = index;
+      if (line.text === '$$') {
+        close++;
+        while (close < lines.length && lines[close]!.text !== '$$') close++;
+      }
       const source = line.text === '$$'
-        ? (close === -1 ? undefined : lines.slice(index + 1, close).map(next => next.original).join('\n'))
+        ? (close === lines.length ? undefined : lines.slice(index + 1, close).map(next => next.original).join('\n'))
         : /^\$\$(.+)\$\$$/.exec(line.text)?.[1];
       if (source !== undefined) {
         const kind = sourceBlockKind('latex', source) ?? 'code';
