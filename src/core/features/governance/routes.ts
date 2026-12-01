@@ -5,7 +5,7 @@ import type { AppEnvironment } from '../../app/types';
 import { parseBody } from '../workspace/routes';
 import { requireStepUp } from '../session/step-up';
 import { requireWorkspaceOwner } from '../sharing/current-access';
-import { updateSpaceGovernance, updateWorkspaceGovernance } from './settings';
+import { readWorkspaceGovernance, updateSpaceGovernance, updateWorkspaceGovernance } from './settings';
 
 const edit = z.object({ operationKey: z.string(), expectedRevisionId: z.string() });
 const roles = z.enum(['members', 'owners']);
@@ -18,6 +18,7 @@ const spaceSettings = edit.extend({
 
 export function createGovernanceRoutes() {
   return new Hono<AppEnvironment>()
+    .get('/workspace', async c => c.json(await readWorkspaceGovernance(featureContext(c))))
     .put('/workspace', async c => {
       const input = await parseBody(c.req, workspaceSettings);
       await requireWorkspaceOwner(featureContext(c));

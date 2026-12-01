@@ -1,4 +1,3 @@
-import { workspaceGovernanceColumns } from '../governance/settings';
 import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation, mutationGuard, requestHash } from '../../app/operations';
 import { ApiProblem } from '../../app/problems';
@@ -11,9 +10,8 @@ export async function workspacePolicies(ctx:FeatureContext):Promise<KnowledgePol
 }
 export async function readWorkspace(ctx:FeatureContext):Promise<WorkspaceView> {
   await currentSubject(ctx);
-  const [row,policies]=await Promise.all([ctx.db.prepare(`SELECT id,name,mark,description,revision_id AS revisionId,guest_access AS guestAccess,public_link_access AS publicLinkAccess,anonymous_access AS anonymousAccess,${workspaceGovernanceColumns} FROM workspaces WHERE id=?`).bind(ctx.actor.workspaceId).first<Omit<WorkspaceView,'policies'|'governance'> & NonNullable<WorkspaceView['governance']>>(),workspacePolicies(ctx)]);
-  if(!row) throw new ApiProblem(404,'NOT_FOUND','Not found.'); const {containerCreation, publicPublishing, readableExport, guestInvitations, aiUse, ...identity} = row;
-  return {...identity, policies, governance: {containerCreation, publicPublishing, readableExport, guestInvitations, aiUse}};
+  const [row,policies]=await Promise.all([ctx.db.prepare('SELECT id,name,mark,description,revision_id AS revisionId,guest_access AS guestAccess,public_link_access AS publicLinkAccess,anonymous_access AS anonymousAccess FROM workspaces WHERE id=?').bind(ctx.actor.workspaceId).first<Omit<WorkspaceView,'policies'>>(),workspacePolicies(ctx)]);
+  if(!row) throw new ApiProblem(404,'NOT_FOUND','Not found.'); return {...row,policies};
 }
 export async function updateWorkspace(ctx:FeatureContext,input:{operationKey:string;expectedRevisionId:string;name:string;mark:string;description:string;guestAccess:'allowed'|'forbidden';publicLinkAccess:'allowed'|'forbidden';anonymousAccess:'allowed'|'forbidden';policies:KnowledgePolicyProfile}) {
   const profile=resolveKnowledgePolicyProfile(input.policies);

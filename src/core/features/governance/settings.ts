@@ -4,11 +4,20 @@ import { ApiProblem } from '../../app/problems';
 import type { SpaceGovernance, WorkspaceGovernance } from '../../shared/api/governance';
 import { containerRevision } from '../containers/service';
 import { publishedImportContainerSql } from '../imports/publication';
-import { requireWorkspaceOwner } from '../sharing/current-access';
+import { currentSubject, requireWorkspaceOwner } from '../sharing/current-access';
 import { identityRevision } from '../workspace/revisions';
 
-export const workspaceGovernanceColumns = `CASE WHEN member_container_creation='allowed' THEN 'members' ELSE 'owners' END AS containerCreation,
+const workspaceGovernanceColumns = `CASE WHEN member_container_creation='allowed' THEN 'members' ELSE 'owners' END AS containerCreation,
   public_publishing_roles AS publicPublishing, readable_export_roles AS readableExport, ai_roles AS aiUse, guest_invitation_roles AS guestInvitations`;
+
+export async function readWorkspaceGovernance(ctx: FeatureContext) {
+  await currentSubject(ctx);
+  const row = await ctx.db.prepare(`SELECT revision_id AS revisionId, ${workspaceGovernanceColumns} FROM workspaces WHERE id=?`)
+    .bind(ctx.actor.workspaceId).first<WorkspaceGovernance & { revisionId: string }>();
+  if (!row) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+  const { revisionId, ...policy } = row;
+  return { revisionId, policy };
+}
 
 interface Edit { operationKey: string; expectedRevisionId: string }
 

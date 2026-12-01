@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
+import { openPageAction } from './browser-support.mjs';
 import { call, grant, ok } from './two-people-support.mjs';
 
 export async function contentGovernanceJourney({ page, context, origin, api, switchIdentity }) {
@@ -13,6 +14,10 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
     blocks: [{ id: randomUUID(), blockType: 'paragraph', treePosition: 'a', content: { text: [{ text: 'Governed page body.' }] } }],
   })).value.pageId;
   const publicId = await create('Previously public guide'), memberId = await create('Internal guide');
+  await ok(context, origin, 'POST', '/api/sharing', {
+    operationKey: randomUUID(), targetKind: 'container', targetId: space.id,
+    principalKind: 'member', principalId: 'browser-reader', level: 'full',
+  });
   await grant(context, origin, memberId, 'browser-reader', 'full');
   const docPath = id => `/app/pages/${id}`;
   const slug = 'governance-public-guide';
@@ -32,7 +37,7 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
   await policyDialog.getByLabel('Export readable content').selectOption('owners');
   await policyDialog.getByRole('button', { name: 'Save governance' }).click();
   await expect(policyDialog).toBeHidden();
-  assert.equal((await api('/api/workspace')).governance.publicPublishing, 'owners');
+  assert.equal((await api('/api/governance/workspace')).policy.publicPublishing, 'owners');
   assert.equal((await fetch(publicUrl)).status, 200, 'An owner-only rule leaves an existing publication available.');
 
   await switchIdentity('reader');
@@ -64,7 +69,7 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
   await settings();
   await page.getByRole('button', { name: 'Edit classification' }).click();
   const classificationDialog = page.getByRole('dialog', { name: 'Space classification' });
-  await classificationDialog.getByLabel('Classification', { exact: true }).selectOption('confidential');
+  await classificationDialog.getByLabel('Classification').selectOption('confidential');
   await expect(classificationDialog.getByLabel('Allow public links in this Confidential space')).not.toBeChecked();
   await expect(classificationDialog.getByLabel('Allow AI in this Confidential space')).not.toBeChecked();
   await classificationDialog.getByRole('button', { name: 'Save classification' }).click();
@@ -86,6 +91,10 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
     assert.ok(items[0].occurredAt);
   }
 
+  await page.goto(origin + '/app/settings?section=activity', { waitUntil: 'networkidle' });
+  await expect(page.getByText('Changed workspace governance', { exact: false })).toBeVisible();
+  await expect(page.getByText('Changed space classification', { exact: false })).toBeVisible();
+
   await switchIdentity('reader');
   await settings();
   await expect(page.getByRole('region', { name: 'Classification' })).toContainText('Confidential');
@@ -96,4 +105,48 @@ export async function contentGovernanceJourney({ page, context, origin, api, swi
   });
   assert.equal(refused.status, 403);
   assert.equal(refused.body.code, 'FORBIDDEN');
+
+  await switchIdentity('owner');
+  const publish = id => api(`/api/pages/${id}`).then(doc => call(context, origin, 'POST', `/api/publishing/${id}`, {
+    operationKey: randomUUID(), expectedRevisionId: doc.page.revisionId, host: new URL(origin).host, slug: 'owner-exception',
+  }));
+  const blocked = await publish(memberId);
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.body.code, 'CONFIDENTIAL_PUBLICATION_FORBIDDEN');
+  await settings();
+  await page.getByRole('button', { name: 'Edit classification' }).click();
+  await classificationDialog.getByLabel('Allow public links in this Confidential space').check();
+  await classificationDialog.getByRole('button', { name: 'Save classification' }).click();
+  await expect(classificationDialog).toBeHidden();
+  assert.equal((await fetch(publicUrl)).status, 404, 'An exception alone does not reactivate revoked links.');
+  assert.equal((await publish(memberId)).status, 200);
+  assert.equal((await fetch(origin + '/p/owner-exception')).status, 200);
+}
+
+export async function confidentialAskJourney({ page, context, origin, api, switchIdentity }) {
+  await ok(context, origin, 'POST', '/api/workspace/first-run', {
+    operationKey: randomUUID(), workspaceName: 'Harbor operations', containerName: 'Operations', pageTitle: 'Operations home',
+  });
+  const space = (await api('/api/containers')).items.find(item => item.name === 'Operations');
+  const { value: { pageId } } = await ok(context, origin, 'POST', '/api/pages', {
+    operationKey: randomUUID(), containerId: space.id, title: 'Confidential notes',
+  });
+  await grant(context, origin, pageId, 'browser-reader', 'view');
+  const doc = await api(`/api/pages/${pageId}`);
+  await ok(context, origin, 'PUT', `/api/governance/spaces/${space.id}`, {
+    operationKey: randomUUID(), expectedRevisionId: space.revisionId,
+    classification: 'confidential', publicLinksException: false, aiException: false,
+  });
+
+  await switchIdentity('reader');
+  await page.goto(`${origin}/app/pages/${pageId}`, { waitUntil: 'networkidle' });
+  await openPageAction(page, 'Ask');
+  await expect(page.getByText('This space is Confidential. Its policy blocks AI use.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask Slate', exact: true })).toBeDisabled();
+  const result = await call(context, origin, 'POST', '/api/ai/ask', {
+    operationKey: randomUUID(), pageId, question: 'Summarize the notes',
+    refs: [{ kind: 'page', sourceId: pageId, revisionId: doc.publishedRevisionId }],
+  });
+  assert.equal(result.status, 403);
+  assert.equal(result.body.code, 'CONFIDENTIAL_AI_FORBIDDEN');
 }

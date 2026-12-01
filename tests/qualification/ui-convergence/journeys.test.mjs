@@ -1,4 +1,4 @@
-import { contentGovernanceJourney } from './content-governance-journey.mjs';
+import { confidentialAskJourney, contentGovernanceJourney } from './content-governance-journey.mjs';
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -505,4 +505,9 @@ for (const width of [390, 1440]) {
 
 test('ADMIN-006 — owners configure public publishing, readable export and Confidential spaces', { timeout: 180000 }, async () => {
   await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', contentGovernanceJourney);
+});
+
+// The existing core-wiki profile still gates Ask under ADMIN-007.
+test('Ask shows the Confidential refusal to a permitted page reader', { timeout: 180000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'flagship', confidentialAskJourney);
 });

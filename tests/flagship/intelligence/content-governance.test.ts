@@ -8,8 +8,8 @@ beforeEach(resetDeployment);
 
 test('AI admission refuses Confidential anchors and pinned evidence until the owner grants an exception', async () => {
   const { workspaceId } = await seedWorkspace();
-  const { memberId: owner } = await seedMember(workspaceId, { role: 'owner', email: 'owner@slate.test', isSetupOwner: true });
-  const { memberId: reader } = await seedMember(workspaceId, { role: 'member', email: 'reader@slate.test' });
+  const { memberId: owner } = await seedMember(workspaceId, { role: 'owner', email: 'owner@slate.test', displayName: 'Alex Owner', isSetupOwner: true });
+  const { memberId: reader } = await seedMember(workspaceId, { role: 'member', email: 'reader@slate.test', displayName: 'Morgan Reader' });
   const cookies = { owner: await sessionFor(owner, { freshProof: true }), reader: await sessionFor(reader) };
   const api = createApi();
   const request = (method: string, path: string, actor: keyof typeof cookies, body?: unknown) =>
@@ -23,14 +23,19 @@ test('AI admission refuses Confidential anchors and pinned evidence until the ow
     expect(response.status, JSON.stringify(result)).toBe(200);
     return result;
   };
-  const createPage = async (title: string) => {
+  const createPage = async (title: string, mentionedId?: string) => {
     const { containerId } = await seedContainer(workspaceId, { ownerMemberId: owner, visibility: 'closed' });
     for (const member of [owner, reader]) await seedContainerGrant(containerId, { principalKind: 'member', principalId: member, level: 'full' });
-    const { value: { pageId } } = await ok('POST', '/pages', { operationKey: crypto.randomUUID(), containerId, title });
+    const { value: { pageId } } = await ok('POST', '/pages', {
+      operationKey: crypto.randomUUID(), containerId, title,
+      ...(mentionedId ? { blocks: [{ id: crypto.randomUUID(), blockType: 'paragraph', treePosition: 'a',
+        content: { text: [{ text: 'Confidential notes', mention: { kind: 'page', id: mentionedId, label: 'Confidential notes' } }] },
+      }] } : {}),
+    });
     const document = await ok('GET', '/pages/' + pageId);
     return { containerId, pageId, ref: { kind: 'page', sourceId: pageId, revisionId: document.workingRevisionId } };
   };
-  const standard = await createPage('Standard notes'), secret = await createPage('Confidential notes');
+  const secret = await createPage('Confidential notes'), standard = await createPage('Standard notes', secret.pageId);
   const editSpace = async (aiException: boolean) => {
     const space = await ok('GET', '/containers/' + secret.containerId);
     return ok('PUT', '/governance/spaces/' + secret.containerId, {
@@ -50,13 +55,17 @@ test('AI admission refuses Confidential anchors and pinned evidence until the ow
   }
   const evidence = { refs: [secret.ref] };
   expect(await (await request('POST', '/ai/evidence', 'reader', evidence)).json()).toMatchObject({ items: [{ state: 'unavailable' }] });
+  const allowed = await (await request('POST', '/ai/evidence', 'reader', { refs: [standard.ref] })).json<any>();
+  expect(allowed.items[0]).toMatchObject({ state: 'available' });
+  expect(allowed.items[0].text).toContain('Restricted page');
+  expect(allowed.items[0].text).not.toContain('Confidential notes');
   expect(await ok('GET', '/runs')).toEqual({ items: [] });
   await editSpace(true);
   expect(await (await request('POST', '/ai/evidence', 'reader', evidence)).json()).toMatchObject({ items: [{ state: 'available' }] });
 
-  const workspace = await ok('GET', '/workspace');
+  const workspace = await ok('GET', '/governance/workspace');
   await ok('PUT', '/governance/workspace', {
-    ...workspace.governance, aiUse: 'owners', operationKey: crypto.randomUUID(), expectedRevisionId: workspace.revisionId,
+    ...workspace.policy, aiUse: 'owners', operationKey: crypto.randomUUID(), expectedRevisionId: workspace.revisionId,
   });
   const forbidden = await request('POST', '/ai/ask', 'reader', {
     operationKey: crypto.randomUUID(), pageId: secret.pageId, question: 'Summarize the notes', refs: [secret.ref],

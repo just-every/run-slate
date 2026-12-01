@@ -3,6 +3,15 @@
   "entries": [
     {
       "file": "tests/qualification/ui-convergence/journeys.test.mjs",
+      "testName": "Ask shows the Confidential refusal to a permitted page reader",
+      "kind": "supporting-regression",
+      "clauses": [
+        "ADMIN-006"
+      ],
+      "reason": "An authenticated browser reader sees why Ask is unavailable for a Confidential space. This uses the existing AI profile."
+    },
+    {
+      "file": "tests/qualification/ui-convergence/journeys.test.mjs",
       "testName": "ADMIN-006 — owners configure public publishing, readable export and Confidential spaces",
       "kind": "supporting-regression",
       "clauses": [

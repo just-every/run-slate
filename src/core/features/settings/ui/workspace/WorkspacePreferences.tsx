@@ -88,7 +88,7 @@ export function WorkspacePreferences() {
         {data ? (
           <>
             {member.role === "owner"?<><NavigationSettings/><GroupMentionSettings/></>:null}
-            {data.governance && <ContentGovernance policy={data.governance} revisionId={data.revisionId} canEdit={member.role === "owner"} onSaved={workspace.reload} />}
+            <ContentGovernance key={data.revisionId} canEdit={member.role === "owner"} onSaved={workspace.reload} />
             <h3>{data.name}</h3>
             <p>{data.description || "No description yet."}</p>
             <dl className="settings-facts">
