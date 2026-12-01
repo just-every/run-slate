@@ -960,7 +960,7 @@
         "BLOCK-014",
         "BLOCK-019"
       ],
-      "reason": "Structured tables remain covered; the same HTTP case also proves column bounds, round trips, incumbent layout imports and reader-safe page operations. Side-by-side PDF and Word layout remain open. The diagram case covers revision conflicts, SVG sanitization, source download, unauthorized export refusal and publication revocation. Confluence diagram import remains open."
+      "reason": "Structured tables remain covered; the same HTTP case also proves column bounds, round trips, incumbent layout imports and reader-safe page operations. Side-by-side PDF and Word layout remain open. The diagram case covers revision conflicts, SVG sanitization, nested public addresses, source download, Word image and editable archive re-import, cross-installation refusal and publication revocation. Confluence diagram import remains open."
     },
     {
       "file": "tests/e2e/notifications/destinations.test.ts",

@@ -20,6 +20,7 @@ export function pdfContent(blocks: BlockView[]): PdfLine[] {
       case 'task': text = `[${c.done ? 'x' : ' '}] ${text}`; break;
       case 'quote': text = `> ${text}`; break;
       case 'divider': text = '---'; break;
+      case 'diagram': text = c.preview ? 'Diagram (see the HTML page in this archive)' : ''; break;
     }
     return [...text.split(/\r?\n/).map((text, index) => ({text, ...(block.blockType === 'heading' && index === 0 ? {anchor: headingAnchor(block.id)} : {})})), {text: ''}];
   });

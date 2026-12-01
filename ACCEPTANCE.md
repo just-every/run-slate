@@ -3414,7 +3414,7 @@ Core · target · **partial** · Cites BASE-INPUT-002
 4. Exporting Word under `PORT-010` embeds each readable preview as an image, with no external media relationship.
 
 **Evidence.** `tests/e2e/editor/diagram-case.ts`, `tests/qualification/ui-convergence/diagram-journey.mjs`
-**Gap.** Same-origin editing, revisioned saves, download, published SVG and Word embedding have local regression coverage. Confluence draw.io and Gliffy import and independent CI acceptance remain open.
+**Gap.** Same-origin editing, revisioned saves, source download, published SVG, Word image re-import and readable archive round-trip have local regression coverage. Confluence draw.io and Gliffy import and independent CI acceptance remain open.
 
 #### BLOCK-020 — Group mentions
 

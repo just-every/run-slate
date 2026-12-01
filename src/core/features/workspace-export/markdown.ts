@@ -4,12 +4,17 @@ import type { BlockView } from '../../shared/api/content';
 import { plainContent } from '../editor/validation';
 import { headingAnchor, tocEntries, type TableOfContentsSettings } from '../editor/table-of-contents';
 import { escapeMarkdown, markdownText } from './rich-text';
+import type { DiagramAssets } from './diagram-assets';
 
-export function markdownBlock(block: BlockView, blocks: BlockView[]): string {
+export function markdownBlock(block: BlockView, blocks: BlockView[], diagrams?: DiagramAssets): string {
   const c = block.content as Record<string, any>, text = markdownText(c.text);
   switch (block.blockType) {
-    case 'columns': return `<!-- slate:columns -->\n${htmlBlock(block,blocks)}\n<!-- /slate:columns -->`;
+    case 'columns': return `<!-- slate:columns -->\n${htmlBlock(block,blocks,diagrams)}\n<!-- /slate:columns -->`;
     case 'column': return '';
+    case 'diagram': {
+      const files = diagrams?.get(block.id);
+      return files ? `![Diagram](${files.preview})\n\n[Download .drawio](${files.source})` : '';
+    }
     case 'table-of-contents': return `<!-- slate:table-of-contents ${JSON.stringify(c)} -->\n${tocEntries(blocks, c as TableOfContentsSettings).map(entry => `${'  '.repeat(entry.depth)}- [${escapeMarkdown(entry.text)}](${entry.href})`).join('\n')}\n<!-- /slate:table-of-contents -->`;
     case 'heading': return `<a id="${headingAnchor(block.id).replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></a>\n${'#'.repeat(Number(c.level ?? 1))} ${text}`;
     case 'code': return `\`\`\`${c.language ?? ''}\n${c.code ?? ''}\n\`\`\``;
@@ -25,4 +30,4 @@ export function markdownBlock(block: BlockView, blocks: BlockView[]): string {
   }
 }
 
-export const markdownDocument = (title: string, blocks: BlockView[]) => `# ${escapeMarkdown(title)}\n\n${layoutRoots(blocks).map(block => markdownBlock(block, blocks)).join('\n\n')}\n`;
+export const markdownDocument = (title: string, blocks: BlockView[], diagrams?: DiagramAssets) => `# ${escapeMarkdown(title)}\n\n${layoutRoots(blocks).map(block => markdownBlock(block, blocks, diagrams)).join('\n\n')}\n`;

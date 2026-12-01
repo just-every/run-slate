@@ -87,7 +87,14 @@ export function renderPublicDocument(exposure: Record<string, any>, links: Recor
         byParent.set(parent, rows);
     }
     function tree(parent: string | null): string {
-        return (byParent.get(parent) ?? []).map(block => block.blockType==='columns' ? `<section class="slate-columns" style="--column-count:${Number((block.content as {count:number}).count)}">${tree(block.id)}</section>` : block.blockType==='column' ? `<div class="slate-column">${tree(block.id)}</div>` : `${renderBlock(block, exposure.slug, links, blocks, refusedHosts, exposure.selectedRevisionId)}${byParent.has(block.id) ? `<section class="nested">${tree(block.id)}</section>` : ''}`).join('');
+        return (byParent.get(parent) ?? []).map(block => {
+            if (block.blockType === 'columns')
+                return `<section class="slate-columns" style="--column-count:${Number((block.content as {count:number}).count)}">${tree(block.id)}</section>`;
+            if (block.blockType === 'column') return `<div class="slate-column">${tree(block.id)}</div>`;
+            const revision = exposure.selectedRevisionId ?? (block.blockType === 'diagram' ? exposure.published_revision_id : undefined);
+            return renderBlock(block, exposure.slug, links, blocks, refusedHosts, revision) +
+                (byParent.has(block.id) ? `<section class="nested">${tree(block.id)}</section>` : '');
+        }).join('');
     }
     const media = (id: string, display: 'icon' | 'cover') => `/p/${encodeURIComponent(exposure.slug)}/media/${encodeURIComponent(id)}${exposure.selectedRevisionId ? `?revision=${encodeURIComponent(exposure.selectedRevisionId)}&amp;` : '?'}display=${display}`;
     const cover = properties.coverFileId ? `<img class="page-cover" src="${media(properties.coverFileId, 'cover')}" alt="">` : '';

@@ -13,3 +13,9 @@ The line installs `rer`, the Run Edit Run command, clones Slate into a `run-slat
 If the installer prints a line that puts `rer` on your PATH, run that line too. To start Slate again later, run the same line from the same folder, or `cd run-slate && rer dev`. `rer dev --stop` stops it.
 
 [Install and deploy](INSTALL.md) covers using your own email as the owner, Run Edit Run hosting and deploying to your own Cloudflare account.
+
+## Add a diagram to a page
+
+In a page you can edit, select **Add block → Diagram**, then **Create diagram**. Draw in the bundled diagrams.net editor and select **Save diagram**. If a save conflicts with a newer edit, use the page's conflict controls, then reopen the diagram from the version you want to edit.
+
+Readers can view the preview and select **Download .drawio**. An anonymous reader can do the same on a published page. Word includes the preview as an image. Markdown and HTML export archives include the preview and editable source. A PDF archive includes both files alongside its HTML page.

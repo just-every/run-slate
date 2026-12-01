@@ -10,14 +10,19 @@ import { renderTocList } from '../publishing/toc-render';
 import { html } from '../publishing/html';
 import { htmlText } from './rich-text';
 import { statusLabelStyles } from '../publishing/block-styles';
+import type { DiagramAssets } from './diagram-assets';
 
 import {layoutStyles,layoutRoots,columnBlocks} from '../editor/layout';
 
-export function htmlBlock(block: BlockView, blocks: BlockView[]): string {
+export function htmlBlock(block: BlockView, blocks: BlockView[], diagrams?: DiagramAssets): string {
   const c = block.content as Record<string, any>, text = htmlText(c.text);
   switch (block.blockType) {
-    case 'columns': return `<section class="slate-columns" data-slate-columns="${c.count}" style="--column-count:${c.count}">${blocks.filter(child=>child.parentBlockId===block.id).map(child=>htmlBlock(child,blocks)).join('')}</section>`;
-    case 'column': return `<div class="slate-column" data-slate-column="true">${columnBlocks(blocks,block.id).map(child=>`<div id="${html(blockAnchor(child.id))}">${htmlBlock(child,blocks)}</div>`).join('')}</div>`;
+    case 'columns': return `<section class="slate-columns" data-slate-columns="${c.count}" style="--column-count:${c.count}">${blocks.filter(child=>child.parentBlockId===block.id).map(child=>htmlBlock(child,blocks,diagrams)).join('')}</section>`;
+    case 'column': return `<div class="slate-column" data-slate-column="true">${columnBlocks(blocks,block.id).map(child=>`<div id="${html(blockAnchor(child.id))}">${htmlBlock(child,blocks,diagrams)}</div>`).join('')}</div>`;
+    case 'diagram': {
+      const files = diagrams?.get(block.id);
+      return files ? `<figure><img src="${html(files.preview)}" alt="Diagram" style="max-width:100%"><figcaption><a href="${html(files.source)}" download>Download .drawio</a></figcaption></figure>` : '';
+    }
     case 'table-of-contents': return `<nav aria-label="Table of contents" data-slate-table-of-contents="${html(JSON.stringify(c))}">${renderTocList(tocEntries(blocks, c as TableOfContentsSettings))}</nav>`;
     case 'heading': return `<h${c.level} id="${html(headingAnchor(block.id))}">${text}</h${c.level}>`;
     case 'code': return `<pre><code class="language-${html(c.language ?? '')}">${html(c.code ?? '')}</code></pre>`;
@@ -35,6 +40,6 @@ export function htmlBlock(block: BlockView, blocks: BlockView[]): string {
   }
 }
 
-export function htmlDocument(title: string, blocks: BlockView[], display: PageDisplay, comments?: CommentArchive): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(title)}</title><style>body{${displayStyle(display)};margin:40px auto;padding:0 24px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}pre{white-space:pre-wrap}nav ul{padding-left:24px}${statusLabelStyles}${layoutStyles}</style></head><body><h1>${html(title)}</h1>${layoutRoots(blocks).map(block => `<div id="${html(blockAnchor(block.id))}">${htmlBlock(block, blocks)}</div>`).join('\n')}${comments?commentsHtml(comments):''}</body></html>`;
+export function htmlDocument(title: string, blocks: BlockView[], display: PageDisplay, comments?: CommentArchive, diagrams?: DiagramAssets): string {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(title)}</title><style>body{${displayStyle(display)};margin:40px auto;padding:0 24px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}pre{white-space:pre-wrap}nav ul{padding-left:24px}${statusLabelStyles}${layoutStyles}</style></head><body><h1>${html(title)}</h1>${layoutRoots(blocks).map(block => `<div id="${html(blockAnchor(block.id))}">${htmlBlock(block, blocks, diagrams)}</div>`).join('\n')}${comments?commentsHtml(comments):''}</body></html>`;
 }
