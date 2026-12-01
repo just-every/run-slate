@@ -1036,7 +1036,7 @@
       "executable": false
     },
     "docs/BACKUP.md": {
-      "sha256": "b2fbf63ee4ccf5ae68cdc5520da157714a6c4c571a9710533a913280d2ea3c42",
+      "sha256": "e6d2ca57b9c5cff2634d34f527bee4c39d8f73ca8251b996b09e7eac8b55d41b",
       "executable": false
     },
     "docs/CHAT-NOTIFICATIONS.md": {
@@ -1080,7 +1080,7 @@
       "executable": false
     },
     "docs/INSTALL.md": {
-      "sha256": "acd40afeb287215b6ee6a716fd8fe9643a77d0782d2d2996b4f9940e078c7cae",
+      "sha256": "b218a205d1052ca0748c188018c200c553249b45b4053f9bd65f5773d67a6392",
       "executable": false
     },
     "docs/MAIL-DELIVERY.md": {
@@ -1116,7 +1116,7 @@
       "executable": false
     },
     "docs/site.json": {
-      "sha256": "7ee0db618600e8c6fe4e3175b177c7337b660687ff3ee09083c2cd48d6406e0d",
+      "sha256": "25265ddabc3576fba8d0a7e4344edb18404f140410e0fd061fd31c0d5c7b5fd0",
       "executable": false
     },
     "docs/TRUSTWORTHY-HANDBOOK.md": {
@@ -5144,7 +5144,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "7b2eceb326b8faecfce4459d2622e5faa0e9e1d3606b29f924f7aa2c475c92d4",
+      "sha256": "8a05ae7ac762c1472298e932822882d7e43886faadcc7c8747e2877926778756",
       "executable": false
     },
     "RELEASE.json": {
@@ -6908,7 +6908,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseDialogs.tsx": {
-      "sha256": "251491ff3ec01d1958c666b992a5cc2b14c6ee28fe09cd9d816b035ba0c1f3c1",
+      "sha256": "aa5095333d1c31973b20f9cfb516b0ea99444e346811558ba824cc48ce529860",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseList.tsx": {
@@ -9104,7 +9104,7 @@
       "executable": false
     },
     "src/core/features/portability/rows.ts": {
-      "sha256": "1049249d6bd10ccfc099881e594dac9ad6b19118c9b9b79d5b9f7b17d674cf15",
+      "sha256": "c9010f7959f3699347b1fddaacad7421446621978c7e33d002a0993f1cdbae17",
       "executable": false
     },
     "src/core/features/portability/service.ts": {
@@ -12040,7 +12040,7 @@
       "executable": false
     },
     "tests/qualification/authority/recovery.test.ts": {
-      "sha256": "07194ef5ca8da44380c24eab4082612bb281ba79ae223d4a899c3f09416161b2",
+      "sha256": "b30e7f0418f42e6dbd722ca6c4aca642b6286e5608a119a73f2e80daa8186ac1",
       "executable": false
     },
     "tests/qualification/authority/skill-disclosure.test.ts": {
@@ -12472,7 +12472,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
-      "sha256": "532f5b1ab84d41d0627860b7641deeecfe09c25ebe37f02da01cf9347a54dc55",
+      "sha256": "4b67f93bb188c7711edcb55f43d47366580091a9a7e11ac6e3841d1e734a59e0",
       "executable": false
     },
     "tests/qualification/ui-convergence/decision-edit-journey.mjs": {

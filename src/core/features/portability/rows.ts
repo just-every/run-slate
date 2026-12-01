@@ -43,6 +43,12 @@ row.is_setup_owner=row.status==='active'?1:0;if(row.status==='active')row.role='
  'notification_outbox':(row,_ownerEmail,now)=>{row.processed_at=now;},
  'ai_runs':(row)=>{if(['queued','running'].includes(String(row.state)))row.state='cancelled';},
  'automation_rules':(row,_ownerEmail,now)=>{row.disabled_at=now;row.disabled_reason='Restored: owner must re-enable authority.';},
+ 'database_record_templates':(row,_ownerEmail,now)=>{
+  if(row.recurrence_json!=null&&row.paused_at==null){
+   row.paused_at=now;
+   row.paused_reason='Restored: save the schedule again to resume it as yourself.';
+  }
+ },
  'content_schedules':(row)=>{if(row.state==='scheduled')row.state='cancelled';},
  'automation_jobs':(row)=>{row.state='failed';},
  'intelligence_runs':(row,_ownerEmail,now)=>{if(['queued','running','paused','needs-review'].includes(String(row.status))){row.status='paused';row.lease_id=null;row.deadline_at=null;row.failure_reason='RESTORED_AUTHORITY_REQUIRED';row.input_json=JSON.stringify({...JSON.parse(String(row.input_json)),recoveryPausedAt:now});}},

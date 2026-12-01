@@ -5,7 +5,46 @@ import {createSkill,transitionSkill} from '../../../src/core/features/skills/ser
 import {requireActiveSkill} from '../../../src/core/features/skills/admission';
 import {exportWorkspace,restoreWorkspace} from '../../../src/core/features/portability/service';
 import {decodeArchive} from '../../../src/core/features/portability/archive';
+import {installationPolicy} from '../../../src/core/features/portability/installation';
+import {createDatabase} from '../../../src/core/features/databases/service';
+import {listRecordTemplates,saveRecordTemplate} from '../../../src/core/features/databases/record-templates';
+import {runRecurringRecords} from '../../../src/core/features/databases/recurring-records';
+import {seedContainer,seedContainerGrant} from '../../e2e/setup/fixtures';
 beforeEach(reset);
+
+test('restored record schedules require a fresh save even when their last saver remains the owner',async()=>{
+ const source=await fixture({withReader:false});
+ const {containerId}=await seedContainer(source.workspaceId,{ownerMemberId:source.owner,visibility:'private'});
+ await seedContainerGrant(containerId,{principalKind:'member',principalId:source.owner,level:'full'});
+ const {value:database}=await createDatabase(source.context(),{operationKey:crypto.randomUUID(),containerId,title:'Stocktakes'});
+ const template={name:'Stocktake',title:'Stocktake checklist',values:{},blocks:[],recurrence:{frequency:'weekly' as const,weekdays:[5],time:'15:00'}};
+ const {value:scheduled}=await saveRecordTemplate(source.context(),database.id,{operationKey:crypto.randomUUID(),...template});
+ const {value:manual}=await saveRecordTemplate(source.context(),database.id,{operationKey:crypto.randomUUID(),...template,name:'Ad hoc stocktake',recurrence:null});
+ const exported=await exportWorkspace(source.context());
+ const key=await env.DB.prepare('SELECT archive_key FROM federation_exports WHERE id=?').bind(exported.id).first<string>('archive_key');
+ const bytes=new Uint8Array(await(await env.FILES.get(key!))!.arrayBuffer());
+ const {manifest}=await decodeArchive(bytes);
+ const active=manifest.tables.database_record_templates!.find(row=>row.id===scheduled.id)!;
+ expect(active).toMatchObject({paused_at:null,paused_reason:null,next_occurrence_at:scheduled.nextOccurrenceAt});
+ const policy=await installationPolicy(env.DB);
+ expect(policy.exportRow('database_record_templates',active)).toMatchObject({paused_at:'1970-01-01T00:00:00.000Z',next_occurrence_at:scheduled.nextOccurrenceAt});
+
+ await reset();
+ const target=await fixture({withReader:false});
+ await restoreWorkspace(target.context(),bytes);
+ const restored=await listRecordTemplates(source.context(),database.id);
+ expect(restored.items.find(row=>row.id===manual.id)).toMatchObject({pausedAt:null,pausedReason:null,recurrence:null});
+ expect(restored.items.find(row=>row.id===scheduled.id)).toMatchObject({
+  pausedReason:'Restored: save the schedule again to resume it as yourself.',
+  nextOccurrenceAt:null,recurrence:template.recurrence,lastSaver:{id:source.owner},
+ });
+ const due={...source.context(),now:scheduled.nextOccurrenceAt!};
+ expect(await runRecurringRecords(due)).toEqual({created:0});
+ const {value:resumed}=await saveRecordTemplate(due,database.id,{operationKey:crypto.randomUUID(),...template,id:scheduled.id,expectedRevisionId:scheduled.revisionId});
+ expect(resumed.nextOccurrenceAt! > due.now).toBe(true);
+ expect(await runRecurringRecords({...due,now:resumed.nextOccurrenceAt!})).toEqual({created:1});
+});
+
 test('FLAG-004 — real D1 and R2 archive restore retains evaluated history while all executable authority stays inactive',async()=>{
  const f=await fixture(),host=await document(f,'Portable method and original file'),def={...definition(f,[host.ref]),audience:[f.owner]};
  const skill=await createSkill(f.context(),{operationKey:'recovery-method',pageId:host.id,name:'Recoverable evaluated method',definition:def}),evaluationId=await passingEvaluation(f.context(),skill.value.revisionId);
