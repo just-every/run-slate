@@ -1167,6 +1167,7 @@
     "publicRequestsPerIpPerMinute": 120,
     "groupMentionSize": 50,
     "shareNoteCharacters": 1000,
+    "shareRecipientLimit": 50,
     "tableColumns": 50,
     "tableRows": 500
   },

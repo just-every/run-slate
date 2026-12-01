@@ -3536,8 +3536,8 @@ Core · target · **partial** · Cites BASE-ROLE-001
 2. The first gets one inbox item and one email with the message.
 3. The second is offered to the sender as a grant and receives nothing until it is added, then gets one item.
 
-**Evidence.** `tests/qualification/backend/emitted.mjs`
-**Gap.** Missing a complete public-door journey for share with a message; the cited material shows only part of the capability.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs`, `tests/flagship/discovery/page-shares.test.ts`
+**Gap.** Local browser and Workers journeys exercise plain-text inbox delivery, sender activity, current access, explicit grants, guest acceptance, and duplicate-safe retry. Notification email under NOTIF-005 and NOTIF-006 remains open.
 
 #### TMPL-007 — Starter templates
 

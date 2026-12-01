@@ -45,7 +45,7 @@ export const copy = {
   sharing: {
     eyebrow: "Sharing and publishing",
     title: "Share it, or publish it.",
-    body: "Give people, groups or guests view, comment or edit access. Guest access can expire. Publish a page to the web, and take it down again whenever you like.",
+    body: "Give people, groups or guests view, comment or edit access. Share a page with a note in their Slate inbox. Guest access can expire. Publish a page to the web, and take it down again whenever you like.",
     points: ["People, groups and guests", "Access that can expire", "Publish to the web"],
     label: "Drawing of a share dialog: the team can edit, the design group can comment, a guest can view until 30 November, and publishing to the web is switched on.",
   },

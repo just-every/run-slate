@@ -926,6 +926,15 @@
       "reason": "Production API/native-session Workers journey proves posts are live pages with date, author, cover and body; one post-published notice per container follower instead of a page creation; space and Home feeds limited to current readers; viewers cannot post; drafts stay private until publication; erasure removes the blog entry. Browser acceptance is a separate node journey."
     },
     {
+      "file": "tests/flagship/discovery/page-shares.test.ts",
+      "testName": "SHARE-009 — group and address shares deduplicate and respect current page access",
+      "kind": "supporting-regression",
+      "clauses": [
+        "SHARE-009"
+      ],
+      "reason": "Default-profile request and D1 journey checks group, member and address deduplication, note length and authorization, private sender activity, explicit grants, duplicate-safe replay and revocation. Browser and guest evidence runs through the emitted Worker. Notification email and complete clause acceptance remain open."
+    },
+    {
       "file": "tests/flagship/discovery/group-mentions.test.ts",
       "testName": "BLOCK-020 — group mentions preview and notify only readers once, with owner-controlled administrator bounds",
       "kind": "supporting-regression",

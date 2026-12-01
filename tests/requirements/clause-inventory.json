@@ -3140,8 +3140,13 @@
       "id": "SHARE-009",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "see the clause",
-      "supportingTests": []
+      "unmetReason": "The browser journey exercises the inbox and access offer with two members, retry and guest invitation acceptance. The Workers journey covers group and existing email recipients, access revocation and sender-only activity. Notification email under NOTIF-005/006 and independent release acceptance remain open.",
+      "supportingTests": [
+        {
+          "file": "tests/flagship/discovery/page-shares.test.ts",
+          "testName": "SHARE-009 — group and address shares deduplicate and respect current page access"
+        }
+      ]
     },
     {
       "id": "SEARCH-012",

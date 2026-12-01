@@ -7,15 +7,16 @@ import { encodeCursor,limitValue,timeCursor } from '../search/pagination';
 import { currentPageTitle } from '../search/visibility';
 import { eventReadable } from './outbox';
 import type { NotificationEvent } from './events';
-export interface NotificationRow {id:string;event:NotificationEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
+export interface NotificationRow {id:string;outbox_id:string|null;event:NotificationEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
 export interface NotificationView {id:string;event:NotificationEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;sender?:string;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string}
 export async function visibleNotification(ctx:FeatureContext,row:NotificationRow):Promise<NotificationView|undefined>{
  if(!await eventReadable(ctx,{event:row.event,page_id:row.source_page_id,container_id:row.source_container_id,detail_json:row.detail_json}))return;
  const title=row.event==='saml-domain-failed'?'SAML domain verification failed':row.event==='backup-failed'?'Scheduled backup failed':row.source_page_id?await currentPageTitle(ctx,row.source_page_id,{includeTrashed:row.event==='page-trashed'}):row.source_container_id?(await ctx.db.prepare('SELECT name AS title FROM containers WHERE id=?').bind(row.source_container_id).first<{title:string}>())?.title??null:null;
- const detail=JSON.parse(row.detail_json);
- const sender = row.event === 'page-shared' ? (await ctx.db.prepare(
-   'SELECT m.display_name AS name FROM notification_outbox o JOIN members m ON m.id=o.actor_member_id AND m.workspace_id=o.workspace_id WHERE o.id=(SELECT outbox_id FROM notifications WHERE id=?) AND o.workspace_id=?'
- ).bind(row.id, ctx.actor.workspaceId).first<{name:string}>())?.name : undefined;
+ const share = row.event === 'page-shared' ? await ctx.db.prepare(
+   'SELECT o.detail_json, m.display_name AS sender FROM notification_outbox o LEFT JOIN members m ON m.id=o.actor_member_id AND m.workspace_id=o.workspace_id WHERE o.id=? AND o.workspace_id=?'
+ ).bind(row.outbox_id, ctx.actor.workspaceId).first<{detail_json:string;sender:string|null}>() : null;
+ const detail=JSON.parse(share?.detail_json ?? row.detail_json);
+ const sender = share?.sender ?? undefined;
  return {id:row.id,event:row.event,pageId:row.source_page_id,containerId:row.source_container_id,commentId:row.comment_id,title,sender,detail,createdAt:row.created_at,readAt:row.read_at,audience:row.audience,href:row.event==='maintenance'&&detail.runId?`/app/runs/${encodeURIComponent(detail.runId)}`:row.event==='saml-domain-failed'?'/app/settings?section=saml':row.event==='backup-failed'?'/app/settings?section=portability':row.event==='page-trashed'?'/app/archive':row.source_page_id?`/app/pages/${row.source_page_id}${row.comment_id?`?comment=${row.comment_id}`:detail.blockId?`#block-${encodeURIComponent(detail.blockId)}`:''}`:row.source_container_id?`/app/containers/${row.source_container_id}`:'/app',period:row.created_at.slice(0,10)};
 }
 export async function notificationList(ctx:FeatureContext,input:{cursor?:string;limit?:number;audience?:'direct'|'watched';archived?:boolean}={}) {

@@ -1,17 +1,23 @@
 import { useRef, useState } from "react";
 import { limits } from "../../../../../../seed.json";
 import { mutate, operationKey, errorMessage } from "../../../../client/transport";
+import type { AccessLevel } from "../../../../shared/knowledge/model";
 import type { PageShareResult } from "../../../sharing/page-shares";
 
 interface Recipient {
-  kind: "member" | "group" | "email";
+  kind: "member" | "group";
   id: string;
   label: string;
 }
 
 interface ShareDelivery extends PageShareResult {
   key: string;
+  invitationsSent: string[];
 }
+
+const accessLabels: Record<AccessLevel, string> = { view: "View", comment: "Comment", edit: "Edit", full: "Manage access" };
+const accessLevels = Object.keys(accessLabels) as AccessLevel[];
+const recipientLimit = limits.shareRecipientLimit;
 
 export function PageShareMessage({ pageId, options, levels, onGrant }: {
   pageId: string;
@@ -27,7 +33,9 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
   const [error, setError] = useState<unknown>();
   const shareAttempt = useRef<{ signature: string; key: string } | null>(null);
   const grantAttempts = useRef(new Map<string, string>());
-  const level = ["view", "comment", "edit", "full"].find(candidate => levels.includes(candidate));
+  const [chosenLevel, setChosenLevel] = useState<AccessLevel>();
+  const availableLevels = accessLevels.filter(candidate => levels.includes(candidate));
+  const level = chosenLevel && availableLevels.includes(chosenLevel) ? chosenLevel : availableLevels[0];
 
   function add(recipient: Recipient) {
     setRecipients(current => current.some(item => item.kind === recipient.kind && item.id === recipient.id)
@@ -36,11 +44,10 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
   }
 
   async function send() {
-    const targets = recipients.map(({ kind, id }) => kind === "email" ? { kind, email: id } : { kind, id });
-    const address = email.trim().toLowerCase();
-    if (address && !targets.some(target => target.kind === "email" && target.email === address)) {
-      targets.push({ kind: "email", email: address });
-    }
+    const targets = [
+      ...recipients.map(({ kind, id }) => ({ kind, id })),
+      ...(email.trim() ? [{ kind: "email", email: email.trim().toLowerCase() }] : []),
+    ];
     const signature = JSON.stringify({ targets, note });
     if (shareAttempt.current?.signature !== signature) shareAttempt.current = { signature, key: operationKey() };
     const key = shareAttempt.current.key;
@@ -52,7 +59,8 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
         recipients: targets,
         note,
       });
-      setDelivery({ key, ...value });
+      setDelivery({ key, ...value, invitationsSent: [] });
+      setChosenLevel(undefined);
       setRecipients([]);
       setEmail("");
       setNote("");
@@ -65,27 +73,36 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
     }
   }
 
-  async function grant(id: string) {
+  async function confirm(recipient: { id: string } | { email: string }) {
     if (!delivery || !level) return;
-    const key = grantAttempts.current.get(id) ?? operationKey();
-    grantAttempts.current.set(id, key);
+    const attempt = JSON.stringify({ recipient, level });
+    const key = grantAttempts.current.get(attempt) ?? operationKey();
+    grantAttempts.current.set(attempt, key);
+    const request = { operationKey: key, level, shareOperationKey: delivery.key };
     setPending(true);
     setError(undefined);
     try {
-      await mutate("/api/sharing", {
-        operationKey: key,
-        targetKind: "page",
-        targetId: pageId,
-        principalKind: "member",
-        principalId: id,
-        level,
-        shareOperationKey: delivery.key,
-      });
-      setDelivery({
-        ...delivery,
-        sent: delivery.sent + 1,
-        needsAccess: delivery.needsAccess.filter(recipient => recipient.id !== id),
-      });
+      if ("id" in recipient) {
+        await mutate("/api/sharing", {
+          ...request,
+          targetKind: "page",
+          targetId: pageId,
+          principalKind: "member",
+          principalId: recipient.id,
+        });
+        setDelivery({
+          ...delivery,
+          sent: delivery.sent + 1,
+          needsAccess: delivery.needsAccess.filter(item => item.id !== recipient.id),
+        });
+      } else {
+        await mutate("/api/invitations", { ...request, pageId, kind: "guest", email: recipient.email });
+        setDelivery({
+          ...delivery,
+          needsInvitation: delivery.needsInvitation.filter(email => email !== recipient.email),
+          invitationsSent: [...delivery.invitationsSent, recipient.email],
+        });
+      }
       onGrant();
     } catch (cause) {
       setError(cause);
@@ -100,7 +117,7 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
       <form className="detail-form" onSubmit={event => { event.preventDefault(); void send(); }}>
         <label>
           Add an inbox recipient
-          <select value="" disabled={pending || recipients.length >= 50} onChange={event => {
+          <select value="" disabled={pending || recipients.length + Number(!!email.trim()) >= recipientLimit} onChange={event => {
             const recipient = options.find(option => `${option.kind}:${option.id}` === event.target.value);
             if (recipient) add(recipient);
           }}>
@@ -119,7 +136,7 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
         </ul> : null}
         <label>
           Recipient email address (optional)
-          <input type="email" maxLength={254} value={email} disabled={pending || recipients.length >= 50}
+          <input type="email" maxLength={254} value={email} disabled={pending || recipients.length >= recipientLimit}
             onChange={event => setEmail(event.target.value)} />
         </label>
         <label>
@@ -134,14 +151,31 @@ export function PageShareMessage({ pageId, options, levels, onGrant }: {
       {delivery ? (
         <>
           <p role="status">{delivery.sent === 1 ? "Shared to 1 inbox." : `Shared to ${delivery.sent} inboxes.`}</p>
+          {delivery.needsAccess.length || delivery.needsInvitation.length ? (
+            <label>
+              Access to grant
+              <select value={level ?? ""} disabled={pending} onChange={event => setChosenLevel(event.target.value as AccessLevel)}>
+                {availableLevels.map(level => <option key={level} value={level}>{accessLabels[level]}</option>)}
+              </select>
+            </label>
+          ) : null}
           {delivery.needsAccess.length ? <ul className="grant-list">
             {delivery.needsAccess.map(recipient => <li key={recipient.id}>
               <span>{recipient.displayName} needs access.</span>
               <button type="button" disabled={pending || !level}
-                onClick={() => void grant(recipient.id)}>{`Grant access to ${recipient.displayName} and send`}</button>
+                onClick={() => void confirm({ id: recipient.id })}>{`Grant access to ${recipient.displayName} and send`}</button>
             </li>)}
           </ul> : null}
-          {delivery.needsInvitation.map(address => <p key={address}>{address} needs a guest invitation.</p>)}
+          {delivery.needsInvitation.length ? <ul className="grant-list">
+            {delivery.needsInvitation.map(address => <li key={address}>
+              <span>{address} needs a guest invitation.</span>
+              <button type="button" disabled={pending || !level}
+                onClick={() => void confirm({ email: address })}>{`Invite ${address} as a guest`}</button>
+            </li>)}
+          </ul> : null}
+          {delivery.invitationsSent.map(address => (
+            <p role="status" key={address}>Invited {address}. The message will arrive after they accept.</p>
+          ))}
         </>
       ) : null}
       {error ? <p role="alert">{errorMessage(error)}</p> : null}

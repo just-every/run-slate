@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
-import { signInWithOutbox } from '../../e2e/outbox-auth.mjs';
+import { inbox as mailbox, newOutboxLink, signInWithOutbox } from '../../e2e/outbox-auth.mjs';
 import { registerActor, useActor } from './journey-api.mjs';
 import { call, grant, ok, restrictedPage } from './two-people-support.mjs';
 
@@ -26,6 +26,11 @@ export async function shareMessageJourney(state, { alice, bob }) {
     const readNotices = async browser =>
       (await ok(browser, origin, 'GET', '/api/notifications')).items.filter(item => item.pageId === pageId);
     await grant(context, origin, pageId, bob.id, 'view');
+    const [existingGrantNotice] = await readNotices(bob.context);
+    assert.equal(existingGrantNotice.event, 'access-granted');
+    await ok(bob.context, origin, 'POST', '/api/notifications/actions', { operationKey: crypto.randomUUID(), action: 'read', id: existingGrantNotice.id });
+    await ok(bob.context, origin, 'POST', '/api/notifications/actions', { operationKey: crypto.randomUUID(), action: 'archive-read' });
+    assert.deepEqual(await readNotices(bob.context), []);
     assert.equal((await call(later, origin, 'GET', `/api/pages/${pageId}`)).status, 404);
 
     await page.goto(origin + pageRoute, { waitUntil: 'networkidle' });
@@ -69,8 +74,8 @@ export async function shareMessageJourney(state, { alice, bob }) {
       await expect(notice(browserPage)).toContainText(title);
       await expect(notice(browserPage)).toContainText(`${alice.name} shared this page with you`);
       await expect(notice(browserPage)).not.toContainText(body);
-      const shares = (await readNotices(browser)).filter(item => item.event === 'page-shared');
-      assert.equal(shares.length, 1);
+      const shares = await readNotices(browser);
+      assert.deepEqual(shares.map(item => item.event), ['page-shared']);
       assert.deepEqual(shares[0].detail, { shareNote: note });
     };
     await assertNotice(bob.context, bob.page);
@@ -97,6 +102,42 @@ export async function shareMessageJourney(state, { alice, bob }) {
     await notice(laterPage).click();
     await expect(laterPage).toHaveURL(origin + pageRoute);
     await expect(laterPage.getByText(body, { exact: true })).toBeVisible();
+
+    const senderActivity = await ok(context, origin, 'GET', '/api/activity?action=sharing.send');
+    assert.deepEqual(senderActivity.items.map(item => item.shareNote), [note]);
+    const address = 'handover-guest@test.invalid';
+    const guestNote = 'Please read the handover before our call.';
+    const mailBefore = await mailbox(origin);
+    await panel.getByLabel('Recipient email address (optional)').fill(address);
+    await panel.getByLabel('Message (optional)').fill(guestNote);
+    await panel.getByRole('button', { name: 'Send to inbox' }).click();
+    const invite = panel.getByRole('button', { name: `Invite ${address} as a guest`, exact: true });
+    await expect(invite).toBeVisible();
+    assert.equal((await mailbox(origin)).length, mailBefore.length, 'A proposed invitation sends no mail.');
+    await invite.click();
+    await expect(panel.getByText(`Invited ${address}. The message will arrive after they accept.`)).toBeVisible();
+    const invitationLink = await newOutboxLink(origin, mailBefore);
+    assert.ok(!(await mailbox(origin)).at(-1).text.includes(guestNote), 'Invitation mail contains no private share message.');
+
+    const guest = await context.browser().newContext();
+    try {
+      const guestPage = await guest.newPage();
+      await guestPage.goto(invitationLink);
+      await expect(guestPage.getByText(guestNote, { exact: true })).toHaveCount(0);
+      await Promise.all([
+        guestPage.waitForURL(url => url.pathname.startsWith('/app')),
+        guestPage.getByRole('button', { name: 'Accept invitation', exact: true }).click(),
+      ]);
+      await openInbox(guestPage);
+      const guestNotice = guestPage.getByRole('link').filter({ hasText: guestNote });
+      await expect(guestNotice).toHaveCount(1);
+      await expect(guestNotice).toContainText(`${alice.name} shared this page with you`);
+      await expect(guestNotice).toHaveAttribute('href', pageRoute);
+      assert.equal((await readNotices(guest)).length, 1);
+    } finally {
+      await guest.close();
+    }
+
   } finally {
     await later.close();
   }

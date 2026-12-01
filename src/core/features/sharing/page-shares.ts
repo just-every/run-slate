@@ -14,7 +14,7 @@ export const pageShareInput = z.object({
     z.object({ kind: z.literal('member'), id: principalId }).strict(),
     z.object({ kind: z.literal('group'), id: principalId }).strict(),
     z.object({ kind: z.literal('email'), email: z.string().trim().max(254).email() }).strict(),
-  ])).min(1).max(50),
+  ])).min(1).max(limits.shareRecipientLimit),
   note: z.string().max(limits.shareNoteCharacters).optional(),
 }).strict();
 type PageShareInput = z.infer<typeof pageShareInput>;
@@ -30,14 +30,17 @@ export async function sendPageShare(ctx: FeatureContext, pageId: string, input: 
     operationKey: input.operationKey,
     action: 'sharing.send',
     request: { pageId, ...input },
-    authorize: async () => { await requirePageLevel(ctx, pageId, 'full'); },
+    authorize: async () => {
+      const { subject } = await requirePageLevel(ctx, pageId, 'full');
+      if (subject.isGuest) throw new ApiProblem(403, 'FORBIDDEN', 'Guests cannot use the workspace sharing directory.');
+    },
     prepare: async ({ revisionId }) => {
       const memberIds = input.recipients.flatMap(recipient => recipient.kind === 'member' ? [recipient.id] : []);
       const groupIds = input.recipients.flatMap(recipient => recipient.kind === 'group' ? [recipient.id] : []);
       const emails = [...new Set(input.recipients.flatMap(recipient => recipient.kind === 'email' ? [recipient.email.toLowerCase()] : []))];
       const [members, groups] = await Promise.all([
         ctx.db.prepare(`SELECT id, display_name AS displayName, lower(email) AS email FROM members
-          WHERE workspace_id=? AND status='active' AND (guest_expires_at IS NULL OR guest_expires_at>?)
+          WHERE workspace_id=? AND status='active' AND (member_kind<>'guest' OR guest_expires_at IS NULL OR guest_expires_at>?)
           AND (id IN (SELECT value FROM json_each(?)) OR lower(email) IN (SELECT value FROM json_each(?))
             OR id IN (SELECT gm.member_id FROM group_members gm JOIN groups g ON g.id=gm.group_id
               WHERE g.workspace_id=? AND g.id IN (SELECT value FROM json_each(?)))) ORDER BY display_name, id`)

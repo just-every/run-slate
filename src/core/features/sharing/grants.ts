@@ -3,6 +3,7 @@ import { grantRecipients } from './recipients';
 import { pendingPageShare } from './page-shares';
 import { identityRevision } from '../workspace/revisions';
 import { notificationStatements } from '../notifications/events';
+import { recipientContext } from '../notifications/outbox';
 import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation,mutationGuard } from '../../app/operations';
 import { ApiProblem } from '../../app/problems';
@@ -30,6 +31,12 @@ export async function saveGrant(ctx:FeatureContext,input:{operationKey:string;ta
     if (input.shareOperationKey) {
       if (input.targetKind !== 'page' || input.principalKind !== 'member' || input.revoke || input.id) {
         throw new ApiProblem(400, 'INVALID_SHARE_GRANT', 'Confirm access for one offered recipient.');
+      }
+      if (input.expiresAt && input.expiresAt <= ctx.now) {
+        throw new ApiProblem(400, 'INVALID_GRANT_EXPIRY', 'Choose a future grant expiry.');
+      }
+      if (!await recipientContext(ctx, input.principalId)) {
+        throw new ApiProblem(400, 'PRINCIPAL_INVALID', 'The recipient is unavailable.');
       }
       const offer = await pendingPageShare(ctx, input.targetId, input.shareOperationKey);
       if (!offer.needsAccess.some(recipient => recipient.id === input.principalId)) {

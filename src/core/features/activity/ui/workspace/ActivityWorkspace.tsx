@@ -9,6 +9,7 @@ type Activity = {
   occurredAt: string;
   deleted: boolean;
   context: { pageId?:string;threadId?:string;grantId?:string;commentId?: string; revisionId?: string };
+  shareNote?: string;
   automationRunId?: string;
   aiRunId?: string;
 };
@@ -120,6 +121,7 @@ export function ActivityWorkspace() {
                     </>
                   ) : null}
                 </p>
+                {item.shareNote ? <p className="share-note">{item.shareNote}</p> : null}
                 {item.automationRunId ? (
                   <p className="muted">From a recorded automation</p>
                 ) : item.aiRunId ? (
