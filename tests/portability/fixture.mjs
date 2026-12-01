@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 const quote=value=>value===null?'NULL':typeof value==='number'?String(value):`'${String(value).replaceAll("'","''")}'`;
 const insert=(table,row)=>`INSERT INTO ${table} (${Object.keys(row).join(',')}) VALUES (${Object.values(row).map(quote).join(',')});`;
 export const pageIds=['archive-root','archive-child','archive-sibling'];
+export const archiveFormId='01J00000000000000000000000';
 
 /** Labelled test-only records. Native bootstrap/sign-in and R2 upload stay real. */
 export function populatedFixture(owner){
@@ -29,6 +30,11 @@ export function populatedFixture(owner){
     for(const label of props.labels)add('page_labels',{page_id:id,label,created_at:now});
     add('page_contributors',{page_id:id,member_id:'archive-member',created_at:now});
   }
+  statements.push("UPDATE pages SET page_kind='database' WHERE id='archive-sibling';");
+  add('databases',{id:'archive-database',page_id:'archive-sibling',workspace_id:workspace,created_at:now,updated_at:now,revision_id:'archive-database-revision'});
+  add('database_fields',{id:'archive-form-field',database_id:'archive-database',name:'Portable response',field_type:'text',position:0,created_at:now,updated_at:now,revision_id:'archive-form-field-revision'});
+  add('database_forms',{id:archiveFormId,database_id:'archive-database',workspace_id:workspace,publisher_member_id:owner.id,title:'Portable intake',
+    audience:'anonymous',guest_ids_json:'[]',questions_json:JSON.stringify([{fieldId:'archive-form-field',label:'Your response',help:'Include one detail.',required:true,when:null}]),published_at:now,revision_id:'archive-form-revision'});
   add('page_grants',{id:'guest-page-grant',page_id:'archive-child',principal_kind:'member',principal_id:'archive-guest',level:'comment',created_at:now,updated_at:now});
   add('page_grants',{id:'group-page-grant',page_id:'archive-root',principal_kind:'group',principal_id:'archive-group',level:'edit',expires_at:'2030-01-01T00:00:00.000Z',created_at:now,updated_at:now});
   add('comment_threads',{id:'archive-thread',workspace_id:workspace,page_id:'archive-root',kind:'inline',block_id:'archive-root-block',anchor_json:JSON.stringify({start:0,end:10,quote:'Restorable'}),anchor_revision_id:'archive-root-current',state:'open',created_at:now,updated_at:now,revision_id:'thread-revision'});

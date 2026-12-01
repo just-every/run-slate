@@ -2,6 +2,9 @@ import { env } from "cloudflare:test";
 import { beforeEach, expect, test, vi } from "vitest";
 import { createApi } from "../../../src/core/app/hono";
 import { scheduledAutomation } from "../../../src/core/features/automation/events";
+import { resolveForm } from "../../../src/core/features/databases/forms/service";
+import { installationPolicy } from "../../../src/core/features/portability/installation";
+import { createMemberRepository } from "../../../src/core/features/session/repository";
 import { seedContainer, seedContainerGrant, seedMember, seedWorkspace, sessionFor } from "../setup/fixtures";
 import { resetDeployment } from "../setup/reset-deployment";
 import { captureMail } from "../helpers/mail-edge";
@@ -18,6 +21,9 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   const guest = await sessionFor(guestId);
   const otherGuest = await sessionFor(otherGuestId);
   const member = await sessionFor(memberId);
+  const { workspaceId: foreignWorkspace } = await seedWorkspace({ name: "Independent workspace" });
+  const { memberId: foreignMemberId } = await seedMember(foreignWorkspace, { role: "owner", email: "foreign-owner@slate.test", displayName: "Foreign owner" });
+  const foreignMember = await sessionFor(foreignMemberId, { freshProof: true });
   const { containerId, revisionId: containerRevisionId } = await seedContainer(workspaceId, { visibility: "private", ownerMemberId: ownerId });
   await seedContainerGrant(containerId, { principalKind: "member", principalId: ownerId, level: "full" });
   const app = createApi();
@@ -67,6 +73,7 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   ];
   const draft = { title: "Project intake", audience: "guests", guestEmails: ["guest@slate.test"], questions, expectedRevisionId: null };
   expect((await api(settings, undefined, member)).status).toBe(404);
+  expect((await api(settings, { ...operation(), ...draft }, foreignMember)).status).toBe(401);
   const mail = captureMail();
   try {
     const unconfirmed = await api(settings, { ...operation(), ...draft }, await sessionFor(ownerId));
@@ -79,8 +86,19 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   const published = (await okay(settings, { ...operation(), ...draft })).value;
   const href = published.href as string;
   const getForm = (cookie?: string) => call(href, { headers: cookie ? { cookie } : {} });
-  for (const denied of [undefined, member, otherGuest]) expect((await getForm(denied)).status).toBe(404);
+  for (const denied of [undefined, member, otherGuest, foreignMember]) expect((await getForm(denied)).status).toBe(404);
   expect((await api(databasePath, undefined, guest)).status).toBe(404);
+  const foreignActor = await createMemberRepository(bindings.DB).getMember(foreignMemberId);
+  expect(foreignActor?.workspaceId).toBe(foreignWorkspace);
+  await expect(resolveForm({ db: bindings.DB, files: bindings.FILES, jobs: bindings.JOBS, now: new Date().toISOString() },
+    href.split("/").at(-1)!, foreignActor!)).rejects.toMatchObject({ status: 404 });
+
+  const liveGuestSettings = await bindings.DB.prepare("SELECT * FROM database_forms WHERE database_id=?")
+    .bind(db.id).first<Record<string, string | null>>();
+  expect(liveGuestSettings).toMatchObject({ guest_ids_json: JSON.stringify([guestId]), closed_at: null });
+  expect((await installationPolicy(bindings.DB)).exportRow("database_forms", liveGuestSettings!)).toEqual({
+    ...liveGuestSettings, closed_at: "1970-01-01T00:00:00.000Z",
+  });
 
   const readForm = async (response: Response) => {
     expect(response.status).toBe(200);
@@ -138,9 +156,16 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   expect(noProof.status).toBe(400);
   expect(await noProof.text()).toContain("Complete the spam check");
   let challengeHostname = "other.test";
+  let revokePublicLinksDuringCheck = false;
   const verify = vi.spyOn(globalThis, "fetch").mockImplementation(async (_request, init) => {
     expect(_request).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
     expect((init?.body as URLSearchParams).get("remoteip")).toBe("198.51.100.2");
+    if (revokePublicLinksDuringCheck) {
+      await okay("/sharing/container-settings", {
+        ...operation(), id: containerId, expectedRevisionId: containerRevisionId,
+        visibility: "private", guestAccess: "allowed", publicLinkAccess: "forbidden", anonymousAccess: "allowed",
+      });
+    }
     return Response.json({ success: true, action: "database_form", hostname: challengeHostname, cdata: href.split("/").at(-1) });
   });
   try {
@@ -148,13 +173,15 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
     expect((await postForm(verified, "198.51.100.2", undefined, config)).status).toBe(400);
     challengeHostname = "slate.test";
     expect((await postForm(verified, "198.51.100.2", undefined, config)).status).toBe(303);
-    expect(verify).toHaveBeenCalledTimes(2);
+    revokePublicLinksDuringCheck = true;
+    const closedDuringCheck = await postForm({
+      ...verified, submission: crypto.randomUUID(), "record-name": "Blocked during verification",
+    }, "198.51.100.2", undefined, config);
+    expect(closedDuringCheck.status).toBe(404);
+    expect(await closedDuringCheck.text()).not.toContain(draft.title);
+    expect(verify).toHaveBeenCalledTimes(3);
   } finally { verify.mockRestore(); }
 
-  await okay("/sharing/container-settings", {
-    ...operation(), id: containerId, expectedRevisionId: containerRevisionId,
-    visibility: "private", guestAccess: "allowed", publicLinkAccess: "forbidden", anonymousAccess: "allowed",
-  });
   expect((await getForm()).status).toBe(404);
   expect((await postForm({ ...anonymousAnswers, submission: crypto.randomUUID(), "record-name": "Blocked by policy" }, "198.51.100.6")).status).toBe(404);
 
@@ -174,10 +201,27 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
 
   const internal = (await okay(settings, {
     ...operation(), ...draft, expectedRevisionId: publicForm.revisionId, audience: "members", guestEmails: [],
+    questions: [
+      { fieldId: "unmapped", label: "Optional reference", help: "", required: false, when: null },
+      { ...questions[1], when: { fieldId: "unmapped", equals: "undefined" } },
+    ],
   })).value;
-  expect((await getForm(member)).status).toBe(200);
+  const memberPage = await getForm(member);
+  expect(memberPage.status).toBe(200);
+  const memberForm = Object.fromEntries([...(await memberPage.text()).matchAll(/type="hidden" name="([^"]+)" value="([^"]+)"/g)]
+    .map(([, name, value]) => [name, value]));
+  const memberAnswers = { ...memberForm, "record-name": "Blank optional reference" };
   expect((await getForm(guest)).status).toBe(404);
   expect((await getForm()).status).toBe(404);
+  expect((await postForm(memberAnswers, "198.51.100.7", foreignMember)).status).toBe(404);
+  expect((await postForm({ ...memberAnswers, "answer-0": "undefined" }, "198.51.100.7", member)).status).toBe(400);
+  expect((await postForm({ ...memberAnswers, "answer-1": "Hidden answer" }, "198.51.100.7", member)).status).toBe(303);
+  const memberRecords = (await okay(`${databasePath}/views/intake-view`)).records;
+  expect(memberRecords).toHaveLength(3);
+  expect(memberRecords.find((record: any) => record.title === memberAnswers["record-name"]).values.details).toBeNull();
   await okay(`${settings}/close`, { ...operation(), expectedRevisionId: internal.revisionId });
   expect((await getForm(member)).status).toBe(404);
+  expect((await postForm(memberAnswers, "198.51.100.7", member)).status).toBe(404);
+  expect(await bindings.DB.prepare("SELECT published_at,closed_at FROM database_forms WHERE database_id=?").bind(db.id).first())
+    .toEqual({ published_at: expect.any(String), closed_at: expect.any(String) });
 });

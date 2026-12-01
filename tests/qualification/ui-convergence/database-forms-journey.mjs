@@ -149,6 +149,16 @@ export async function databaseFormsJourney(state) {
     assert.equal(runs.length, 2);
     assert.deepEqual(runs.map(run => run.state), ['success', 'success']);
     assert.deepEqual(runs.map(run => run.trigger.pageId).sort(), records.map(record => record.pageId).sort());
+
+    const views = page.getByRole('navigation', { name: 'Saved views' });
+    await views.getByRole('button', { name: 'Inbox', exact: true }).click();
+    await expect(page.getByRole('row', { name: /Partner login issue/ })).toContainText('The guest session timed out.');
+    await expect(page.getByRole('row', { name: /Self-service idea/ })).toContainText('Idea');
+    await views.getByRole('button', { name: 'Automations', exact: true }).click();
+    await page.getByRole('button', { name: 'Run log', exact: true }).click();
+    await expect(page.getByText(/Trigger: form submitted/)).toHaveCount(2);
+    await expect(page.getByRole('link', { name: 'Partner login issue', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Self-service idea', exact: true })).toBeVisible();
   } finally {
     await guest.close();
     await publicContext.close();

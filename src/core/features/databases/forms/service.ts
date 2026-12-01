@@ -24,7 +24,7 @@ export const publishFormInput = z.object({
     label: z.string().trim().min(1).max(200),
     help: z.string().trim().max(500),
     required: z.boolean(),
-    when: z.object({ fieldId: id, equals: z.string().trim().min(1).max(500) }).strict().nullable(),
+    when: z.object({ fieldId: id, equals: z.string().min(1).max(500) }).strict().nullable(),
   }).strict()).max(30),
 }).strict();
 export const closeFormInput = z.object({ operationKey, expectedRevisionId: id }).strict();
@@ -39,6 +39,7 @@ interface FormRow {
   guest_ids_json: string;
   questions_json: string;
   published_at: string | null;
+  closed_at: string | null;
   revision_id: string;
 }
 
@@ -67,7 +68,7 @@ export async function readFormSettings(ctx: FeatureContext, databaseId: string) 
   return {
     title: form.title, audience: form.audience, guestEmails: guests.results.map(guest => guest.email),
     questions: JSON.parse(form.questions_json) as FormQuestion[], revisionId: form.revision_id,
-    href: form.published_at ? formLink(form.id) : null,
+    href: form.published_at && !form.closed_at ? formLink(form.id) : null,
   };
 }
 
@@ -86,7 +87,8 @@ function mapQuestions(questions: FormQuestion[], available: Field[]): MappedQues
       const source = mapped[sourceIndex]?.field;
       if (!source || source.type === "multi-select") throw invalidMapping();
       try {
-        if (String(decodeAnswer(source, [question.when.equals])) !== question.when.equals) throw invalidMapping();
+        const answer = decodeAnswer(source, [question.when.equals]);
+        if (answer === null || String(answer) !== question.when.equals) throw invalidMapping();
       } catch {
         throw invalidMapping();
       }
@@ -124,7 +126,7 @@ export async function publishForm(ctx: FeatureContext, databaseId: string, input
           ctx.db.prepare(`INSERT INTO database_forms (id,database_id,workspace_id,publisher_member_id,title,audience,guest_ids_json,questions_json,published_at,revision_id)
             VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(database_id) DO UPDATE SET publisher_member_id=excluded.publisher_member_id,
             title=excluded.title,audience=excluded.audience,guest_ids_json=excluded.guest_ids_json,
-            questions_json=excluded.questions_json,published_at=excluded.published_at,revision_id=excluded.revision_id`)
+            questions_json=excluded.questions_json,published_at=excluded.published_at,closed_at=NULL,revision_id=excluded.revision_id`)
             .bind(formId, databaseId, ctx.actor.workspaceId, ctx.actor.id, input.title, input.audience, JSON.stringify(guestIds), JSON.stringify(input.questions), ctx.now, revisionId),
           revision(ctx, revisionId, "database-form", formId, { title: input.title, audience: input.audience, guestIds, questions: input.questions }),
         ],
@@ -157,7 +159,7 @@ export function closeForm(ctx: FeatureContext, databaseId: string, input: z.infe
         value: { revisionId },
         statements: [
           mutationGuard(ctx.db, "SELECT revision_id=? FROM database_forms WHERE id=?", [input.expectedRevisionId, form.id]),
-          ctx.db.prepare("UPDATE database_forms SET published_at=NULL,revision_id=? WHERE id=?").bind(revisionId, form.id),
+          ctx.db.prepare("UPDATE database_forms SET closed_at=?,revision_id=? WHERE id=?").bind(ctx.now, revisionId, form.id),
           revision(ctx, revisionId, "database-form", form.id, { closed: true }),
         ],
       };
@@ -171,7 +173,7 @@ export async function resolveForm(base: Omit<FeatureContext, "actor">, id: strin
     JOIN databases d ON d.id=f.database_id AND d.workspace_id=f.workspace_id
     JOIN pages p ON p.id=d.page_id AND p.workspace_id=f.workspace_id
     JOIN containers c ON c.id=p.container_id AND c.workspace_id=f.workspace_id
-    WHERE f.id=? AND f.published_at IS NOT NULL AND p.deleted_at IS NULL AND p.archived_at IS NULL
+    WHERE f.id=? AND f.published_at IS NOT NULL AND f.closed_at IS NULL AND p.deleted_at IS NULL AND p.archived_at IS NULL
     AND p.trashed_at IS NULL AND c.archived_at IS NULL AND c.trashed_at IS NULL`).bind(id).first<FormRow>();
   if (!form) throw unavailable();
   const actor = await createMemberRepository(base.db).getMember(form.publisher_member_id);
@@ -230,7 +232,7 @@ export async function submitForm(resolved: Awaited<ReturnType<typeof resolveForm
   if (!title || title.length > 200) throw new ApiProblem(400, "FORM_ANSWER_REQUIRED", "Enter a record name of 200 characters or fewer.");
   const answers = new Map<string, unknown>();
   for (const [index, question] of questions.entries()) {
-    if (question.when && String(answers.get(question.when.fieldId)) !== question.when.equals) continue;
+    if (question.when && (!answers.has(question.when.fieldId) || String(answers.get(question.when.fieldId)) !== question.when.equals)) continue;
     let answer: unknown;
     try {
       answer = decodeAnswer(question.field, body.getAll(`answer-${index}`).map(String));
@@ -246,7 +248,7 @@ export async function submitForm(resolved: Awaited<ReturnType<typeof resolveForm
   // Resolve respondent policy before obtaining the publisher's narrow write
   // authority. Repeat that publication, schema and ACL snapshot in the batch.
   ctx.operationStatements = { before: [
-    mutationGuard(ctx.db, "SELECT revision_id=? AND published_at IS NOT NULL FROM database_forms WHERE id=?", [form.revision_id, form.id]),
+    mutationGuard(ctx.db, "SELECT revision_id=? AND published_at IS NOT NULL AND closed_at IS NULL FROM database_forms WHERE id=?", [form.revision_id, form.id]),
     mutationGuard(ctx.db, "SELECT revision_id=? FROM databases WHERE id=?", [databaseRevisionId, form.database_id]),
     mutationGuard(ctx.db, "SELECT epoch=? FROM core_acl_epoch WHERE id=1", [ctx.authorizationEpoch!]),
   ], after: [] };

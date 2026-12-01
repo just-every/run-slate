@@ -286,6 +286,7 @@ export const knowledgeDatabaseForms = sqliteTable("database_forms", {
   guestIdsJson: text("guest_ids_json").notNull(),
   questionsJson: text("questions_json").notNull(),
   publishedAt: text("published_at"),
+  closedAt: text("closed_at"),
   revisionId: text("revision_id").notNull(),
 });
 

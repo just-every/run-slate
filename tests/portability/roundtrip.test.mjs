@@ -6,7 +6,7 @@ import {mkdir,mkdtemp,readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import {runtime,signIn,api,ownerEmail,root} from './runtime.mjs';
-import {populatedFixture,attachments,pageIds} from './fixture.mjs';
+import {populatedFixture,attachments,pageIds,archiveFormId} from './fixture.mjs';
 import {equivalent,unpack} from './equivalence.mjs';
 import {bootstrapAuditPredicate} from '../../src/core/features/portability/bootstrap-audit.ts';
 
@@ -29,8 +29,17 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     }
     await api(source,sourceCookie,'/api/publishing/archive-root',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationKey:randomUUID(),expectedRevisionId:'archive-root-current',host:new URL(source.origin).host,slug:'research/portable',theme:'dark',indexable:false,socialPreview:{title:'Portable knowledge',description:'Retain publication settings'}})});
     const published=await fetch(source.origin+'/p/research/portable');assert.equal(published.status,200);assert.match(await published.text(),/Restorable research/);
+    const formPath='/p/forms/'+archiveFormId;
+    const sourceForm=await fetch(source.origin+formPath);
+    assert.equal(sourceForm.status,200);
+    assert.match(await sourceForm.text(),/Portable intake/);
     const first=path.join(scratch,'source.zip'),second=path.join(scratch,'restored.zip');
     const exportReceipt=await source.cli('export',first,sourceCookie);const before=unpack(await readFile(first));
+    assert.equal(before.manifest.tables.database_forms.length,1);
+    const [archivedForm]=before.manifest.tables.database_forms;
+    assert.equal(archivedForm.id,archiveFormId);
+    assert.equal(archivedForm.closed_at,null);
+    assert.equal(archivedForm.published_at,'2026-09-08T12:00:00.000Z');
     assert.equal(exportReceipt.counts.pages,3);assert.equal(before.manifest.tables.containers.length,2);assert.equal(before.manifest.tables.page_revisions.length,6);assert.equal(before.manifest.tables.comments.length,2);assert.equal(before.manifest.tables.files.length,2);assert.equal(before.manifest.tables.groups.length,1);assert.equal(before.manifest.tables.members.length,3);assert.equal(before.manifest.tables.public_exposures.length,1);assert.equal(before.manifest.tables.public_exposures[0].revoked_at,null);
     await source.close();
     target=await runtime(path.join(scratch,'target'));
@@ -105,6 +114,10 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     // Use the source publication Host: a different target Host alone cannot prove unpublication.
     const {requestWithHost}=await import('../e2e/runtime-harness.mjs');
     assert.equal((await requestWithHost(target.origin,'/p/research/portable',new URL(source.origin).host)).status,404);
+    assert.equal((await fetch(target.origin+formPath)).status,404);
+    const formSettings=await(await api(target,targetCookie,'/api/databases/archive-database/forms')).json();
+    assert.deepEqual(formSettings,{title:archivedForm.title,audience:archivedForm.audience,guestEmails:[],
+      questions:JSON.parse(archivedForm.questions_json),revisionId:archivedForm.revision_id,href:null});
     const reexport=await target.cli('export',second,targetCookie);const after=unpack(await readFile(second));
     await target.close();
     const [bootstrapAudit]=await target.sql(`SELECT a.* FROM activity_entries a WHERE ${bootstrapAuditPredicate};

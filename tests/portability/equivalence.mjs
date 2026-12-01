@@ -41,6 +41,11 @@ export function equivalent(before,after,ownerEmail,newExportId,bootstrapAuditRow
         assert.match(restored.revoked_at,/^\d{4}-\d{2}-\d{2}T/,'Restored public link is explicitly revoked.');
         expected.revoked_at=original.revoked_at??restored.revoked_at;
       }
+      if(table==='database_forms'&&original.published_at&&!original.closed_at){
+        const restored=actual.find(row=>row.id===expected.id);assert.ok(restored);
+        assert.match(restored.closed_at,/^\d{4}-\d{2}-\d{2}T/,'Restore closes the form while retaining its publication history.');
+        expected.closed_at=restored.closed_at;
+      }
       if(table==='federation_exports'){
         expected.archive_key=null;if(['queued','running'].includes(expected.state))expected.state='failed';
         expected.report_json=JSON.stringify({...JSON.parse(expected.report_json),recovery:{archiveOmitted:true,note:'Prior derived export archive omitted; create a new export from restored records.'}});

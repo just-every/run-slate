@@ -1000,7 +1000,7 @@
       "clauses": [
         "DB-013"
       ],
-      "reason": "Proves native form admission, field mapping, one event run per response, replay, immediate policy changes and spam and rate refusals through real routes. The Turnstile transport is faked. The emitted-Worker browser journey is registered separately."
+      "reason": "Proves native form admission and cross-workspace refusals, optional-source conditional mapping, one event run per response, replay, immediate policy changes and spam and rate refusals through real routes. Checks that installation export retains form settings and publication time while closing the link. The Turnstile transport is faked. The emitted-Worker browser journey is registered separately."
     },
     {
       "file": "tests/e2e/databases/record-templates.test.ts",

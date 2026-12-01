@@ -111,6 +111,8 @@ Rer 0.2.5 uses Cloudflare's `d1_migrations` ledger for fresh deployments, which 
 
 Anonymous database forms use a honeypot and allow up to ten submissions per address per form per minute. To also require Cloudflare Turnstile, configure a widget for the hostname respondents use and supply `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` as environment bindings on the Slate Worker. Store the secret key as a Worker secret. Respondents load the challenge by clicking **Load spam check**. Temporary verification failures block submissions until the service recovers.
 
+Restored database forms keep their link identifiers, questions, audience, and last publication time. They resume accepting responses when a database manager republishes them.
+
 ## AI owner setup
 
 The default profile is `core-wiki`, which does not expose Ask. Explicit `SLATE_PROFILE=flagship` development configuration grants no authority, enables no AI by itself and proves no flagship acceptance. Without a provider, Ask keeps your draft and disables submission; opening its setup instructions does not submit model work.

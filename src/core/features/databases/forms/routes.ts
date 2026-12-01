@@ -74,7 +74,11 @@ export function createPublicFormRoutes() {
       await submitForm(resolved, body);
     } catch (error) {
       if (!(error instanceof ApiProblem) || ![400, 409, 503].includes(error.status)) throw error;
-      const document = renderForm(resolved, config?.siteKey, error.message, error.status === 409 ? undefined : body);
+      const current = await resolve(c, id);
+      const currentConfig = current.form.audience === "anonymous" ? turnstileConfig(c.env) : undefined;
+      const changed = current.form.revision_id !== resolved.form.revision_id
+        || current.databaseRevisionId !== resolved.databaseRevisionId;
+      const document = renderForm(current, currentConfig?.siteKey, error.message, changed || error.status === 409 ? undefined : body);
       return c.html(document.html, error.status as 400 | 409 | 503, document.headers);
     }
     return c.redirect(`/p/forms/${id}?submitted=1`, 303);
