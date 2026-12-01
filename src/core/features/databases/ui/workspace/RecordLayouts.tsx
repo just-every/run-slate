@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { displayDate } from "../../../../app/ui/displayDate";
 import { recordDate, recordDateTime } from "../../../../client/recordDates";
-import { TableView } from "../views/TableView";
+import { TableView, type TableGrouping } from "../views/TableView";
 import { ListView } from "../views/ListView";
 import { GalleryView } from "../views/GalleryView";
 import { BoardView } from "../views/BoardView";
@@ -9,18 +9,87 @@ import { CalendarView } from "../views/CalendarView";
 import { TimelineView } from "../views/TimelineView";
 import type { RecordViewProps } from "../views/shared";
 import type { ColumnCalculation, CalculationKind } from "../types";
-import type {
-  QueryDto,
-  RecordDto,
-  ViewDto,
-  FieldDto,
+import {
+  fieldView,
+  type QueryDto,
+  type ViewDto,
+  type FieldDto,
 } from "../../../../client/records";
+import type { ReferenceLabel } from "../../../../client/useRecordReferences";
+import { isGroupableField } from "../../grouping";
+
+function tableGrouping(
+  field: FieldDto,
+  groups: QueryDto["groups"][number]["groups"],
+  records: RecordViewProps["records"],
+  rawRecords: QueryDto["records"],
+  references: ReadonlyMap<string, ReferenceLabel>,
+  hideEmpty: boolean,
+  onHideEmpty: TableGrouping["onHideEmpty"],
+  onGroupMove: (recordId: string, value: unknown) => void,
+): TableGrouping {
+  const presentation = fieldView(field);
+  const displayed = new Map(records.map((record) => [record.id, record]));
+  const stored = new Map(rawRecords.map((record) => [record.pageId, record]));
+  const options = new Map(presentation.options?.map((option) => [option.id, option]));
+  const label = (value: unknown) => {
+    if (value == null) return "No value";
+    if (field.type === "checkbox") return value === true ? "Checked" : "Unchecked";
+    if (field.type === "date") return recordDate(String(value));
+    if (field.type === "person") return references.get(String(value))?.label ?? "Unavailable member";
+    return options.get(String(value))?.label ?? String(value);
+  };
+  // Configured choices remain move destinations even when their empty buckets are hidden.
+  const destinations = new Map(groups.map(({ value }) => [JSON.stringify(value), value]));
+  for (const value of field.type === "checkbox" ? [true, false] : options.keys()) {
+    destinations.set(JSON.stringify(value), value);
+  }
+  const targets = Array.from(destinations)
+    .filter(([, value]) => field.type !== "person" || value == null || references.has(String(value)))
+    .map(([id, value]) => ({ id, label: label(value) }));
+  return {
+    fieldName: field.name,
+    groups: groups.flatMap(({ value, pageIds }) => {
+      const rows = pageIds.flatMap((id) => {
+        const record = displayed.get(id);
+        return record ? [record] : [];
+      });
+      return hideEmpty && !rows.length ? [] : [{
+        id: JSON.stringify(value),
+        label: label(value),
+        colour: options.get(String(value))?.colour ?? "neutral",
+        count: rows.length,
+        records: rows,
+      }];
+    }),
+    hideEmpty,
+    onHideEmpty,
+    moveTargets: (recordId, sourceId) =>
+      presentation.editable && isGroupableField(field.type) && stored.get(recordId)?.canEdit
+        ? targets.filter(({ id }) => id !== sourceId)
+        : [],
+    onMove: (recordId, sourceId, targetId) => {
+      if (!destinations.has(targetId)) return;
+      const target = destinations.get(targetId);
+      if (field.type !== "person" || target == null) {
+        onGroupMove(recordId, target);
+        return;
+      }
+      const current = stored.get(recordId)?.values[field.id];
+      const source = destinations.get(sourceId);
+      const remaining = Array.isArray(current) ? current.filter((value) => value !== source) : [];
+      onGroupMove(recordId, [...new Set([...remaining, target])]);
+    },
+  };
+}
+
 export function RecordLayouts({
   view,
   canEditStructure,
   query,
   rawFields,
   rawRecords,
+  references,
   props,
   onGroupMove,
   onHideEmpty,
@@ -31,7 +100,8 @@ export function RecordLayouts({
   canEditStructure: boolean;
   query: QueryDto;
   rawFields: FieldDto[];
-  rawRecords: RecordDto[];
+  rawRecords: QueryDto["records"];
+  references: ReadonlyMap<string, ReferenceLabel>;
   props: RecordViewProps;
   onGroupMove: (recordId: string, value: unknown) => void;
   onHideEmpty: (hide: boolean) => void;
@@ -39,12 +109,13 @@ export function RecordLayouts({
   onCalculation: (fieldId: string, kind: CalculationKind) => void;
 }) {
   const [month, setMonth] = useState(() => new Date());
+  const groupSetting = view.groups[0];
+  const groupField = rawFields.find((field) => field.id === groupSetting?.field);
+  const grouped = query.groups.find((group) => group.field === groupSetting?.field);
   if (view.layout === "list") return <ListView {...props} />;
   if (view.layout === "gallery") return <GalleryView {...props} />;
   if (view.layout === "board") {
-    const fieldId = view.groups[0]?.field;
-    const groupField = rawFields.find((field) => field.id === fieldId);
-    const grouped = query.groups.find((group) => group.field === fieldId);
+    const fieldId = groupSetting?.field;
     if (!grouped)
       return (
         <section><p>Choose a grouping field in View settings to arrange this board.</p>{canEditStructure?<button onClick={()=>onCreateRequiredField("select")}>Create a grouping field</button>:null}</section>
@@ -181,6 +252,9 @@ export function RecordLayouts({
     <TableView
       {...props}
       canEditStructure={canEditStructure}
+      grouping={groupField && grouped
+        ? tableGrouping(groupField, grouped.groups, props.records, rawRecords, references, groupSetting.hideEmpty ?? false, onHideEmpty, onGroupMove)
+        : undefined}
       calculations={calculations}
       titleColumnLabel="Name"
       onCalculationChange={onCalculation}

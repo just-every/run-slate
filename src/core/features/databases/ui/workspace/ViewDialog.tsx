@@ -2,6 +2,7 @@ import { FilterBuilder, type FilterValue } from "./FilterBuilder";
 import { useState } from "react";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import type { ViewDto, FieldDto } from "../../../../client/records";
+import { isGroupableField } from "../../grouping";
 export function ViewDialog({
   view,
   fields,
@@ -88,9 +89,7 @@ export function ViewDialog({
         <select name="groupField" defaultValue={view.groups[0]?.field ?? ""}>
           <option value="">No grouping</option>
           {fields
-            .filter(
-              (field) => !["file", "formula", "rollup"].includes(field.type),
-            )
+            .filter((field) => isGroupableField(field.type))
             .map((field) => (
               <option key={field.id} value={field.id}>
                 {field.name}

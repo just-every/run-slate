@@ -6068,7 +6068,7 @@
       "executable": false
     },
     "src/core/client/records.ts": {
-      "sha256": "516bcf5ee95c2ce484d11b340d3b40b6ee24bda1584e433be7649f9d7dcd6979",
+      "sha256": "7222537492f17fadb8ef21cace239ed21420115bf6f0645dea1ffe483f325389",
       "executable": false
     },
     "src/core/client/saveBlockType.ts": {
@@ -6727,6 +6727,10 @@
       "sha256": "7f10d0d3116b97822df87594e96b533a29e72f6b12fb613cd4570a938cb40f2f",
       "executable": false
     },
+    "src/core/features/databases/grouping.ts": {
+      "sha256": "336a58d26dc92199a3df664a72c829fce672204b2b482fa9b7fa2ac6b1a0db05",
+      "executable": false
+    },
     "src/core/features/databases/import-plan.ts": {
       "sha256": "f301f9b18d9c9bf900fd7a83db34bb6cc1326c913517a016a518fd1091fc2bb0",
       "executable": false
@@ -6879,8 +6883,12 @@
       "sha256": "36cc121fe9517fbb650e14a3a5f39b09966fd00a958fef170a21b8f1206fbfab",
       "executable": false
     },
+    "src/core/features/databases/ui/views/MoveRecordMenu.tsx": {
+      "sha256": "539f5745af4ef0af3b5c124d2496d5daacea7573537c65315181dfbb28618829",
+      "executable": false
+    },
     "src/core/features/databases/ui/views/RecordCard.tsx": {
-      "sha256": "57f82bf7fcf0739ccbd415af308f7ee6c57f99e78ca91e6de5c87c9276d8059f",
+      "sha256": "3240b08cd61b37f22dfef70f9bb3c182497c1567aa5d1d36245adcd6bc0c1a52",
       "executable": false
     },
     "src/core/features/databases/ui/views/shared.ts": {
@@ -6888,11 +6896,11 @@
       "executable": false
     },
     "src/core/features/databases/ui/views/TableScrollRegion.tsx": {
-      "sha256": "98ce3b62ea52db3b1696bc1066a6f92db54888236d81e3805566dde7819de100",
+      "sha256": "1d4c8718476f0afb611bee6e9c417fb60ea119f20044e62d5412f522f4973f66",
       "executable": false
     },
     "src/core/features/databases/ui/views/TableView.tsx": {
-      "sha256": "501f4daf033d5965b10f41338ceee3b5b9ac53d71fe99ec2a599aa4a4471a9dd",
+      "sha256": "2d8a7b3893675c805500fa42e2fde5862cd4e3e93beef6d155efbd1617969a21",
       "executable": false
     },
     "src/core/features/databases/ui/views/TimelineView.tsx": {
@@ -6912,7 +6920,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseList.tsx": {
-      "sha256": "dde254bd5551d9d6ac088c16c66b2c988bb83094a0f3dd6b7aa084d4feb022f4",
+      "sha256": "f820f4abbcc668b186ed34a358e7192548ae5667cba3b878490c27fce1e5f13d",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/DatabaseMenus.tsx": {
@@ -6956,7 +6964,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/RecordLayouts.tsx": {
-      "sha256": "95c89f98d37b6fbb6e6d2444f2e5aa48723cd5fa1af59e73fd2271de70b3c532",
+      "sha256": "2d0f270775be20e2d51c533c21b0c92d318e8d49759814d56bdb4c8c3a869ac7",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/RecordPrint.tsx": {
@@ -6992,7 +7000,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewDialog.tsx": {
-      "sha256": "d687ab9639948e32c80495b7611e4d67d521efcfd81745423f0097ee8e3698d8",
+      "sha256": "375cc69951c8965db02a3d92539715404970b1fe24f53b87d97f97192575faf2",
       "executable": false
     },
     "src/core/features/databases/validation.ts": {
@@ -7004,7 +7012,7 @@
       "executable": false
     },
     "src/core/features/databases/views.ts": {
-      "sha256": "4b07ab5dbfa9d645322e635adacf08b0d4b2bded08597163a1f74491584b1bd2",
+      "sha256": "492d4575bf0d0e974d389e210c7af856bc4b4686f5a6d7b0838f77260fdc2cef",
       "executable": false
     },
     "src/core/features/decisions/evidence-guards.ts": {

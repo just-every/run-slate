@@ -8,6 +8,7 @@ import { ApiProblem } from "../../app/problems";
 import { requirePageLevel } from "../sharing/current-access";
 import { readPage } from "../pages/service";
 import { database, fields, revision, unlocked } from "./repository";
+import { isGroupableField } from "./grouping";
 import {
   evaluateFields,
   matches,
@@ -89,11 +90,7 @@ export async function saveView(
       for (const group of v.groups)
         if (
           !fs.some(
-            (f) =>
-              f.id === group.field &&
-              ["select", "status", "person", "checkbox", "date"].includes(
-                f.type,
-              ),
+            (f) => f.id === group.field && isGroupableField(f.type),
           )
         )
           throw new ApiProblem(
@@ -235,6 +232,7 @@ export async function queryView(
       pageId: string;
       revisionId: string;
       title: string;
+      canEdit: boolean;
       values: Values;
     }[] = [];
   for (const r of raw.results) {
@@ -261,6 +259,7 @@ export async function queryView(
           pageId: r.page_id,
           revisionId: r.revision_id,
           title: p.page.title,
+          canEdit: p.permissions.canEdit,
           values: computed,
         });
     } catch (e) {
@@ -288,9 +287,12 @@ export async function queryView(
     const buckets = new Map<string, typeof records>();
     for (const r of records) {
       const value = r.values[g.field] ?? null;
-      for (const key of Array.isArray(value) ? value : [value]) {
+      const keys = Array.isArray(value) ? (value.length ? value : [null]) : [value];
+      for (const key of keys) {
         const k = JSON.stringify(key);
-        buckets.set(k, [...(buckets.get(k) ?? []), r]);
+        const bucket = buckets.get(k);
+        if (bucket) bucket.push(r);
+        else buckets.set(k, [r]);
       }
     }
     if (!g.hideEmpty) {

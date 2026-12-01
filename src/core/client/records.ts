@@ -47,7 +47,7 @@ export interface DatabaseDto {
   views: ViewDto[];
 }
 export interface QueryDto {
-  records: RecordDto[];
+  records: (RecordDto & { canEdit: boolean })[];
   groups: {
     field: string;
     groups: { value: unknown; count: number; pageIds: string[] }[];

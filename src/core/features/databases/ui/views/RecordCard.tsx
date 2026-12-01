@@ -1,15 +1,8 @@
-import { MoveRight } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-  cn,
-} from "../../../../ui";
+import { cn } from "../../../../ui";
 import { FieldCell, FieldGlyph } from "../fields";
 import { RecordIconMark } from "../RecordTitle";
 import type { DatabaseField, DatabaseRecord } from "../types";
+import { MoveRecordMenu } from "./MoveRecordMenu";
 import type { RecordAnchor } from "./shared";
 
 /** One record as a card, used by the board and the gallery layouts. */
@@ -49,24 +42,8 @@ export function RecordCard({
             {showRecordIcon ? <RecordIconMark className="mt-0.5" icon={record.icon} /> : null}
             <span className="line-clamp-2">{record.title}</span>
           </a>
-          {moveTargets && moveTargets.length > 0 && onMove ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                aria-label={`Move ${record.title} to another group`}
-                data-tooltip="Move group" data-tooltip-align="end"
-                className="shrink-0 rounded-control p-1 text-ink-faint transition-colors hover:bg-sidebar-hover hover:text-ink"
-              >
-                <MoveRight aria-hidden="true" className="size-3.5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Move to</DropdownMenuLabel>
-                {moveTargets.map((target) => (
-                  <DropdownMenuItem key={target.id} onSelect={() => onMove(target.id)}>
-                    {target.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+          {moveTargets && onMove ? (
+            <MoveRecordMenu title={record.title} targets={moveTargets} onMove={onMove} />
           ) : null}
         </div>
 

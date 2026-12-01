@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../../../ui";
 
 /** Keep wide tables contained and make their additional columns discoverable. */
-export function TableScrollRegion({ children, className }: { children: ReactNode; className?: string }) {
+export function TableScrollRegion({ children, className, toolbar }: { children: ReactNode; className?: string; toolbar?: ReactNode }) {
   const scroll = useRef<HTMLDivElement>(null);
   const hintId = useId();
   const [overflowing, setOverflowing] = useState(false);
@@ -20,6 +20,7 @@ export function TableScrollRegion({ children, className }: { children: ReactNode
   }, []);
   return (
     <div className={cn("database-table", className)}>
+      {toolbar}
       {overflowing ? <p className="database-table-scroll-hint" id={hintId}>
         <ArrowLeftRight aria-hidden="true" /> Scroll horizontally to see more fields
       </p> : null}

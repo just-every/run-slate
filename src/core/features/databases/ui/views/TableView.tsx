@@ -1,11 +1,23 @@
+import { useId } from "react";
 import { Plus } from "lucide-react";
+import { Switch } from "../../../../ui";
 import { knowledgeNoun } from "../../../../shared/knowledge/vocabulary";
 import { FieldCell, FieldGlyph, fieldTypeLabel } from "../fields";
 import { RecordTitle } from "../RecordTitle";
-import type { CalculationKind, ColumnCalculation } from "../types";
+import type { CalculationKind, ColumnCalculation, DatabaseRecord, RecordGroup } from "../types";
 import { CalculationFooterCell } from "./CalculationFooterCell";
+import { MoveRecordMenu } from "./MoveRecordMenu";
 import { TableScrollRegion } from "./TableScrollRegion";
 import type { RecordViewProps } from "./shared";
+
+export interface TableGrouping {
+  fieldName: string;
+  groups: readonly RecordGroup[];
+  hideEmpty: boolean;
+  onHideEmpty: (hide: boolean) => void;
+  moveTargets: (recordId: string, sourceId: string) => readonly { id: string; label: string }[];
+  onMove: (recordId: string, sourceId: string, targetId: string) => void;
+}
 
 /**
  * `DB-004` table layout. Typed columns each carrying their type glyph, inline
@@ -18,6 +30,7 @@ export function TableView({
   showRecordIcon,
   canEditRecords,
   canEditStructure = canEditRecords,
+  grouping,
   calculations,
   titleColumnLabel,
   lock = null,
@@ -30,13 +43,66 @@ export function TableView({
   className,
 }: RecordViewProps & {
   canEditStructure?: boolean;
+  grouping?: TableGrouping;
   calculations: Readonly<Record<string, ColumnCalculation>>;
   /** The name of the field that holds the record's title. */
   titleColumnLabel: string;
   onCalculationChange: (fieldId: string, kind: CalculationKind) => void;
 }) {
+  const tableId = useId();
+  function renderRow(record: DatabaseRecord, groupId?: string) {
+    return (
+      <tr className="border-b border-line hover:bg-sidebar/60" key={record.id}>
+        {/* No left padding: the record button carries its own inset, so the icon lands on the page's content edge. */}
+        <td className="h-9 max-w-64 pr-2 pl-0 align-middle">
+          <div className="flex items-center gap-1">
+            <RecordTitle
+              className="w-full"
+              icon={record.icon}
+              link={recordLink(record.id)}
+              showIcon={showRecordIcon}
+              title={record.title}
+            />
+            {canEditRecords && grouping && groupId !== undefined ? (
+              <MoveRecordMenu
+                title={record.title}
+                targets={grouping.moveTargets(record.id, groupId)}
+                onMove={(targetId) => grouping.onMove(record.id, groupId, targetId)}
+              />
+            ) : null}
+          </div>
+        </td>
+        {fields.map((field) => (
+          <td className="h-9 max-w-64 px-2 align-middle" key={field.id}>
+            <FieldCell
+              density="cell"
+              editable={canEditRecords && field.editable}
+              field={field}
+              onEdit={() => onEditValue(record.id, field.id)}
+              onOpenLink={onOpenLink}
+              onValueChange={(_fieldId, next) => onValueChange(record.id, field.id, next)}
+              value={record.values[field.id] ?? null}
+            />
+          </td>
+        ))}
+      </tr>
+    );
+  }
+
   return (
-    <TableScrollRegion className={className}>
+    <TableScrollRegion className={className} toolbar={grouping ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
+          <p className="text-tiny text-ink-muted">Grouped by {grouping.fieldName}</p>
+          <label className="flex items-center gap-2 text-tiny text-ink-muted">
+            Hide empty groups
+            <Switch
+              disabled={!canEditStructure}
+              checked={grouping.hideEmpty}
+              onCheckedChange={grouping.onHideEmpty}
+            />
+          </label>
+        </div>
+      ) : null}>
       <table className="w-full table-fixed border-collapse text-ui" style={{minWidth:`${(fields.length+1)*144}px`}}>
         <thead>
           <tr className="border-b border-line">
@@ -62,35 +128,24 @@ export function TableView({
           </tr>
         </thead>
 
+        {grouping?.groups.map((group, index) => {
+          const labelId = `${tableId}-group-${index}`;
+          return (
+            <tbody aria-labelledby={labelId} key={group.id}>
+              <tr className="border-b border-line bg-sidebar/60">
+                <th className="h-8 px-2 text-left text-ui font-medium" colSpan={fields.length + 1} scope="rowgroup">
+                  <span id={labelId}>{group.label}</span>
+                  <span className="ml-2 text-tiny font-normal text-ink-muted">
+                    {group.count} {knowledgeNoun("record")}{group.count === 1 ? "" : "s"}
+                  </span>
+                </th>
+              </tr>
+              {group.records.map((record) => renderRow(record, group.id))}
+            </tbody>
+          );
+        })}
         <tbody>
-          {records.map((record) => (
-            <tr className="border-b border-line hover:bg-sidebar/60" key={record.id}>
-              {/* No left padding: the record button carries its own inset, so the icon lands on the page's content edge. */}
-              <td className="h-9 max-w-64 pr-2 pl-0 align-middle">
-                <RecordTitle
-                  className="w-full"
-                  icon={record.icon}
-                  link={recordLink(record.id)}
-                  showIcon={showRecordIcon}
-                  title={record.title}
-                />
-              </td>
-              {fields.map((field) => (
-                <td className="h-9 max-w-64 px-2 align-middle" key={field.id}>
-                  <FieldCell
-                    density="cell"
-                    editable={canEditRecords && field.editable}
-                    field={field}
-                    onEdit={() => onEditValue(record.id, field.id)}
-                    onOpenLink={onOpenLink}
-                    onValueChange={(_fieldId, next) => onValueChange(record.id, field.id, next)}
-                    value={record.values[field.id] ?? null}
-                  />
-                </td>
-              ))}
-            </tr>
-          ))}
-
+          {!grouping ? records.map((record) => renderRow(record)) : null}
           <tr>
             <td className="p-0" colSpan={fields.length + 1}>
               <button

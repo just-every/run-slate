@@ -87,6 +87,7 @@ export function DatabaseList({
               query={query.data}
               rawFields={fields}
               rawRecords={list.records}
+              references={list.references}
               props={{
                 fields: list.shown.map(fieldView),
                 records: list.records.map((record) => recordView(record, fields, list.references)),
