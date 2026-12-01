@@ -46,8 +46,8 @@ test('Existing verifications and member profiles upgrade in place without losing
   await applyD1Migrations(db, env.TEST_MIGRATIONS);
   const withIntegrationDefaults = (rows: typeof populatedC30) => ({
     ...rows,
-    pages: rows.pages!.map(row => ({ ...row, guru_card_json: null })),
-    page_revisions: rows.page_revisions!.map(row => ({ ...row, attachment_versions_json: '{}' })),
+    pages: rows.pages!.map((row: Record<string, unknown>) => ({ ...row, guru_card_json: null })),
+    page_revisions: rows.page_revisions!.map((row: Record<string, unknown>) => ({ ...row, attachment_versions_json: '{}' })),
   });
   expect(await retained()).toEqual(withIntegrationDefaults(populatedC30));
   expect((await db.prepare('SELECT * FROM provider_embed_observations').all()).results).toEqual([]);
