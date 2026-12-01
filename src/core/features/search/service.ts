@@ -18,7 +18,7 @@ export type { SearchInput } from './input';
 export type { SearchResult } from './results';
 export function queryTerms(query: string): string[] { return searchHighlights(parseAdvancedSearch(query)); }
 
-export async function search(ctx: FeatureContext, raw: SearchInput) {
+export async function search(ctx: FeatureContext, raw: SearchInput, purpose: 'workspace' | 'browser-extension' = 'workspace') {
   const subject = await currentSubject(ctx), input = validateSearch(raw), language = parseAdvancedSearch(input.query), terms = searchHighlights(language);
   const { cursor: _, limit: __, ...filters } = input;
   const queryHash = await requestHash(filters), cursor = decodeCursor<{ snapshot: string; offset: number }>(input.cursor);
@@ -32,7 +32,7 @@ export async function search(ctx: FeatureContext, raw: SearchInput) {
     snapshot = JSON.parse(saved.search_summary_json) as SearchSnapshot;
   }
   await refreshSearchIndex(ctx);
-  const query = await searchQuery(ctx, subject, input, language, cursor ? snapshotId : undefined);
+  const query = await searchQuery(ctx, subject, input, language, cursor ? snapshotId : undefined, purpose === 'browser-extension');
   const rows = await visibleSearchRows(ctx, query, input);
   if (!snapshot) {
     snapshot = createSearchSnapshot(rows);
@@ -40,7 +40,7 @@ export async function search(ctx: FeatureContext, raw: SearchInput) {
   }
   const groups = snapshotGroups(snapshot, rows), remaining = groups.filter(group => group.position >= (cursor?.offset ?? 0));
   const selected = remaining.slice(0, input.limit!);
-  if (!cursor && !groups.length) await recordNoResultSearch(ctx, input.query, input.containerId);
+  if (!cursor && !groups.length && purpose === 'workspace') await recordNoResultSearch(ctx, input.query, input.containerId);
   // The last live ACL query covers every disclosed similar-page member, not
   // merely the representative whose snippet is displayed.
   const documents = await selectedSearchDocuments(ctx, query, selected.flatMap(group => group.rows));

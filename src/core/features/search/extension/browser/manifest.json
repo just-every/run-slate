@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Slate Search",
+  "description": "Search the pages and records you can read in your Slate workspace.",
+  "version": "1.0.0",
+  "action": {
+    "default_title": "Search Slate",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["activeTab", "scripting"]
+}

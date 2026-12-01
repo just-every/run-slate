@@ -73,7 +73,10 @@ export function WorkspaceSearch() {
   const results=useSettled(resource.data);
   return (
     <>
-      <TopBar trail={[{ label: "Search" }]} />
+      <TopBar trail={[{ label: "Search" }]}>
+        <a href="/api/search/extension/download">Download Slate Search</a>
+        <a href="/docs/browser-search">Installation help</a>
+      </TopBar>
       <section className="main search-workspace">
         <PageTitle>Search your workspace</PageTitle>
         <form

@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/search/extension.test.ts",
+      "testName": "Browser extension routes use owner configuration and current native search authority",
+      "kind": "supporting-regression",
+      "clauses": [
+        "CARD-002"
+      ],
+      "reason": "Exercises native session admission, owner-only exact-origin settings with step-up and revision guards, minimal search and suggestion responses, and current read access after grant and session revocation."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

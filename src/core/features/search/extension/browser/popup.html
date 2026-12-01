@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search Slate</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Search Slate</h1>
+    </header>
+    <p id="connection-status" role="status">Connecting to Slate…</p>
+    <a id="signin" target="_blank" rel="noopener noreferrer" hidden>Sign in to Slate</a>
+    <button id="retry" type="button" hidden>Retry</button>
+    <form id="search" hidden>
+      <label for="query">Search pages and records</label>
+      <div class="search-row">
+        <input id="query" type="search" maxlength="1000" required>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+    <section id="search-results" aria-label="Search results" hidden>
+      <h2>Search results</h2>
+      <p role="status"></p>
+      <ul></ul>
+    </section>
+    <section id="suggestions" aria-label="Suggested for this tab" hidden>
+      <h2>Suggested for this tab</h2>
+      <p role="status"></p>
+      <ul></ul>
+    </section>
+  </body>
+</html>

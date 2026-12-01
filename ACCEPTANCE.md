@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 59 | 239 | 34 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 59 | 239 | 40 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3674,7 +3674,7 @@ Core · target · **partial**
 
 #### CARD-002 — Browser extension
 
-Core · target · **missing**
+Core · target · **partial**
 
 **Requirement.** A Chrome and Edge extension signs in as the member and searches and asks Slate from any tab. On sites the owner allowlists, such as Salesforce, Zendesk, HappyToHelp, Orbit and GitHub, it suggests cards relevant to the open record. It reads page text only after the member opens the extension on that tab, sends only the query and the record title, and shows only what the member can read. After a Confluence cutover, a workspace owner lists the old Confluence hostnames (`IMP-013`). The extension then redirects the member's navigation to a Confluence path on those hosts (the documented public door, and the documented public door, the documented public door, the documented public door, the documented public door and the documented public door on a Server or Data Center hostname) to Slate's resolver, using a browser redirect rule. It holds no map, reads nothing from the old page and leaves every other path on the host, such as Jira's the documented public door on the same `atlassian.net` site, untouched. A member can switch the redirect off. IT can force-install the extension, with the old hostnames preset, on managed Chrome and Edge browsers through enterprise policy. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
 
@@ -3682,8 +3682,8 @@ Core · target · **missing**
 1. an automated Chromium journey loads the packed extension, signs in, opens an allowlisted fixture page, sees a relevant verified card, and confirms through a request log that no page text left the tab before the member opened the extension.
 2. With `ourcompany.atlassian.net` listed as an old hostname and served by a fixture host, navigating to the `IMP-013` fixture's tiny link and page-ID URL lands on their Slate records, the documented public door on the same host is not redirected, and with the member's switch off the tiny link is not redirected.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/e2e/search/browser-extension.test.mjs`; `tests/e2e/search/extension.test.ts`
+**Gap.** A workspace-bound Manifest V3 extension uses native sign-in and readable page and record search. The owner controls exact origins for suggestions. The downloaded package is exercised from the Chromium toolbar against an emitted local workspace, with request-log assertions for activation and title-only context. A separate Edge browser run, dedicated card behavior, Ask, Confluence cutover redirects and enterprise install policy remain unproved.
 
 #### CARD-003 — Required reading and announcements
 

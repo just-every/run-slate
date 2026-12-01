@@ -57,7 +57,7 @@ async function runArtifactAccessSuite() {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "slate-access-"));
   const reportPath = path.join(directory, "report.json");
   try {
-    const result = spawnSync(process.execPath, ["--test", "tests/e2e/production-artifact.test.mjs"], {
+    const result = spawnSync(process.execPath, ["--test", "--test-concurrency=1", "tests/e2e/production-artifact.test.mjs", "tests/e2e/search/browser-extension.test.mjs"], {
       cwd: root,
       stdio: ["ignore", "inherit", "inherit"],
       env: { ...process.env, SLATE_ACCESS_REPORT_PATH: reportPath },

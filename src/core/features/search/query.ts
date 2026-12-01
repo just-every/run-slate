@@ -8,14 +8,15 @@ import { accessSql, pageAccessLevelSql } from './access-sql';
 import { searchHighlights, type AdvancedSearch } from './language';
 import { advancedSearchSql, searchCandidateExpression, searchCandidateSql } from './language-sql';
 
-export async function searchQuery(ctx: FeatureContext, subject: MemberSubject, input: SearchInput, language: AdvancedSearch, snapshot?: string) {
+export async function searchQuery(ctx: FeatureContext, subject: MemberSubject, input: SearchInput, language: AdvancedSearch, snapshot?: string, contentOnly = false) {
  // A single JSON binding keeps long operator expressions below D1's parameter
  // ceiling; user text never becomes SQL or FTS syntax.
  const parameters: (string | number | null)[] = [];
  const bind = (value: string | number | null) => { parameters.push(value); return `json_extract(?1,'$[${parameters.length - 1}]')`; };
  const termList = bind(JSON.stringify(searchHighlights(language)));
  const expression = searchCandidateExpression(language), fts = expression ? bind(expression) : null;
- const workspace = bind(ctx.actor.workspaceId), kind = input.kind ? `AND t.kind=${bind(input.kind)}` : '';
+ const workspace = bind(ctx.actor.workspaceId);
+ const kind = contentOnly ? "AND t.kind IN ('page','record')" : input.kind ? `AND t.kind=${bind(input.kind)}` : '';
  const possible = searchCandidateSql(language, 't', bind);
  const generation = !input.kind || input.kind === 'record' ? await recordScope(ctx, !!input.includeTrashed) : null;
  const recordProjection = bind(JSON.stringify([ctx.actor.workspaceId, ctx.actor.id, !!input.includeTrashed]));

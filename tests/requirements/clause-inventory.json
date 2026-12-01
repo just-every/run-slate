@@ -3182,8 +3182,13 @@
       "id": "CARD-002",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "The Workers registration covers owner settings and live access. The separate Chromium journey loads the downloaded package and proves native sign-in, activation and exact outgoing tab context. Dedicated cards, Ask, Confluence redirects, enterprise policy and independent Edge evidence remain outstanding.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/search/extension.test.ts",
+          "testName": "Browser extension routes use owner configuration and current native search authority"
+        }
+      ]
     },
     {
       "id": "CARD-003",
