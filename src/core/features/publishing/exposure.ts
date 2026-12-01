@@ -25,6 +25,9 @@ export async function publishableChildren(ctx: FeatureContext, id: string) {
   const items = results.filter(({ pageId }) => {
     const child = access.get(pageId);
     return child && can(child.decision, "full") && canPublishPublicPage(child.context);
-  }).map(child => ({ ...child, slug: child.slug ?? `page-${child.pageId.toLowerCase()}` }));
+  }).map(child => ({
+    ...child,
+    slug: child.slug ?? `page-${child.pageId.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 195)}`,
+  }));
   return { items };
 }
