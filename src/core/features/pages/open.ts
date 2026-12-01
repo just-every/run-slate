@@ -15,12 +15,12 @@ export async function openPage(ctx: FeatureContext, id: string, input: {operatio
     if (typeof input.revisionId !== 'string' || !input.revisionId)
         throw new ApiProblem(400,'EXACT_REVISION_REQUIRED','Name the revision you opened.');
     let canEdit = false;
-    let collaboration:ReturnType<typeof collaborationResult>|undefined;
+    let collaborationRows: D1Result[] | undefined;
     const result=await commitOperation(ctx, {
         operationKey: input.operationKey, action:'pages.open', request:{id,revisionId:input.revisionId},
         ...(opened?{commit:async(statements:D1PreparedStatement[])=>{
             const rows=await ctx.db.batch([...statements,...collaborationReads(ctx,id)]);
-            collaboration=collaborationResult(opened.document,rows.slice(-2));
+            collaborationRows=rows.slice(-2);
         }}:{}),
         authorize: async()=>{if(opened){ctx.authorizationEpoch=opened.authorizationEpoch;canEdit=['edit','full'].includes(opened.document.permissions.level);return;}const access=await requirePageLevel(ctx,id,'view');canEdit=access.decision.level==='edit'||access.decision.level==='full';},
         prepare:async()=>{
@@ -36,10 +36,9 @@ export async function openPage(ctx: FeatureContext, id: string, input: {operatio
             ] : await pageOpenStatements(ctx,id)),ctx.db.prepare('INSERT INTO content_page_opens VALUES (?,?,?,?) ON CONFLICT(member_id,page_id,revision_id) DO UPDATE SET opened_at=excluded.opened_at').bind(ctx.actor.id,id,revisionId,ctx.now)],entity:{id,kind:'page',revisionId},value:{revisionId}};
         }
     });
-    if(opened&&!collaboration) {
-        // A receipt replay has no new write batch. Read its live state normally.
-        const rows=await Promise.all(collaborationReads(ctx,id).map(query=>query.all()));
-        collaboration=collaborationResult(opened.document,rows);
-    }
-    return {...result,...(collaboration?{collaboration}:{})};
+    if (!opened) return result;
+    // A receipt replay has no new write batch. Read its live state normally.
+    const rows = collaborationRows ?? await Promise.all(collaborationReads(ctx,id).map(query=>query.all()));
+    return {...result, collaboration: await collaborationResult(ctx, opened.document, rows)};
+
 }

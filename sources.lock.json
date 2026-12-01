@@ -6492,23 +6492,31 @@
       "executable": false
     },
     "src/core/features/collaboration/durable-object.ts": {
-      "sha256": "2cab1014424ee9c63deaa0641615a18967d678c0d5de104443de2bbb5eb5bc2d",
+      "sha256": "542c2d2d48d3013ff9c90826702a4134b65717380515b4c4ac6d8447c2850a44",
       "executable": false
     },
     "src/core/features/collaboration/invalidation.ts": {
       "sha256": "b4cf230f00921f37930d69c0ceb7c869a1ecc976de73137db83df39159c07545",
       "executable": false
     },
+    "src/core/features/collaboration/presence-room.ts": {
+      "sha256": "df2635ce33fe49ead2227c0197d85abab6eb98c7bb97c1a3bb102e0dcba9d808",
+      "executable": false
+    },
+    "src/core/features/collaboration/presence.ts": {
+      "sha256": "6673b38f2c01f5ab4456c572dd9b66e803b287067d995e96e3f6d6e9a4cb2fd2",
+      "executable": false
+    },
     "src/core/features/collaboration/reads.ts": {
-      "sha256": "50f24b049a81fa96eab5679db54d340b317c37d1ba15fe44e3e4051c27129c09",
+      "sha256": "a7f6c09758393a78cd3e6ef42b74469d34cbd5d741228688676b35662d8daae1",
       "executable": false
     },
     "src/core/features/collaboration/routes.ts": {
-      "sha256": "b56feb91ba8eebda27ac586e9d995d42f4932b494180f9031e45daf12ea7989b",
+      "sha256": "f81d00ffe512fb993c86e3fa07229f89c6739ca5638726af0de8ef257a20b631",
       "executable": false
     },
     "src/core/features/collaboration/service.ts": {
-      "sha256": "98df0d2d2a3b5509050a0c198acf2e934d6c362c09d33e48f5253ba34c604f9e",
+      "sha256": "4225f8ed68c2bfca191e7cefd565151d4658d211a7b0456294872fe29a881946",
       "executable": false
     },
     "src/core/features/comments/content.ts": {
@@ -8808,7 +8816,7 @@
       "executable": false
     },
     "src/core/features/pages/open.ts": {
-      "sha256": "4dee20ce128a65aec56510dce511ba37eec3cb845eb30631478660bf40bce4ca",
+      "sha256": "07d649abe2cc5472879cc3fae2bb072f8d4a277821e790477bd1af43e6ef11d0",
       "executable": false
     },
     "src/core/features/pages/policy.ts": {
