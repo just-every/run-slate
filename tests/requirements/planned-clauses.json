@@ -1080,10 +1080,6 @@
     "name": "Confluence Cloud live migration"
   },
   {
-    "id": "IMP-008",
-    "name": "Guru import"
-  },
-  {
     "id": "IMP-010",
     "name": "Confluence macros, tasks and diagrams map to Slate blocks"
   },

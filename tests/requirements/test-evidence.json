@@ -2,6 +2,16 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/imports/guru-collection.test.ts",
+      "testName": "IMP-008 — reviews a Guru collection ZIP and verifies a card only on its opened Slate revision",
+      "kind": "supporting-regression",
+      "clauses": [
+        "IMP-008",
+        "CARD-001"
+      ],
+      "reason": "A synthetic Guru Collection ZIP and Card Manager CSV exercise reviewed ownership, nested page and card creation, imported verification metadata, workspace isolation and the exact-revision Slate verification routes. This covers offline implementation and does not establish real-export or full knowledge-card acceptance."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",

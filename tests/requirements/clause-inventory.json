@@ -3175,8 +3175,13 @@
       "id": "CARD-001",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "see the clause",
-      "supportingTests": []
+      "unmetReason": "Offline Guru card creation is covered with a synthetic archive. The separate browser journey for native card creation, length warnings and compact rendering remains unproved.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/imports/guru-collection.test.ts",
+          "testName": "IMP-008 — reviews a Guru collection ZIP and verifies a card only on its opened Slate revision"
+        }
+      ]
     },
     {
       "id": "CARD-002",
@@ -3271,8 +3276,13 @@
       "id": "IMP-008",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Synthetic offline ZIP and CSV proof is registered. Acceptance with a real Guru export remains unproved.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/imports/guru-collection.test.ts",
+          "testName": "IMP-008 — reviews a Guru collection ZIP and verifies a card only on its opened Slate revision"
+        }
+      ]
     },
     {
       "id": "IMP-010",

@@ -2,6 +2,7 @@ export type ImportFormat =
   | "slate-readable"
   | "notion-workspace"
   | "confluence-space"
+  | "guru-collection"
   | "docx"
   | "google-docx"
   | "google-html-zip"
@@ -11,6 +12,10 @@ export type ImportFormat =
   | "csv"
   | "pdf"
   | "epub";
+
+export function isReviewedArchive(format: ImportFormat) {
+  return format === 'notion-workspace' || format === 'confluence-space' || format === 'guru-collection';
+}
 
 export type SourceIdentityKind = "native" | "path-derived";
 
@@ -111,6 +116,8 @@ export interface ImportedPublicExposure {
 }
 
 export interface ImportedPage extends SourceIdentity {
+  guruCard?: { ownerSourceId?: string; verification: import('../../shared/api/content').GuruVerificationMetadata };
+  sourcePosition?: number;
   comments?: import("../workspace-export/comment-archive").CommentArchive;
   /** Shared page reading options retained by Slate readable archives. */
   display?: { typeface: "default" | "serif" | "mono"; smallText: boolean; fullWidth: boolean };

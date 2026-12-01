@@ -410,6 +410,12 @@
       "name": "0069_portability_object_inventory.sql",
       "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
       "sql": "-- rer 0.2.153 keeps large archive object inventories in chunks. Base creates\n-- this private bookkeeping table the first time a portability service is\n-- constructed; installing it here keeps that DDL out of erasure and transfer\n-- requests. Exact Base definition (object-inventory.mjs).\nCREATE TABLE IF NOT EXISTS rer_portability_object_inventory(job TEXT NOT NULL REFERENCES rer_portability_jobs(id) ON DELETE CASCADE, chunk INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(job,chunk));\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0070_guru_cards.sql",
+      "sha256": "4e2758104e2f028b02b64487d569713b62a3a552aac62c32a89a86d637e936eb",
+      "sql": "-- Card pages keep source verification outside Slate's revision attestations.\nALTER TABLE pages ADD COLUMN guru_card_json TEXT CHECK (guru_card_json IS NULL OR (page_kind = 'page' AND json_valid(guru_card_json)));\n"
     }
   ],
   "compatibilityDate": "2026-09-08",

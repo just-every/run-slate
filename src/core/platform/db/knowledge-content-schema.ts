@@ -56,6 +56,7 @@ export const knowledgePages = sqliteTable("pages", {
   parentPageId: text("parent_page_id"),
   databaseId: text("database_id"),
   pageKind: text("page_kind").notNull().default("page"),
+  guruCardJson: text("guru_card_json"),
   title: text("title").notNull(),
   icon: text("icon"),
   coverFileId: text("cover_file_id"),
