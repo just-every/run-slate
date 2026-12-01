@@ -3243,10 +3243,6 @@
         {
           "file": "tests/e2e/webhooks/automation-inbound.test.ts",
           "testName": "AUTO-007 signed webhook requests review once and logs unsigned and replayed deliveries"
-        },
-        {
-          "file": "tests/qualification/ui-convergence/journeys.test.mjs",
-          "testName": "AUTO-007 configures a signed webhook from a database in the records-as-rows profile"
         }
       ]
     },

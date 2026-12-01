@@ -55,7 +55,7 @@ import { accessible, setupWorkspace, withWorkspace } from './browser-support.mjs
 import { commentJourney, searchJourney, settingsJourney, shareJourney, writeJourney } from './core-journeys.mjs';
 import { permissionLevelsJourney } from './sharing-journey.mjs';
 import { askDraftJourney } from './ask-journey.mjs';
-import { withSecondPerson, call } from './two-people-support.mjs';
+import { withSecondPerson, call, ok } from './two-people-support.mjs';
 import { concurrentEditingJourney } from './two-people-editing.mjs';
 import { accessChangeJourney } from './two-people-access.mjs';
 import { versionDeletionJourney } from './version-deletion-journey.mjs';
@@ -504,11 +504,7 @@ for (const width of [390, 1440]) {
 
 test('AUTO-007 configures a signed webhook from a database in the records-as-rows profile', { timeout: 180000 }, async () => {
   await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async ({ page, context, origin, api }) => {
-    const change = async (method, route, data) => {
-      const result = await call(context, origin, method, route, { operationKey: crypto.randomUUID(), ...data });
-      assert.ok(result.status >= 200 && result.status < 300, `${method} ${route} returned ${result.status}`);
-      return result.body;
-    };
+    const change = (method, route, data) => ok(context, origin, method, route, { operationKey: crypto.randomUUID(), ...data });
     await change('POST', '/api/workspace/first-run', { workspaceName: 'Release docs', containerName: 'Engineering', pageTitle: 'Welcome' });
     const { id: _workspaceId, revisionId, ...workspace } = await api('/api/workspace');
     await change('PUT', '/api/workspace', { ...workspace, expectedRevisionId: revisionId, policies: {
@@ -524,9 +520,9 @@ test('AUTO-007 configures a signed webhook from a database in the records-as-row
     await page.getByRole('button', { name: 'New automation', exact: true }).click();
     const form = page.getByRole('dialog', { name: 'Create automation' });
     await form.getByLabel('Name', { exact: true }).fill('Review release notes');
-    await form.getByLabel('When', { exact: true }).selectOption('webhook');
-    await form.getByLabel('Page to review').selectOption({ label: 'March release' });
-    await form.getByLabel('Reviewer', { exact: true }).selectOption({ label: 'Alex Owner' });
+    await form.getByRole('combobox', { name: 'When', exact: true }).selectOption('webhook');
+    await form.getByRole('combobox', { name: 'Page to review', exact: true }).selectOption({ label: 'March release' });
+    await form.getByRole('combobox', { name: 'Reviewer', exact: true }).selectOption({ label: 'Alex Owner' });
     await expect(form.getByLabel('Due in days')).toHaveValue('7');
     await form.getByRole('button', { name: 'Save automation' }).click();
     await expect(form).toBeHidden();

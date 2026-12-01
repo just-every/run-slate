@@ -12692,7 +12692,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "81666291be3e42fd157132f773633e7e37084698c56ee0e773c7a0417c1489f1",
+      "sha256": "e04b2456ebc619bf8da7e1acc689c3fd2a690e636c6c57549384bc78822e5321",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -13012,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "8a1f8a896d2ed9701ac66696ff5dd334298f857e6fe0a4cbed42093c1d63bcbd",
+      "sha256": "3805ea9e653ed5f2286aba2692e76c1c6466498663e1dc3273331afffcf2e362",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13028,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "e256efacb3c68974eb0ed50679b027ae3e0ee54a5774e4b139f3c73251b1d015",
+      "sha256": "6febeca7438b15ffdacd41f98fa482699ecd5672e23859e758e0a9f9172d72f2",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {
