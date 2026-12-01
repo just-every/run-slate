@@ -88,6 +88,13 @@ export async function databaseFormsJourney(state) {
 
     const formPath = await publish(editor);
     const link = origin + formPath;
+    async function sendResponse(view) {
+      const sent = view.waitForResponse(response => response.url() === link && response.request().method() === 'POST');
+      await view.getByRole('button', { name: 'Submit response', exact: true }).click();
+      const response = await sent;
+      assert.equal(response.status(), 303, response.status() === 303 ? undefined : await response.text());
+      await expect(view.getByRole('heading', { name: 'Response received' })).toBeVisible();
+    }
     const guestPage = await guest.newPage();
     assert.equal((await publicContext.request.get(link)).status(), 404);
     assert.equal((await guestPage.goto(link)).status(), 200);
@@ -98,8 +105,7 @@ export async function databaseFormsJourney(state) {
     await expect(guestPage.getByLabel('What happened?')).toHaveAttribute('required', '');
     await guestPage.getByLabel('Record name').fill('Partner login issue');
     await guestPage.getByLabel('What happened?').fill('The guest session timed out.');
-    await guestPage.getByRole('button', { name: 'Submit response', exact: true }).click();
-    await expect(guestPage.getByRole('heading', { name: 'Response received' })).toBeVisible();
+    await sendResponse(guestPage);
 
     await page.getByRole('button', { name: 'Edit form', exact: true }).click();
     const edit = page.getByRole('dialog', { name: 'Edit database form' });
@@ -114,8 +120,7 @@ export async function databaseFormsJourney(state) {
     await publicPage.getByLabel('Request type').selectOption('Idea');
     await expect(publicPage.getByLabel('What happened?')).toBeHidden();
     const raw = await publicPage.locator('form').evaluate(form => Object.fromEntries(new FormData(form)));
-    await publicPage.getByRole('button', { name: 'Submit response', exact: true }).click();
-    await expect(publicPage.getByRole('heading', { name: 'Response received' })).toBeVisible();
+    await sendResponse(publicPage);
 
     const badAttempt = (overrides, ip) => publicContext.request.post(link, {
       headers: { origin, 'CF-Connecting-IP': ip }, maxRedirects: 0,
@@ -140,7 +145,7 @@ export async function databaseFormsJourney(state) {
       'Partner login issue': { 'request-kind': 'Bug', 'bug-details': 'The guest session timed out.', 'form-processed': true },
       'Self-service idea': { 'request-kind': 'Idea', 'bug-details': null, 'form-processed': true },
     });
-    const runs = (await api(`/api/automation/${rule.id}/runs`)).items;
+    const runs = (await api(`/api/automation/${rule.id}/runs`)).items.filter(run => run.state !== 'configuration-changed');
     assert.equal(runs.length, 2);
     assert.deepEqual(runs.map(run => run.state), ['success', 'success']);
     assert.deepEqual(runs.map(run => run.trigger.pageId).sort(), records.map(record => record.pageId).sort());

@@ -3196,8 +3196,13 @@
       "id": "DB-013",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Local browser and Workers journeys cover the form flow. Validated CI-run proof and a live Turnstile challenge are pending.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/databases/forms.test.ts",
+          "testName": "DB-013 — form routes admit the intended audience and commit one mapped record and automation per accepted response"
+        }
+      ]
     },
     {
       "id": "DB-014",

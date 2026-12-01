@@ -3,9 +3,11 @@ import type {FeatureContext} from '../../app/feature-context';
 export async function prepareErasePageDerivatives(ctx:FeatureContext,pageIds:string[]){
  const ids=JSON.stringify(pageIds),db=ctx.db;
  const entities=(await db.prepare(`SELECT id FROM databases WHERE page_id IN (SELECT value FROM json_each(?)) UNION SELECT id FROM database_fields WHERE database_id IN (SELECT id FROM databases WHERE page_id IN (SELECT value FROM json_each(?))) UNION SELECT id FROM database_views WHERE database_id IN (SELECT id FROM databases WHERE page_id IN (SELECT value FROM json_each(?))) UNION SELECT id FROM comment_threads WHERE page_id IN (SELECT value FROM json_each(?)) UNION SELECT c.id FROM comments c JOIN comment_threads t ON t.id=c.thread_id WHERE t.page_id IN (SELECT value FROM json_each(?))`).bind(ids,ids,ids,ids,ids).all<{id:string}>()).results.map(r=>r.id);
- // D1 permits at most five compound SELECT terms, so record templates are read on their own.
- const templates=(await db.prepare('SELECT id FROM database_record_templates WHERE database_id IN (SELECT id FROM databases WHERE page_id IN (SELECT value FROM json_each(?)))').bind(ids).all<{id:string}>()).results.map(r=>r.id);
- const all=JSON.stringify([...pageIds,...entities,...templates]);
+ // D1 permits at most five compound SELECT terms.
+ const databaseSettings=(await db.prepare(`WITH erased_databases AS (SELECT id FROM databases WHERE page_id IN (SELECT value FROM json_each(?)))
+   SELECT id FROM database_record_templates WHERE database_id IN erased_databases
+   UNION SELECT id FROM database_forms WHERE database_id IN erased_databases`).bind(ids).all<{id:string}>()).results.map(r=>r.id);
+ const all=JSON.stringify([...pageIds,...entities,...databaseSettings]);
  return [
  db.prepare("DELETE FROM structured_revisions WHERE workspace_id=? AND entity_id IN (SELECT value FROM json_each(?))").bind(ctx.actor.workspaceId,all),
  db.prepare("UPDATE record_revisions SET content_json='{}',author_member_id=NULL WHERE entity_id IN (SELECT value FROM json_each(?))").bind(all),

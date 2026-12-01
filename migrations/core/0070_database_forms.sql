@@ -10,3 +10,10 @@ CREATE TABLE database_forms (
   published_at TEXT,
   revision_id TEXT NOT NULL
 );
+
+CREATE TRIGGER import_native_database_forms_insert AFTER INSERT ON database_forms
+BEGIN INSERT INTO import_native_epoch(id,revision,seal) VALUES(1,1,NULL) ON CONFLICT(id) DO UPDATE SET revision=revision+1,seal=NULL; END;
+CREATE TRIGGER import_native_database_forms_update AFTER UPDATE ON database_forms
+BEGIN INSERT INTO import_native_epoch(id,revision,seal) VALUES(1,1,NULL) ON CONFLICT(id) DO UPDATE SET revision=revision+1,seal=NULL; END;
+CREATE TRIGGER import_native_database_forms_delete AFTER DELETE ON database_forms
+BEGIN INSERT INTO import_native_epoch(id,revision,seal) VALUES(1,1,NULL) ON CONFLICT(id) DO UPDATE SET revision=revision+1,seal=NULL; END;

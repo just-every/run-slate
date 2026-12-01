@@ -994,6 +994,15 @@
       "reason": "Native HTTP admission compares the complete known and unknown address response except generated operation identifiers. The same journey accepts once into an authenticated native session, refuses replay and pre-use revocation without changing members or sessions, advances an actually issued invitation to seven days and beyond without changing storage, and reads the retained expired row. It also accepts a second link immediately before expiry, refuses anonymous admission and member revocation without writes, and preserves the prior inviter-removal and guest-return refusal. Only mail delivery and the Date clock are faked; no external inbox delivery or unrelated Base acceptance is claimed."
     },
     {
+      "file": "tests/e2e/databases/forms.test.ts",
+      "testName": "DB-013 — form routes admit the intended audience and commit one mapped record and automation per accepted response",
+      "kind": "supporting-regression",
+      "clauses": [
+        "DB-013"
+      ],
+      "reason": "Proves native form admission, field mapping, one event run per response, replay, immediate policy changes and spam and rate refusals through real routes. The Turnstile transport is faked. The emitted-Worker browser journey is registered separately."
+    },
+    {
       "file": "tests/e2e/databases/record-templates.test.ts",
       "testName": "record templates show each database viewer only the page mention titles they can open",
       "kind": "supporting-regression",

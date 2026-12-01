@@ -72,6 +72,7 @@ export async function readRunHistory(ctx: FeatureContext, rule: RuleRow) {
       delete trigger.pageId;
       delete trigger.databaseId;
       delete trigger.containerId;
+      delete trigger.formId;
     }
     const receipts = (receiptsByRun.get(row.id) ?? [])
       .filter(receipt => !receipt.targetId || readable.has(receipt.targetId))

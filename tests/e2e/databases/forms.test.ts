@@ -115,8 +115,6 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   expect((await postForm({ ...guestAnswers, submission: crypto.randomUUID() }, "198.51.100.9")).status).toBe(409);
   const anonymous = await readForm(await getForm());
   const anonymousAnswers = { ...anonymous, "record-name": "Anonymous idea", "answer-0": "Idea", "answer-1": "Hidden answer should be ignored" };
-  expect((await postForm(anonymousAnswers, "198.51.100.2")).status).toBe(303);
-
   const trapped = { ...anonymousAnswers, submission: crypto.randomUUID(), "record-name": "Spam", website: "https://spam.test" };
   expect((await postForm(trapped, "198.51.100.3")).status).toBe(400);
   // Consume the per-address budget with refused requests. The next valid response must not create a record.
@@ -139,6 +137,19 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   const noProof = await postForm({ ...anonymousAnswers, submission: crypto.randomUUID() }, "198.51.100.5", undefined, config);
   expect(noProof.status).toBe(400);
   expect(await noProof.text()).toContain("Complete the spam check");
+  let challengeHostname = "other.test";
+  const verify = vi.spyOn(globalThis, "fetch").mockImplementation(async (_request, init) => {
+    expect(_request).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    expect((init?.body as URLSearchParams).get("remoteip")).toBe("198.51.100.2");
+    return Response.json({ success: true, action: "database_form", hostname: challengeHostname, cdata: href.split("/").at(-1) });
+  });
+  try {
+    const verified = { ...anonymousAnswers, "cf-turnstile-response": "synthetic-challenge" };
+    expect((await postForm(verified, "198.51.100.2", undefined, config)).status).toBe(400);
+    challengeHostname = "slate.test";
+    expect((await postForm(verified, "198.51.100.2", undefined, config)).status).toBe(303);
+    expect(verify).toHaveBeenCalledTimes(2);
+  } finally { verify.mockRestore(); }
 
   await okay("/sharing/container-settings", {
     ...operation(), id: containerId, expectedRevisionId: containerRevisionId,
@@ -153,11 +164,13 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
   expect(records).toHaveLength(2);
   expect(records.find((record: any) => record.title === "Guest bug").values).toEqual({ topic: "Bug", details: "Steps supplied by guest", processed: true, unmapped: null });
   expect(records.find((record: any) => record.title === "Anonymous idea").values).toEqual({ topic: "Idea", details: null, processed: true, unmapped: null });
-  const runs = (await okay(`/automation/${rule.id}/runs`)).items;
+  const eventRuns = async (ruleId: string) => (await okay(`/automation/${ruleId}/runs`)).items
+    .filter((run: { state: string }) => run.state !== "configuration-changed");
+  const runs = await eventRuns(rule.id);
   expect(runs).toHaveLength(2);
   expect(runs.map((run: any) => run.state)).toEqual(["success", "success"]);
   expect(runs.map((run: any) => run.trigger.pageId).sort()).toEqual(records.map((record: any) => record.pageId).sort());
-  expect((await okay(`/automation/${recordRule.id}/runs`)).items).toHaveLength(2);
+  expect(await eventRuns(recordRule.id)).toHaveLength(2);
 
   const internal = (await okay(settings, {
     ...operation(), ...draft, expectedRevisionId: publicForm.revisionId, audience: "members", guestEmails: [],

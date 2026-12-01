@@ -128,7 +128,8 @@ export function renderForm(resolved: ResolvedForm, siteKey?: string, problem?: s
   };
 }
 
-export const formHeaders = { ...publicDocumentHeaders, "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" };
+// A same-origin form navigation must retain its Origin for Slate's CSRF guard.
+export const formHeaders = { ...publicDocumentHeaders, "Referrer-Policy": "same-origin", "X-Robots-Tag": "noindex, nofollow" };
 export const unavailableFormDocument = () => shell("Form unavailable",
   '<p>Ask the database manager for a current form link. If the form requires an account, sign in and reopen your link.</p><a class="public-action" href="/signin">Sign in to Slate</a>');
 export const submittedFormDocument = () => shell("Response received", "<p>Your response was sent.</p>");

@@ -414,8 +414,8 @@
     {
       "binding": "DB",
       "name": "0070_database_forms.sql",
-      "sha256": "bea5b22cb82c27456854b01c662cdf5cbd27846c22512128131779f5ce3cd2d5",
-      "sql": "CREATE TABLE database_forms (\n  id TEXT PRIMARY KEY NOT NULL,\n  database_id TEXT NOT NULL UNIQUE REFERENCES databases(id) ON DELETE CASCADE,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id),\n  publisher_member_id TEXT NOT NULL REFERENCES members(id),\n  title TEXT NOT NULL,\n  audience TEXT NOT NULL CHECK (audience IN ('members', 'guests', 'anonymous')),\n  guest_ids_json TEXT NOT NULL CHECK (json_valid(guest_ids_json)),\n  questions_json TEXT NOT NULL CHECK (json_valid(questions_json)),\n  published_at TEXT,\n  revision_id TEXT NOT NULL\n);\n"
+      "sha256": "e9981c1c997731d164a7e7d7e5ce8c98fc84bd781089d0a06a45c894c3b26b41",
+      "sql": "CREATE TABLE database_forms (\n  id TEXT PRIMARY KEY NOT NULL,\n  database_id TEXT NOT NULL UNIQUE REFERENCES databases(id) ON DELETE CASCADE,\n  workspace_id TEXT NOT NULL REFERENCES workspaces(id),\n  publisher_member_id TEXT NOT NULL REFERENCES members(id),\n  title TEXT NOT NULL,\n  audience TEXT NOT NULL CHECK (audience IN ('members', 'guests', 'anonymous')),\n  guest_ids_json TEXT NOT NULL CHECK (json_valid(guest_ids_json)),\n  questions_json TEXT NOT NULL CHECK (json_valid(questions_json)),\n  published_at TEXT,\n  revision_id TEXT NOT NULL\n);\n\nCREATE TRIGGER import_native_database_forms_insert AFTER INSERT ON database_forms\nBEGIN INSERT INTO import_native_epoch(id,revision,seal) VALUES(1,1,NULL) ON CONFLICT(id) DO UPDATE SET revision=revision+1,seal=NULL; END;\nCREATE TRIGGER import_native_database_forms_update AFTER UPDATE ON database_forms\nBEGIN INSERT INTO import_native_epoch(id,revision,seal) VALUES(1,1,NULL) ON CONFLICT(id) DO UPDATE SET revision=revision+1,seal=NULL; END;\nCREATE TRIGGER import_native_database_forms_delete AFTER DELETE ON database_forms\nBEGIN INSERT INTO import_native_epoch(id,revision,seal) VALUES(1,1,NULL) ON CONFLICT(id) DO UPDATE SET revision=revision+1,seal=NULL; END;\n"
     }
   ],
   "compatibilityDate": "2026-09-08",
