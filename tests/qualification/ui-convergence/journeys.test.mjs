@@ -58,6 +58,7 @@ import { permissionLevelsJourney } from './sharing-journey.mjs';
 import { askDraftJourney } from './ask-journey.mjs';
 import { withSecondPerson, call } from './two-people-support.mjs';
 import { concurrentEditingJourney } from './two-people-editing.mjs';
+import { collaborationPresenceJourney } from './collaboration-presence-journey.mjs';
 import { accessChangeJourney } from './two-people-access.mjs';
 import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
@@ -537,3 +538,9 @@ for (const width of [1440, 390]) {
   test(`BLOCK-022 attachment versions and earlier page revisions at ${width}px`, { timeout: 120_000 }, () =>
     withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', attachmentVersionsJourney));
 }
+
+test('COLLAB-002 three core-wiki members see live cursors and follow a viewport', {timeout: 120000}, async () => {
+  await withWorkspace({width: 1440, height: 1000}, 'core-wiki', async state => {
+    await withSecondPerson(state, 1440, people => collaborationPresenceJourney(state, people));
+  });
+});

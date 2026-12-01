@@ -437,3 +437,107 @@ it('idle sockets close within five seconds after direct-grant revocation or sess
   }
  ]){await resetDeployment();await run();}
 });
+
+it('the native presence socket scopes positions to current page readers', async () => {
+  const f = await fixture();
+  const foreign = await seedWorkspace();
+  const outsider = await seedMember(foreign.workspaceId, {
+    role: 'owner', email: 'presence-outsider@test.invalid', displayName: 'Outside the workspace',
+  });
+  const origin = new URL(String(env.APP_URL)).origin;
+  const app = createApi();
+  const bindings = {...env, SLATE_PROFILE: 'core-wiki'};
+  const cookies = await Promise.all([f.a, f.b, outsider.memberId].map(id => sessionFor(id)));
+  const [owner, reader, otherWorkspace] = cookies;
+  const write = async (route: string, data: unknown, method = 'POST') => {
+    const response = await app.request(origin + route, {
+      method, headers: {cookie: owner, origin, 'content-type': 'application/json'}, body: JSON.stringify(data),
+    }, bindings);
+    expect(response.status).toBe(200);
+    return response.json<{value: {pageId: string; id: string}}>();
+  };
+  const {value: {id: containerId}} = await write('/api/containers', {
+    operationKey: createUlid(), name: 'Private dispatch', visibility: 'private',
+  });
+  const blockId = createUlid();
+  const sharedBlock = {...block(createUlid(), 'Next shift'), treePosition: '2'};
+  const {value: {pageId}} = await write('/api/pages', {
+    operationKey: createUlid(), containerId, title: 'Dispatch', blocks: [block(blockId, 'Private dispatch notes'), sharedBlock],
+  });
+  const path = `/api/collaboration/${pageId}/presence/socket`;
+  const connect = (cookie?: string, from = origin) => app.request(origin + path, {
+    headers: {upgrade: 'websocket', origin: from, ...(cookie ? {cookie} : {})},
+  }, bindings);
+  expect((await connect()).status).toBe(401);
+  expect((await connect(owner, 'https://outside.test')).status).toBe(403);
+  expect((await connect(otherWorkspace)).status).toBe(401);
+  expect((await connect(reader)).status).toBe(404);
+  await write('/api/sharing', {
+    operationKey: createUlid(), targetKind: 'page', targetId: pageId, principalKind: 'member', principalId: f.b, level: 'view',
+  });
+
+  const sockets: WebSocket[] = [];
+  try {
+    for (const cookie of [owner, reader]) {
+      const response = await connect(cookie);
+      expect(response.status).toBe(101);
+      const socket = response.webSocket!;
+      socket.accept();
+      sockets.push(socket);
+    }
+    const [ownerSocket, readerSocket] = sockets;
+    type Frame = {type: string; observedAt: number; collaborators: import('../../../src/core/features/collaboration/presence').Collaborator[]};
+    const receive = (socket: WebSocket, matches: (frame: Frame) => boolean) => new Promise<Frame>((resolve, reject) => {
+      const listen = (event: MessageEvent) => {
+        const frame: Frame = JSON.parse(String(event.data));
+        if (!matches(frame)) return;
+        clearTimeout(timeout);
+        socket.removeEventListener('message', listen);
+        resolve(frame);
+      };
+      const timeout = setTimeout(() => {
+        socket.removeEventListener('message', listen);
+        reject(new Error('The expected collaborator position did not arrive'));
+      }, 4000);
+      socket.addEventListener('message', listen);
+    });
+    const viewport = {blockId, offset: 0.5};
+    const received = receive(ownerSocket, frame => frame.collaborators.some(person =>
+      person.id === f.b && person.viewport?.blockId === blockId));
+    readerSocket.send(JSON.stringify({
+      type: 'presence', active: true, viewport, cursor: {blockId, field: 0, anchor: 0, focus: 4, x: 25, y: 0},
+    }));
+    const frame = await received;
+    expect(Object.keys(frame).sort()).toEqual(['collaborators', 'observedAt', 'type']);
+    expect(frame.collaborators).toContainEqual(expect.objectContaining({id: f.b, viewport, editing: false, cursor: null}));
+
+    const cleared = receive(ownerSocket, next => next.collaborators.some(person => person.id === f.b && person.viewport === null));
+    readerSocket.send(JSON.stringify({type: 'presence', active: false, cursor: null, viewport: {...viewport, offset: 0.6}}));
+    readerSocket.send(JSON.stringify({type: 'presence', active: false, cursor: null, viewport: null}));
+    await cleared;
+
+    await env.DB.prepare('INSERT INTO workspace_policies VALUES (?,?,?)')
+      .bind(f.w, JSON.stringify({'page.lifecycle.v1': 'draft-then-publish'}), now).run();
+    const document = await app.request(origin + `/api/pages/${pageId}`, {headers: {cookie: owner}}, bindings);
+    expect(document.status).toBe(200);
+    const original = (await document.json<{blocks: {id: string; revisionId: string}[]}>()).blocks.find(item => item.id === blockId)!;
+    await write(`/api/pages/${pageId}/blocks/${blockId}`, {
+      operationKey: createUlid(), expectedRevisionId: original.revisionId, content: {text: [{text: 'Working notes'}]},
+    }, 'PATCH');
+    const draftCursor = {blockId, field: 0, anchor: 0, focus: 10, x: 90, y: 0};
+    const draftObserved = receive(readerSocket, next => next.collaborators.some(person => person.id === f.a && person.editing));
+    ownerSocket.send(JSON.stringify({type: 'presence', active: true, cursor: draftCursor, viewport}));
+    expect((await draftObserved).collaborators).toContainEqual(expect.objectContaining({id: f.a, cursor: null, viewport: null}));
+
+    const sharedViewport = {blockId: sharedBlock.id, offset: 0.25};
+    const sharedCursor = {...draftCursor, blockId: sharedBlock.id, focus: 3, x: 25};
+    const sharedObserved = receive(readerSocket, next => next.collaborators.some(person =>
+      person.id === f.a && person.viewport?.blockId === sharedBlock.id));
+    ownerSocket.send(JSON.stringify({type: 'presence', active: true, cursor: sharedCursor, viewport: sharedViewport}));
+    expect((await sharedObserved).collaborators).toContainEqual(expect.objectContaining({
+      id: f.a, cursor: sharedCursor, viewport: sharedViewport,
+    }));
+  } finally {
+    for (const socket of sockets) socket.close();
+  }
+});

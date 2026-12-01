@@ -70,3 +70,82 @@
   .slate-app .block-gutter { width: 96px; }
   .slate-app [data-slate-editable] { min-height: 44px; }
 }
+
+.slate-app .collaborator-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .5rem;
+  margin-block: .5rem;
+}
+.slate-app .collaborator-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .15rem .45rem .15rem .2rem;
+  border: 1px solid var(--slate-line);
+  border-radius: 999px;
+  color: var(--slate-ink);
+  font-size: .8rem;
+}
+.slate-app button.collaborator-chip {
+  min-height: max(28px, var(--slate-tap-target, 0px));
+}
+.slate-app button.collaborator-chip:hover,
+.slate-app button.collaborator-chip[aria-pressed="true"] {
+  border-color: var(--collaborator-color);
+  background: var(--slate-surface);
+}
+.slate-app .collaborator-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--collaborator-color);
+  color: white;
+  font-size: .65rem;
+  font-weight: 700;
+}
+.slate-app .collaborator-status { color: var(--slate-ink-muted); }
+.slate-app [data-page-editor] { position: relative; }
+.slate-app .collaborator-cursors {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.slate-app .collaborator-cursor, .slate-app .collaborator-selection { position: absolute; }
+.slate-app .collaborator-selection {
+  background: var(--collaborator-color);
+  opacity: .23;
+}
+.slate-app .collaborator-cursor {
+  width: 2px;
+  background: var(--collaborator-color);
+  color: white;
+}
+.slate-app .collaborator-cursor > span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 1px 4px;
+  border-radius: 3px 3px 3px 0;
+  color: inherit;
+  background: var(--collaborator-color);
+  font-size: .7rem;
+  white-space: nowrap;
+}
+.slate-app .collaborator-stop {
+  position: fixed;
+  z-index: 15;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  right: 1rem;
+  background: var(--slate-surface);
+  border: 1px solid var(--slate-line);
+  color: var(--slate-ink);
+}
+@media print {
+  .slate-app .collaborator-list, .slate-app .collaborator-cursors, .slate-app .collaborator-stop { display: none; }
+}

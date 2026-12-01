@@ -29,6 +29,7 @@ import { useCollaboration } from "../../../../client/useCollaboration";
 import { usePageEditor } from "../../../../client/usePageEditor";
 import { RequestState } from "../../../../app/ui/RequestState";
 import { PageEditorBody } from "./PageEditorBody";
+import { PagePresence } from "./PagePresence";
 import { PageDetails, panelTitles } from "./PageDetails";
 import { PageMoreMenu } from "./PageMoreMenu";
 import { PageTopBar } from "./PageTopBar";
@@ -121,7 +122,9 @@ function LoadedPage({
   const trail = usePageTrail(document, host?.trail);
   const titleWrite = useRef<Promise<void> | null>(null);
   const editor = usePageEditor(document, invalidateRead, () => titleWrite.current);
-  const collaboration = useCollaboration(document.page.id, read);
+  useCollaboration(document.page.id, read);
+  const article = useRef<HTMLElement>(null);
+  const editorBody = useRef<HTMLDivElement>(null);
   const keys=draftKeys(member.workspaceId,member.id,document.page.id),titleKey=keys.title;
   const recovered=useRef<{title:string;revision:string;key:string}|null>(null);
   const [title, setTitle] = useState(()=>{try{const value=localStorage.getItem(titleKey);if(value && document.permissions.canEdit)recovered.current=JSON.parse(value);}catch{}return recovered.current?.title??document.page.title;});
@@ -338,6 +341,7 @@ function LoadedPage({
       ) : null}
       <div className="content-frame">
         <article
+          ref={article}
           className={`main page-document ${document.properties?.smallText ? "page-small-text" : ""} ${document.properties?.fullWidth ? "page-full-width" : ""}${host?.database ? " database-head" : ""}`}
           data-typeface={document.properties?.typeface ?? "default"}
           data-layout={host?.database ? "wide" : undefined}
@@ -380,14 +384,14 @@ function LoadedPage({
           {recovered.current && title!==savedTitle ? <SaveStatus state="unsaved" recoveredDraft onRetry={()=>void saveTitle()}/> : null}
           {titleFailure ? <SaveStatus state="failed" failureMessage={titleFailure} onRetry={() => void saveTitle()} /> : null}
           {host?.properties}
-          {collaboration.presence.length > 1 ? (
-            <p className="muted">
-              Here now:{" "}
-              {collaboration.presence
-                .map((person) => person.displayName)
-                .join(", ")}
-            </p>
-          ) : null}
+          <PagePresence
+            pageId={document.page.id}
+            memberId={member.id}
+            article={article}
+            body={editorBody}
+            canEdit={document.permissions.canEdit}
+            visibleRevision={document.permissions.canEdit ? editor.workingRevisionId : document.publishedRevisionId ?? document.workingRevisionId}
+          />
           {error ? <div role="alert">{errorMessage(error)}{title !== savedTitle ? <>{titleConflict ? <button onClick={() => void overwriteTitle()}>Keep my title</button> : <button onClick={() => void saveTitle()}>Retry title save</button>}<button onClick={async () => {const fresh = await contentApi.document(document.page.id); setError(new Error(`Saved title: ${fresh.page.title}. Your unsaved title: ${title}`)); editor.receive(fresh);}}>Compare saved title</button><button onClick={async () => {const fresh=await contentApi.document(document.page.id);setTitle(fresh.page.title);setSavedTitle(fresh.page.title);editor.receive(fresh);titleAttempt.current=undefined;localStorage.removeItem(titleKey);setTitleConflict(false);setError(undefined);}}>Reload saved title</button></> : null}</div> : null}
           {editor.blocks.some(block => block.type === "heading") ? <details className="page-outline">
             <summary>On this page</summary>
@@ -418,6 +422,7 @@ function LoadedPage({
           </details> : null}
           {!document.permissions.canEdit?<>{!document.lock ? <p role="status">This page is read-only with your current access.</p> : null}<UnsavedDraft keys={keys} reason={document.lock ? "This page was locked before this text was saved." : "Your access to this page changed to view only before this text was saved."}/></>:null}
           {description ? <PageEditorBody
+            wrapper={editorBody}
             editor={editor}
             titleState={titleFailure || titleConflict || recovered.current ? "failed" : titleSaving || title!==savedTitle ? "saving" : undefined}
             document={document}

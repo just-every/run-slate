@@ -12,7 +12,7 @@ import type {PageSelection} from "./selection";
 import {formatSelection} from "../../../editor/ui/formatSelection";
 import {richTextToPlain} from "../../../editor/ui/types";
 import {typedBlock} from "../../../editor/ui/typedFormatting";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import {readEditableSelection, restoreEditableSelection, type EditableSelection} from '../../../editor/ui/blocks/editableSelection';
 import { EditorMediaDialog } from "./EditorMediaDialog";
 import { BlockEditor } from "../../../editor/ui/BlockEditor";
@@ -29,6 +29,7 @@ import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import { useInsertedBlockFocus } from "./useInsertedBlockFocus";
 
 export function PageEditorBody({
+  wrapper,
   editor,
   document,
   onAsk,
@@ -36,6 +37,7 @@ export function PageEditorBody({
   footer,
   titleState,
 }: {
+  wrapper: RefObject<HTMLDivElement | null>;
   editor: ReturnType<typeof usePageEditor>;
   document: DocumentView;
   onAsk: (selection?:PageSelection) => void;
@@ -52,7 +54,6 @@ export function PageEditorBody({
   const editedQuery=editor.blocks.find(block=>block.id===queryEditor);
   const undoConversion = useRef<{block:EditorBlock;removed:number} | null>(null);
   const conversionFocus = useRef<{id:string;selection:EditableSelection|null}|null>(null);
-  const wrapper = useRef<HTMLDivElement>(null);
   function changeKind(block:EditorBlock, removed=0) {
     if (!document.permissions.canEdit) return;
     const root = [...(wrapper.current?.querySelectorAll<HTMLElement>('[data-block-id]')??[])].find(element=>element.dataset.blockId===block.id)?.querySelector<HTMLElement>('[data-slate-editable]');
