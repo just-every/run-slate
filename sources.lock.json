@@ -5576,7 +5576,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "ba219d303fab14af5aadc2cc660fa705962aa4eaabd1b07b79a46f88eec605a5",
+      "sha256": "1348d1023d332ca36d0ace7251f8dfb1d80991844538509bb64eb9010794f8ea",
       "executable": false
     },
     "src/base/runtime/contract-docs.mjs": {
@@ -5752,7 +5752,7 @@
       "executable": false
     },
     "src/core/app/mount-features.ts": {
-      "sha256": "5413ab5aef87cdd6c753ab6949998fbae4b80b12492dec5c2d659fbe5b97385d",
+      "sha256": "ccd88c8b6522b27e25b9a3eb30916c8165b2f46a893e1559f734db45254b5bcd",
       "executable": false
     },
     "src/core/app/operations.ts": {
@@ -6732,19 +6732,19 @@
       "executable": false
     },
     "src/core/features/databases/forms/document.ts": {
-      "sha256": "51512a265bd6c2723afee0ac3f49c26b81f7c93a423e9987a4a198c66c5164f4",
+      "sha256": "b27b11454bf7a93acac81566c8f7bbbc7468f8f6980da6ff8123e832c73471f1",
       "executable": false
     },
     "src/core/features/databases/forms/model.ts": {
-      "sha256": "9a906f3253aecdc94d47e9a3cdaf8cb887af8083a2989b5091ad4ba69dbcd753",
+      "sha256": "2946d91b458c0dfe0c938e9d63a88008c6284366a8522b48aea3c43bbe055cc1",
       "executable": false
     },
     "src/core/features/databases/forms/routes.ts": {
-      "sha256": "42d5aed12722c9a05aac32c8d8a56a2acee19cb0d516bcc4645921dc40fd22b9",
+      "sha256": "d989e7642ea0ec18d36a1e90ac1b40c0fb64bff3a7f8bc1643bf953d383999f2",
       "executable": false
     },
     "src/core/features/databases/forms/service.ts": {
-      "sha256": "4538e6af7eaf74f9c649daa9725c1fee8bd95dfabfe585081433db1c9d335351",
+      "sha256": "7fb0ab2cc2fc99e86809f4284deb61a2c1845a971e3453a8f991d528eafdab23",
       "executable": false
     },
     "src/core/features/databases/formulas.ts": {
@@ -10916,7 +10916,7 @@
       "executable": false
     },
     "tests/e2e/databases/forms.test.ts": {
-      "sha256": "22dcd798cd3d6ffc881d48e57e36c418dbad45a59c62b6da4f6cf6cfea94d5cf",
+      "sha256": "1ebb958c1340f33d7386703b1db195ee87ad47422acb740aae74ab8d083ae2a7",
       "executable": false
     },
     "tests/e2e/databases/record-templates.test.ts": {
@@ -11984,7 +11984,7 @@
       "executable": false
     },
     "tests/portability/roundtrip.test.mjs": {
-      "sha256": "475f21e135081e23c42f4b9f0a2c0e7081af43874e517259e36dc9097efead99",
+      "sha256": "12a9217ab13cf4cf020b05cd8cd1342cbaba275e7ff6f285d1550130b448aed3",
       "executable": false
     },
     "tests/portability/runtime.mjs": {

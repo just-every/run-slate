@@ -130,6 +130,13 @@ test("DB-013 — form routes admit the intended audience and commit one mapped r
     ...operation(), ...draft, expectedRevisionId: published.revisionId, audience: "anonymous", guestEmails: [],
   })).value;
   expect(publicForm.href).toBe(href);
+  const guide = (await okay("/pages", { ...operation(), containerId, title: "Existing public guide" })).value;
+  await okay(`/publishing/${guide.pageId}`, {
+    ...operation(), expectedRevisionId: guide.revisionId, host: new URL(origin).host, slug: "forms/existing-guide",
+  });
+  const publicGuide = await call("/p/forms/existing-guide");
+  expect(publicGuide.status).toBe(200);
+  expect(await publicGuide.text()).toContain("Existing public guide");
   expect((await postForm({ ...guestAnswers, submission: crypto.randomUUID() }, "198.51.100.9")).status).toBe(409);
   const anonymous = await readForm(await getForm());
   const anonymousAnswers = { ...anonymous, "record-name": "Anonymous idea", "answer-0": "Idea", "answer-1": "Hidden answer should be ignored" };

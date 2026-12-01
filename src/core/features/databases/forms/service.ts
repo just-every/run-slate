@@ -9,7 +9,7 @@ import { createMemberRepository } from "../../session/repository";
 import { database, fields, revision } from "../repository";
 import { createRecord } from "../service";
 import { validateValue, type Field } from "../values";
-import { canMapFormField, formAudiences, formFieldOptions, type FormAudience, type FormQuestion } from "./model";
+import { canMapFormField, formAudiences, formFieldOptions, formLink, type FormAudience, type FormQuestion } from "./model";
 
 const id = z.string().min(1).max(160);
 const operationKey = z.string().min(8).max(160);
@@ -43,7 +43,6 @@ interface FormRow {
   revision_id: string;
 }
 
-const formLink = (id: string) => `/p/forms/${id}`;
 const unavailable = () => new ApiProblem(404, "NOT_FOUND", "This form is unavailable.");
 const invalidMapping = () => new ApiProblem(400, "INVALID_FORM_MAPPING", "Check the mapped fields and show-when values.");
 

@@ -4,6 +4,7 @@ import { enforceRateLimit } from "../../../app/http-security";
 import { ApiProblem } from "../../../app/problems";
 import type { AppBindings, AppEnvironment } from "../../../app/types";
 import { formHeaders, renderForm, submittedFormDocument, unavailableFormDocument } from "./document";
+import { formLink } from "./model";
 import { resolveForm, submitForm } from "./service";
 
 function resolve(c: Context<AppEnvironment>, id: string) {
@@ -81,7 +82,7 @@ export function createPublicFormRoutes() {
       const document = renderForm(current, currentConfig?.siteKey, error.message, changed || error.status === 409 ? undefined : body);
       return c.html(document.html, error.status as 400 | 409 | 503, document.headers);
     }
-    return c.redirect(`/p/forms/${id}?submitted=1`, 303);
+    return c.redirect(`${formLink(id)}?submitted=1`, 303);
   });
   return router;
 }

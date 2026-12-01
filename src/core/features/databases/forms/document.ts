@@ -1,6 +1,6 @@
 import { html } from "../../publishing/html";
 import { publicBrand, publicDocumentHeaders, publicDocumentShell } from "../../publishing/document-shell";
-import { formFieldOptions } from "./model";
+import { formFieldOptions, formLink } from "./model";
 import type { resolveForm } from "./service";
 
 type ResolvedForm = Awaited<ReturnType<typeof resolveForm>>;
@@ -107,7 +107,7 @@ export function renderForm(resolved: ResolvedForm, siteKey?: string, problem?: s
   const widget = siteKey ? `<button type="button" class="public-action" data-spam-check="${html(siteKey)}" data-form-id="${form.id}">Load spam check</button>
     <p data-spam-status aria-live="polite"></p><div data-spam-widget></div>` : "";
   const content = `${problem ? `<p role="alert">${html(problem)}</p>` : ""}
-  <form method="post" action="/p/forms/${form.id}">
+  <form method="post" action="${formLink(form.id)}">
     <input type="hidden" name="revision" value="${html(form.revision_id)}">
     <input type="hidden" name="schema" value="${html(databaseRevisionId)}">
     <input type="hidden" name="submission" value="${nonce}">

@@ -29,7 +29,7 @@ test('BASE-DATA-001 PORT-001 PORT-002 PORT-003 PORT-005 — native ZIP backup, f
     }
     await api(source,sourceCookie,'/api/publishing/archive-root',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operationKey:randomUUID(),expectedRevisionId:'archive-root-current',host:new URL(source.origin).host,slug:'research/portable',theme:'dark',indexable:false,socialPreview:{title:'Portable knowledge',description:'Retain publication settings'}})});
     const published=await fetch(source.origin+'/p/research/portable');assert.equal(published.status,200);assert.match(await published.text(),/Restorable research/);
-    const formPath='/p/forms/'+archiveFormId;
+    const formPath='/p/_forms/'+archiveFormId;
     const sourceForm=await fetch(source.origin+formPath);
     assert.equal(sourceForm.status,200);
     assert.match(await sourceForm.text(),/Portable intake/);

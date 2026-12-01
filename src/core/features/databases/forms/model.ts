@@ -1,3 +1,7 @@
+// Public page slugs must begin with a letter or digit.
+export const publicFormsPath = "/p/_forms";
+export const formLink = (id: string) => `${publicFormsPath}/${id}`;
+
 export const formAudiences = ["members", "guests", "anonymous"] as const;
 export type FormAudience = (typeof formAudiences)[number];
 
