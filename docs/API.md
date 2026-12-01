@@ -32,6 +32,14 @@ Failures retry at one minute, five minutes, thirty minutes, two hours, six hours
 
 Removing the acting owner disables their destinations. Erasing them removes their subscriptions and logs. Restored subscriptions stay disabled without credentials; create a fresh destination after restoring.
 
+### Request review from a signed webhook
+
+Open **Automations** in a database toolbar and choose **New automation → Signed webhook**. Select a record page and reviewer, and set the due interval and review note. If your workspace uses space or workspace automation scope, you can configure an in-scope page from **Settings → Automations**. Save the rule, then choose **Show webhook connection** to get its URL and signing secret. A hosted installation may ask you to confirm by email. Saving changes to the rule rotates its signing secret, so update the sender after an edit.
+
+For GitHub, add a repository webhook with content type `application/json` and subscribe to pull request events. Use the event name `pull-request-merged` in Slate. For a custom sender, set the rule’s event name to match the JSON body’s top-level `event` field. Give each distinct event its own ID in the signed body. Send the exact JSON bytes (up to 1 MiB) by POST with `X-Hub-Signature-256: sha256=<hex>`, where the hex value is the HMAC-SHA256 of those bytes using the rule’s signing secret.
+
+Slate accepts matching deliveries for processing with HTTP 202. A valid nonmatching event returns HTTP 200 and is ignored. Reusing a matching signed body returns HTTP 409, even if its delivery header changes. Missing or invalid signatures return HTTP 401. The rule actor can see rejected deliveries and processing results in the rule’s **Run log**. The webhook body never supplies the page or reviewer, and Slate checks the rule actor’s current access before creating the request.
+
 ## Audit history
 
 Owners can download audit history from Developer access as CSV or JSON. Filter by member, action, target and UTC dates. Each export covers at most 31 days and 10,000 entries; narrow the filters if the range is too large. Rows contain the stable entry ID, member, UTC time, action and target identifiers. Page bodies, comment text and credentials are excluded. CSV formula prefixes are neutralized. The export itself appears in Activity.

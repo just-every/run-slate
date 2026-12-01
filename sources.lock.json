@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "02e01df4d175c939f53f523bbefc092b1c43785802d7acb5d66dc287d7ce3c6b",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "db247b29c8dbace6928eee1930d3dddbb110bfcffbf9e049ac0d709e88c20070",
       "executable": false
     },
     "DEMO.md": {
@@ -1032,7 +1032,7 @@
       "executable": false
     },
     "docs/API.md": {
-      "sha256": "908c69b0c902030c5cb6a55c58359cb7cbda8cb71515575629fe23b6c4d9c0b3",
+      "sha256": "604167f6abeed7384b2a7387c4afbb106206f5353f22f73f14a8165900e792ca",
       "executable": false
     },
     "docs/BACKUP.md": {
@@ -5152,7 +5152,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "ee562d1bb391f9763f3d359d1bda30861708b8a29fe22004d5d8d2b688bf83ee",
+      "sha256": "2df389c820ff37e04c7a79577a67cff414834f7fdd365ce3bd7433f2002075a6",
       "executable": false
     },
     "rer-project.json": {
@@ -5572,7 +5572,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "ba219d303fab14af5aadc2cc660fa705962aa4eaabd1b07b79a46f88eec605a5",
+      "sha256": "ff616b3e777c5374b5a0c031222d19931165877e6b53663a8455d6ed5da45bbe",
       "executable": false
     },
     "src/base/runtime/contract-docs.mjs": {
@@ -13012,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "3805ea9e653ed5f2286aba2692e76c1c6466498663e1dc3273331afffcf2e362",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
@@ -13028,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "60ffde18cf78b0dc3dd14be6c8b1562a32828e038f08ef546fe12119d136034c",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

@@ -4009,8 +4009,8 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 43 | 183 | 1 | 227 |
-| Target and push further | 16 | 55 | 40 | 111 |
-| All | 59 | 238 | 41 | 338 |
+| Target and push further | 16 | 56 | 39 | 111 |
+| All | 59 | 239 | 40 | 338 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
@@ -4285,7 +4285,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `NOTIF-005` | Email, push and digest delivery | target | missing | — | not implemented |
 | `NOTIF-006` | Workspace notification defaults | target | missing | — | not implemented |
 | `AUTO-006` | Outbound automation actions | target | partial | `src/core/features/automation/actions.ts` | Missing a complete public-door journey for outbound automation actions; the cited material shows only part of the capability. |
-| `AUTO-007` | Triggers from connected tools | target | missing | — | not implemented |
+| `AUTO-007` | Triggers from connected tools | target | partial | `tests/e2e/webhooks/automation-inbound.test.ts` — "AUTO-007 signed webhook requests review once and logs unsigned and replayed deliveries": local Workers HTTP rule setup and run history, one GitHub-shaped merge requesting review as the rule actor, rejection logging and current authority. | Local signed inbound delivery and review-request slice only. Live provider delivery, dedicated GitHub/GitLab, Vector/Jira and Drive integrations, and the other follow-through actions remain unproven. |
 | `AUTO-008` | Accountable follow-through | target | partial | `tests/qualification/ui-convergence/journeys.test.mjs` — "spreadsheet tables merge, sort and round-trip through edited database records at 1440px" calls `tests/qualification/ui-convergence/automation-run-log-journey.mjs` — "automationRunLogJourney" and `tests/qualification/ui-convergence/automation-restart-journey.mjs` — "automationRestartJourney": authenticated native rule and committed record update, SIGKILL after durable record, comment and inbox intent, restart against the same store, unexpired lease refusal and genuine lease expiry, repeated scheduled drains, one admitted job and run, exact canonical effects, action and operation receipts, activity, trigger replay and recovered run log at 1440 and 390 (acceptance 1, native rules only). Existing `tests/flagship/structured/automation-repairs.test.ts` — "automation admission, resumed effects and schedules preserve current scope and exactly-once recovery" retains supporting current-authority and exception-recovery checks. | Acceptance 1 remains unproven for other background-job families. Acceptance 2's owner Home failure and stuck projection and explicit stop cancelling pending sends remain unproven. Complete accountable owner, due condition, progress, failure and stop or resolution semantics across schedules, reminders, review escalations, connector syncs, verification rules and agent work, and complete message, record and issue deduplication remain unfinished. Connector, agent, provider, ADMIN-007 and shared company-policy prerequisites remain authoritative; no external boundary is released. Exact candidate Verify and guarded landing remain required. |
 | `IMP-006` | Notion import with comments and live databases | target | partial | `src/core/features/imports/service.ts` | Missing a complete public-door journey for notion import with comments and live databases; the cited material shows only part of the capability. |
 | `IMP-007` | Confluence Cloud live migration | target | missing | — | not implemented |

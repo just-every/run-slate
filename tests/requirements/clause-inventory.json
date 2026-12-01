@@ -3238,8 +3238,13 @@
       "id": "AUTO-007",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Local Workers proof covers the signed inbound webhook and review-request slice. Live provider delivery, dedicated connected-tool integrations and the remaining actions are unproven.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/webhooks/automation-inbound.test.ts",
+          "testName": "AUTO-007 signed webhook requests review once and logs unsigned and replayed deliveries"
+        }
+      ]
     },
     {
       "id": "AUTO-008",

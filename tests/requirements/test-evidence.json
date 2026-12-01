@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "file": "tests/e2e/webhooks/automation-inbound.test.ts",
+      "testName": "AUTO-007 signed webhook requests review once and logs unsigned and replayed deliveries",
+      "kind": "supporting-regression",
+      "clauses": [
+        "AUTO-007"
+      ],
+      "reason": "Local Workers HTTP exercises a signed GitHub-shaped payload, durable concurrent and later replay rejection, signature refusals, rule-scoped logs, one review on the configured page under the rule actor, and the actor's loss of edit permission. Other actions, dedicated provider integrations and live delivery remain unproven."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",
