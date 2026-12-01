@@ -5,16 +5,17 @@ type Token = { text: string; style: Omit<InlineSpan, "text">; styleKey: string; 
 
 function tokens(text: RichText): Token[] {
   return text.flatMap(({ text, ...style }) => {
-    const { mention, status, commentAnchorId, marks, colour, link } = style;
-    const atomic = !!(mention || status);
-    const styleKey = JSON.stringify([mention?.kind, mention?.id, status?.colour, commentAnchorId, marks, colour, link?.href]);
+    const { mention, status, equation, commentAnchorId, marks, colour, link } = style;
+    const kind = mention?.kind ?? (status ? "status" : equation ? "equation" : undefined);
+    const atomic = kind !== undefined;
+    const styleKey = JSON.stringify([kind, mention?.id, status?.colour, commentAnchorId, marks, colour, link?.href]);
     return (atomic ? [text] : Array.from(text)).map(char => ({
       text: char,
       style,
       styleKey,
       atomic,
       // Page and group labels can differ between readers of the same mention.
-      key: mention?.id ? JSON.stringify([mention.kind, mention.id]) : atomic ? JSON.stringify([mention?.kind ?? "status", char]) : char,
+      key: atomic ? JSON.stringify([kind, mention?.id ?? char]) : char,
     }));
   });
 }

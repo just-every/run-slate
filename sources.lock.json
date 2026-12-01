@@ -7276,7 +7276,7 @@
       "executable": false
     },
     "src/core/features/editor/merge-paragraph.ts": {
-      "sha256": "5fad1b2180e655179d233852b1583a01bfee2c26b499d84b54dec70247a7f7dd",
+      "sha256": "770e703d9c383f8c734fd452e10dc6b19bf564c57c3c95bbfd63b6d25095a3b7",
       "executable": false
     },
     "src/core/features/editor/query-definition.ts": {
@@ -11044,7 +11044,7 @@
       "executable": false
     },
     "tests/e2e/collaboration.worker.test.ts": {
-      "sha256": "a7475daefa80a772011c40dcdda6ba8b54e701e9c513ca45ba5569636ba61ead",
+      "sha256": "08198348bbf84f589b08534b0ae54adae998702554b18b09ff32a34caba706cd",
       "executable": false
     },
     "tests/e2e/confirmation-flow.mjs": {

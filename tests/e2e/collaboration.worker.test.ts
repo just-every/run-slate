@@ -28,9 +28,10 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
     };
     const blockId = crypto.randomUUID();
     const styled = { text: 'handover', marks: ['bold'] };
+    const equation = { text: 'x^2', equation: true };
     const pageId = (await ok('/api/pages', {
         operationKey: crypto.randomUUID(), containerId, title: 'Live editing',
-        blocks: [{ id: blockId, blockType: 'paragraph', treePosition: 'a', content: { text: [styled] } }],
+        blocks: [{ id: blockId, blockType: 'paragraph', treePosition: 'a', content: { text: [styled, equation] } }],
     })).value.pageId;
     await ok('/api/sharing', {
         operationKey: crypto.randomUUID(), targetKind: 'page', targetId: pageId,
@@ -47,7 +48,7 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
         sockets.push(socket);
         return socket;
     }
-    const input = (text: {text: string; marks?: string[]}[]) => ({
+    const input = (text: {text: string; marks?: string[]; equation?: boolean}[]) => ({
         type: 'edit', blockId, operationKey: crypto.randomUUID(),
         expectedRevisionId: base, mergeText: true, content: { text },
     });
@@ -66,14 +67,14 @@ it('COLLAB-001 — core wiki sockets merge interleaved paragraph edits into one 
     }
     try {
         const [a, b] = await Promise.all([connect(aliceCookie), connect(bobCookie)]);
-        const editA = input([{ text: 'Start ' }, styled]), editB = input([{ text: 'handover complete' }]);
+        const editA = input([{ text: 'Start ' }, styled, equation]), editB = input([{ text: 'handover' }, equation, { text: ' complete' }]);
         const [first, second] = await Promise.all([send(a, editA), send(b, editB)]);
         expect(first).toMatchObject({ type: 'committed', receipt: { operationKey: editA.operationKey } });
         expect(second).toMatchObject({ type: 'committed', receipt: { operationKey: editB.operationKey } });
         b.close();
         expect(await send(await connect(bobCookie), editB)).toEqual(second);
         const document = await ok(`/api/pages/${pageId}`);
-        expect(document.blocks[0].content.text).toEqual([{ text: 'Start handover complete' }]);
+        expect(document.blocks[0].content.text).toEqual([{ text: 'Start handover' }, equation, { text: ' complete' }]);
         const history = await ok(`/api/revisions/${pageId}`);
         expect(history.items).toHaveLength(3);
         expect(history.items.map((item: {id: string}) => item.id)).toEqual(expect.arrayContaining([first.value.revisionId, second.value.revisionId]));
