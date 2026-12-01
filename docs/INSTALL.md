@@ -45,22 +45,25 @@ For an optional linked identity provider, `SLATE_IDENTITY_PROVIDER` selects its 
 
 ## Update your existing wiki
 
+For a business adaptation with its own branch, follow the [upgrade rehearsal](ADAPTING.md#back-up-and-rehearse-an-upgrade) to integrate upstream changes and test the candidate against a restored copy. Keep the deployed checkout at its current revision until you have exported it.
+
 Export your running wiki first. Before exporting, confirm the checkout is clean and `git rev-parse HEAD` matches the running wiki's `/health` `deployment.sourceSha` and the deployment receipt's `source.sha`. If they differ, preserve your local changes and find the deployed source revision before continuing. Sign in as its owner, confirm your email for the sensitive export, and save the single owner session cookie in an owned mode-0600 `.seed/owner-session` file. Replace the origin and environment below with the ones you already use:
 
 ```sh
 rer export --target remote --origin https://wiki.example.com --session-file .seed/owner-session --output exports/before-update.rer
 git rev-parse HEAD > exports/before-update.source
-git pull --ff-only
-rer deploy --environment production
 ```
-
-Rer deploy installs the pinned dependencies automatically. `rer update` updates the CLI rather than your wiki source; use the health and retained-data checks below to validate this deployment.
 
 Continue only after export succeeds. Keep the same Cloudflare account, environment, resource names, `.rer/deploy` receipts and private settings, including the session secret and identity-provider selection. Preserve local source edits when a pull refuses to fast-forward.
 
-Before pulling, restore the backup into a separate empty checkout pinned to its recorded source revision and inspect it. An older archive may be refused by newer database update rules. Keep the checkout matching your backup for recovery until you have also verified restoration with the newer source.
+Before switching revisions, restore the backup into a separate empty checkout pinned to its recorded source revision and inspect it. An older archive may be refused by newer database update rules. Keep the checkout matching your backup for recovery until you have also verified the upgrade. Then advance the deployed checkout to the tested adaptation revision. On an unmodified checkout tracking upstream, use `git pull --ff-only`.
 
-Run `rer deploy --environment production --dry-run` to validate and build locally before deploying. Afterwards, check the receipt's project, environment and origin and match `/health`'s `deployment.sourceSha`, `fingerprint` and `versionId` to it. Open retained pages, revision history, search, attachments and existing shared/public links with the same owner and expected access. A health response alone does not prove retained data or access.
+```sh
+rer deploy --environment production --dry-run
+rer deploy --environment production
+```
+
+Rer deploy installs the pinned dependencies automatically. `rer update` updates the CLI. After deploying, check the receipt's project, environment and origin and match `/health`'s `deployment.sourceSha`, `fingerprint` and `versionId` to it. Open retained pages, revision history, search, attachments and existing shared/public links with the same owner and expected access.
 
 Older deployments may record database updates in a format the exporter does not accept. If export refuses a migration record or unknown table, stop the update and preserve the database for review. See [Operating Slate](../OPERATIONS.md#update-an-existing-deployment) for compatibility details and recovery.
 

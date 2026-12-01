@@ -133,6 +133,14 @@
       "reason": "The repository front page, with developer commands and a note on development-only code; the docs home is Overview"
     },
     {
+      "source": "docs/ADAPTING.md",
+      "reason": "Source checkout, customization and recovery instructions for business coding agents"
+    },
+    {
+      "source": "examples/harbour-and-vine/README.md",
+      "reason": "Fictional business adaptation recipe for a local source checkout"
+    },
+    {
       "source": "USER-JOURNEYS.md",
       "reason": "Journeys for development-only functionality outside the default profile"
     },

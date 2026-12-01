@@ -1027,6 +1027,10 @@
       "sha256": "6640f42969b9baa7b5b0d99d03a661cd3b8121557a50732847dedeb35a2633e4",
       "executable": false
     },
+    "docs/ADAPTING.md": {
+      "sha256": "657f1adfb968aef2b6119332954e4fc2b344cdc1627d01b14d805040fc40a31a",
+      "executable": false
+    },
     "docs/AGENT-ACCESS.md": {
       "sha256": "5ee141cbd6399c9c02f5b722f4b75e3238a8d8b49b8aef53f6e0bd1cef1771da",
       "executable": false
@@ -1080,7 +1084,7 @@
       "executable": false
     },
     "docs/INSTALL.md": {
-      "sha256": "b218a205d1052ca0748c188018c200c553249b45b4053f9bd65f5773d67a6392",
+      "sha256": "3b3472b6adb94ffc709d059451c9b5b9a256563e9a932ed64cc5100d70d0096f",
       "executable": false
     },
     "docs/MAIL-DELIVERY.md": {
@@ -1809,6 +1813,14 @@
     },
     "evidence/touch-client/touch-390-touch-drag-persists-block-order.png": {
       "sha256": "d3f5e6dd1e2bd82f1cee17658d3a1ac751f6de6d278f016bd6a518893cd8f61d",
+      "executable": false
+    },
+    "examples/harbour-and-vine/cover.png": {
+      "sha256": "5ad09b61e2fd77ca66720bb29928d3a233f93783559248034aac939aecf2cfde",
+      "executable": false
+    },
+    "examples/harbour-and-vine/README.md": {
+      "sha256": "ddf345e747e2760a9c5b0a346d1a88902e385f44c08cbe73fdb6e1e249c444a9",
       "executable": false
     },
     "FLAGSHIP-DELIVERY.md": {
@@ -5144,7 +5156,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "8a05ae7ac762c1472298e932822882d7e43886faadcc7c8747e2877926778756",
+      "sha256": "4f8b2756b758ba230beb3a1e14ccd83dbf6bce6c29c6e745edcee23622fb0a78",
       "executable": false
     },
     "RELEASE.json": {

@@ -53,6 +53,8 @@ rer dev
 
 Use your own email address. Setup prepares the local app, database and private settings, then exits with no app running. Running setup again preserves your settings, workspace and owner. Changing a saved owner or address requires explicit recovery or reset.
 
+In a Linux container whose PID 1 leaves orphaned child processes behind, setup can claim the owner and then fail waiting for its temporary server to be reaped. Use a container init that reaps children, such as `tini -s -- rer setup --owner-email you@example.test`, and retry with the same owner address.
+
 When Slate is ready, dev prints an `RER_OPEN` link. Open that link to sign in as the local owner; no email or outbox step is needed for this initial sign-in. Keep the link private. On first use, name the workspace and create its first space and page at `/setup`; later visits open your existing workspace. Local data lives in `.wrangler/state`; credentials stay out of production builds.
 
 Local mail is silently suppressed; there is no local email outbox. A signed-in local owner can use Settings → Import & export → **Export workspace** without email confirmation. Hosted workspace export still requires a fresh email confirmation. Other sensitive operations retain their email confirmation requirement; use the CLI below for local backup and restore.
@@ -68,6 +70,10 @@ rer verify
 `rer verify` requires Playwright's Chromium for its production hydration check. Install it once after `rer install` using the checkout's command above; no global pnpm installation is needed.
 
 `rer build` then `rer preview` serves a fixed production build. Dev supports Vite editing/HMR. Both reuse a compatible running instance, preserve the saved origin and native identity, and accept explicit loopback `--host`, `--port`, and `--idle-timeout`. Stop the active mode before changing modes. `rer doctor` reports missing local inputs without provider requests. `rer check --profile first-party` validates the command contract before dependencies or setup exist.
+
+## Adapt Slate for your business
+
+Follow [Adapt Slate for your business](docs/ADAPTING.md) to configure a customer page, a staff database and a recurring workflow. It includes a [worked example](examples/harbour-and-vine/README.md) and an upgrade rehearsal using a separate restore.
 
 ## Back up, restore and reset
 
