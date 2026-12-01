@@ -65,7 +65,7 @@ export async function fileHash(files: R2Bucket, file: MediaRow) {
     return hash.digest('hex');
 }
 
-function storedSource(block: BlockView) {
+export function storedSource(block: BlockView) {
     if (block.blockType !== 'media') return undefined;
     const source = (block.content as { source?: { url?: string; fileId?: string } | null }).source;
     const local = /^\/api\/media\/([^/?#]+)(?:\?version=([1-9]\d*))?$/.exec(source?.url ?? '');

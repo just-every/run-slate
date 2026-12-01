@@ -42,7 +42,7 @@ export async function restorePageRevision(ctx: FeatureContext, pageId: string, i
     const r = await revisionRow(ctx, pageId, id);
     if (r.deleted_at)
         throw new ApiProblem(409, 'DELETED_REVISION', 'This revision has been deleted.');
-    return restorePageContent(ctx, pageId, input, JSON.parse(r.body_json), JSON.parse(r.properties_json), id);
+    return restorePageContent(ctx, pageId, input, JSON.parse(r.body_json), JSON.parse(r.properties_json), id, JSON.parse(r.attachment_versions_json));
 }
 export async function deleteRevision(ctx: FeatureContext, pageId: string, id: string, input: {
     operationKey: string;

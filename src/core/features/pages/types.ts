@@ -47,6 +47,7 @@ export interface PageProperties {
     fullWidth: boolean;
 }
 export interface RevisionSnapshot {
+    attachmentVersions?: import('../media/versions').AttachmentVersions;
     blocks: BlockView[];
     properties: PageProperties;
 }

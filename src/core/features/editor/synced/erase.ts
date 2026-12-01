@@ -45,7 +45,7 @@ export async function detachSyncedSources(ctx:FeatureContext,pageIds:string[],bl
    statements.push(await revisionStatement(ctx,id,workingId,{blocks:working,properties:await properties(ctx,p)}));
    if(publishedId===p.working_revision_id)publishedId=workingId;
   }
-  if(published&&publishedBlocks?.some(matches)){publishedId=createUlid();statements.push(await revisionStatement(ctx,id,publishedId,{blocks:await convert(publishedBlocks),properties:JSON.parse(published.properties_json)}));}
+  if(published&&publishedBlocks?.some(matches)){publishedId=createUlid();statements.push(await revisionStatement(ctx,id,publishedId,{blocks:await convert(publishedBlocks),properties:JSON.parse(published.properties_json),attachmentVersions:JSON.parse(published.attachment_versions_json)}));}
   const revisionId=changed?workingId:publishedId!;
   statements.push(ctx.db.prepare('UPDATE pages SET working_revision_id=?,published_revision_id=?,revision_id=?,updated_at=? WHERE id=?').bind(workingId,publishedId,revisionId,ctx.now,id),...contentEvent(ctx,id,revisionId,'synced-source-deleted'));
  }

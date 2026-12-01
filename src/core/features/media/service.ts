@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { storeImportedSource, sanitizedImportBytes } from './import-source';
-import { attachmentFile, attachmentRoot, fileHash, versionUrl, type AttachmentVersions, type MediaRow } from './versions';
+import { attachmentFile, attachmentRoot, fileHash, storedSource, versionUrl, type AttachmentVersions, type MediaRow } from './versions';
 import { visibleRevisionRow } from '../versions/service';
+import type { PageProperties, RevisionRow } from '../pages/types';
+import type { BlockView } from '../../shared/api/content';
 import { contentPolicy } from '../pages/policy';
 import { bodyReferencesFile, propertyReferencesFile, snapshotDisplayAllowed } from './references';
 import { contentLimits } from '../editor/limits';
@@ -10,7 +12,7 @@ import { commitOperation,mutationGuard } from '../../app/operations';
 import { ApiProblem } from '../../app/problems';
 import { createUlid } from '../../shared/ulid';
 import { requirePageLevel } from '../sharing/current-access';
-import { pageRow, writable, pageGuard, revisionRow, revisionStatement, snapshot, contentEvent, workingRevisionUpdate } from '../pages/repository';
+import { pageRow, writable, pageGuard, revisionRow, revisionStatement, snapshot, contentEvent, workingRevisionUpdate, workingAttachmentVersions } from '../pages/repository';
 import { readPage } from '../pages/service';
 import { sanitizeSvg, fileDisposition } from './sanitize';
 export interface MediaInput {
@@ -49,9 +51,13 @@ export async function prepareImportedMedia(ctx: FeatureContext, input: MediaInpu
     if(stage)await storeImportedSource(ctx.files,storageKey,input.contentType,source,storedSize);
     return { id, storageKey, statements: [storageGuard(ctx, storedSize),ctx.db.prepare('INSERT INTO files (id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(id, ctx.actor.workspaceId, input.pageId, storageKey, input.name, input.contentType, storedSize, ctx.now)], value: { id, pageId: input.pageId, name: input.name, contentType: input.contentType, sizeBytes: storedSize, url: `/api/media/${id}` } };
 }
-const namedAttachment = `SELECT COALESCE(attachment_id,id) AS id FROM files
-    WHERE workspace_id=? AND page_id=? AND original_name=? AND deleted_at IS NULL
-    ORDER BY created_at,id LIMIT 1`;
+const namedAttachment = `SELECT COALESCE(f.attachment_id,f.id) AS id FROM files f
+    JOIN pages p ON p.id=f.page_id AND p.workspace_id=f.workspace_id
+    JOIN page_revisions r ON r.id=p.working_revision_id AND r.page_id=p.id
+    WHERE f.workspace_id=? AND f.page_id=? AND f.original_name=? AND f.deleted_at IS NULL
+    AND f.attachment_version=COALESCE((SELECT v.value FROM json_each(r.attachment_versions_json) v
+        WHERE v.key=COALESCE(f.attachment_id,f.id)),1)
+    ORDER BY f.created_at,f.id LIMIT 1`;
 
 function versionNote(value?: string) {
     const note = value?.trim() || null;
@@ -159,7 +165,10 @@ async function writeVersion(ctx: FeatureContext, input: VersionWrite) {
                         const policy = await contentPolicy(ctx);
                         const live = policy['page.lifecycle.v1'] === 'always-live' && !['draft', 'scheduled'].includes(page.lifecycle);
                         statements.push(workingRevisionUpdate(ctx, pageId, revisionId, live),
-                            await revisionStatement(ctx, pageId, revisionId, await snapshot(ctx, page)),
+                            await revisionStatement(ctx, pageId, revisionId, {
+                                ...await snapshot(ctx, page),
+                                attachmentVersions: { ...await workingAttachmentVersions(ctx, pageId), [id]: version },
+                            }),
                             ...contentEvent(ctx, pageId, revisionId, 'attachment-version', { attachmentId: id, version }));
                     }
                     staged = storageKey;
@@ -186,24 +195,62 @@ export async function fileVisibility(ctx: FeatureContext, pageId: string) {
     return { visible, limited, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
 }
 
+function selectedVersion(revision: RevisionRow, id: string) {
+    return (JSON.parse(revision.attachment_versions_json) as AttachmentVersions)[id] ?? 1;
+}
+
+async function snapshotExposesVersion(ctx: FeatureContext, pageId: string, revision: RevisionRow, id: string, version: number) {
+    const selected = selectedVersion(revision, id);
+    const blocks = JSON.parse(revision.body_json) as BlockView[];
+    if (blocks.some(block => {
+        const source = storedSource(block);
+        return source?.id === id && (source.pin ?? selected) === version && version <= selected;
+    })) return true;
+    if (version !== selected) return false;
+    const properties = JSON.parse(revision.properties_json) as PageProperties;
+    return properties.coverFileId === id || properties.icon === `file:${id}` || await propertyReferencesFile(ctx, pageId, properties, id);
+}
+
+async function publishedVersions(ctx: FeatureContext, pageId: string, id: string, requested?: number) {
+    // A version between two published versions may have existed only in a
+    // draft. Publication exposes what each snapshot actually references.
+    const rows = (await ctx.db.prepare(`SELECT r.* FROM page_revisions r
+        JOIN content_published_revisions p ON p.page_id=r.page_id AND p.revision_id=r.id
+        WHERE r.page_id=? AND r.deleted_at IS NULL`).bind(pageId).all<RevisionRow>()).results;
+    const exposed = new Set<number>();
+    for (const revision of rows) {
+        const candidates = requested === undefined
+            ? new Set([selectedVersion(revision, id), ...(JSON.parse(revision.body_json) as BlockView[])
+                .flatMap(block => { const source = storedSource(block); return source?.id === id && source.pin ? [source.pin] : []; })])
+            : [requested];
+        for (const version of candidates) {
+            if (!exposed.has(version) && await snapshotExposesVersion(ctx, pageId, revision, id, version)) exposed.add(version);
+        }
+        if (requested !== undefined && exposed.has(requested)) break;
+    }
+    return exposed;
+}
+
 export async function mediaHistory(ctx: FeatureContext, id: string) {
     const pageId = await mediaPage(ctx, id), access = await fileVisibility(ctx, pageId);
     if (!await access.allows(id)) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    const published = access.limited ? await revisionRow(ctx, pageId, access.visible.publishedRevisionId ?? access.visible.workingRevisionId) : undefined;
-    const ceiling = published ? (JSON.parse(published.attachment_versions_json) as AttachmentVersions)[id] ?? 1 : null;
+    const visibleId = (access.limited && access.visible.publishedRevisionId) || access.visible.workingRevisionId;
+    const currentVersion = selectedVersion(await revisionRow(ctx, pageId, visibleId), id);
+    const exposed = access.limited ? await publishedVersions(ctx, pageId, id) : undefined;
     const rows = (await ctx.db.prepare(`SELECT f.*,m.display_name AS uploader FROM files f
         LEFT JOIN members m ON m.id=f.uploaded_by_member_id AND m.workspace_id=f.workspace_id
         WHERE COALESCE(f.attachment_id,f.id)=? AND f.workspace_id=? AND f.page_id=? AND f.deleted_at IS NULL
-        AND (? IS NULL OR f.attachment_version<=?) ORDER BY f.attachment_version DESC`)
-        .bind(id, ctx.actor.workspaceId, pageId, ceiling, ceiling).all<MediaRow & { uploader: string | null }>()).results;
+        ORDER BY f.attachment_version DESC`)
+        .bind(id, ctx.actor.workspaceId, pageId).all<MediaRow & { uploader: string | null }>()).results;
     const items = [];
     for (const file of rows) {
+        if (exposed && !exposed.has(file.attachment_version)) continue;
         items.push({ version: file.attachment_version, name: file.original_name, contentType: file.content_type,
             sizeBytes: file.size_bytes, sha256: await fileHash(ctx.files, file), createdAt: file.created_at,
             uploaderMemberId: file.uploaded_by_member_id, uploaderDisplayName: file.uploader, note: file.version_note,
             downloadUrl: versionUrl(id, file.attachment_version) });
     }
-    return { items };
+    return { items, currentVersion };
 }
 
 export async function serveMedia(ctx: FeatureContext, id: string, display?: string, version?: number, revision?: string) {
@@ -211,20 +258,20 @@ export async function serveMedia(ctx: FeatureContext, id: string, display?: stri
     const access = revision ? undefined : await fileVisibility(ctx, pageId);
     if (access && !await access.allows(id)) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
 
-    const published = access?.limited ? access.visible.publishedRevisionId ?? access.visible.workingRevisionId : undefined;
-    const exact = revision ? await visibleRevisionRow(ctx, pageId, revision) : published ? await revisionRow(ctx, pageId, published) : undefined;
-    const blocks = exact ? JSON.parse(exact.body_json) : access!.visible.blocks;
-    const properties = exact ? JSON.parse(exact.properties_json) : access!.visible.properties;
-    if (revision && (exact!.deleted_at || (await pageRow(ctx, pageId)).trashed_at ||
-        !(properties.coverFileId === id || properties.icon === `file:${id}` || bodyReferencesFile(blocks, id) ||
-            await propertyReferencesFile(ctx, pageId, properties, id))))
+    const exact = revision ? await visibleRevisionRow(ctx, pageId, revision) : await revisionRow(ctx, pageId,
+        (access!.limited && access!.visible.publishedRevisionId) || access!.visible.workingRevisionId);
+    const selected = selectedVersion(exact, id), requested = version ?? selected;
+    if (revision && (exact.deleted_at || (await pageRow(ctx, pageId)).trashed_at ||
+        !await snapshotExposesVersion(ctx, pageId, exact, id, requested)))
         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    const ceiling = exact ? (JSON.parse(exact.attachment_versions_json) as AttachmentVersions)[id] ?? 1 : undefined;
-    if (version !== undefined && ceiling !== undefined && version > ceiling)
+    if (access?.limited && !await snapshotExposesVersion(ctx, pageId, exact, id, requested) &&
+        !(version !== undefined && (await publishedVersions(ctx, pageId, id, requested)).has(requested)))
         throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    const file = await attachmentFile(ctx.db, ctx.actor.workspaceId, pageId, id, version ?? ceiling);
+
+    const file = await attachmentFile(ctx.db, ctx.actor.workspaceId, pageId, id, requested);
     if (!file) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
-    return mediaResponse(ctx.files, file, snapshotDisplayAllowed(properties, blocks, id, file.content_type, display));
+    return mediaResponse(ctx.files, file, snapshotDisplayAllowed(JSON.parse(exact.properties_json),
+        JSON.parse(exact.body_json), id, file.content_type, display));
 }
 export async function mediaResponse(files: R2Bucket, f: Pick<MediaRow, 'storage_key' | 'original_name' | 'content_type'>, inline: boolean) {
     const object = await files.get(f.storage_key);

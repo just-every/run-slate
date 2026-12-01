@@ -164,15 +164,15 @@ function AttachmentHistory({
   fileId: string;
   restore?: (fileId: string, version: number, key: string) => Promise<void>;
 }) {
-  const history = useResource<{ items: HistoryItem[] }>(`/api/media/${encodeURIComponent(fileId)}/versions`);
+  const history = useResource<{ items: HistoryItem[]; currentVersion: number }>(`/api/media/${encodeURIComponent(fileId)}/versions`);
   const [selected, setSelected] = useState<{ version: number; key: string }>();
   return (
     <>
       <RequestState loading={history.loading} error={history.error} retry={history.reload}>
         <ol className="history-list min-w-0">
-          {history.data?.items.map((item, index) => (
+          {history.data?.items.map(item => (
             <li key={item.version} className="min-w-0 rounded-card border border-line p-3">
-              <strong>Version {item.version}{index === 0 ? " · Latest" : ""}</strong>
+              <strong>Version {item.version}{item.version === history.data?.currentVersion ? " · Latest" : ""}</strong>
               <p className="break-words">{item.name}</p>
               <p className="text-small text-ink-muted">
                 {item.uploaderDisplayName ?? "Unknown uploader"} · <time dateTime={item.createdAt}>{versionTime.format(new Date(item.createdAt))}</time> · {item.sizeBytes} bytes
@@ -181,7 +181,7 @@ function AttachmentHistory({
               <p className="break-all text-tiny text-ink-muted">SHA-256 <code>{item.sha256}</code></p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <a href={item.downloadUrl} aria-label={`Download version ${item.version}`}>Download</a>
-                {restore && index > 0 ? (
+                {restore && item.version !== history.data?.currentVersion ? (
                   <Button size="sm" variant="secondary" onClick={() => setSelected({ version: item.version, key: operationKey() })}>
                     Restore version {item.version}
                   </Button>

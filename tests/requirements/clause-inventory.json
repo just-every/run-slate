@@ -3126,11 +3126,19 @@
       "id": "BLOCK-022",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "Attachment renditions (BLOCK-021), multi-version source imports (including IMP-007), per-version deletion, and a workspace export/re-import acceptance journey remain open.",
+      "unmetReason": "Attachment renditions (BLOCK-021), multi-version source imports (including IMP-007), and per-version deletion remain open.",
       "supportingTests": [
         {
           "file": "tests/e2e/media/attachment-versions.test.ts",
           "testName": "BLOCK-022 — retains same-name uploads and restores through the native attachment door"
+        },
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — keeps discarded and unpublished attachment bytes out of published history"
+        },
+        {
+          "file": "tests/e2e/media/attachment-versions.test.ts",
+          "testName": "BLOCK-022 — restores workspace attachment bytes, metadata and revision pins"
         }
       ]
     },

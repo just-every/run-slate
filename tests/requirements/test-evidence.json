@@ -11,6 +11,24 @@
       "reason": "Native HTTP coverage for same-name versioning, stable IDs, notes, uploader and hash, exact bytes, restore replay, revision pinning, page-scoped replacement, concurrent upload cleanup and denial without page access. The responsive browser callers are registered separately."
     },
     {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — keeps discarded and unpublished attachment bytes out of published history",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Exercises explicit publishing, draft discard, later unrelated edits, and exact-revision download access."
+    },
+    {
+      "file": "tests/e2e/media/attachment-versions.test.ts",
+      "testName": "BLOCK-022 — restores workspace attachment bytes, metadata and revision pins",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-022"
+      ],
+      "reason": "Exports and restores a native ZIP into a fresh deployment, then checks all three versions, metadata, hashes, original bytes and the earlier revision."
+    },
+    {
       "file": "tests/flagship/content/http.test.ts",
       "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state",
       "kind": "supporting-regression",
