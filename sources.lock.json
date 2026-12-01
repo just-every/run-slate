@@ -11056,7 +11056,7 @@
       "executable": false
     },
     "tests/e2e/imports/space-permissions.test.ts": {
-      "sha256": "19454151de110798139564b7c45d9bbdfcd32555f4b3e9003a3d9a4c17e89b1b",
+      "sha256": "1dc9178d5350bea42a2d7c847ebfd61eb9b26e49bbf7815f5d755ac4729bdcb1",
       "executable": false
     },
     "tests/e2e/imports/undo-cross-references.test.ts": {
@@ -13016,7 +13016,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "212d66abd2ca9f81e6777ce51658bd29838345ffecf5ed3171002b96a9d36ea2",
+      "sha256": "906f5d3ef3c4616dd808f1067af1e3bb09319c676e6eaf957fd4677923323a3a",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

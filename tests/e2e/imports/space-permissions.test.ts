@@ -105,6 +105,7 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
   expect.objectContaining({sourceId:'confluence-space:12', principalKind:'licensed', detail:expect.stringContaining('General access is omitted')}),
  ]));
  expect((await read(`${base}/report/spacePermissions`)).items).toEqual(permissions);
+ expect((await request(`${base}/report/spacePermissions`, {as:outsiderCookie})).status).toBe(404);
  expect(job.report.unmapped).toContainEqual(expect.objectContaining({sourceId:'confluence-space-permission:39'}));
  expect(job.report.unmapped).toContainEqual(expect.objectContaining({sourceId:'confluence-space-permission:36', detail:'creationDate'}));
  expect(job.report.unmapped).toContainEqual(expect.objectContaining({sourceId:'confluence-page:26', detail:expect.stringContaining('no matching source view grant')}));
@@ -164,4 +165,24 @@ it('IMP-011 — reviews Server and Data Center space grants and applies the revi
   expect((await request(`/p/${id}`, {as:''})).status).toBe(404);
  }
  expect(await env.DB.prepare('SELECT COUNT(*) AS count FROM public_exposures').first('count')).toBe(0);
+
+ const {page: destination} = await read(`/api/pages/${personal}`);
+ form.set('operationKey', crypto.randomUUID());
+ form.set('destinationPageId', personal);
+ form.set('expectedRevisionId', destination.revisionId);
+ form.set('mode', 'children');
+ const childUpload = await read('/api/imports', {method:'POST', body:form});
+ const childStep = (action: string, body: unknown = {}) =>
+  read(`/api/imports/${childUpload.id}/${action}`, {method:'POST', body});
+ let childJob = await childStep('preview', {mappings});
+ expect(childJob.report.counts.containers).toBe(0);
+ expect(childJob.report.warnings).toContainEqual(expect.objectContaining({detail:expect.stringContaining('Space grants require an import into a new container')}));
+ const childRunbook = childJob.report.wouldCreate.find((entry: {label:string}) => entry.label === 'Restricted runbook').targetId;
+ childJob = await childStep('apply', {fingerprint:childJob.report.fingerprint});
+ for (let n = 0; childJob.state !== 'completed' && n < 30; n++) childJob = await childStep('resume');
+ expect(childJob.state).toBe('completed');
+ expect((await request(`/api/pages/${childRunbook}`, {as:viewerCookie})).status).toBe(404);
+ expect((await request(`/api/pages/${childRunbook}`, {as:editorCookie})).status).toBe(404);
+ expect((await request(`/api/pages/${childRunbook}`)).status).toBe(200);
+ expect(await env.DB.prepare('SELECT COUNT(*) AS count FROM container_grants').first('count')).toBe(7);
 });
