@@ -20,23 +20,34 @@ export function diagramEditorAssets(): Plugin {
     }));
   return {
     name: 'slate:diagram-editor-assets',
-    configureServer(server) {
-      server.middlewares.use(diagramEditorPath.slice(0, -1), (request, response, next) => {
-        let path: string;
-        try { path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname.slice(1)); }
-        catch { return next(); }
-        const file = files.get(path);
-        if (!file) return next();
-        if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method ?? '')) return next();
-        for (const [name, value] of Object.entries(diagramAssetHeaders)) response.setHeader(name, value);
-        if (request.method === 'OPTIONS') {
+    // Let the asset middleware answer the iframe's opaque-origin preflight.
+    config: () => ({ server: { cors: { preflightContinue: true } } }),
+    configureServer: {
+      order: 'pre',
+      handler(server) {
+        server.middlewares.use(diagramEditorPath.slice(0, -1), (request, response, next) => {
+          let path: string;
+          try { path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname.slice(1)); }
+          catch { return next(); }
+          const file = files.get(path);
+          if (!file) return next();
+          if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method ?? '')) return next();
+          for (const [name, value] of Object.entries(diagramAssetHeaders)) response.setHeader(name, value);
+          if (request.method === 'OPTIONS') {
+            response.statusCode = 204;
+            return response.end();
+          }
+          response.setHeader('Content-Type', contentType(extname(path)) || 'application/octet-stream');
+          if (request.method === 'HEAD') return response.end();
+          createReadStream(file).pipe(response);
+        });
+        // Preserve the dev server's ordinary preflight response for other paths.
+        server.middlewares.use((request, response, next) => {
+          if (request.method !== 'OPTIONS') return next();
           response.statusCode = 204;
-          return response.end();
-        }
-        response.setHeader('Content-Type', contentType(extname(path)) || 'application/octet-stream');
-        if (request.method === 'HEAD') return response.end();
-        createReadStream(file).pipe(response);
-      });
+          response.end();
+        });
+      },
     },
     writeBundle({ dir }) {
       if (this.environment.name !== 'client' || !dir) return;

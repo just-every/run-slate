@@ -7168,7 +7168,7 @@
       "executable": false
     },
     "src/core/features/editor/diagrams/build-assets.ts": {
-      "sha256": "32bb776b360bc75ce7b2299f87c4eb1daa9ec0aa384182b08bacd58d4867e728",
+      "sha256": "ad586a850085e4e2a01d7a2651e30ef4e0c2f5cf7f73e66e23cf8d1dde8fd142",
       "executable": false
     },
     "src/core/features/editor/diagrams/content.ts": {
