@@ -8,6 +8,7 @@ import { featureContext } from "../../app/feature-context";
 import {
   listTemplates,
   previewTemplate,
+  templateHistory,
   saveTemplate,
   changeTemplate,
   applyTemplate,
@@ -32,6 +33,9 @@ export function createTemplatesRoutes() {
   );
   r.get("/:id/assets/:fileId", async (c) =>
     templateAsset(featureContext(c), c.req.param("id"), c.req.param("fileId")),
+  );
+  r.get("/:id/history", async (c) =>
+    c.json(await templateHistory(featureContext(c), c.req.param("id"))),
   );
   r.get("/:id", async (c) =>
     c.json(await previewTemplate(featureContext(c), c.req.param("id"))),

@@ -1,7 +1,17 @@
 import type { FeatureContext } from '../../app/feature-context';
+import { ApiProblem } from '../../app/problems';
 import { requirePageLevel } from '../sharing/current-access';
 import { labelForReader } from '../pages/mentions';
+import { listRecordHistory } from '../versions/record-history';
 import { labelQuotes } from './quotes';
+
+export async function threadHistory(ctx: FeatureContext, id: string) {
+  const thread = await ctx.db.prepare('SELECT page_id FROM comment_threads WHERE id=? AND workspace_id=?')
+    .bind(id, ctx.actor.workspaceId).first<{ page_id: string }>();
+  if (!thread) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+  await requirePageLevel(ctx, thread.page_id, 'view');
+  return listRecordHistory(ctx, 'comment-thread', id);
+}
 
 export async function listComments(ctx:FeatureContext,pageId:string) {
   await requirePageLevel(ctx,pageId,'view');

@@ -8,6 +8,7 @@ import {FavouriteControl} from "../../../navigation/ui/workspace/FavouriteContro
 import {ContainerBulk} from "./ContainerBulk";
 import {WorkspaceArchive} from "../../../archive/ui/WorkspaceArchive";
 import {TemplatesWorkspace} from "../../../templates/ui/workspace/TemplatesWorkspace";
+import {RecordHistory} from "../../../versions/ui/RecordHistory";
 import { useSearch } from "@tanstack/react-router";
 import { useEffect,useRef, useState } from "react";
 import { useResource } from "../../../../client/useResource";
@@ -224,6 +225,7 @@ function ContainerDetail({ id, updated }: { id: string; updated: () => void }) {
               updated();
             }}
           /></>:null}
+          <RecordHistory path={`/api/containers/${id}/history`} title="Space history" revisionId={resource.data.revisionId} />
           <details>
             <summary>Readership</summary>
             <AnalyticsPanel containerId={id} />

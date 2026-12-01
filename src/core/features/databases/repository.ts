@@ -73,9 +73,10 @@ export function revision(
   kind: string,
   entity: string,
   snapshot: unknown,
+  origin: string | null = null,
 ) {
   return ctx.db
-    .prepare("INSERT INTO structured_revisions VALUES (?,?,?,?,?,?,?)")
+    .prepare("INSERT INTO structured_revisions (id,workspace_id,entity_kind,entity_id,snapshot_json,actor_member_id,created_at,origin) VALUES (?,?,?,?,?,?,?,?)")
     .bind(
       id,
       ctx.actor.workspaceId,
@@ -84,6 +85,7 @@ export function revision(
       JSON.stringify(snapshot),
       ctx.actor.id,
       ctx.now,
+      origin,
     );
 }
 export function unlocked(row: DatabaseRow) {

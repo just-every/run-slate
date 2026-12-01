@@ -49,7 +49,7 @@ export async function setContainerHome(ctx: FeatureContext, id: string, input: H
         if (!await homePage(ctx, id, pageId)) throw new ApiProblem(400, 'INVALID_HOME', 'Choose a live page in this space.');
         statements.push(mutationGuard(ctx.db, "SELECT container_id=? AND workspace_id=? AND page_kind='page' AND lifecycle IN ('live','live-with-unpublished-changes') AND deleted_at IS NULL AND trashed_at IS NULL AND archived_at IS NULL FROM pages WHERE id=?", [id,ctx.actor.workspaceId,pageId]));
       }
-      statements.push(ctx.db.prepare('UPDATE containers SET home_page_id=?,revision_id=?,updated_at=? WHERE id=?').bind(pageId, revisionId, ctx.now, id), await containerRevision(ctx, id, revisionId, {...container,home_page_id:pageId,revision_id:revisionId,updated_at:ctx.now}));
+      statements.push(ctx.db.prepare('UPDATE containers SET home_page_id=?,revision_id=?,updated_at=? WHERE id=?').bind(pageId, revisionId, ctx.now, id), await containerRevision(ctx, id, revisionId, {...container,home_page_id:pageId,revision_id:revisionId,updated_at:ctx.now}, 'containers.home'));
       return { statements, entity:{id,kind:'container',revisionId}, value:{pageId,revisionId} };
     },
   });

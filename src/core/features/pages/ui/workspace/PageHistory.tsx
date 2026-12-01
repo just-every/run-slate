@@ -9,6 +9,7 @@ import { RequestState } from "../../../../app/ui/RequestState";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import { BlockView as RenderBlock } from "../../../editor/ui/blocks/BlockView";
 import type { BlockView } from "../../../../shared/api/content";
+import { displayRevisionTime } from "../../../versions/ui/revision-time";
 interface Revision {
   id: string;
   origin: string;
@@ -18,13 +19,6 @@ interface Revision {
   label: string | null;
   deletedAt: string | null;
   deletedByDisplayName: string | null;
-}
-const revisionTime = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit", month: "short", year: "numeric",
-  hour: "2-digit", minute: "2-digit", second: "2-digit",
-});
-function displayRevisionTime(value: string) {
-  return revisionTime.format(new Date(value));
 }
 export function PageHistory({
   document,

@@ -12,6 +12,7 @@ import { labelForReader } from "../pages/mentions";
 import { createUlid } from "../../shared/ulid";
 import { revision } from "../databases/repository";
 import { ensureStarterTemplates } from "./starters";
+import { listRecordHistory } from "../versions/record-history";
 import {
   snapshotPage,
   currentSnapshot,
@@ -33,6 +34,9 @@ interface TemplateRow {
 async function template(ctx: FeatureContext, id: string, edit = false) {
   await currentSubject(ctx);
   await ensureStarterTemplates(ctx);
+  return readTemplate(ctx, id, edit);
+}
+async function readTemplate(ctx: FeatureContext, id: string, edit = false) {
   const t = await ctx.db
     .prepare("SELECT * FROM knowledge_templates WHERE id=? AND workspace_id=?")
     .bind(id, ctx.actor.workspaceId)
@@ -47,6 +51,15 @@ async function template(ctx: FeatureContext, id: string, edit = false) {
       "Duplicate this shipped template to edit it.",
     );
   return t;
+}
+function requireTemplatePreview(t: TemplateRow) {
+  if (t.deleted_at) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
+}
+
+export async function templateHistory(ctx: FeatureContext, id: string) {
+  await currentSubject(ctx);
+  requireTemplatePreview(await readTemplate(ctx, id));
+  return listRecordHistory(ctx, "template", id);
 }
 export async function listTemplates(
   ctx: FeatureContext,
@@ -92,7 +105,7 @@ export async function listTemplates(
 }
 export async function previewTemplate(ctx: FeatureContext, id: string) {
   const t = await template(ctx, id);
-  if (t.deleted_at) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
+  requireTemplatePreview(t);
   const applyDestinations = await templateDestinations(ctx);
   return {
     permissions: await templatePermissions(ctx,{containerId:t.container_id,isShipped:!!t.is_shipped,deleted:!!t.deleted_at},applyDestinations),
@@ -179,7 +192,7 @@ export async function saveTemplate(
               ctx.now,
               revisionId,
             ),
-          revision(ctx, revisionId, "template", id, { ...input, snapshot }),
+          revision(ctx, revisionId, "template", id, { ...input, snapshot }, "templates.save"),
         ],
       };
     },
@@ -259,7 +272,7 @@ export async function changeTemplate(
             ),
         );
       statements.push(
-        revision(ctx, revisionId, "template", nextId, { ...t, ...input }),
+        revision(ctx, revisionId, "template", nextId, { ...t, ...input }, "templates." + input.action),
       );
       return {
         entity: { id: nextId, kind: "template", revisionId },

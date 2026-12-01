@@ -256,7 +256,8 @@
   list-style: none;
   padding: 0;
 }
-.slate-app .history-list button {
+.slate-app .history-list button,
+.slate-app .record-history .history-list > li {
   display: grid;
   gap: 4px;
   text-align: left;

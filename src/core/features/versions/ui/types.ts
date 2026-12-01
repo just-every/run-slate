@@ -2,6 +2,15 @@ import type { KnowledgePolicyProfile } from "../../../shared/knowledge/policies"
 
 export type VersionProfile = KnowledgePolicyProfile["page.version.v1"];
 
+export interface RecordHistoryEntry {
+  id: string;
+  createdAt: string;
+  authorMemberId: string | null;
+  authorDisplayName: string;
+  ordinal: number | null;
+  origin: string;
+}
+
 /** A revision as `REV-001` defines it, written out for a reader. */
 export interface VersionEntry {
   id: string;

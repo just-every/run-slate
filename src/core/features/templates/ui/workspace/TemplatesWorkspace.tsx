@@ -10,6 +10,7 @@ import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import { TopBar } from "../../../../app/ui/header/TopBar";
 import { PageTitle } from "../../../../app/ui/header/PageTitle";
 import { FilterChips, FilterMenu } from "../../../../app/ui/FilterMenu";
+import { RecordHistory } from "../../../versions/ui/RecordHistory";
 
 const shows: Record<string, string> = { active: "Active templates", archived: "Archived templates", deleted: "Deleted templates" };
 interface Template {
@@ -136,6 +137,7 @@ export function TemplatesWorkspace({ templateId,defaultContainerId,embedded }: {
                     }}
                   />
                   <p>{preview.data.description}</p>
+                  <RecordHistory key={preview.data.id} path={`/api/templates/${preview.data.id}/history`} title="Template history" revisionId={preview.data.revisionId} />
                   {preview.data.snapshot?<TemplateSnapshotPreview snapshot={preview.data.snapshot} templateId={preview.data.id} revisionId={preview.data.revisionId}/>:null}
                   <button
                     disabled={!preview.data.permissions?.canApply}

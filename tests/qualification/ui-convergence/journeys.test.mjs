@@ -60,6 +60,7 @@ import { concurrentEditingJourney } from './two-people-editing.mjs';
 import { accessChangeJourney } from './two-people-access.mjs';
 import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
+import {recordHistoryJourney} from './record-history-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
@@ -501,3 +502,11 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('REV-002 — spaces, templates and threads show read-only history and revoke access', { timeout: 180000 }, async () => {
+  const width = 1440;
+  await withWorkspace({ width, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await recordHistoryJourney(state, width);
+  });
+});

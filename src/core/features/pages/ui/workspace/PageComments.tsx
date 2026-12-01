@@ -17,6 +17,7 @@ import type { DocumentView } from "../../../../client/content";
 import type { RichText } from "../../../editor/ui/types";
 import { InlineText } from "../../../editor/ui/blocks/InlineText";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
+import { RecordHistory } from "../../../versions/ui/RecordHistory";
 
 interface Comment {
   id: string;
@@ -179,6 +180,7 @@ export function PageComments({ document, selection, onSent, title = "Discussion"
                   )}
                 </article>
               ))}
+            <RecordHistory path={`/api/comments/thread/${thread.id}/history`} title="Thread history" revisionId={thread.revision_id} />
           </section>
         ))}
       </RequestState>

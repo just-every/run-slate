@@ -190,6 +190,7 @@ export const knowledgeRecordRevisions = sqliteTable("record_revisions", {
   contentJson: text("content_json").notNull(),
   authorMemberId: text("author_member_id"),
   createdAt: text("created_at").notNull(),
+  origin: text("origin"),
 }, (table) => [
   uniqueIndex("record_revisions_entity_ordinal_idx").on(table.entityKind, table.entityId, table.ordinal),
   uniqueIndex("record_revisions_entity_hash_idx").on(table.entityKind, table.entityId, table.contentHash),

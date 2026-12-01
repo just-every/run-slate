@@ -30,7 +30,7 @@ export async function archiveContainer(ctx: FeatureContext, id: string, input: {
                 const plan = await prepareArchivePage(ctx, p.id, { operationKey: `${input.operationKey}:${p.id}`, expectedRevisionId: p.revision_id, action: input.restore ? 'restore' : 'archive', reason: input.reason }, createUlid(), { restoringContainer: input.restore ? id : undefined });
                 statements.push(...plan.statements);
             }
-            statements.push(await containerRevision(ctx, id, revisionId, { ...container, archived_at: input.restore ? null : ctx.now }));
+            statements.push(await containerRevision(ctx, id, revisionId, { ...container, archived_at: input.restore ? null : ctx.now }, input.restore ? 'containers.restore' : 'containers.archive'));
             return { statements, entity: { id, kind: 'container', revisionId }, value: { id, revisionId, archived: !input.restore } };
         } });
 }
