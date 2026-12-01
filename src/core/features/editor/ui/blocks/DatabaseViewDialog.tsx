@@ -30,7 +30,7 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
     }}>
     <label>
       Database
-      <select required value={databaseId} onChange={event => {
+      <select aria-label="Database" required value={databaseId} onChange={event => {
         setDatabaseId(event.target.value);
         setViewId("");
         setFilters([]);
@@ -41,7 +41,7 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
     </label>
     <label>
       Saved view
-      <select required value={viewId} onChange={event => setViewId(event.target.value)} disabled={!views.length}>
+      <select aria-label="Saved view" required value={viewId} onChange={event => setViewId(event.target.value)} disabled={!views.length}>
         <option value="">Choose a view</option>
         {views.map(view => <option key={view.id} value={view.id}>{view.name}</option>)}
       </select>
@@ -53,7 +53,7 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
       <legend>Embed criteria</legend>
       <label>
         Sort by
-        <select name="sortField" defaultValue={databaseId === definition?.databaseId ? definition.sorts?.[0]?.field ?? "" : ""}>
+        <select aria-label="Sort by" name="sortField" defaultValue={databaseId === definition?.databaseId ? definition.sorts?.[0]?.field ?? "" : ""}>
           <option value="">Use saved view sorting</option>
           <option value="$title">Name</option>
           {fields.map(field => <option key={field.id} value={field.id}>{field.name}</option>)}
@@ -61,7 +61,7 @@ export function DatabaseViewDialog({ definition, onSave, onClose }: {
       </label>
       <label>
         Direction
-        <select name="direction" defaultValue={databaseId === definition?.databaseId ? definition.sorts?.[0]?.direction ?? "asc" : "asc"}>
+        <select aria-label="Direction" name="direction" defaultValue={databaseId === definition?.databaseId ? definition.sorts?.[0]?.direction ?? "asc" : "asc"}>
           <option value="asc">Ascending</option>
           <option value="desc">Descending</option>
         </select>

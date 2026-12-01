@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "753186a228af95fd2bf3cae747ed7337ae330e6c81646aba02eebc1c48dad215",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "77241140d13d9162f979380945f852a3f940ec5d098ac0b636d466789b37a727",
       "executable": false
     },
     "DEMO.md": {
@@ -7308,7 +7308,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DatabaseViewDialog.tsx": {
-      "sha256": "7e310d2f4ea1193278126150690a248017b67901d78b6f1e27a1b317caea7187",
+      "sha256": "ff7b858462d5430903f8d27b8262f470fd901b35fde8457f93a63e115f0229ce",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/DividerBlock.tsx": {
@@ -13004,11 +13004,11 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "61a951b8dd703668862b78d6c4bb56f9b44bb03987f20b4a965027f2f32b86a3",
+      "sha256": "a52d53677bbe824d46b63f59fb8e9d4249c19b280ae5aef14f27be3bc148f0d3",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "ded6b62dab17339d3b77fa497e6d05049710ae7350647cc093901d5f125a7df5",
+      "sha256": "17c878943473134532840f7fed5a197f5f040069f37bc638ff877c1ee5c51157",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {
