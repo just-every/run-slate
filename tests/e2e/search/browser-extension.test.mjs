@@ -17,8 +17,10 @@ const databaseTitle = 'Quasar renewal customer';
 const restrictedTitle = 'Quasar restricted playbook';
 const bodyMarker = 'External page private body marker';
 const fixturePath = '/cases/private-path-marker?customer=private-url-marker';
+const edgeExecutable = process.env.SLATE_EXTENSION_EDGE_PATH;
+const browserName = edgeExecutable ? 'Microsoft Edge' : 'Chromium';
 
-// Chromium reports the toolbar popup as a separate DevTools target outside
+// The browser reports the toolbar popup as a separate DevTools target outside
 // Playwright's tab list. Drive that target after triggering the real action
 // so activeTab is granted to the fixture tab by the browser.
 async function openAction(cdp, tab, extensionId) {
@@ -95,7 +97,7 @@ function assertOutboundRequests(log, origin, fixtureOrigin, deniedOrigin, extens
   }
 }
 
-test('Downloaded Slate Search runs from the Chromium toolbar with native sign-in, private suggestions and readable results', { timeout: 180_000 }, async () => {
+test(`Downloaded Slate Search runs from the ${browserName} toolbar with native sign-in, private suggestions and readable results`, { timeout: 180_000 }, async () => {
   const artifacts = join(root, '.artifacts');
   await mkdir(artifacts, { recursive: true });
   const state = await mkdtemp(join(artifacts, 'browser-extension-'));
@@ -117,8 +119,11 @@ test('Downloaded Slate Search runs from the Chromium toolbar with native sign-in
     await seedAuroraFixture(state);
     runtime = await startEmittedWorker(state, localDevelopmentVars);
     const origin = runtime.baseUrl;
-    context = await chromium.launchPersistentContext(join(state, 'chromium'), {
-      channel: 'chromium', headless: true, ignoreDefaultArgs: ['--disable-extensions'],
+    context = await chromium.launchPersistentContext(join(state, 'browser'), {
+      channel: edgeExecutable ? 'msedge' : 'chromium',
+      executablePath: edgeExecutable,
+      headless: true,
+      ignoreDefaultArgs: ['--disable-extensions'],
       args: ['--enable-unsafe-extension-debugging', `--log-net-log=${logPath}`],
     });
     const tab = context.pages()[0];

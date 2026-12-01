@@ -3683,7 +3683,7 @@ Core · target · **partial**
 2. With `ourcompany.atlassian.net` listed as an old hostname and served by a fixture host, navigating to the `IMP-013` fixture's tiny link and page-ID URL lands on their Slate records, the documented public door on the same host is not redirected, and with the member's switch off the tiny link is not redirected.
 
 **Evidence.** `tests/e2e/search/browser-extension.test.mjs`; `tests/e2e/search/extension.test.ts`; `tests/portability/roundtrip.test.mjs`
-**Gap.** The workspace-labeled Manifest V3 extension uses native sign-in and readable page and record search. The owner controls exact origins for title suggestions, and the allowlist and its revision survive workspace backup and restore. An emitted local workspace and Chromium toolbar exercise activation, exact ports and title-only context. Dedicated card behavior, Ask, Confluence cutover redirects, enterprise install policy and independent Edge browser proof remain outstanding.
+**Gap.** The workspace-labeled Manifest V3 extension uses native sign-in and readable page and record search. The owner controls exact origins for title suggestions, and the allowlist and its revision survive workspace backup and restore. Local emitted-Worker journeys in Chromium and Microsoft Edge 158.0.4370.45 exercise toolbar activation, exact ports and title-only context. Dedicated card behavior, Ask, Confluence cutover redirects and enterprise install policy remain outstanding.
 
 #### CARD-003 — Required reading and announcements
 

@@ -3182,7 +3182,7 @@
       "id": "CARD-002",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The Workers registration covers owner settings, live access and searches without retained query snapshots. The separate Chromium journey loads the workspace-labeled package and covers native sign-in, activation, exact ports and title-only context. Dedicated cards, Ask, Confluence redirects, enterprise policy and independent Edge evidence remain outstanding.",
+      "unmetReason": "The Workers registration covers owner settings, live access and searches without retained query snapshots. The browser journey loads the workspace-labeled package and covers native sign-in, activation, exact ports and title-only context in Chromium and in a separate local Microsoft Edge run. Dedicated cards, Ask, Confluence redirects and enterprise policy remain outstanding.",
       "supportingTests": [
         {
           "file": "tests/e2e/search/extension.test.ts",

@@ -218,7 +218,7 @@ const failedTests = report
   : [];
 
 check("emitted Worker access matrix completed", artifactAccess.passed, artifactAccess);
-check("Chromium browser extension journey completed", browserExtension.status === 0, { exitCode: browserExtension.status });
+check("browser extension journey completed", browserExtension.status === 0, { exitCode: browserExtension.status });
 check("the Workers contract suite completed", suiteCompleted, { exitCode: suiteStatus, reason: suiteFailure, failedTests });
 check("evidence metadata is exact and current", suiteCompleted && evidence.errors.length === 0, {errors: evidence.errors, supportingTests: evidence.registered.size});
 const rawTagged=taggedTestInventory(report??{});

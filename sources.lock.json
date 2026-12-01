@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "bc5318815fff9238d71b0d9be7c5d025d5da69aac8ce1d6dd9f3ca7222bce8a8",
+      "sha256": "dfd35e355c79efea48489ae7933d63a8ac5d66e43225ff75ea712afb5d54e33d",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "8e6d62efa4c6245d07b2ef13a41274b7d7934e13f9958ad1cc29a5482a0cc748",
+      "sha256": "31faad39a61111cc43bc17c78c699df02558379a28d504871ae0f95be7ff4a3f",
       "executable": false
     },
     "DEMO.md": {
@@ -5564,7 +5564,7 @@
       "executable": false
     },
     "scripts/verify.mjs": {
-      "sha256": "ec033af6e19de26171a06e713114f56151d83a765f94433294fecf9ab60c9bc3",
+      "sha256": "c5d11b5c1a79ccb60a4c3e5a51e6c6b9a2e15b9f49ba4166dcaddabd7bd012e0",
       "executable": false
     },
     "SEED-COMMAND-CONTRACT.md": {
@@ -11284,7 +11284,7 @@
       "executable": false
     },
     "tests/e2e/search/browser-extension.test.mjs": {
-      "sha256": "c2d749273a72c7d6231d45c671400669434fe0dcb6ba457e4c69959083feec85",
+      "sha256": "8c8fbbee3e0ec90910a78509575f028ea6ea1ad58e1fce1df757757eed9cded2",
       "executable": false
     },
     "tests/e2e/search/discovery-journey.ts": {
@@ -13036,7 +13036,7 @@
       "executable": false
     },
     "tests/requirements/clause-inventory.json": {
-      "sha256": "0355b5aad271e138257d2f70ae0f0b3999881b0360e960ca0e005cbcf467f39f",
+      "sha256": "d35f3799b8678cb94ec783a9b9ecf8bbb02cdfff846fb5f9e111f4e6ea27ae7a",
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
