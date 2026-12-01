@@ -18,6 +18,20 @@ export function diagramEditorDocument(url: URL) {
     embed: '1', proto: 'json', configure: '1', offline: '1', local: '1', stealth: '1',
     noDevice: '1', suppressNewWindows: '1', lang: 'en'
   };
+  // The editor's suppressNewWindows flag still permits _self navigation.
+  // Keep links in the editable source without following them from this frame.
+  const startEditor = checkAllLoaded;
+  checkAllLoaded = function () {
+    if (mxScriptsLoaded && mxWinLoaded) {
+      Graph.prototype.openLink = function () { return window; };
+    }
+    startEditor();
+  };
+  for (const type of ['click', 'auxclick']) {
+    document.addEventListener(type, event => {
+      if (event.target.closest && event.target.closest('a[href]')) event.preventDefault();
+    }, true);
+  }
 </script>
 </head>
 <body class="geEditor geClassic">

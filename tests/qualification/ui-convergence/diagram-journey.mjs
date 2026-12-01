@@ -57,6 +57,12 @@ export async function diagramJourney({ page, context, origin, api, switchIdentit
   await page.getByRole('button', { name: 'Edit diagram', exact: true }).click();
   await expect(save).toBeEnabled({ timeout: 15000 });
   await expect(canvas.getByText('Review order', { exact: true }).first()).toBeVisible();
+  // A same-frame link must stay inert even for an origin allowed to host the
+  // seed's separate provider embeds.
+  const externalLink = 'https://www.youtube-nocookie.com/embed/diagram-link';
+  await context.route(externalLink, route => route.abort());
+  await canvas.evaluate((_, url) => { window.Graph.prototype.openLink(url, '_self'); }, externalLink);
+  await expect(canvas.getByText('Review order', { exact: true }).first()).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download .drawio', exact: true }).click();

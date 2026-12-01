@@ -10,7 +10,8 @@ export function DiagramBlock({ block, canEdit, onChange, blockRevision }: {
   onChange: (block: DiagramBlockData, expectedRevision?: string) => void;
   blockRevision?: (blockId: string) => string | undefined;
 }) {
-  const [editing, setEditing] = useState<{ source: string | null; revision?: string }>();
+  const [editing, setEditing] = useState<{ source: string | null; revision: string }>();
+  const revision = blockRevision?.(block.id);
   const download = () => {
     if (!block.source) return;
     const url = URL.createObjectURL(new Blob([block.source], { type: 'application/octet-stream' }));
@@ -24,7 +25,9 @@ export function DiagramBlock({ block, canEdit, onChange, blockRevision }: {
     {block.preview && <img src={diagramPreviewUrl(block.preview)} alt="Diagram" className="max-w-full rounded bg-white" />}
     {!block.preview && !canEdit && <p className="text-ink-muted">Empty diagram</p>}
     <div className="mt-2 flex flex-wrap gap-2">
-      {canEdit && <Button size="sm" variant="secondary" onClick={() => setEditing({ source: block.source, revision: blockRevision?.(block.id) })}>{block.source ? 'Edit diagram' : 'Create diagram'}</Button>}
+      {canEdit && <Button size="sm" variant="secondary" disabled={!revision} onClick={() => {
+        if (revision) setEditing({ source: block.source, revision });
+      }}>{block.source ? 'Edit diagram' : 'Create diagram'}</Button>}
       {block.source && <Button size="sm" variant="secondary" onClick={download}>Download .drawio</Button>}
     </div>
     {editing && canEdit && <DiagramEditor

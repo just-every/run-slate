@@ -122,7 +122,10 @@ export function usePageInsertion(pageId: string, editor: ReturnType<typeof usePa
     if (!error) void save();
   }
   function change(id: string, block: EditorBlock, expectedRevision?: string) {
-    if (current.current) remember(current.current.map(item => item.id === id ? block : item));
+    // An editor opened against a known block revision must retain that revision
+    // even when a concurrent insertion refreshes the page's revision map.
+    if (expectedRevision !== undefined) latestEditor.current.change(id, block, expectedRevision);
+    else if (current.current) remember(current.current.map(item => item.id === id ? block : item));
     else if (!latestEditor.current.blocks.length) insert([block]);
     else latestEditor.current.change(id, block, expectedRevision);
   }

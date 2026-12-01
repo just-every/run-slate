@@ -61,7 +61,8 @@ async function handleRequest(request: Request, bindings: AppBindings, execution:
       return request.method === "HEAD" ? new Response(null, response) : response;
     }
     if (url.pathname === diagramEditorPath && (request.method === "GET" || request.method === "HEAD")) {
-      const response = diagramEditorDocument(url);
+      const { publicDocumentLimit } = await import("./core/app/http-security");
+      const response = await publicDocumentLimit(request, bindings.DB) ?? diagramEditorDocument(url);
       return request.method === "HEAD" ? new Response(null, response) : response;
     }
     const diagramAsset = url.pathname.startsWith(diagramEditorPath);

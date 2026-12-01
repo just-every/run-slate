@@ -1035,6 +1035,7 @@
       "/health",
       "/api/auth/",
       "/assets/",
+      "/diagram-editor/",
       "/favicon.svg",
       "/favicon-32.png",
       "/favicon.ico",
