@@ -920,7 +920,7 @@
       "executable": false
     },
     ".github/scripts/journey-shards.json": {
-      "sha256": "70b7e33e48792a80dd4f8e28f1752b7ba671949e13ed99e4da16e7c66943a036",
+      "sha256": "e498ad487358f27c9acbb0a60a657b96045061f05e8a689209d68ad14aa4bd62",
       "executable": false
     },
     ".github/scripts/run-shard.sh": {
@@ -5872,7 +5872,7 @@
       "executable": false
     },
     "src/core/app/styles/shell.css": {
-      "sha256": "414cf9292a095819fec6c4cb946b45ff10530b5d64b7eb04a1fbefb5494eaf0d",
+      "sha256": "f9c5683ee83a9cd4a1e1bbae1eaf4845fde5abb4d3999ba8401cb2a60720c095",
       "executable": false
     },
     "src/core/app/styles/theme.css": {
@@ -5968,7 +5968,7 @@
       "executable": false
     },
     "src/core/app/ui/PageTree.tsx": {
-      "sha256": "1f935d615f695ede3293d72c08d56b6b41b6655980f85ec8a5429b01b9e290c0",
+      "sha256": "365666efe6ae2f5b7f8d10aadb3b53735cb8addfc265008456a5256766d0151d",
       "executable": false
     },
     "src/core/app/ui/PublicDuplicate.tsx": {
@@ -10020,7 +10020,7 @@
       "executable": false
     },
     "src/core/features/templates/permissions.ts": {
-      "sha256": "4ee48d2a8cb39f2ed853140e7d45a908c52aabe3e931e22a1ff4a0d41bee0c91",
+      "sha256": "c08aaf5dba0a1c41fe7e94f1925f1ddcf29af7d233c4e7dd064a451f7d7281b0",
       "executable": false
     },
     "src/core/features/templates/routes.ts": {
@@ -12672,7 +12672,11 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "b5b63be3e0d83fdcb53e5622b59248982c17bdf36400843d33ff9f43b9407c74",
+      "sha256": "da8cdc171ac6dcc0848a3e529c76bf1301d75e6df543923932f589dad4451744",
+      "executable": false
+    },
+    "tests/qualification/ui-convergence/keyboard-page-creation-journey.mjs": {
+      "sha256": "6c89531864eda2728c9da829f202149cbce9c268b27407b41ca0313e32c77cbf",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
