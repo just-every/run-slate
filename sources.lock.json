@@ -12692,7 +12692,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/knowledge-cards-journey.mjs": {
-      "sha256": "ca4467dc3f45509a73f0d5b9aee0cbd625145fd3b7a30b53da73b1a98ea3da22",
+      "sha256": "7c35af779f2360aab8542df7c5e7ea90b53aa124afba8ea615643dfd610e982e",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {

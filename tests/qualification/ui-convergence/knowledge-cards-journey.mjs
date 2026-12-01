@@ -35,10 +35,10 @@ export async function knowledgeCardsJourney(state) {
     await expect(cardList.getByText('No cards yet')).toBeVisible();
     await cardList.getByRole('button', { name: 'Create card' }).click();
     const dialog = page.getByRole('dialog', { name: 'Create a card' });
-    await dialog.getByLabel('Question title').fill(title);
-    await dialog.getByLabel('Owner', { exact: true }).selectOption('browser-owner');
+    await dialog.getByRole('textbox', { name: 'Question title', exact: true }).fill(title);
+    await dialog.getByRole('combobox', { name: 'Owner', exact: true }).selectOption('browser-owner');
     await expect(dialog.getByText('Verification required', { exact: true })).toBeVisible();
-    const answer = dialog.getByLabel('Answer', { exact: true });
+    const answer = dialog.getByRole('textbox', { name: 'Answer', exact: true });
     await answer.fill(words.slice(0, 500).join(' '));
     await expect(dialog.getByText('Consider using a page', { exact: false })).toHaveCount(0);
     await answer.fill(fullText);
