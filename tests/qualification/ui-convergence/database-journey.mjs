@@ -35,7 +35,8 @@ export async function databaseJourney(state) {
   await mutate(base + '/records', { title: 'Other record', values: { [keep.id]: 'Outside the search' } });
   await page.goto(`${origin}/app/databases/${database.id}`, { waitUntil: 'networkidle' });
 
-  await page.getByRole('button', { name: 'New record', exact: true }).click();
+  await page.getByRole('region', { name: 'Records table', exact: true })
+    .getByRole('button', { name: 'New record', exact: true }).click();
   const intake = page.getByRole('dialog', { name: 'New record', exact: true });
   await expect(intake.getByRole('textbox', { name: hidden.name, exact: true })).toHaveCount(0);
   await intake.getByRole('textbox', { name: 'Name', exact: true }).fill('New intake');
@@ -48,6 +49,8 @@ export async function databaseJourney(state) {
   await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);
   await find.fill('Do not export hidden details');
   await expect(page.getByRole('link', { name: title, exact: true })).toHaveCount(0);
+  await find.fill('Selected');
+  await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
   await find.fill('');
 
   async function openRemoval() {

@@ -12484,7 +12484,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-journey.mjs": {
-      "sha256": "4b67f93bb188c7711edcb55f43d47366580091a9a7e11ac6e3841d1e734a59e0",
+      "sha256": "389b7666432cba3cdea6f60fa93a10b27ef20c3eba61bcf47a85fee492e94793",
       "executable": false
     },
     "tests/qualification/ui-convergence/decision-edit-journey.mjs": {
