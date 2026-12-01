@@ -1130,6 +1130,7 @@
     },
     "attachmentStorageBytesPerDeployment": 8589934592,
     "uploadBytesPerFile": 104857600,
+    "attachmentTextBytes": 32768,
     "uploadTypes": [
       "application/pdf",
       "text/plain",

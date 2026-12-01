@@ -3,7 +3,7 @@ import {recordDate} from '../../../../client/recordDates';
 import type {FilterChip} from '../../../../app/ui/FilterMenu';
 export type Refinements={containerId:string;contributorId:string;status:string;label:string;sort:string;updatedFrom:string;updatedTo:string;includeTrashed:boolean};
 export const emptyRefinements:Refinements={containerId:'',contributorId:'',status:'',label:'',sort:'',updatedFrom:'',updatedTo:'',includeTrashed:false};
-export const lookIn:Record<string,string>={page:'Pages',record:'Records',container:'Spaces',template:'Templates','comment-thread':'Comments'};
+export const lookIn:Record<string,string>={page:'Pages',record:'Records',container:'Spaces',template:'Templates','comment-thread':'Comments',attachment:'Attachments'};
 export function useSearchOptions() {
  const spaces=useResource<{items:{id:string;name:string}[]}>('/api/containers');const members=useResource<{items:{id:string;displayName:string}[]}>('/api/members');const statuses=useResource<{items:{key:string;label:string}[]}>('/api/status');
  return {spaces,members,statuses};

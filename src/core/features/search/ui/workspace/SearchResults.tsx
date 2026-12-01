@@ -5,14 +5,16 @@ import {TrustBadge} from '../TrustBadge';
 import type {PageTrust} from '../../trust-types';
 import {displayDate} from '../../../../app/ui/displayDate';
 import {personInitials} from '../../../../shared/person-identity';
+import type {AttachmentTextStatus} from '../../../media/search-text';
 
 export interface SearchResultView {
   id:string;title:string;snippet:string;kind:string;href:string;highlights:string[];updatedAt:string;
   containerId?:string|null;status?:string|null;
+  parentTitle?:string;parentHref?:string;attachmentTextStatus?:AttachmentTextStatus;
   trust?:PageTrust;
   similarPages?:{id:string;title:string;href:string;trust?:PageTrust}[];
 }
-const kinds:Record<string,string>={page:'Page',record:'Record',container:'Space',template:'Template','comment-thread':'Comment'};
+const kinds:Record<string,string>={page:'Page',record:'Record',container:'Space',template:'Template','comment-thread':'Comment',attachment:'Attachment'};
 const states:Record<PageTrust['state'],string>={verified:'Verified',lapsed:'Lapsed',unverified:'Unverified'};
 function highlightedHref(href:string,terms:string[]) {
   return href+(href.includes('?')?'&':'?')+new URLSearchParams(terms.map(term=>['highlight',term]));
@@ -33,14 +35,17 @@ export function SearchResults({items,spaceName,statusLabel}:{items:SearchResultV
   return <ul className="search-results row-list">{items.map(result=>{
     const space=result.containerId&&result.kind!=='container'?spaceName(result.containerId):undefined;
     const status=result.kind==='record'&&result.status?statusLabel(result.status):undefined;
-    const snippet=formatSearchSnippet(result.snippet).trim();
+    const attachment=result.kind==='attachment';
+    const snippet=(attachment?result.snippet:formatSearchSnippet(result.snippet)).trim();
+    const indexing=result.attachmentTextStatus==='partial'?'Partially indexed':result.attachmentTextStatus==='none'?'No searchable text':undefined;
     return <li key={`${result.kind}:${result.id}`}>
       <div className="result-body">
-        <a href={highlightedHref(result.href,result.highlights)}>
+        <a href={attachment?result.href:highlightedHref(result.href,result.highlights)}>
           <span className="eyebrow">{kinds[result.kind]??result.kind}</span>
           <h2>{result.kind==='comment-thread'?'Comment on ':''}<HighlightedText text={result.title} terms={result.highlights}/></h2>
           {status||snippet?<p>{status?<span className="status-tag">{status}</span>:null}<HighlightedText text={snippet} terms={result.highlights}/></p>:null}
         </a>
+        {result.parentHref&&result.parentTitle?<p>In <a href={result.parentHref}>{result.parentTitle}</a>{indexing?` · ${indexing}`:null}</p>:null}
         {result.similarPages?.length?<details className="similar-pages">
           <summary>{result.similarPages.length} similar {result.similarPages.length===1?'page':'pages'}</summary>
           <ul>{result.similarPages.map(item=><li key={item.id}>

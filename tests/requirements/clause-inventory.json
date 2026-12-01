@@ -3154,8 +3154,13 @@
       "id": "SEARCH-013",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "The Workers journey covers .docx, plain text, Markdown and CSV file blocks through media, page and search routes. Other formats, version-aware viewers, OCR, citations, import completion and the latency bound remain unproven.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/search/attachments.test.ts",
+          "testName": "Attachment body search follows page access and attachment removal"
+        }
+      ]
     },
     {
       "id": "SEARCH-014",

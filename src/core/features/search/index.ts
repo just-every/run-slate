@@ -2,6 +2,7 @@ import type { FeatureContext } from '../../app/feature-context';
 import {ApiProblem} from '../../app/problems';
 import { dirtyIndexDocuments } from './index-documents';
 import { searchTextRows } from './text-rows';
+import { attachmentDocument } from './attachment-documents';
 
 export interface SearchRefreshBounds {maxBatches?:number;keyLimit?:number}
 /** Every dirty generation is removed atomically with its complete canonical
@@ -10,12 +11,14 @@ export async function refreshSearchIndex(ctx:FeatureContext,bounds:SearchRefresh
  let refreshed=0,batches=0;const encoder=new TextEncoder(),limit=Math.max(1,Math.min(100,bounds.keyLimit??100));
  const columns=['key','variant','workspace_id','kind','id','page_id','title','text','title_fold','text_fold','tokens','record_shared','document_json','container_id','status','lifecycle','archived_at','trashed_at','author_id','updated_at','contributors_json'];
  while(batches<(bounds.maxBatches??Infinity)) {
-  const {dirty,rows,published,records}=await dirtyIndexDocuments(ctx,limit);
+  const {dirty,rows,published,records,attachments}=await dirtyIndexDocuments(ctx,limit);
   if(!dirty.length)return refreshed;
   const byKey=new Map(rows.map(r=>[`${r.kind}:${r.id}`,r]));
   let markers:string[]=[],entries:string[]=[],bytes=6;
   for(const d of dirty){
-   const row=byKey.get(d.key),revision=row?.pageId?published.get(row.pageId):undefined;
+   const file=attachments.get(d.key);
+   const row=file?await attachmentDocument(ctx,file):byKey.get(d.key);
+   const revision=!file&&row?.pageId?published.get(row.pageId):undefined;
    const projected=row?searchTextRows(row,ctx.actor.workspaceId,revision,records.get(row.id)).map(r=>JSON.stringify({...r,generation:d.generation})):[];
    const marker=JSON.stringify(d),size=2*(encoder.encode(marker).length+1)+projected.reduce((sum,item)=>sum+encoder.encode(item).length+1,0);
    // Each batch binds the generation markers twice and the projection once.

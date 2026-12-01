@@ -749,6 +749,13 @@
       "reason": "Controlled local Worker regression of the DOCS-001 public documentation routes: what the documents render and which requests they refuse. No browser, cookie, accessibility, emitted-artifact or full clause acceptance claim."
     },
     {
+      "file": "tests/e2e/search/attachments.test.ts",
+      "testName": "Attachment body search follows page access and attachment removal",
+      "kind": "supporting-regression",
+      "clauses": ["SEARCH-013"],
+      "reason": "Workers HTTP journey covers file-only text matches, filenames, excerpts and highlight terms, parent pages, authorized downloads, the text cap, exclusion before attaching and after removal, and inaccessible files contributing zero results or counts."
+    },
+    {
       "file": "tests/e2e/search/fts-permissions.test.ts",
       "testName": "Indexed search uses current native authority for literal matches, totals, facets and cursors",
       "kind": "supporting-regression",

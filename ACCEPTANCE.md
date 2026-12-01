@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 59 | 239 | 34 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 59 | 239 | 40 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3606,7 +3606,7 @@ Core · target · **partial** · Register R-1
 
 #### SEARCH-013 — Search inside attached files
 
-Core · target · **missing**
+Core · target · **partial**
 
 **Requirement.** Slate extracts the text of every attachment of a type `BLOCK-021` previews and indexes it with the page. That covers PDF text layers, Office and OpenDocument text, slide text and speaker notes, sheet cell values, plain text, Markdown and code. Extraction reads the latest version (`BLOCK-022`), up to `seed.json → limits.attachmentTextBytes` per file. When AI is on (`AI-001`), image-only PDFs and images are read by the owner's configured provider and indexed the same way. - **Results.** Global search (`SEARCH-001`) matches attachment text within its 500ms bound. A match is returned as the file, naming its page, with a snippet from the file and the match highlighted. Opening it opens the viewer at the matching page, sheet or slide. Search can be filtered to attachments, and by file type (`SEARCH-010`). - **Access.** `SEARCH-005` applies unchanged: a member without access to the page gets no result, snippet, facet or total from its files. - **Freshness.** A new version is re-indexed through the page's dirty generation (`PORT-004`), and text from an older version stops matching. - **Limits.** A file whose text exceeds the limit shows "partially indexed". A file with no extractable text shows "no searchable text" while AI is off. - **Answers.** Cited answers (`ANSWER-001`) may cite attachment text. The citation opens the viewer at the cited version and page.
 
@@ -3615,8 +3615,8 @@ Core · target · **missing**
 2. Searching each phrase returns that file and its page with a snippet from the file.
 3. A browser journey opens the viewer at the matching page. - A member without access to the page gets no result, snippet, facet or total for any of the phrases. - Uploading version 2 without the phrase makes the phrase stop matching once indexing settles. - A file larger than the text limit shows "partially indexed". - With AI on and a provider fake at the network edge, a scanned PDF's phrase becomes searchable. - An import of the `IMP-007` fixture has its attachment text searchable before the import is Completed (`PORT-004`).
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/e2e/search/attachments.test.ts` — "Attachment body search follows page access and attachment removal"
+**Gap.** Word (.docx), plain text, Markdown and CSV file blocks are searchable by their text. Search shows the parent page, highlights the excerpt and uses the authorized download. Other formats, version-aware viewers, OCR, answer citations, full import readiness and the latency bound remain open.
 
 #### SEARCH-014 — Old Confluence URLs find their Slate record
 

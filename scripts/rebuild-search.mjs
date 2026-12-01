@@ -17,6 +17,6 @@ try {
  const {rebuildSearchIndex}=await import(pathToFileURL(outfile).href);
  proxy=await getPlatformProxy({configPath:path.resolve(values.config),persist:{path:path.resolve(values['persist-to'],'v3')}});
  const started=performance.now();
- const refreshed=await rebuildSearchIndex({db:proxy.env.DB,actor:{workspaceId:values.workspace},now:new Date().toISOString()});
+ const refreshed=await rebuildSearchIndex({db:proxy.env.DB,files:proxy.env.FILES,actor:{workspaceId:values.workspace},now:new Date().toISOString()});
  console.log(JSON.stringify({workspace:values.workspace,refreshed,elapsedMs:performance.now()-started,scope:'local canonical text rebuild; no provider or access cache'}));
 } finally {await proxy?.dispose();await rm(directory,{recursive:true,force:true});}

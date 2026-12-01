@@ -9,7 +9,13 @@ import type { searchQuery } from './query';
 type Query = Awaited<ReturnType<typeof searchQuery>>;
 export interface SearchSnapshot { groups: string[][]; revisions: Record<string, string> }
 const changed = () => new ApiProblem(409, 'SEARCH_CHANGED', 'Content or access changed during search. Start a fresh search.');
-const documentSql = (alias: string) => `COALESCE(${alias}.document_json,(SELECT t.document_json FROM search_text t WHERE t.key=${alias}.key AND t.variant=${alias}.variant))`;
+const documentSql = (alias: string) => {
+  const indexed = `COALESCE(${alias}.document_json,(SELECT t.document_json FROM search_text t WHERE t.key=${alias}.key AND t.variant=${alias}.variant))`;
+  return `CASE WHEN ${alias}.kind='attachment' THEN json_set(${indexed},
+    '$.parentTitle',${alias}.selected_page_title,'$.revisionId',COALESCE(${alias}.selected_revision,${alias}.id),
+    '$.containerId',${alias}.containerId,'$.lifecycle',${alias}.lifecycle,'$.archivedAt',${alias}.archived_at,
+    '$.trashedAt',${alias}.trashed_at,'$.authorId',${alias}.author_id) ELSE ${indexed} END`;
+};
 function ordering(input: SearchInput) {
   return input.sort === 'updated' ? 'updatedAt DESC,score DESC,trustRank ASC,id ASC' : input.sort === 'views' ? 'views DESC,score DESC,trustRank ASC,updatedAt DESC,id ASC' : 'score DESC,trustRank ASC,updatedAt DESC,id ASC';
 }
