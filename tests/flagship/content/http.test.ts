@@ -377,6 +377,8 @@ it("publication, human verification and media enforce current reader authority",
    operationKey: createUlid(), expectedRevisionId: (await f.request('GET', `/api/pages/${p.pageId}`)).data.page.revisionId,
    blocks: [{id: createUlid(), blockType: 'media', treePosition: '1', content: {
      kind: 'file', source: {url: visible.downloadUrl, fileId: visible.id, name: 'private.txt'}, caption: '', alt: '',
+   }}, {id: createUlid(), blockType: 'link-card', treePosition: '2', content: {
+     url: visible.url, display: 'plain', previewState: 'refused',
    }}],
  });
  expect(pinned.status).toBe(200);
@@ -394,7 +396,12 @@ it("publication, human verification and media enforce current reader authority",
  const copiedBytes = await f.app.request(`https://local.test${copiedFile.url}`, { headers: {'x-test-actor': f.a} }, env);
  expect(copiedBytes.status).toBe(200);
  expect(await copiedBytes.text()).toBe('secret bytes');
- expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM files WHERE page_id=?').bind(copy.data.value.pageId).first('n')).toBe(1);
+ const copiedLink = copiedPage.data.blocks[1].content.url;
+ expect(copiedLink).not.toBe(visible.url);
+ const linkedBytes = await f.app.request(`https://local.test${copiedLink}`, { headers: {'x-test-actor': f.a} }, env);
+ expect(linkedBytes.status).toBe(200);
+ expect(await linkedBytes.text()).toBe('updated bytes');
+ expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM files WHERE page_id=?').bind(copy.data.value.pageId).first('n')).toBe(2);
 }}
  ]);
 }}

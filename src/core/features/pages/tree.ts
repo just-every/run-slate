@@ -6,6 +6,7 @@ import { contentPolicy } from './policy';
 import { isPrivateLifecycle } from '../sharing/access';
 import { publicPage } from '../publishing/service';
 import { storedSource, versionUrl, type AttachmentVersions, type MediaRow } from '../media/versions';
+import { linkedFileId } from '../media/references';
 import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation, mutationGuard, requestHash } from '../../app/operations';
 import { contentLimits } from '../editor/limits';
@@ -174,6 +175,9 @@ export async function duplicatePage(ctx: FeatureContext, id: string, input: {
                     for (const block of s.blocks) {
                         const source = storedSource(block);
                         if (source) addReference(source.id, source.pin);
+                        // Local attachment links authorize a download only on the signed-in page.
+                        const linked = exposure ? undefined : linkedFileId(block);
+                        if (linked) addReference(linked);
                     }
                     if (s.properties.coverFileId) addReference(s.properties.coverFileId);
                     if (s.properties.icon?.startsWith('file:')) addReference(s.properties.icon.slice(5));

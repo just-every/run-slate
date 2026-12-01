@@ -4,8 +4,13 @@ import type { BlockView } from '../../shared/api/content';
 export function bodyReferencesFile(blocks: BlockView[], id: string) {
     return blocks.some(b => b.blockType === 'media' && referencesSource((b.content as any).source, id));
 }
+export function linkedFileId(block: BlockView) {
+    if (block.blockType !== 'link-card') return undefined;
+    const { url } = block.content as { url?: string };
+    return /^\/api\/media\/([^/?#]+)$/.exec(url ?? '')?.[1];
+}
 export function bodyLinksFile(blocks: BlockView[], id: string) {
-    return blocks.some(b => b.blockType === 'link-card' && (b.content as {url?:string}).url === `/api/media/${id}`);
+    return blocks.some(block => linkedFileId(block) === id);
 }
 export function referencesSource(source: {fileId?:string;url?:string} | null | undefined, id:string) {
     return source?.fileId === id || source?.url?.split('?')[0] === `/api/media/${id}`;
