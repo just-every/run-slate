@@ -8540,7 +8540,7 @@
       "executable": false
     },
     "src/core/features/notifications/creation-access.ts": {
-      "sha256": "a0a9534d162b44e860b6bd48853840986a4f6cd06126e68182a56c92de97301f",
+      "sha256": "fe0eee630bbeaaea2c6d6c0daad543eda0e014a7ef995a7fe6db3e0c0763089e",
       "executable": false
     },
     "src/core/features/notifications/dispatch.ts": {
@@ -11152,7 +11152,7 @@
       "executable": false
     },
     "tests/e2e/notifications/required-reading.test.ts": {
-      "sha256": "c6e37ba504b61d6226e6d9d856a280585c203c6afb9ddb1f0247156a14f1f4df",
+      "sha256": "6b91885b9c63c00c4685f938f9df9a668bd349417f1c98ce3c6cccf25e3d8ce6",
       "executable": false
     },
     "tests/e2e/outbox-auth.mjs": {
@@ -13044,7 +13044,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "baf41d1286bea4a63460feb376f3c510cf0a7a5d6a0c0446c010c42fdd002436",
+      "sha256": "d0ee5a5b761a2480ee5bc22de0928189850d220beafac07dab6347841a337d20",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

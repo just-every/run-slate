@@ -9,20 +9,22 @@ export function pageReadableSql(member:string,page:string,workspace:string,now:s
  // Match principals once over the grant candidates. Repeating the full match
  // expression for own, inherited and container grants exceeds D1's expression
  // depth when a notification also checks its source audience.
+ // UNION visits each ancestor once. A chain without a root or restriction
+ // boundary is incomplete and cannot supply a grant.
  return `EXISTS(SELECT 1 FROM pages p JOIN containers c ON c.id=p.container_id JOIN workspaces w ON w.id=p.workspace_id
  WHERE p.id=${page} AND p.workspace_id=${workspace} AND p.deleted_at IS NULL AND ${includeTrashed?'1':'p.trashed_at IS NULL'} AND c.trashed_at IS NULL
  AND (c.visibility<>'personal' OR EXISTS(SELECT 1 FROM container_owners co WHERE co.container_id=c.id AND co.member_id=${member}.id))
  AND (${member}.member_kind<>'guest' OR (c.guest_access<>'forbidden' AND w.guest_access<>'forbidden'))
  AND ((${privatePage} AND p.author_member_id=${member}.id) OR EXISTS(
- WITH RECURSIVE chain(id,parent_id,inheritance,depth) AS (
-  SELECT p.id,p.parent_page_id,p.access_inheritance,0
-  UNION ALL SELECT a.id,a.parent_page_id,a.access_inheritance,chain.depth+1 FROM pages a JOIN chain ON a.id=chain.parent_id
-   WHERE chain.inheritance<>'restricted' AND a.container_id=p.container_id AND a.workspace_id=p.workspace_id AND a.deleted_at IS NULL AND chain.depth<20
+ WITH RECURSIVE chain(id,parent_id,inheritance) AS (
+  SELECT p.id,p.parent_page_id,p.access_inheritance
+  UNION SELECT a.id,a.parent_page_id,a.access_inheritance FROM pages a JOIN chain ON a.id=chain.parent_id
+   WHERE chain.inheritance<>'restricted' AND a.container_id=p.container_id AND a.workspace_id=p.workspace_id AND a.deleted_at IS NULL
  ), candidates AS (
   SELECT g.principal_kind,g.principal_id,g.revoked_at,g.expires_at FROM page_grants g JOIN chain ON chain.id=g.page_id
-   WHERE NOT (${privatePage}) OR (chain.depth=0 AND g.principal_kind IN ('member','group'))
+   WHERE NOT (${privatePage}) OR (chain.id=p.id AND g.principal_kind IN ('member','group'))
   UNION ALL SELECT g.principal_kind,g.principal_id,g.revoked_at,g.expires_at FROM container_grants g WHERE g.container_id=c.id
    AND NOT (${privatePage}) AND NOT EXISTS(SELECT 1 FROM chain WHERE inheritance='restricted')
-   AND NOT EXISTS(SELECT 1 FROM chain WHERE parent_id IS NOT NULL AND inheritance<>'restricted' AND NOT EXISTS(SELECT 1 FROM chain child WHERE child.id=chain.parent_id))
- ) SELECT 1 FROM candidates g WHERE ${grantSql(member,'c',now)})))`;
+ ) SELECT 1 FROM candidates g WHERE ${grantSql(member,'c',now)}
+   AND EXISTS(SELECT 1 FROM chain WHERE parent_id IS NULL OR inheritance='restricted'))))`;
 }

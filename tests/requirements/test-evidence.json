@@ -8,7 +8,7 @@
       "clauses": [
         "CARD-003"
       ],
-      "reason": "The native Workers routes cover idempotent assignment and acknowledgment, tenant isolation, and withholding a reminder when page access is revoked at the deadline. The browser journey supplies the three-recipient workflow and restricted report evidence."
+      "reason": "The native Workers routes cover idempotent assignment and acknowledgment, tenant isolation, inherited access in a deep page tree, and withholding a reminder when page access is revoked at the deadline. The browser journey supplies the three-recipient workflow and restricted report evidence."
     },
     {
       "file": "tests/flagship/content/http.test.ts",

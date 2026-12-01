@@ -6,13 +6,20 @@ import { reviewFixture } from '../review/fixture';
 import { seedMember, seedWorkspace, sessionFor } from '../setup/fixtures';
 
 test('CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access', async () => {
-  const { cookies, now, request, sql } = await reviewFixture();
+  const { cookies, now, page, request, sql } = await reviewFixture();
   const { workspaceId } = await seedWorkspace({ name: 'Other workspace' });
   const { memberId } = await seedMember(workspaceId, { email: 'other-owner@test.invalid', displayName: 'Other owner', role: 'owner' });
   cookies['other-owner'] = await sessionFor(memberId);
   await sql("INSERT INTO groups(id,workspace_id,name,created_at,updated_at,revision_id) VALUES('foreign-group',?,'Foreign group',?,?,'r')", workspaceId, now, now);
+  // Native page access inherits the container grant throughout a deep tree.
+  let parentPageId: string | undefined;
+  for (let depth = 0; depth < 22; depth++) {
+    const id = `reading-parent-${depth}`;
+    await page(id, { parent: parentPageId });
+    parentPageId = id;
+  }
   const createPage = await request('owner', 'POST', '/api/pages', {
-    operationKey: 'reading-page', containerId: 'c', title: 'Read this runbook',
+    operationKey: 'reading-page', containerId: 'c', parentPageId, title: 'Read this runbook',
   });
   expect(createPage.status).toBe(200);
   const pageId = createPage.data.value.pageId as string;
@@ -76,4 +83,10 @@ test('CARD-003 — required reading replays assignment and acknowledgment and re
     { name: 'denied', acknowledged: false },
     { name: 'reader', acknowledged: true },
   ] });
+  const second = await request('owner', 'POST', '/api/required-reading', { ...input, operationKey: 'reading-second-assignment' });
+  expect(second.status).toBe(200);
+  await scheduledDiscovery(env as AppBindings, second.data.value.dueAt);
+  const readerInbox = await request('reader', 'GET', '/api/notifications');
+  expect(readerInbox.data.items.filter((item: { event: string; reading?: { id: string } }) =>
+    item.event === 'required-reading-reminder' && item.reading?.id === second.data.value.id)).toHaveLength(1);
 });
