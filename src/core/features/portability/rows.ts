@@ -1,7 +1,7 @@
 import {forbiddenColumns,type DataRow} from './archive';
 
 export const restoredRecordScheduleReason = 'Restored: save the schedule again to resume it as yourself.';
-export function restoredRecordSchedule(row: Record<string, unknown>, now: string) {
+export function restoredRecordSchedule(row: Record<string, unknown>, now: string): DataRow {
  return row.recurrence_json != null && row.paused_at == null
   ? { paused_at: now, paused_reason: restoredRecordScheduleReason }
   : {};

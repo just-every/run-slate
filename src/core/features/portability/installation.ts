@@ -1,4 +1,4 @@
-import type { Row } from '@runeditrun/rer/modules/portability';
+import type { ArchivePolicy, Row } from '@runeditrun/rer/modules/portability';
 import { ApiProblem } from '../../app/problems';
 import { excludedTables, derivedSearchTables } from './tables';
 import { forbiddenColumns, schema, type DataRow } from './archive';
@@ -37,5 +37,5 @@ export async function installationPolicy(db: D1Database) {
       if (table === agentMetadata) return { ...row, token_hash: 'erased:' + row.id, scope_json: '{}', expires_at: restoredAt, revoked_at: row.revoked_at ?? restoredAt };
       return restoredRow(table, row, table === 'members' ? owner : '', restoredAt, new Map());
     },
-  };
+  } satisfies ArchivePolicy;
 }
