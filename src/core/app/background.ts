@@ -30,7 +30,7 @@ export async function consumeJobs(batch:MessageBatch<unknown>,env:AppBindings){
     }
   }
 }
-export async function scheduledJobs(env:AppBindings,now=new Date().toISOString()){
+export async function scheduledJobs(env:AppBindings,now=new Date().toISOString(),readingCutoff?:string){
   const flagship = readLaunchProfile(env.SLATE_PROFILE) === 'flagship';
   const tasks: [string, () => Promise<unknown>][] = [
     ['audit-retention', () => pruneAudit(env,now)],
@@ -40,7 +40,7 @@ export async function scheduledJobs(env:AppBindings,now=new Date().toISOString()
     ['backups', () => scheduledBackups(env,now)],
     // STAT-007: nightly verification rules, in every profile.
     ['verification-rules', () => runVerificationRules(env)],
-    ['discovery', () => scheduledDiscovery(env, now)],
+    ['discovery', () => scheduledDiscovery(env, readingCutoff)],
     ['automation', () => scheduledAutomation(env)],
     // A cron event comes from the runtime itself, not a remote request; the loopback
     // APP_URL requirement for LOCAL_DEVELOPMENT still applies.

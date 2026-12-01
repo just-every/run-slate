@@ -3189,7 +3189,7 @@
       "id": "CARD-003",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "The Workers inventory records supporting regressions. The separate emitted-Worker browser registration in CONTRACT.md exercises the complete assignment, reminder and report journey.",
+      "unmetReason": "The Workers inventory records supporting regressions for native pages. The emitted-Worker browser registration in CONTRACT.md exercises page assignment, reminder and reporting. First-class knowledge cards depend on CARD-001.",
       "supportingTests": [
         {
           "file": "tests/e2e/notifications/required-reading.test.ts",

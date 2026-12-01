@@ -5,13 +5,13 @@ import type { AppEnvironment } from '../../app/types';
 import { requiredId } from '../navigation/request';
 import { parseBody } from './routes';
 import {
-  acknowledgeRequiredReading, assignRequiredReading, listRequiredReading, requiredReadingReport,
+  acknowledgeRequiredReading, assignRequiredReading, listRequiredReading, requiredReadingReport, resumeRequiredReadingReminders,
 } from './required-reading';
 
 const operationKey = z.string().min(8).max(160);
 const id = z.string().min(1).max(128);
 const assignment = z.object({ operationKey, pageId: id, groupId: id, days: z.number().int().min(1).max(365) }).strict();
-const acknowledgment = z.object({ operationKey }).strict();
+const command = z.object({ operationKey }).strict();
 
 export function createRequiredReadingRoutes() {
   return new Hono<AppEnvironment>()
@@ -25,7 +25,13 @@ export function createRequiredReadingRoutes() {
     .post('/:id/acknowledge', async c => {
       const id = c.req.param('id');
       requiredId(id);
-      const input = await parseBody(c.req, acknowledgment);
+      const input = await parseBody(c.req, command);
       return c.json(await acknowledgeRequiredReading(featureContext(c), id, input.operationKey));
+    })
+    .post('/:id/resume-reminders', async c => {
+      const id = c.req.param('id');
+      requiredId(id);
+      const input = await parseBody(c.req, command);
+      return c.json(await resumeRequiredReadingReminders(featureContext(c), id, input.operationKey));
     });
 }

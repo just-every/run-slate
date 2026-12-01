@@ -36,7 +36,14 @@ test('CARD-003 — required reading replays assignment and acknowledgment and re
   const report = '/api/required-reading/' + id;
   const acknowledge = report + '/acknowledge';
   const acknowledgment = { operationKey: 'reader-acknowledges' };
-  expect((await request('other-owner', 'GET', report)).status).toBe(401);
+  // Native sign-in admits the installation's first workspace only. Make the second
+  // workspace primary in the fixture so the route checks a valid foreign owner.
+  await sql("UPDATE workspaces SET created_at='2000-01-01T00:00:00.000Z' WHERE id=?", workspaceId);
+  expect(await request('other-owner', 'GET', '/api/required-reading')).toMatchObject({ status: 200, data: { items: [] } });
+  expect((await request('other-owner', 'GET', report)).status).toBe(404);
+  expect((await request('other-owner', 'POST', acknowledge, acknowledgment)).status).toBe(404);
+  expect((await request('other-owner', 'POST', report + '/resume-reminders', { operationKey: 'foreign-owner-resume' })).status).toBe(404);
+  await sql("UPDATE workspaces SET created_at='2099-01-01T00:00:00.000Z' WHERE id=?", workspaceId);
 
   const inboxEvents = async (member: string) => (await request(member, 'GET', '/api/notifications')).data.items
     .filter((item: { reading?: { id: string } }) => item.reading?.id === id);
@@ -48,6 +55,7 @@ test('CARD-003 — required reading replays assignment and acknowledgment and re
   expect(acknowledged.status).toBe(200);
   expect((await request('reader', 'POST', acknowledge, acknowledgment)).data).toEqual(acknowledged.data);
   expect((await request('reader', 'POST', acknowledge, { operationKey: 'reader-acknowledges-again' })).data.receipt.unchanged).toBe(true);
+  expect(await request('denied', 'GET', '/api/activity?kind=required-reading')).toMatchObject({ status: 200, data: { items: [] } });
 
   // The denied member loses their only grant; the reader retains container access.
   expect((await request('owner', 'POST', '/api/sharing', {

@@ -65,6 +65,8 @@ export function readingRecipient(ctx: FeatureContext, id: string) {
   return ctx.db.prepare(`
     SELECT a.page_id AS pageId, a.due_at AS dueAt, r.acknowledgment_revision_id AS acknowledgmentRevisionId
     FROM required_reading_assignments a JOIN required_reading_recipients r ON r.assignment_id=a.id
+    JOIN members m ON m.id=r.member_id AND m.workspace_id=a.workspace_id
+      AND m.status='active' AND m.member_kind='member'
     WHERE a.workspace_id=? AND a.id=? AND r.member_id=?
   `).bind(ctx.actor.workspaceId, id, ctx.actor.id).first<Recipient>();
 }
@@ -94,6 +96,34 @@ export async function acknowledgeRequiredReading(ctx: FeatureContext, id: string
   });
 }
 
+export async function resumeRequiredReadingReminders(ctx: FeatureContext, id: string, operationKey: string) {
+  const { db, actor } = ctx;
+  let paused: boolean;
+  return commitOperation(ctx, {
+    operationKey,
+    action: 'required-reading.resume-reminders',
+    request: { id },
+    authorize: async () => {
+      await requireWorkspaceOwner(ctx);
+      const assignment = await db.prepare('SELECT page_id AS pageId, reminders_paused AS paused FROM required_reading_assignments WHERE id=? AND workspace_id=?')
+        .bind(id, actor.workspaceId).first<{ pageId: string; paused: number }>();
+      if (!assignment) throw new ApiProblem(404, 'NOT_FOUND', 'Not found.');
+      await requirePageLevel(ctx, assignment.pageId, 'view');
+      paused = !!assignment.paused;
+    },
+    prepare: async ({ revisionId }) => ({
+      entity: { id, kind: 'required-reading', revisionId },
+      value: { remindersPaused: false },
+      noChange: !paused,
+      statements: paused ? [
+        mutationGuard(db, 'SELECT reminders_paused FROM required_reading_assignments WHERE id=? AND workspace_id=?', [id, actor.workspaceId]),
+        db.prepare('UPDATE required_reading_assignments SET reminders_paused=0 WHERE id=? AND workspace_id=?')
+          .bind(id, actor.workspaceId),
+      ] : [],
+    }),
+  });
+}
+
 const reportAuthority = `
   JOIN members viewer ON viewer.id=? AND viewer.workspace_id=a.workspace_id
     AND viewer.status='active' AND viewer.member_kind='member'
@@ -103,10 +133,14 @@ const reportAuthority = `
 export async function listRequiredReading(ctx: FeatureContext) {
   await currentSubject(ctx);
   const { results } = await ctx.db.prepare(`
-    SELECT a.id, a.page_id AS pageId, a.group_name AS groupName, a.due_at AS dueAt
+    SELECT a.id, a.page_id AS pageId, a.group_name AS groupName, a.due_at AS dueAt,
+      a.reminders_paused=1 AND EXISTS (
+        SELECT 1 FROM required_reading_recipients r WHERE r.assignment_id=a.id
+          AND r.acknowledgment_revision_id IS NULL AND r.reminder_handled=0
+      ) AS remindersPaused
     FROM required_reading_assignments a ${reportAuthority}
     WHERE a.workspace_id=? ORDER BY a.due_at DESC,a.id DESC
-  `).bind(ctx.actor.id, ctx.actor.workspaceId).all<{ id: string; pageId: string; groupName: string; dueAt: string }>();
+  `).bind(ctx.actor.id, ctx.actor.workspaceId).all<{ id: string; pageId: string; groupName: string; dueAt: string; remindersPaused: number }>();
   const titles = new Map<string, Promise<string | null>>();
   return { items: await Promise.all(results.map(async ({ pageId, ...assignment }) => {
     let title = titles.get(pageId);
@@ -117,7 +151,7 @@ export async function listRequiredReading(ctx: FeatureContext) {
       });
       titles.set(pageId, title);
     }
-    return { ...assignment, title: await title };
+    return { ...assignment, remindersPaused: !!assignment.remindersPaused, title: await title };
   })) };
 }
 

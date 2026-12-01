@@ -20,7 +20,7 @@ import { healthResponse } from "./core/app/health-response";
  */
 export default withDemo({
   async queue(batch,bindings:AppBindings){ await (await import("./core/app/background")).consumeJobs(batch,bindings); },
-  async scheduled(event,bindings:AppBindings){ await (await import("./core/app/background")).scheduledJobs(bindings, new Date(event.scheduledTime).toISOString()); },
+  async scheduled(event,bindings:AppBindings){ await (await import("./core/app/background")).scheduledJobs(bindings, undefined, new Date(event.scheduledTime).toISOString()); },
   async fetch(request, bindings: AppBindings, execution): Promise<Response> {
     return editorHeaders(withDocumentNoTransform(await handleRequest(request, bindings, execution), request), bindings);
   },

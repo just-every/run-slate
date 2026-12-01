@@ -92,6 +92,18 @@ export async function requiredReadingJourney(state, width) {
       await expect(morgan.page.getByText('Required reading reports', { exact: true })).toHaveCount(0);
 
       const deadline = Date.parse(dueAt);
+      // A restored assignment keeps its roster and notices, with reminders paused.
+      await state.fixtureSql([`UPDATE required_reading_assignments SET reminders_paused=1 WHERE id='${id}'`]);
+      await state.runScheduled(deadline);
+      await inbox(jordan.page);
+      await expect(reminders(jordan.page)).toHaveCount(0);
+      assert.equal((await call(morgan.context, origin, 'POST', `${reportRoute}/resume-reminders`, { operationKey: randomUUID() })).status, 403);
+      assert.equal((await call(quinn.context, origin, 'POST', `${reportRoute}/resume-reminders`, { operationKey: randomUUID() })).status, 404);
+      const assignmentPicker = await showReport(page, origin);
+      await assignmentPicker.selectOption(id);
+      await expect(page.getByText(/Pending reminders are paused after restore/)).toBeVisible();
+      await page.getByRole('button', { name: 'Resume pending reminders' }).click();
+      await expect(page.getByRole('button', { name: 'Resume pending reminders' })).toHaveCount(0);
       await state.runScheduled(deadline);
       await state.runScheduled(deadline + 60_000);
       for (const recipient of [morgan, casey]) {

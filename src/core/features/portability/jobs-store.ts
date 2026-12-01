@@ -13,7 +13,7 @@ export interface PortabilityJob {
  started_at:string|null;completed_at:string|null;expires_at:string;
 }
 export interface JobEnvelope {id:string;kind:PortabilityJob['kind'];state:JobState;counts:Record<string,number>;report:{code?:string;message?:string};createdAt:string;updatedAt:string;startedAt?:string;completedAt?:string;downloadPath?:string;restoreId?:string;reconnect?:string[]}
-export const reconnect=['Provider credentials are excluded. Reconnect all sources, chat destinations, identity providers, agents and model accounts. Imported automation, AI and guided work stay inactive. Skills retain evaluations but need fresh owner activation; trials need fresh authorization. External effects never replay.'];
+export const reconnect=['Provider credentials are excluded. Reconnect all sources, chat destinations, identity providers, agents and model accounts. Imported automation, AI and guided work stay inactive. Skills retain evaluations but need fresh owner activation; trials need fresh authorization. External effects never replay.', 'Required reading acknowledgments are retained. After members return, an owner with access to the page can resume pending reminders under Inbox → Required reading reports.'];
 export const clock=()=>new Date().toISOString();
 export const leaseDeadline=()=>new Date(Date.now()+15*60*1000).toISOString();
 export const retentionDeadline=()=>new Date(Date.now()+7*86400000).toISOString();

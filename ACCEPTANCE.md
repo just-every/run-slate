@@ -3694,8 +3694,8 @@ Core · target · **partial**
 **Acceptance.**
 1. a browser journey sends a page to a group, two members acknowledge, one is reminded once, and the sender's report lists exactly those states with no reading-time data.
 
-**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "CARD-003 — required reading sends one reminder and restricts acknowledgment reports"; `tests/e2e/notifications/required-reading.test.ts` — "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access" (supporting Workers regression)
-**Gap.** The reading flow handles native pages. A first-class knowledge card needs the page kind and creation door tracked by CARD-001.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "CARD-003 — required reading sends one reminder and restricts acknowledgment reports"; `tests/e2e/notifications/required-reading.test.ts` — "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access"; `tests/qualification/erasure-metadata/required-reading.test.ts` — "CARD-003 — archives retain acknowledgment and reminder state through restore and erasure" (supporting Workers regressions)
+**Gap.** The reading flow handles native pages. A first-class knowledge card needs the page kind and creation door tracked by CARD-001. Restore retains assignments and acknowledgment status. Pending reminders resume when an owner with page access chooses to resume them.
 
 ### Structured knowledge
 

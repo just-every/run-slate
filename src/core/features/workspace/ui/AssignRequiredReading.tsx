@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ActionDialog } from '../../../app/ui/ActionDialog';
 import { RequestState } from '../../../app/ui/RequestState';
 import { mutate, operationKey } from '../../../client/transport';
@@ -12,6 +13,7 @@ export function AssignRequiredReading({
 }) {
   const groups = useResource<{ items: { id: string; name: string; memberIds: string[] }[] }>('/api/groups');
   const available = groups.data?.items.filter(group => group.memberIds.length) ?? [];
+  const lastSubmission = useRef<{ pageId: string; groupId: string; days: number; operationKey: string }>(undefined);
   return (
     <ActionDialog
       title="Assign required reading"
@@ -19,12 +21,13 @@ export function AssignRequiredReading({
       onClose={onClose}
       submitDisabled={!available.length || !!groups.error || groups.loading}
       onSubmit={async form => {
-        await mutate('/api/required-reading', {
-          operationKey: operationKey(),
-          pageId,
-          groupId: String(form.get('group')),
-          days: Number(form.get('days')),
-        });
+        const groupId = String(form.get('group'));
+        const days = Number(form.get('days'));
+        const previous = lastSubmission.current;
+        if (previous?.pageId !== pageId || previous.groupId !== groupId || previous.days !== days) {
+          lastSubmission.current = { pageId, groupId, days, operationKey: operationKey() };
+        }
+        await mutate('/api/required-reading', lastSubmission.current);
         onAssigned();
       }}
     >
