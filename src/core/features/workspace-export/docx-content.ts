@@ -64,6 +64,11 @@ export function wordBlock(block:BlockView, blocks:BlockView[], context:WordConte
     case 'divider': body=p('','<w:pBdr><w:bottom w:val="single" w:sz="6"/></w:pBdr>');break;
     case 'expandable': body=p(run(c.summary,'<w:b/>'))+p(wordText(context,c.content,block.id));break;
     case 'table-of-contents': body=tocEntries(blocks,c as TableOfContentsSettings).map(entry=>p(`<w:hyperlink w:anchor="${context.bookmarks.get(entry.id)!.name}">${run(entry.text)}</w:hyperlink>`,`<w:ind w:left="${entry.depth*360}"/>`)).join('');break;
+    case 'diagram': {
+      const image = context.image(block);
+      body = image ? p(image) : '';
+      break;
+    }
     case 'media': {
       const image=context.image(block);
       if(c.kind==='image'&&c.source?.fileId&&!image){body='';break;}

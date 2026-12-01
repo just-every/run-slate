@@ -3,6 +3,7 @@ import {
   AudioLines,
   ChevronsDownUp,
   Code,
+  Workflow,
   Heading1,
   Heading2,
   Heading3,
@@ -48,6 +49,7 @@ export type InsertKind =
   | "audio"
   | "file"
   | "file-card"
+  | "diagram"
   | "link-card"
   | "content-query"
   | "table-of-contents"
@@ -88,6 +90,7 @@ const basic: InsertEntry[] = [
 ];
 
 const media: InsertEntry[] = [
+  { kind: "diagram", name: "Diagram", icon: Workflow, description: "Draw and edit a diagrams.net diagram" },
   {kind:"file-card",name:"Connected file",icon:Paperclip,description:"Reference a file in Drive or SharePoint"},
   { kind: "image", name: "Image", icon: Image, description: "Upload or link an image" },
   { kind: "video", name: "Video", icon: Video, description: "Upload or link a video" },

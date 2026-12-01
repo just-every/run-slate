@@ -2,6 +2,8 @@ import { withDemo } from "../modules/demo/index.mjs";
 import {editorHeaders} from "./core/app/editor-config";
 import type { AppBindings } from "./core/app/types";
 import { staticAssetResponse } from "./base/runtime/static-assets";
+import { diagramAssetHeaders, diagramEditorPath } from "./core/features/editor/diagrams/content";
+import { diagramEditorDocument } from "./core/features/editor/diagrams/editor-document";
 import { healthResponse } from "./core/app/health-response";
 
 /**
@@ -58,8 +60,21 @@ async function handleRequest(request: Request, bindings: AppBindings, execution:
       const response = await healthResponse(request, bindings, execution);
       return request.method === "HEAD" ? new Response(null, response) : response;
     }
+    if (url.pathname === diagramEditorPath && (request.method === "GET" || request.method === "HEAD")) {
+      const response = diagramEditorDocument(url);
+      return request.method === "HEAD" ? new Response(null, response) : response;
+    }
+    const diagramAsset = url.pathname.startsWith(diagramEditorPath);
+    if (diagramAsset && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: diagramAssetHeaders });
+    }
     const asset = import.meta.env.DEV ? await developmentAsset(request, bindings) : await staticAssetResponse(request, bindings);
     if (asset) {
+      if (diagramAsset) {
+        const headers = new Headers(asset.headers);
+        for (const [name, value] of Object.entries(diagramAssetHeaders)) headers.set(name, value);
+        return new Response(asset.body, { status: asset.status, headers });
+      }
       // Vite's content-addressed files change URL when their bytes change.
       // Documents and data keep their existing freshness rules.
       if (/^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(url.pathname) && [200,304].includes(asset.status)) {

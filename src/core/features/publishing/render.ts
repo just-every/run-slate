@@ -50,6 +50,12 @@ function renderBlock(b: BlockView, slug: string, links: Record<string, string>, 
         return `<${tag} id="${id}">${(c.items ?? []).map((item: any) => `<li>${c.variant === 'toggle' ? `<details><summary>${rich(item.text, links)}</summary>${rich(item.detail, links)}</details>` : rich(item.text, links)}</li>`).join('')}</${tag}>`;
     }
     case 'table': return renderTable(c as TableContent, b.id);
+    case 'diagram': {
+        if (!c.preview || !c.source) return '';
+        const base = `/p/${encodeURIComponent(slug)}/diagrams/${encodeURIComponent(b.id)}`;
+        const revision = revisionId ? `?revision=${encodeURIComponent(revisionId)}` : '';
+        return `<figure id="${id}"><img src="${base}/preview.svg${revision}" alt="Diagram"><figcaption><a href="${base}/source.drawio${revision}" download>Download .drawio</a></figcaption></figure>`;
+    }
     case 'media': {
         if (!c.source?.fileId)
             return `<p>${html(c.caption || c.source?.name || '')}</p>`;

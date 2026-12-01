@@ -1,3 +1,4 @@
+import { DiagramBlock } from "./DiagramBlock";
 import {SyncedBlock} from './SyncedBlock';
 import {FileCardBlock} from './FileCardBlock';
 import {TableOfContentsBlock} from './TableOfContentsBlock';
@@ -21,7 +22,7 @@ export interface BlockViewProps {
   block: EditorBlock;
   textLabel?: string;
   canEdit: boolean;
-  onChange: (next: EditorBlock) => void;
+  onChange: (next: EditorBlock, expectedRevision?: string) => void;
   actions?: BlockActions;
   /** Shown by an empty paragraph; every other block carries its own. */
   placeholder?: string;
@@ -33,6 +34,7 @@ export function BlockView({ block, canEdit, onChange, actions, placeholder, text
     case "synced-source": case "synced-reference": return <SyncedBlock block={block} canEdit={canEdit} onChange={onChange} actions={actions}/>;
     case "columns": return canEdit ? <label className="text-ui text-ink-muted">Columns <select aria-label="Number of columns" disabled={actions?.layoutBusy} value={block.count} onChange={event=>onChange({...block,count:Number(event.target.value)})}>{[2,3,4,5].map(count=><option key={count} value={count}>{count}</option>)}</select></label> : null;
     case "column": return null;
+    case "diagram": return <DiagramBlock block={block} canEdit={canEdit} onChange={onChange} blockRevision={actions?.blockRevision}/>;
     case "file-card": return <FileCardBlock block={block}/>;
     case "table-of-contents": return <TableOfContentsBlock block={block} canEdit={canEdit} onChange={onChange}/>;
     case "task-report": return <TaskReportBlock block={block} canEdit={canEdit} onChange={onChange}/>;

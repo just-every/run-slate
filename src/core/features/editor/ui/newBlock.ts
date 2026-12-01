@@ -10,6 +10,7 @@ export function newBlock(
   switch (kind) {
     case "synced-reference": throw new Error("Choose a source link before inserting a synced block.");
     case "columns": return {id,type:"columns",count:3};
+    case "diagram": return { id, type: "diagram", source: null, preview: null };
     case "file-card":
       throw new Error("Connected files are inserted through the picker.");
     case "status":

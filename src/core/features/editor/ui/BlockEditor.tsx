@@ -17,7 +17,7 @@ export interface BlockEditorProps {
   actions?: BlockActions;
   selectedBlockIds?: string[];
   onSelectionChange?: (ids: string[]) => void;
-  onChange: (blockId: string, next: EditorBlock) => void;
+  onChange: (blockId: string, next: EditorBlock, expectedRevision?: string) => void;
   /** Null inserts at the top of the body. */
   onInsert: (afterBlockId: string | null, anchor: HTMLElement) => void;
   onDelete: (blockId: string) => void;
@@ -156,7 +156,7 @@ export function BlockEditor({
           block={block}
           canEdit={canEdit}
           key={block.id}
-          onChange={(next) => onChange(block.id, next)}
+          onChange={(next, expectedRevision) => onChange(block.id, next, expectedRevision)}
           onDelete={() => onDelete(block.id)}
           onDragEnd={() => setDraggingId(null)}
           onDragStart={() => setDraggingId(block.id)}

@@ -3112,8 +3112,13 @@
       "id": "BLOCK-019",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Same-origin editing, revisioned saves, download, published SVG and Word embedding have local regression coverage. Confluence draw.io and Gliffy import and independent CI acceptance remain open.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/editor/diagrams.test.ts",
+          "testName": "BLOCK-019 — diagram routes sanitize preview bytes and enforce page and publication access"
+        }
+      ]
     },
     {
       "id": "BLOCK-021",

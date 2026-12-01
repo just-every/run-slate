@@ -278,6 +278,7 @@ export function PageEditorBody({
         onSelectionChange={setSelected}
         actions={{
           layoutBusy: insertion.pending || editor.structureState === "saving",
+          blockRevision: id => editor.blockRevisions()[id],
           onMakeSynced:id=>{void apply(editor.blocks.map(b=>b.id===id&&b.type==='paragraph'?{...b,type:'synced-source' as const}:b));},
           onSyncedSaved:async()=>{editor.receive(await contentApi.document(document.page.id));},
           onConvertTable: id=>{void (async()=>{await editor.flush();const fresh=await contentApi.document(document.page.id);const converted=await mutate<{value:{databaseId:string}}>('/api/databases/from-table',{operationKey:operationKey(),pageId:document.page.id,blockId:id,expectedRevisionId:fresh.page.revisionId});window.location.assign(`/app/databases/${converted.value.databaseId}`);})().catch(setError);},
@@ -297,7 +298,7 @@ export function PageEditorBody({
           onRerunQuery: liveQueries.rerun,
           onOpenQueryResult: (id) => window.location.assign(`/app/pages/${id}`),
         }}
-        onChange={(id,rendered)=>{
+        onChange={(id,rendered,expectedRevision)=>{
           const clean=(value:unknown):unknown=>Array.isArray(value)?value.map(clean):value&&typeof value==="object"?Object.fromEntries(Object.entries(value).map(([key,item])=>[key,key==="mention"&&item&&typeof item==="object"?Object.fromEntries(Object.entries(item).filter(([field])=>field!=="state"&&field!=="available"&&field!=="deletedAt")):clean(item)])):value;
           const next=clean(rendered) as EditorBlock;
           if(next.type==="columns"){
@@ -315,7 +316,7 @@ export function PageEditorBody({
             const removed=next.type==='paragraph' ? richTextToPlain(next.text).length-('text' in conversion ? richTextToPlain(conversion.text).length : 0) : 0;
             undoConversion.current={block:next,removed};
             changeKind(conversion,removed);
-          }else{undoConversion.current=null;insertion.change(id,next);}
+          }else{undoConversion.current=null;insertion.change(id,next,expectedRevision);}
         }}
         onInsert={(after, anchor) => setInsert({ after, anchor })}
         onDelete={(id) =>

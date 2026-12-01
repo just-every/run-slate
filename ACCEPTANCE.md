@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 59 | 239 | 34 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 59 | 239 | 40 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3403,7 +3403,7 @@ Core · target · **partial**
 
 #### BLOCK-019 — Diagrams.net diagrams
 
-Core · target · **missing** · Cites BASE-INPUT-002
+Core · target · **partial** · Cites BASE-INPUT-002
 
 **Requirement.** A diagram block holds a diagrams.net (draw.io) diagram: its `.drawio` source and a rendered SVG preview. A member with edit access opens it in the diagrams.net editor (jgraph/drawio, Apache-2.0), which Slate serves from the deployment's own origin so that diagram content never reaches a third party. Saving writes a new revision of the block (`REV-001`). Readers, including the anonymous read view (`WEB-003`), see the preview sanitized under `BASE-INPUT-002`, and anyone who can read the page can download the source as a `.drawio` file. Confluence draw.io diagrams import as diagram blocks with their source and preview. Gliffy diagrams are converted to diagrams.net, with the original `.gliffy` file attached to the block (`IMP-010`). A diagram that cannot be converted keeps its preview image and its source attachment and is named in the loss report. This clause inherits `PORT-010`'s Word obligation when diagram blocks ship: the readable preview exports as an embedded image under the same reader and media access checks.
 
@@ -3413,8 +3413,8 @@ Core · target · **missing** · Cites BASE-INPUT-002
 3. Importing the `IMP-010` fixture's draw.io and Gliffy diagrams produces editable diagram blocks whose previews match their sources, with the original files attached.
 4. Exporting Word under `PORT-010` embeds each readable preview as an image, with no external media relationship.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/e2e/editor/diagrams.test.ts`, `tests/qualification/ui-convergence/diagram-journey.mjs`
+**Gap.** Same-origin editing, revisioned saves, download, published SVG and Word embedding have local regression coverage. Confluence draw.io and Gliffy import and independent CI acceptance remain open.
 
 #### BLOCK-020 — Group mentions
 

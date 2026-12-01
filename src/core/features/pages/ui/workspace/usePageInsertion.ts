@@ -121,10 +121,10 @@ export function usePageInsertion(pageId: string, editor: ReturnType<typeof usePa
     remember(blocks);
     if (!error) void save();
   }
-  function change(id: string, block: EditorBlock) {
+  function change(id: string, block: EditorBlock, expectedRevision?: string) {
     if (current.current) remember(current.current.map(item => item.id === id ? block : item));
     else if (!latestEditor.current.blocks.length) insert([block]);
-    else latestEditor.current.change(id, block);
+    else latestEditor.current.change(id, block, expectedRevision);
   }
   return {
     blocks: recovery ? (recovery.blocks.length ? recovery.blocks : [empty]) : draft ?? (editor.blocks.length ? editor.blocks : [empty]),

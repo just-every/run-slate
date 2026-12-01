@@ -1060,6 +1060,15 @@
         "ACT-002"
       ],
       "reason": "Exercises the SCIM HTTP protocol through native invitation, Member identity, group and removal services, including credential custody and current authority. Real directory-provider acceptance and native invitation capacity outside SCIM remain unproven."
+    },
+    {
+      "file": "tests/e2e/editor/diagrams.test.ts",
+      "testName": "BLOCK-019 — diagram routes sanitize preview bytes and enforce page and publication access",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-019"
+      ],
+      "reason": "Checks native authenticated block revisions and conflicts, SVG sanitization, public preview and source delivery, export denial for a member without access, and publication revocation. The emitted browser journey checks editing and Word embedding. Confluence import and independent acceptance remain open."
     }
   ]
 }

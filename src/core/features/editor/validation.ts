@@ -1,3 +1,4 @@
+import { diagramSchema } from './diagrams/validation';
 import {fileReferenceSchema} from './file-cards/reference';
 import {tableSchema} from './tables/schema';
 import {taskReportDefinitionSchema} from '../work-items/report-definition';
@@ -25,6 +26,7 @@ const schemas: Record<string, z.ZodType> = {
     columns: z.object({count:z.number().int().min(2).max(5)}).strict(),
     column: z.object({}).strict(),
     'file-card':fileReferenceSchema,
+    diagram: diagramSchema,
     paragraph: z.object({ text: rich }), heading: z.object({ text: rich, level: z.number().int().min(1).max(3), number: z.string().optional() }),
     list: z.object({ variant: z.enum(['bulleted', 'numbered', 'toggle']), start: z.number().int().optional(), items: z.array(z.object({ id: z.string(), text: rich, open: z.boolean().optional(), detail: rich.optional() })) }),
     quote: z.object({ text: rich, attribution: z.string().optional() }), divider: z.object({}), callout: z.object({ text: rich, tone: z.enum(['neutral', 'accent', 'good', 'warn', 'danger']), icon: z.string().optional() }),

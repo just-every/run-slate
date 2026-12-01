@@ -1,3 +1,4 @@
+import type { DiagramContent } from '../diagrams/content';
 import type {SyncedResolution} from '../../../shared/api/content';
 import type {FileReference} from '../file-cards/reference';
 import type {TableContent} from '../tables/model';
@@ -215,6 +216,8 @@ export interface ContentQueryBlockData extends BlockBase {
   sourceMissing?: { message: string };
 }
 
+export interface DiagramBlockData extends BlockBase, DiagramContent { type: "diagram" }
+
 export interface TableOfContentsBlockData extends BlockBase, TableOfContentsSettings { type: "table-of-contents" }
 export interface TaskReportBlockData extends BlockBase { type: "task-report"; definition:TaskReportDefinition }
 
@@ -225,6 +228,7 @@ export interface SyncedSourceBlockData extends BlockBase {type:"synced-source";t
 export interface SyncedReferenceBlockData extends BlockBase {type:"synced-reference";sourcePageId:string;sourceBlockId:string;staticId?:string}
 
 export type EditorBlock =
+  | DiagramBlockData
   | SyncedSourceBlockData
   | SyncedReferenceBlockData
   | ColumnsBlockData
@@ -286,6 +290,7 @@ export type ConflictChoice = "compare" | "reload" | "overwrite";
 /* ---------- shared renderer props ---------- */
 
 export interface BlockActions {
+  blockRevision?: (blockId: string) => string | undefined;
   layoutBusy?: boolean;
   onMakeSynced?: (blockId:string)=>void;
   onSyncedSaved?: ()=>Promise<void>;

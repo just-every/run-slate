@@ -1,0 +1,39 @@
+import { diagramEditorPath } from './content';
+
+export function diagramEditorDocument(url: URL) {
+  const assets = `${url.origin}${diagramEditorPath}`;
+  // The iframe has an opaque origin, even when opened directly. It can load
+  // only the bundled editor assets, with no access to Slate's APIs or cookies.
+  return new Response(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>diagrams.net editor</title>
+<link rel="stylesheet" href="styles/grapheditor.css">
+<script src="js/bootstrap.js"></script>
+<script>
+  urlParams = {
+    embed: '1', proto: 'json', configure: '1', offline: '1', local: '1', stealth: '1',
+    noDevice: '1', suppressNewWindows: '1', lang: 'en'
+  };
+</script>
+</head>
+<body class="geEditor geClassic">
+<div id="geInfo"><p id="geStatus">Loading diagrams.net…</p></div>
+<script src="js/main.js"></script>
+</body>
+</html>`, {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': [
+        "default-src 'none'", "sandbox allow-scripts", "base-uri 'none'",
+        `frame-ancestors ${url.origin}`, "form-action 'none'",
+        `script-src ${assets} 'unsafe-inline'`, `style-src ${assets} 'unsafe-inline'`,
+        `connect-src ${assets}`, `img-src ${assets} data: blob:`, `font-src ${assets} data:`,
+      ].join('; '),
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}

@@ -501,3 +501,8 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('BLOCK-019 diagram editor, published preview and Word export stay on origin', { timeout: 180000 }, async () => {
+  const { diagramJourney } = await import('./diagram-journey.mjs');
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', diagramJourney);
+});

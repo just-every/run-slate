@@ -45,6 +45,7 @@ export function describeBlock(block: EditorBlock): string {
       return `${block.language} code block`;
     case "media":
       return `${block.kind} block`;
+    case "diagram": return "diagram";
     case "file-card": return "connected file";
     case "link-card":
       return "link card";
@@ -63,7 +64,7 @@ export interface BlockRowProps {
   saveState?: BlockSaveState;
   actions?: BlockActions;
   placeholder?: string;
-  onChange: (next: EditorBlock) => void;
+  onChange: (next: EditorBlock, expectedRevision?: string) => void;
   onInsert: (anchor: HTMLElement) => void;
   onMove: (move: BlockMove) => void;
   onDuplicate: () => void;

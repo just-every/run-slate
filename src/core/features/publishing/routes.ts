@@ -1,3 +1,4 @@
+import { diagramFile } from '../editor/diagrams/download';
 import {observedEmbed,embedDeployment} from '../editor/embeds/refusal';
 import {providerEmbed} from '../editor/embeds/providers';
 import {projectPublicSynced} from '../editor/synced/read';
@@ -46,6 +47,13 @@ export function createPublicPagesRoutes() {
       const verdict=await observedEmbed(c.env.DB,p.workspace_id,embedDeployment(c.get('runtimeConfig')?.appUrl??new URL(c.req.url).origin,c.get('runtimeConfig')?.publicPageHost),block.content.url);
       if(verdict?.verdict!=='embeddable')return c.html('<p>The provider does not allow embedding. Open the original link.</p>');
       return embedDocument(block.content);
+    }).get('/:slug/diagrams/:blockId/:format', async c => {
+        const format = c.req.param('format');
+        if (format !== 'preview.svg' && format !== 'source.drawio')
+            throw new ApiProblem(404, 'NOT_FOUND', 'Diagram file not found.');
+        const p = await publicPage(c.env.DB, new URL(c.req.url).host, c.req.param('slug'), c.req.query('revision'));
+        await authorizePublic(c, p);
+        return diagramFile(JSON.parse(p.body_json), c.req.param('blockId'), format);
     }).get('/:slug/media/:id', async (c) => {
         const p = await publicPage(c.env.DB, new URL(c.req.url).host, c.req.param('slug'), c.req.query('revision'));
         await authorizePublic(c, p);
