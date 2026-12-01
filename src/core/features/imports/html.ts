@@ -4,6 +4,7 @@ import { safeImportLink } from "./url";
 import type { ImportedBlock, ImportReport } from "./types";
 import { inlineMarkup } from "./inline-markup";
 import { parseTableOfContentsSettings } from "./portable-blocks";
+import { sourceBlockKind } from "./source-blocks";
 
 type HtmlNode = MarkupNode;
 type MediaResolver = (source: string) => string | undefined;
@@ -43,6 +44,7 @@ export function htmlBlocks(html: string, sourceId: string, report: ImportReport,
     const next = append(kind, content.text);
     next.links = content.links;
     if (content.statuses.length) next.statuses = content.statuses;
+    if (content.equations.length) next.equations = content.equations;
     return next;
   };
 
@@ -111,8 +113,15 @@ export function htmlBlocks(html: string, sourceId: string, report: ImportReport,
     if (tag === "span" && attrs['data-slate-status']) { inline("paragraph", node); return; }
     if (tag === "hr") { append("divider"); return; }
     if (tag === "pre") {
-      const next = append("code", text(node));
       const code = children(node).find((child) => elementName(child) === "code");
+      const sourceType = code && attributes(code)['data-slate-source'];
+      const source = text(code ?? node);
+      const kind = sourceBlockKind(sourceType === 'equation' ? 'latex' : sourceType, source);
+      if (kind) {
+        append(kind).text = source;
+        return;
+      }
+      const next = append("code", text(node));
       const language = code ? attributes(code).class?.match(/language-([\w+-]+)/)?.[1] : undefined;
       next.language = language;
       return;

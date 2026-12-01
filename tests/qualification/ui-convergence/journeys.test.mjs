@@ -1,3 +1,4 @@
+import {equationsDiagramsJourney} from './equations-diagrams-journey.mjs';
 import {mediaBlocksJourney} from './media-blocks-journey.mjs';
 import {routeJourneyApi} from './routed-journey-api.mjs';
 import {actorRequestPeaks} from './journey-api.mjs';
@@ -501,3 +502,10 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('BLOCK-013 — equations and Mermaid render offline and survive Markdown and Word export', {timeout: 180000}, async () => {
+  await withWorkspace({width: 1440, height: 1000}, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await equationsDiagramsJourney(state);
+  });
+});

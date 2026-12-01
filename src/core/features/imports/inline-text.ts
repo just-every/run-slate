@@ -1,7 +1,7 @@
 import type { ImportedBlock, ImportedLink, ImportedStatusColour } from "./types";
 import { safeUrl } from "../editor/validation";
 
-type Span = { text: string; link?: { href: string }; status?: { colour: ImportedStatusColour } };
+type Span = { text: string; equation?: true; link?: { href: string }; status?: { colour: ImportedStatusColour } };
 type IdFor = (kind: string, id: string) => string;
 
 export function importedHref(link: ImportedLink | undefined, idFor: IdFor): string | undefined {
@@ -21,11 +21,17 @@ export function importedText(block: ImportedBlock, idFor: IdFor): Span[] {
   const ranged = block.links.filter(valid);
   const links = ranged.length ? ranged : block.links.slice(0, 1).map(link => ({...link, textStart: 0, textEnd: text.length}));
   const statuses = (block.statuses ?? []).filter(valid);
-  const boundaries = [...new Set([0, text.length, ...links.flatMap(link => [link.textStart!, link.textEnd!]), ...statuses.flatMap(status => [status.textStart, status.textEnd])])].sort((a, b) => a - b);
+  const equations = (block.equations ?? []).filter(valid);
+  const boundaries = [...new Set([0, text.length, ...links.flatMap(link => [link.textStart!, link.textEnd!]), ...statuses.flatMap(status => [status.textStart, status.textEnd]), ...equations.flatMap(equation => [equation.textStart, equation.textEnd])])].sort((a, b) => a - b);
   const spans: Span[] = [];
   for (let i = 0; i + 1 < boundaries.length; i++) {
     const start = boundaries[i]!, end = boundaries[i + 1]!;
     if (end <= start) continue;
+    const equation = equations.find(item => item.textStart <= start && item.textEnd >= end);
+    if (equation) {
+      if (start === equation.textStart) spans.push({text: equation.source, equation: true});
+      continue;
+    }
     const link = links.find(link => link.textStart! <= start && link.textEnd! >= end);
     const href = importedHref(link, idFor);
     const status = statuses.find(status => status.textStart <= start && status.textEnd >= end);

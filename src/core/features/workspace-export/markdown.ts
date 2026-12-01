@@ -5,6 +5,11 @@ import { plainContent } from '../editor/validation';
 import { headingAnchor, tocEntries, type TableOfContentsSettings } from '../editor/table-of-contents';
 import { escapeMarkdown, markdownText } from './rich-text';
 
+function fencedSource(language: string, source: string): string {
+  const fence = '`'.repeat(Math.max(3, ...Array.from(source.matchAll(/`+/g), match => match[0].length + 1)));
+  return `${fence}${language}\n${source}\n${fence}`;
+}
+
 export function markdownBlock(block: BlockView, blocks: BlockView[]): string {
   const c = block.content as Record<string, any>, text = markdownText(c.text);
   switch (block.blockType) {
@@ -14,6 +19,8 @@ export function markdownBlock(block: BlockView, blocks: BlockView[]): string {
     case 'heading': return `<a id="${headingAnchor(block.id).replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></a>\n${'#'.repeat(Number(c.level ?? 1))} ${text}`;
     case 'code': return `\`\`\`${c.language ?? ''}\n${c.code ?? ''}\n\`\`\``;
     case 'divider': return '---';
+    case 'equation': return fencedSource('latex', c.source);
+    case 'mermaid': return fencedSource('mermaid', c.source);
     case 'quote': return `> ${text}`;
     case 'task': return `- [${c.done ? 'x' : ' '}] ${text}`;
     case 'list': return (c.items ?? []).map((item: any, index: number) => `${c.variant === 'numbered' ? `${index + 1}.` : '-'} ${markdownText(item.text)}`).join('\n');

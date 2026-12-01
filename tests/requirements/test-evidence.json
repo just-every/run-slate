@@ -1060,6 +1060,15 @@
         "ACT-002"
       ],
       "reason": "Exercises the SCIM HTTP protocol through native invitation, Member identity, group and removal services, including credential custody and current authority. Real directory-provider acceptance and native invitation capacity outside SCIM remain unproven."
+    },
+    {
+      "file": "tests/e2e/imports/equations-diagrams.test.ts",
+      "testName": "BLOCK-013 — native block writes validate rendering source and incumbent formats keep equation and diagram text",
+      "kind": "supporting-regression",
+      "clauses": [
+        "BLOCK-013"
+      ],
+      "reason": "Native page structure and block writes validate source and reject persisted render markup. Synthetic Notion workspace and Confluence storage archives prove mapping of equation blocks and typed code macros."
     }
   ]
 }

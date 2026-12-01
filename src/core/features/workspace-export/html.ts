@@ -22,6 +22,8 @@ export function htmlBlock(block: BlockView, blocks: BlockView[]): string {
     case 'heading': return `<h${c.level} id="${html(headingAnchor(block.id))}">${text}</h${c.level}>`;
     case 'code': return `<pre><code class="language-${html(c.language ?? '')}">${html(c.code ?? '')}</code></pre>`;
     case 'divider': return '<hr>';
+    case 'equation':
+    case 'mermaid': return `<pre><code data-slate-source="${block.blockType}">${html(c.source)}</code></pre>`;
     case 'quote': return `<blockquote>${text}</blockquote>`;
     case 'callout': return `<aside>${text}</aside>`;
     case 'task': return `<p>${c.done ? '☑' : '☐'} ${text}</p>`;
