@@ -50,7 +50,7 @@ export const loadWorkspace = createServerFn({ method: "GET" }).inputValidator(wo
   const canonical=await canonicalLocation(context,url);
   if(canonical)return {canonical};
   const recordVisit=(data.visit??true) && /^\/app\/(?:(?:pages|containers)\/[^/]+|databases\/[^/]+(?:\/records\/[^/]+)?)$/.test(url.pathname) && ![getRequestHeader('sec-purpose'),getRequestHeader('purpose')].some(value=>value?.includes('prefetch'));
-  const resourcesRead=initialResources(context,url,current,recordVisit);
+  const resourcesRead=initialResources(context,url,current,config.publicPageHost ?? requestUrl.host,recordVisit);
   const [workspace, setup, personalNavigation, resources] = await Promise.all([
     readWorkspace(context), firstRunState(context), navigation(context), resourcesRead,
   ]);

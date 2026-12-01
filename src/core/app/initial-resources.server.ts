@@ -23,7 +23,7 @@ import { queryView } from '../features/databases/views';
 import { pageAddress } from '../shared/knowledge/addresses';
 
 /** Same authorized reads as the API, in parallel, scoped to one document. */
-export async function initialResources(ctx: FeatureContext, url: URL, member: MemberView, recordVisit=false): Promise<InitialResources> {
+export async function initialResources(ctx: FeatureContext, url: URL, member: MemberView, publicPageHost: string, recordVisit=false): Promise<InitialResources> {
   const resources: InitialResources = { '/api/members/current': member };
   const reads: Promise<void>[] = [];
   const add = (path: string, read: () => Promise<unknown>) => {
@@ -67,7 +67,7 @@ export async function initialResources(ctx: FeatureContext, url: URL, member: Me
     });
     seed('/api/status',()=>statusEntries(ctx));
     seed(`/api/comments/page/${id}`,()=>listComments(ctx,id));
-    seed(`/api/publishing/${id}`,()=>publishingExposure(ctx,id));
+    seed(`/api/publishing/${id}`,()=>publishingExposure(ctx,id,publicPageHost));
     await Promise.all(pending);
   };
   // SL1: a database's address and a record's read what a page reads, plus the database, its chosen view and the record.

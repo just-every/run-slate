@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
+import { requestWithHost } from '../../e2e/runtime-harness.mjs';
 import { call, grant, ok } from './two-people-support.mjs';
 
-export async function childPublicationJourney({ page, context, origin, api, readerCookie }) {
+async function allowPublicLinks({ context, origin, api }) {
   const container = (await api('/api/containers')).items.find(item => item.name === 'Handbook');
   const workspace = await api('/api/workspace');
   const { name, mark, description, guestAccess, policies } = workspace;
@@ -15,12 +16,24 @@ export async function childPublicationJourney({ page, context, origin, api, read
     visibility: container.visibility, guestAccess: container.guestAccess,
     publicLinkAccess: 'allowed', anonymousAccess: 'allowed',
   });
+  return container.id;
+}
+
+async function openPublicAccess(page, origin, pageId) {
+  await page.goto(`${origin}/app/pages/${pageId}`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Public access', exact: true }).click();
+}
+
+export async function childPublicationJourney({ page, context, origin, api, readerCookie }) {
+  const containerId = await allowPublicLinks({ context, origin, api });
 
   const create = async (title, parentPageId) => (await ok(context, origin, 'POST', '/api/pages', {
-    operationKey: crypto.randomUUID(), containerId: container.id, parentPageId, title,
+    operationKey: crypto.randomUUID(), containerId, parentPageId, title,
   })).value;
   const parent = await create('Release handbook');
   const selected = await create('Launch checklist', parent.pageId);
+  const schedule = await create('Release schedule', parent.pageId);
   const unselected = await create('Internal notes', parent.pageId);
   const grandchild = await create('Checklist details', selected.pageId);
   const slugFor = child => `page-${child.pageId.toLowerCase()}`;
@@ -66,9 +79,7 @@ export async function childPublicationJourney({ page, context, origin, api, read
       await expect(publicPage.getByRole('heading', { name: 'This link is no longer available.' })).toBeVisible();
     };
 
-    await page.goto(`${origin}/app/pages/${parent.pageId}`, { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: 'More', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Public access', exact: true }).click();
+    await openPublicAccess(page, origin, parent.pageId);
     let dialog = await openSettings('Set up public page');
     await expect(dialog.getByRole('checkbox', { name: 'Launch checklist', exact: true })).not.toBeChecked();
     await expect(dialog.getByRole('checkbox', { name: 'Internal notes', exact: true })).not.toBeChecked();
@@ -83,6 +94,7 @@ export async function childPublicationJourney({ page, context, origin, api, read
       await expect(publicPage.getByRole('link', { name: text, exact: true })).toHaveCount(0);
     }
     await expectPrivate(selected);
+    await expectPrivate(schedule);
     await expectPrivate(unselected);
 
     // Grant full authority on the parent while removing inheritance on one child.
@@ -94,7 +106,7 @@ export async function childPublicationJourney({ page, context, origin, api, read
       operationKey: crypto.randomUUID(), expectedRevisionId: childDocument.page.revisionId, restricted: true,
     });
     const readerChoices = await ok(reader, origin, 'GET', `${publicationPath}/children`);
-    assert.deepEqual(readerChoices.items.map(child => child.pageId), [selected.pageId]);
+    assert.deepEqual(readerChoices.items.map(child => child.pageId), [selected.pageId, schedule.pageId]);
     const childSelection = async child => ({
       pageId: child.pageId, slug: slugFor(child),
       expectedRevisionId: (await api(`/api/pages/${child.pageId}`)).page.revisionId,
@@ -130,10 +142,15 @@ export async function childPublicationJourney({ page, context, origin, api, read
     await expect(dialog.getByText(`${origin}/p/${slugFor(selected)}`, { exact: true })).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Public address for Launch checklist', exact: true }).fill(selectedSlug);
     await expect(dialog.getByText(`${origin}/p/${selectedSlug}`, { exact: true })).toBeVisible();
+    await dialog.getByRole('checkbox', { name: 'Release schedule', exact: true }).check();
+    await expect(dialog.getByText(`${origin}/p/${slugFor(schedule)}`, { exact: true })).toBeVisible();
     await expect(dialog.getByRole('checkbox', { name: 'Internal notes', exact: true })).not.toBeChecked();
     await dialog.getByRole('checkbox', { name: 'Allow search engines to index this page', exact: true }).check();
     const selectedPublish = await save(dialog);
-    assert.deepEqual(selectedPublish.children, [{ ...(await childSelection(selected)), slug: selectedSlug }]);
+    assert.deepEqual(selectedPublish.children, [
+      { ...(await childSelection(selected)), slug: selectedSlug },
+      await childSelection(schedule),
+    ]);
     await visit(parentSlug, 200);
     await expect(publicPage.getByRole('link', { name: 'Read the launch checklist', exact: true })).toHaveAttribute('href', `/p/${selectedSlug}`);
     await expect(publicPage.getByText('Read the internal notes', { exact: true })).toBeVisible();
@@ -141,6 +158,8 @@ export async function childPublicationJourney({ page, context, origin, api, read
     await visit(selectedSlug, 200);
     await expect(publicPage.getByRole('heading', { name: 'Launch checklist', exact: true })).toBeVisible();
     assert.equal((await exposure(selected)).indexable, false);
+    await visit(slugFor(schedule), 200);
+    await expect(publicPage.getByRole('heading', { name: 'Release schedule', exact: true })).toBeVisible();
     await expectPrivate(unselected);
     await expectPrivate(grandchild);
 
@@ -155,5 +174,39 @@ export async function childPublicationJourney({ page, context, origin, api, read
   } finally {
     await anonymous.close();
     await reader.close();
+  }
+}
+
+export async function configuredChildPublicationHostJourney({ page, context, origin, api }) {
+  const containerId = await allowPublicLinks({ context, origin, api });
+  const parent = (await ok(context, origin, 'POST', '/api/pages', {
+    operationKey: crypto.randomUUID(), containerId, title: 'Hosted handbook',
+  })).value;
+  const child = (await ok(context, origin, 'POST', '/api/pages', {
+    operationKey: crypto.randomUUID(), containerId, parentPageId: parent.pageId, title: 'Hosted checklist',
+  })).value;
+  await openPublicAccess(page, origin, parent.pageId);
+  const publicationPath = `/api/publishing/${parent.pageId}`;
+  const { host } = await api(publicationPath);
+  assert.notEqual(host, new URL(origin).host);
+  await page.getByRole('button', { name: 'Set up public page', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Public page settings', exact: true });
+  await expect(dialog.getByRole('textbox', { name: 'Host', exact: true })).toHaveValue(host);
+  await dialog.getByRole('textbox', { name: 'Public address', exact: true }).fill('hosted-handbook');
+  await dialog.getByRole('checkbox', { name: 'Hosted checklist', exact: true }).check();
+  await dialog.getByRole('textbox', { name: 'Public address for Hosted checklist', exact: true }).fill('hosted-checklist');
+  await expect(dialog.getByText(`https://${host}/p/hosted-checklist`, { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save public page', exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  for (const [pageId, slug, title] of [
+    [parent.pageId, 'hosted-handbook', 'Hosted handbook'],
+    [child.pageId, 'hosted-checklist', 'Hosted checklist'],
+  ]) {
+    const { exposure } = await api(`/api/publishing/${pageId}`);
+    assert.equal(exposure.host, host);
+    assert.equal(exposure.slug, slug);
+    const publicResponse = await requestWithHost(origin, `/p/${slug}`, host);
+    assert.equal(publicResponse.status, 200);
+    assert.match(publicResponse.body, new RegExp(title));
   }
 }

@@ -104,7 +104,7 @@ export function PagePublication({
       <h3>Publish to the web</h3>
       <p>
         Publish the current published revision at an address you can share.
-        {site ? " Child pages stay private unless you select them." : " Child pages stay private until you publish them."}
+        {site ? " Select any child pages you also want to publish." : " Child pages stay private until you publish them."}
       </p>
       <RequestState
         loading={resource.loading}
@@ -175,6 +175,7 @@ export function PagePublication({
           action={
             action === "revoke" ? "Stop public access" : "Save public page"
           }
+          submitDisabled={children.loading}
           onClose={() => setAction(null)}
           onSubmit={async (data) => {
             const selected = new Set(data.getAll("childPage"));
@@ -187,7 +188,7 @@ export function PagePublication({
               action === "revoke"
                 ? { host: exposure!.host, slug: exposure!.slug }
                 : {
-                    host: site ? String(data.get("host")) : exposure?.host ?? window.location.host,
+                    host: site ? String(data.get("host")) : exposure?.host ?? resource.data?.host ?? window.location.host,
                     slug: site ? String(data.get("slug")) : exposure?.slug ?? crypto.randomUUID(),
                     theme: site ? String(data.get("theme")) : exposure?.theme ?? "light",
                     indexable: data.get("indexable") === "on",

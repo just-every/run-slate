@@ -34,7 +34,7 @@ export function createPublishingRoutes() {
         return c.json(await publishableChildren(featureContext(c), c.req.param('id')));
     }).get('/:id', async c => {
         const host = c.get('runtimeConfig')?.publicPageHost ?? new URL(c.req.url).host;
-        return c.json({ ...await publishingExposure(featureContext(c), c.req.param('id')), host });
+        return c.json(await publishingExposure(featureContext(c), c.req.param('id'), host));
     }).post('/:id', async (c) => {
         const input = await c.req.json();
         const host = c.get('runtimeConfig')?.publicPageHost ?? new URL(c.req.url).host;

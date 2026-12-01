@@ -85,7 +85,7 @@ import { myTasksJourney } from './my-tasks-journey.mjs';
 import { trustRankingJourney } from './trust-ranking-journey.mjs';
 import { chatJourney } from './chat-journey.mjs';
 import { todayOutcomesJourney } from './today-outcomes-journey.mjs';
-import { childPublicationJourney } from './child-publication-journey.mjs';
+import { childPublicationJourney, configuredChildPublicationHostJourney } from './child-publication-journey.mjs';
 
 // Retain both responsive branches: desktop sidebar visibility and horizontal
 // column geometry are unique assertions, while the phone case checks stacking.
@@ -511,3 +511,10 @@ for (const width of [390, 1440]) {
     }, { RER_DEMO: '0' });
   });
 }
+
+test('WEB-004 — child addresses use the configured public host', { timeout: 240000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await configuredChildPublicationHostJourney(state);
+  }, { RER_DEMO: '0', PUBLIC_PAGE_HOST: 'localhost' });
+});
