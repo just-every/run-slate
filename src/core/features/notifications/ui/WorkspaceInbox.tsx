@@ -6,6 +6,7 @@ import { TopBar } from "../../../app/ui/header/TopBar";
 import { PageTitle } from "../../../app/ui/header/PageTitle";
 import { useWorkspace } from "../../../app/ui/WorkspaceContext";
 import { displayDate } from "../../../app/ui/displayDate";
+import { RequiredReadingReports } from "../../workspace/ui/RequiredReadingReports";
 interface Notice {
   id: string;
   title: string | null;
@@ -14,6 +15,7 @@ interface Notice {
   createdAt: string;
   period: string;
   readAt: string | null;
+  reading?: { id: string; dueAt: string; acknowledged: boolean };
   detail?: { outcome?: string; verificationRules?: { unverified: number; flagged: number; pages: { id: string; title: string; change: string }[] } };
 }
 /** STAT-007: one coalesced notice per owner and run, counts and titles only. */
@@ -22,7 +24,7 @@ function rulesSummary(rules: { unverified: number; flagged: number }) {
   return `Verification rules ${parts.join(" and ")} ${rules.unverified + rules.flagged === 1 ? "page" : "pages"} you own`;
 }
 export function WorkspaceInbox() {
-  const { localDevelopment } = useWorkspace();
+  const { localDevelopment, member } = useWorkspace();
   const [audience, setAudience] = useState("");
   const [cursor, setCursor] = useState<string>();
   const resource = useResource<{
@@ -33,6 +35,7 @@ export function WorkspaceInbox() {
     `/api/notifications?audience=${audience}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
   );
   const [error, setError] = useState<unknown>();
+  const [acknowledging, setAcknowledging] = useState<string>();
   const periods = new Map<string, Notice[]>();
   for (const item of resource.data?.items ?? []) {
     const entries = periods.get(item.period) ?? [];
@@ -49,6 +52,18 @@ export function WorkspaceInbox() {
       resource.reload();
     } catch (cause) {
       setError(cause);
+    }
+  }
+  async function acknowledge(id: string) {
+    setAcknowledging(id);
+    setError(undefined);
+    try {
+      await mutate(`/api/required-reading/${encodeURIComponent(id)}/acknowledge`, { operationKey: operationKey() });
+      await resource.reload();
+    } catch (cause) {
+      setError(cause);
+    } finally {
+      setAcknowledging(undefined);
     }
   }
   async function openNotice(id: string) {
@@ -86,6 +101,7 @@ export function WorkspaceInbox() {
             Archive read
           </button>
         </div>
+        <RequiredReadingReports isOwner={member.role === "owner"} />
         <RequestState
           loading={resource.loading}
           error={resource.error}
@@ -105,8 +121,19 @@ export function WorkspaceInbox() {
                       <h3>{item.title ?? (item.detail?.verificationRules ? rulesSummary(item.detail.verificationRules) : "Workspace update")}</h3>
                       {item.detail?.verificationRules ? <p>{item.detail.verificationRules.pages.map(page => `${page.title} (${page.change})`).join(", ")}</p> : null}
                       {localDevelopment && item.detail?.outcome ? <p>{item.detail.outcome}</p> : null}
+                      {item.reading && !item.reading.acknowledged ? (
+                        <p>Acknowledge by {displayDate(item.reading.dueAt, true)}</p>
+                      ) : null}
                       <time dateTime={item.createdAt}>{displayDate(item.createdAt, true)}</time>
                     </a>
+                    {item.reading ? item.reading.acknowledged ? (
+                      <p>Acknowledged</p>
+                    ) : (
+                      <button type="button" className="text-button" disabled={acknowledging !== undefined}
+                        onClick={() => void acknowledge(item.reading!.id)}>
+                        {acknowledging === item.reading.id ? "Acknowledging…" : "Acknowledge reading"}
+                      </button>
+                    ) : null}
                   </li>
                 ))}
               </ul>

@@ -6,14 +6,22 @@ import { personalMutation } from '../navigation/mutations';
 import { encodeCursor,limitValue,timeCursor } from '../search/pagination';
 import { currentPageTitle } from '../search/visibility';
 import { eventReadable } from './outbox';
-import type { NotificationEvent } from './events';
-export interface NotificationRow {id:string;event:NotificationEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
-export interface NotificationView {id:string;event:NotificationEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string}
+import type { InboxEvent } from './events';
+import { readingRecipient } from '../workspace/required-reading';
+export interface NotificationRow {id:string;event:InboxEvent;source_page_id:string|null;source_container_id:string|null;comment_id:string|null;detail_json:string;created_at:string;read_at:string|null;archived_at:string|null;audience:string}
+export interface NotificationView {id:string;event:InboxEvent;pageId:string|null;containerId:string|null;commentId:string|null;title:string|null;detail:unknown;createdAt:string;readAt:string|null;audience:string;href:string;period:string;reading?:{id:string;dueAt:string;acknowledged:boolean}}
 export async function visibleNotification(ctx:FeatureContext,row:NotificationRow):Promise<NotificationView|undefined>{
  if(!await eventReadable(ctx,{event:row.event,page_id:row.source_page_id,container_id:row.source_container_id,detail_json:row.detail_json}))return;
  const title=row.event==='saml-domain-failed'?'SAML domain verification failed':row.event==='backup-failed'?'Scheduled backup failed':row.source_page_id?await currentPageTitle(ctx,row.source_page_id,{includeTrashed:row.event==='page-trashed'}):row.source_container_id?(await ctx.db.prepare('SELECT name AS title FROM containers WHERE id=?').bind(row.source_container_id).first<{title:string}>())?.title??null:null;
  const detail=JSON.parse(row.detail_json);
- return {id:row.id,event:row.event,pageId:row.source_page_id,containerId:row.source_container_id,commentId:row.comment_id,title,detail,createdAt:row.created_at,readAt:row.read_at,audience:row.audience,href:row.event==='maintenance'&&detail.runId?`/app/runs/${encodeURIComponent(detail.runId)}`:row.event==='saml-domain-failed'?'/app/settings?section=saml':row.event==='backup-failed'?'/app/settings?section=portability':row.event==='page-trashed'?'/app/archive':row.source_page_id?`/app/pages/${row.source_page_id}${row.comment_id?`?comment=${row.comment_id}`:detail.blockId?`#block-${encodeURIComponent(detail.blockId)}`:''}`:row.source_container_id?`/app/containers/${row.source_container_id}`:'/app',period:row.created_at.slice(0,10)};
+ let reading:NotificationView['reading'];
+ if(row.event==='required-reading'||row.event==='required-reading-reminder'){
+  if(typeof detail.readingAssignmentId!=='string')return;
+  const recipient=await readingRecipient(ctx,detail.readingAssignmentId);
+  if(!recipient||recipient.pageId!==row.source_page_id)return;
+  reading={id:detail.readingAssignmentId,dueAt:recipient.dueAt,acknowledged:!!recipient.acknowledgmentRevisionId};
+ }
+ return {reading,id:row.id,event:row.event,pageId:row.source_page_id,containerId:row.source_container_id,commentId:row.comment_id,title,detail,createdAt:row.created_at,readAt:row.read_at,audience:row.audience,href:row.event==='maintenance'&&detail.runId?`/app/runs/${encodeURIComponent(detail.runId)}`:row.event==='saml-domain-failed'?'/app/settings?section=saml':row.event==='backup-failed'?'/app/settings?section=portability':row.event==='page-trashed'?'/app/archive':row.source_page_id?`/app/pages/${row.source_page_id}${row.comment_id?`?comment=${row.comment_id}`:detail.blockId?`#block-${encodeURIComponent(detail.blockId)}`:''}`:row.source_container_id?`/app/containers/${row.source_container_id}`:'/app',period:row.created_at.slice(0,10)};
 }
 export async function notificationList(ctx:FeatureContext,input:{cursor?:string;limit?:number;audience?:'direct'|'watched';archived?:boolean}={}) {
  await currentSubject(ctx);const cursor=timeCursor(input.cursor,ctx.now),limit=limitValue(input.limit);
@@ -27,7 +35,7 @@ export async function notificationAction(ctx:FeatureContext,input:{operationKey:
  let selected:NotificationView[]=[];
  return personalMutation(ctx,{operationKey:input.operationKey,action:`notification.${input.action}`,request:input,authorize:async()=>{
   const rows=await ctx.db.prepare('SELECT * FROM notifications WHERE workspace_id=? AND recipient_member_id=? AND archived_at IS NULL').bind(ctx.actor.workspaceId,ctx.actor.id).all<NotificationRow>();
-  for(const row of rows.results){if(input.action==='read'&&row.id!==input.id)continue;const item=await visibleNotification(ctx,row);if(item&&(input.action!=='archive-read'||item.readAt))selected.push(item);}
+  for(const row of rows.results){if(input.action==='read'&&row.id!==input.id)continue;const item=await visibleNotification(ctx,row);if(item&&(input.action!=='archive-read'||item.readAt&&(!item.reading||item.reading.acknowledged)))selected.push(item);}
   if(input.action==='read'&&!selected.length)throw new ApiProblem(404,'NOT_FOUND','Not found.');
  },build:async()=>({statements:selected.map(r=>ctx.db.prepare(input.action==='archive-read'?'UPDATE notifications SET archived_at=? WHERE id=? AND recipient_member_id=? AND read_at IS NOT NULL':'UPDATE notifications SET read_at=COALESCE(read_at,?) WHERE id=? AND recipient_member_id=?').bind(ctx.now,r.id,ctx.actor.id)),value:{changed:selected.length,href:input.action==='read'?selected[0]?.href:undefined}})});
 }
@@ -40,6 +48,6 @@ export async function today(ctx:FeatureContext) {
  return {decisions:mandatory.filter(r=>['decision-required','run-review'].includes(r.event)),contradictions:mandatory.filter(r=>r.event==='contradiction'),notices:mandatory.filter(r=>!['decision-required','run-review','contradiction'].includes(r.event)),outcomes:[...groups].map(([,entries])=>({day:entries[0].period,summary:`${entries.length} maintenance ${entries.length===1?'outcome':'outcomes'}`,count:entries.length,unreadCount:entries.filter(r=>!r.readAt).length,items:entries})),unreadCount:items.filter(r=>!r.readAt).length};
 }
 export type TodayResolver=(ctx:FeatureContext,notice:NotificationView)=>Promise<boolean>;
-const todayResolvers=new Map<NotificationEvent,TodayResolver>();
+const todayResolvers=new Map<InboxEvent,TodayResolver>();
 /** Owning feature checks its current state; inbox history remains independently retained. */
-export function registerTodayResolver(event:NotificationEvent,resolver:TodayResolver){todayResolvers.set(event,resolver);}
+export function registerTodayResolver(event:InboxEvent,resolver:TodayResolver){todayResolvers.set(event,resolver);}

@@ -4,9 +4,9 @@ import { mutationGuard } from '../../app/operations';
 import { currentSubject,requirePageLevel,requireContainerLevel } from '../sharing/current-access';
 import { permitted } from '../search/visibility';
 import { permittedNotificationEvidence,type NotificationDetail } from './visibility';
-import type { OutboxRow } from './events';
+import type { InboxEvent, OutboxRow } from './events';
 export async function recipientContext(ctx:FeatureContext,memberId:string):Promise<FeatureContext|undefined>{const row=await ctx.db.prepare("SELECT m.id,m.workspace_id AS workspaceId,m.email,m.display_name AS displayName,m.role,w.name AS workspaceName FROM members m JOIN workspaces w ON w.id=m.workspace_id WHERE m.id=? AND m.workspace_id=? AND m.status='active'").bind(memberId,ctx.actor.workspaceId).first<Omit<AuthenticatedMember,'initials'>>();return row?{...ctx,actor:{...row,initials:row.displayName.slice(0,2)},authorizationEpoch:undefined}:undefined;}
-export async function eventReadable(ctx:FeatureContext,row:Pick<OutboxRow,'page_id'|'container_id'|'detail_json'>&Partial<Pick<OutboxRow,'event'>>):Promise<boolean>{
+export async function eventReadable(ctx:FeatureContext,row:Pick<OutboxRow,'page_id'|'container_id'|'detail_json'>&{event?:InboxEvent}):Promise<boolean>{
  await currentSubject(ctx);
  if(row.page_id&&!await permitted(()=>requirePageLevel(ctx,row.page_id!,row.event==='access-requested'?'full':'view',{includeTrashed:row.event==='page-trashed'})))return false;
  if(row.container_id&&!await permitted(()=>requireContainerLevel(ctx,row.container_id!,'view')))return false;

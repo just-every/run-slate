@@ -38,6 +38,8 @@ export async function prepareEraseMemberStores(ctx:FeatureContext,memberId:strin
  add('UPDATE knowledge_decisions SET owner_member_id=NULL,removed_by_member_id=NULL WHERE owner_member_id=? OR removed_by_member_id=?',memberId,memberId);
  add('DELETE FROM page_views WHERE viewer_member_id=?',memberId);
  add('DELETE FROM notifications WHERE recipient_member_id=?',memberId);
+ add('DELETE FROM required_reading_recipients WHERE member_id=?',memberId);
+ add('UPDATE required_reading_assignments SET sender_member_id=NULL WHERE sender_member_id=?',memberId);
  add("UPDATE comments SET body_json='[]',author_member_id=NULL,deleted_at=? WHERE author_member_id=?",now,memberId);
  add("UPDATE record_revisions SET content_json='{}',author_member_id=NULL WHERE author_member_id=?",memberId);
  add("UPDATE core_entity_revisions SET content_json='{}',content_hash='',author_member_id=NULL WHERE (entity_kind='member' AND entity_id=?) OR author_member_id=?",memberId,memberId);

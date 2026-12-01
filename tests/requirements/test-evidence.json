@@ -1190,6 +1190,15 @@
         "BLOCK-013"
       ],
       "reason": "Native writes reject persisted render markup and readable exports reject another workspace's session. Markdown re-import preserves equation source and literal code, Word re-import reports dropped equation structure, and published content renders equations and diagrams. Synthetic Notion workspace and Confluence storage archives prove mapping of equation blocks and typed code macros."
+    },
+    {
+      "file": "tests/e2e/notifications/required-reading.test.ts",
+      "testName": "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access",
+      "kind": "supporting-regression",
+      "clauses": [
+        "CARD-003"
+      ],
+      "reason": "The native Workers routes cover idempotent assignment and acknowledgment, tenant isolation, inherited access in a deep page tree, and withholding a reminder when page access is revoked at the deadline. The browser journey supplies the three-recipient workflow and restricted report evidence."
     }
   ]
 }

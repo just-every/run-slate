@@ -3251,8 +3251,13 @@
       "id": "CARD-003",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "The Workers inventory records supporting regressions for native pages. The emitted-Worker browser registration in CONTRACT.md exercises page assignment, reminder and reporting. First-class knowledge cards depend on CARD-001.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/notifications/required-reading.test.ts",
+          "testName": "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access"
+        }
+      ]
     },
     {
       "id": "DB-013",

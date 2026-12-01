@@ -4009,8 +4009,8 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 43 | 184 | 0 | 227 |
-| Target and push further | 17 | 60 | 34 | 111 |
-| All | 60 | 244 | 34 | 338 |
+| Target and push further | 17 | 61 | 33 | 111 |
+| All | 60 | 245 | 33 | 338 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
@@ -4276,7 +4276,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `STAT-007` | Verification rules | target | partial | `tests/e2e/review/verification-rules.test.ts`, `tests/qualification/ui-convergence/review-request-journey.mjs` | Missing the cited-source-change journey for SOURCE-003 and SOURCE-004; the cited Workers and browser journeys cover page citations, flags, nightly receipts and notices, with no connected-source change. |
 | `CARD-001` | Knowledge cards and collections | target | partial | `tests/e2e/imports/guru-collection.test.ts` exercises imported cards with mapped owners and source verification intervals through native routes. | The browser journey for creating native cards, warning about length and rendering compact search results remains unproved. |
 | `CARD-002` | Browser extension | target | missing | — | not implemented |
-| `CARD-003` | Required reading and announcements | target | missing | — | not implemented |
+| `CARD-003` | Required reading and announcements | target | partial | `tests/qualification/ui-convergence/journeys.test.mjs` — "CARD-003 — required reading sends one reminder and restricts acknowledgment reports"; `tests/e2e/notifications/required-reading.test.ts` — "CARD-003 — required reading replays assignment and acknowledgment and rechecks reminder access"; `tests/qualification/erasure-metadata/required-reading.test.ts` — "CARD-003 — archives retain acknowledgment and reminder state through restore and erasure" (supporting Workers regressions) | The reading flow handles native pages. A first-class knowledge card needs the page kind and creation door tracked by CARD-001. Restore retains assignments and acknowledgment status. Pending reminders resume when an owner with page access chooses to resume them. |
 | `DB-013` | Database forms | target | partial | `tests/qualification/ui-convergence/database-forms-journey.mjs` — "databaseFormsJourney"; `tests/e2e/databases/forms.test.ts` — "DB-013 — form routes admit the intended audience and commit one mapped record and automation per accepted response" | Local browser and Workers evidence covers publication, conditional mapping, guest and anonymous intake, one automation per submission and immediate policy and abuse vetoes. Validated CI-run proof and a live Turnstile challenge are pending. |
 | `DB-014` | Dashboards | target | partial | `src/core/features/databases/ui/workspace/DatabaseChart.tsx` | No validated CI-run proof for this acceptance point: "a browser journey builds a dashboard of three charts and a view, applies a date filter that changes every tile, and confirms a member with fewer grants sees lower counts and no restricted values." |
 | `DB-015` | Record templates and recurring records | target | partial | `tests/e2e/databases/record-templates.test.ts` | Missing a browser journey through the Templates tab showing the last saver before and after another member re-saves; the cited HTTP journey covers recurrence, revocation and returned last-saver names only. |
