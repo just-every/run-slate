@@ -5,7 +5,7 @@ import { visibleRevisionRow } from '../versions/service';
 import type { PageProperties, RevisionRow } from '../pages/types';
 import type { BlockView } from '../../shared/api/content';
 import { contentPolicy } from '../pages/policy';
-import { bodyReferencesFile, propertyReferencesFile, snapshotDisplayAllowed } from './references';
+import { bodyLinksFile, bodyReferencesFile, propertyReferencesFile, snapshotDisplayAllowed } from './references';
 import { contentLimits } from '../editor/limits';
 import type { FeatureContext } from '../../app/feature-context';
 import { commitOperation,mutationGuard } from '../../app/operations';
@@ -192,7 +192,7 @@ async function writeVersion(ctx: FeatureContext, input: VersionWrite) {
 export async function fileVisibility(ctx: FeatureContext, pageId: string) {
     const access = await requirePageLevel(ctx, pageId, 'view');
     const visible = await readPage(ctx, pageId), limited = access.decision.level === 'view' || access.decision.level === 'comment';
-    return { visible, limited, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
+    return { visible, limited, allows: async (id: string) => !limited || visible.properties.coverFileId === id || visible.properties.icon === `file:${id}` || bodyReferencesFile(visible.blocks, id) || bodyLinksFile(visible.blocks, id) || await propertyReferencesFile(ctx, pageId, visible.properties, id) };
 }
 
 function selectedVersion(revision: RevisionRow, id: string) {
@@ -204,6 +204,7 @@ async function snapshotExposesVersion(ctx: FeatureContext, pageId: string, revis
     const blocks = JSON.parse(revision.body_json) as BlockView[];
     if (bodyExposesVersion(blocks, id, selected, version)) return true;
     if (version !== selected) return false;
+    if (bodyLinksFile(blocks, id)) return true;
     const properties = JSON.parse(revision.properties_json) as PageProperties;
     return properties.coverFileId === id || properties.icon === `file:${id}` || await propertyReferencesFile(ctx, pageId, properties, id);
 }

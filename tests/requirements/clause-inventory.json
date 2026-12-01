@@ -1709,6 +1709,10 @@
         {
           "file": "tests/e2e/imports/preview-undo.test.ts",
           "testName": "reviews, applies and reverses real Notion and Confluence content without losing native edits"
+        },
+        {
+          "file": "tests/e2e/imports/preview-undo.test.ts",
+          "testName": "indexes retained text attachments before a reviewed import completes"
         }
       ]
     },
@@ -3179,8 +3183,21 @@
       "id": "SEARCH-013",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "not implemented",
-      "supportingTests": []
+      "unmetReason": "Workers journeys cover .docx, plain text, Markdown and CSV file blocks and indexing before completion in a reviewed Notion import. Other formats, file-type filters, version-aware viewers, OCR, citations, the IMP-007 fixture and the latency bound remain unproven.",
+      "supportingTests": [
+        {
+          "file": "tests/e2e/search/attachments.test.ts",
+          "testName": "Attachment body search follows page access and attachment removal"
+        },
+        {
+          "file": "tests/e2e/search/fts-upgrade.test.ts",
+          "testName": "Prior-data search upgrade backfills existing text, preserves pending work and rebuilds from canonical content"
+        },
+        {
+          "file": "tests/e2e/imports/preview-undo.test.ts",
+          "testName": "indexes retained text attachments before a reviewed import completes"
+        }
+      ]
     },
     {
       "id": "SEARCH-014",

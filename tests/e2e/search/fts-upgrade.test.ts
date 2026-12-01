@@ -26,6 +26,10 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  await sql("DELETE FROM search_dirty WHERE key<>'page:pending'");
  await sql("INSERT INTO saved_searches VALUES('saved','w','reader','Prior saved',?,'r',?,?)",JSON.stringify({query:'UpgradeMarker'}),now,now);
  await sql("INSERT INTO files(id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at) VALUES('original','w','unicode','imports/original','original.zip','application/zip',3,?)",now);
+ const priorFile = 'Attachment from a prior installation';
+ await env.FILES.put('pages/w/unicode/prior-file', priorFile);
+ await sql("INSERT INTO files(id,workspace_id,page_id,storage_key,original_name,content_type,size_bytes,created_at) VALUES('prior-file','w','unicode','pages/w/unicode/prior-file','prior.txt','text/plain',?,?)",priorFile.length,now);
+ await sql("INSERT INTO page_blocks(id,page_id,block_type,content_json,tree_position,revision_id,created_at,updated_at) VALUES('prior-media','unicode','media',?,'b','r',?,?)",JSON.stringify({kind:'file',source:{url:'/api/media/prior-file'}}),now,now);
  await sql("INSERT INTO import_jobs(id,workspace_id,requested_by_member_id,operation_key,source_format,source_file_id,state,report_json,counts_json,created_at,completed_at) VALUES('completed','w','owner','prior-import','notion','original','completed',?, ?,?,?)",JSON.stringify({retained:true}),JSON.stringify({pages:2400}),now,now);
  await sql("INSERT INTO databases(id,page_id,workspace_id,created_at,updated_at,revision_id) VALUES('db','unicode','w',?,?,'r')",now,now);
  await sql("INSERT INTO database_fields(id,database_id,name,field_type,config_json,position,created_at,updated_at,revision_id) VALUES('amount','db','Amount','number','{}',0,?,?,'r')",now,now);
@@ -38,6 +42,7 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  expect({...upgraded,search_dirty:before.search_dirty}).toEqual({...before,pages:before.pages.map((row:any)=>({...row,locked_at:null,locked_by_member_id:null,guru_card_json:null}))});
  expect(upgraded.search_dirty).toEqual(expect.arrayContaining(before.search_dirty));
  expect(upgraded.search_dirty.some((r:any)=>r.key==='page:nul')).toBe(true);
+ expect(upgraded.search_dirty.some((r:any)=>r.key==='attachment:prior-file')).toBe(true);
  // No route/refresh has run: these postings must come from the additive migration.
  for(const query of ['CAFÉ','phrase','😀','OR','NEAR','foo*','-bar','(baz)','title:needle','é','a']){
   const hits=(await db.prepare('SELECT t.id FROM search_fts f JOIN search_text t ON t.rowid=f.rowid WHERE search_fts MATCH ?').bind(candidateMatch([query.toLocaleLowerCase()])).all<{id:string}>()).results;
@@ -46,6 +51,7 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  const cases:[string,string,Record<string,string>,number][]=[];
  for(const actor of ['owner','reader','guest','denied','expired','revoked'])for(const query of ['UpgradeMarker','CAFÉ','😀','"CAFÉ phrase"'])cases.push([query,actor,{},['owner','reader','guest'].includes(actor)?1:0]);
  cases.push(['AfterNulUnique','reader',{},1],['PendingTitle','reader',{},1],['Prior bulk','reader',{kind:'record'},800],['731','reader',{kind:'record'},800],['ArchivedBody','reader',{},0],['ArchivedBody','reader',{includeArchived:'true'},1],['TrashedBody','reader',{},0],['TrashedBody','reader',{includeTrashed:'true'},1],['UpgradeMarker','reader',{containerId:'c'},1],['UpgradeMarker','reader',{contributorId:'owner'},1],['UpgradeMarker','reader',{updatedFrom:'2099-01-01'},0]);
+ cases.push([`"${priorFile}"`,'reader',{kind:'attachment'},1],[`"${priorFile}"`,'denied',{},0]);
  const responses=[];
  for(const [q,actor,filters,total]of cases){const r=await find(q,actor,filters);expect(r.status).toBe(200);expect(r.data.total).toBe(total);responses.push({total:r.data.total,items:r.data.items,facets:r.data.facets});}
  for(const actor of ['inactive','removed'])expect((await find('UpgradeMarker',actor)).status).toBe(401);
@@ -57,12 +63,16 @@ test('Prior-data search upgrade backfills existing text, preserves pending work 
  for(const [i,[q,actor,filters]]of cases.entries()){
   const r=await find(q,actor,filters);expect(r.status).toBe(200);expect({total:r.data.total,items:r.data.items,facets:r.data.facets}).toEqual(responses[i]);
  }
- // The atomic archive projection uses the same scalar field text as refresh and
- // rebuild. Re-publish these retained rows, then check their public responses.
+ // The atomic archive projection uses the same scalar field and attachment text
+ // as refresh and rebuild. Re-publish these rows before testing public responses.
+ await sql("DELETE FROM search_text WHERE kind='attachment'");
  await db.batch([
   db.prepare("INSERT INTO search_dirty SELECT CASE WHEN page_kind='record' THEN 'record:' ELSE 'page:' END||id,workspace_id,hex(randomblob(16)) FROM pages WHERE true ON CONFLICT(key) DO UPDATE SET generation=excluded.generation"),
-  ...prepareSearchRestoreStatements(db,canonical as Record<string,Record<string,string|number|null>[]>),
+  db.prepare("INSERT INTO search_dirty SELECT 'attachment:'||id,workspace_id,hex(randomblob(16)) FROM searchable_attachment_files"),
+  ...await prepareSearchRestoreStatements(db,canonical as Record<string,Record<string,string|number|null>[]>,new Map([['pages/w/unicode/prior-file',new TextEncoder().encode(priorFile)]])),
  ]);
+ expect(await db.prepare("SELECT text FROM search_text WHERE key='attachment:prior-file'").first('text')).toBe(priorFile);
+ expect(await db.prepare("SELECT 1 FROM search_dirty WHERE key='attachment:prior-file'").first()).toBeNull();
  for(const [i,[q,actor,filters]]of cases.entries()){
   const r=await find(q,actor,filters);expect(r.status).toBe(200);expect({total:r.data.total,items:r.data.items,facets:r.data.facets}).toEqual(responses[i]);
  }

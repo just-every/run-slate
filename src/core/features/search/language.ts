@@ -9,8 +9,8 @@ export interface AdvancedSearchFields {
 }
 export class SearchLanguageError extends Error {}
 const operators = new Set(['title', 'label', 'in', 'by', 'owner', 'status', 'verified', 'before', 'after', 'type']);
-export const searchKinds = ['page', 'record', 'container', 'template', 'comment-thread'] as const;
-const kindAliases: Record<string, string> = { pages: 'page', records: 'record', containers: 'container', templates: 'template', comment: 'comment-thread', comments: 'comment-thread', 'comment-threads': 'comment-thread' };
+export const searchKinds = ['page', 'record', 'container', 'template', 'comment-thread', 'attachment'] as const;
+const kindAliases: Record<string, string> = { pages: 'page', records: 'record', containers: 'container', templates: 'template', comment: 'comment-thread', comments: 'comment-thread', 'comment-threads': 'comment-thread', attachments: 'attachment' };
 export function foldSearch(value: string) { return value.normalize('NFC').toLocaleLowerCase(); }
 export function searchKind(value: string) { const folded = foldSearch(value); return kindAliases[folded] ?? folded; }
 

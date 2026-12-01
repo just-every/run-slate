@@ -77,6 +77,7 @@
     "migrations/core/0070_guru_cards.sql": "sha256:4e2758104e2f028b02b64487d569713b62a3a552aac62c32a89a86d637e936eb",
     "migrations/core/0071_database_forms.sql": "sha256:e9981c1c997731d164a7e7d7e5ce8c98fc84bd781089d0a06a45c894c3b26b41",
     "migrations/core/0072_database_form_closure.sql": "sha256:37b6e512ed3e1d16269f978eba9dafacc141395e92c7e97373256ad165e71933",
-    "migrations/core/0073_attachment_versions.sql": "sha256:7585ddd0423be3236e519abb839036c55430fc59719e268f6f92454a8e9a84b6"
+    "migrations/core/0073_attachment_versions.sql": "sha256:7585ddd0423be3236e519abb839036c55430fc59719e268f6f92454a8e9a84b6",
+    "migrations/core/0074_attachment_search.sql": "sha256:6c09a594658cc51956b1ebd70ecafbdbc419805788a0bcbe199fa64d08dc8182"
   }
 }

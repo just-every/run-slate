@@ -36,7 +36,8 @@ export async function runWorkspaceRestore(ctx:FeatureContext,job:PortabilityJob)
   statements.push(ctx.db.prepare(`INSERT ${name==='content_published_revisions'?'OR IGNORE ':name==='import_native_epoch'?'OR REPLACE ':''}INTO "${name}" (${names.map(n=>`"${n}"`).join(',')}) VALUES (${names.map(()=>'?').join(',')})`).bind(...names.map(n=>row[n]??null)));
  }
  statements.push(...importTriggers.after,...checkpointWrites);
- statements.push(...prepareSearchRestoreStatements(ctx.db,manifest.tables));
+ const originals=new Map(manifest.blobs.map(blob=>[blob.key,entries[blob.entry]!]));
+ statements.push(...await prepareSearchRestoreStatements(ctx.db,manifest.tables,originals));
  // Journal the disposable input in the same commit as workspace replacement.
  // Recovery must not depend on a response, witness read, or terminal-receipt scan.
  statements.push(ctx.db.prepare('INSERT INTO content_media_cleanup(storage_key,created_at) VALUES (?,?) ON CONFLICT DO NOTHING').bind(job.source_archive_key,now));

@@ -4009,8 +4009,8 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | Clauses | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
 | Published | 43 | 184 | 0 | 227 |
-| Target and push further | 16 | 59 | 36 | 111 |
-| All | 59 | 243 | 36 | 338 |
+| Target and push further | 16 | 60 | 35 | 111 |
+| All | 59 | 244 | 35 | 338 |
 
 | Clause | Title | Kind | Status | Evidence | Gap |
 | --- | --- | --- | --- | --- | --- |
@@ -4270,7 +4270,7 @@ AUTO-003 is judged from the code and tests at commit `1c76d8836ddffd43d0ea70e168
 | `SEARCH-010` | Labels and advanced search | target | partial | `tests/e2e/search/discovery-journey.ts` | Missing a browser journey saving a search and embedding it in a page; the cited discoveryJourney checks operator and saved-query HTTP results only. |
 | `SEARCH-011` | Verified-first ranking and trust badges | target | done | `tests/qualification/ui-convergence/trust-ranking-journey.mjs` — "trustRankingJourney"; `tests/e2e/search/discovery-journey.ts` — "discoveryJourney" |  |
 | `SEARCH-012` | Connected results in search | target | partial | `src/core/features/source-memory/service.ts` | Missing a complete public-door journey for connected results in search; the cited material shows only part of the capability. |
-| `SEARCH-013` | Search inside attached files | target | missing | — | not implemented |
+| `SEARCH-013` | Search inside attached files | target | partial | `tests/e2e/search/attachments.test.ts` — "Attachment body search follows page access and attachment removal"; `tests/e2e/search/fts-upgrade.test.ts` — "Prior-data search upgrade backfills existing text, preserves pending work and rebuilds from canonical content"; `tests/e2e/imports/preview-undo.test.ts` — "indexes retained text attachments before a reviewed import completes" | Word (.docx), plain text, Markdown and CSV file blocks are searchable by their text. Search shows the parent page, highlights the excerpt and uses the authorized download. A reviewed Notion import proves attachment indexing before completion. Other formats, file-type filters, version-aware viewers, OCR, answer citations, the IMP-007 fixture and the attachment latency bound remain open. |
 | `SEARCH-014` | Old Confluence URLs find their Slate record | target | missing | — | not implemented |
 | `STAT-006` | Review requests and expert queues | target | done | `tests/qualification/ui-convergence/review-request-journey.mjs` — "reviewRequestJourney" |  |
 | `STAT-007` | Verification rules | target | partial | `tests/e2e/review/verification-rules.test.ts`, `tests/qualification/ui-convergence/review-request-journey.mjs` | Missing the cited-source-change journey for SOURCE-003 and SOURCE-004; the cited Workers and browser journeys cover page citations, flags, nightly receipts and notices, with no connected-source change. |

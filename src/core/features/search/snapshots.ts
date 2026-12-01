@@ -10,6 +10,7 @@ type Query = Awaited<ReturnType<typeof searchQuery>>;
 export interface SearchSnapshot { groups: string[][]; revisions: Record<string, string> }
 const changed = () => new ApiProblem(409, 'SEARCH_CHANGED', 'Content or access changed during search. Start a fresh search.');
 const documentSql = (alias: string) => `COALESCE(${alias}.document_json,(SELECT t.document_json FROM search_text t WHERE t.key=${alias}.key AND t.variant=${alias}.variant))`;
+const attachmentRevisionSql = (alias: string) => `COALESCE(${alias}.selected_revision,${alias}.id)`;
 function ordering(input: SearchInput) {
   return input.sort === 'updated' ? 'updatedAt DESC,score DESC,trustRank ASC,id ASC' : input.sort === 'views' ? 'views DESC,score DESC,trustRank ASC,updatedAt DESC,id ASC' : 'score DESC,trustRank ASC,updatedAt DESC,id ASC';
 }
@@ -22,8 +23,8 @@ export async function visibleSearchRows(ctx: FeatureContext, query: Query, input
   const selected = await ctx.db.prepare(query.sql + ` SELECT (SELECT json_group_array(json_object(
     'key',key,'variant',variant,'id',id,'pageId',page_id,'kind',kind,'status',status,'containerId',containerId,'score',score,'updatedAt',updatedAt,
     'ownerId',ownerId,'ownerName',ownerName,'trustState',trustState,'expiresAt',expiresAt,'trustUpdatedAt',trustUpdatedAt,
-    'title',json_extract(${doc},'$.title'),'revisionId',json_extract(${doc},'$.revisionId'),
-    'minHash',json_extract(${doc},'$._minHash'),
+    'title',json_extract(${doc},'$.title'),'revisionId',CASE WHEN kind='attachment' THEN ${attachmentRevisionSql('v')} ELSE json_extract(${doc},'$.revisionId') END,
+    'minHash',CASE WHEN kind='page' THEN json_extract(${doc},'$._minHash') END,
     'unsketchedText',CASE WHEN kind='page' AND json_extract(${doc},'$._minHash.version') IS NULL THEN json_extract(${doc},'$.text') END
     )) FROM (SELECT * FROM visible ORDER BY ${ordering(input)}) v) AS rows_json,(SELECT epoch FROM core_acl_epoch WHERE id=1) AS acl_epoch WHERE ${query.ready}`)
     .bind(...query.values).first<{ rows_json: string; acl_epoch: number }>();
@@ -76,7 +77,11 @@ export function searchFacets(groups: ReturnType<typeof snapshotGroups>) {
 export async function selectedSearchDocuments(ctx: FeatureContext, query: Query, rows: VisibleSearchRow[]): Promise<Map<string, SearchDocument>> {
   if (!rows.length) return new Map();
   const parameter = query.values.length, doc = documentSql('v');
-  const result = await ctx.db.prepare(query.sql + ` SELECT v.key,${doc} AS document_json FROM json_each(?${parameter + 1}) selected JOIN visible v ON v.key=selected.value WHERE ${query.ready}`)
+  const result = await ctx.db.prepare(query.sql + ` SELECT v.key,CASE WHEN v.kind='attachment' THEN json_set(${doc},
+    '$.parentTitle',v.selected_page_title,'$.revisionId',${attachmentRevisionSql('v')},
+    '$.containerId',v.containerId,'$.lifecycle',v.lifecycle,'$.archivedAt',v.archived_at,
+    '$.trashedAt',v.trashed_at,'$.authorId',v.author_id) ELSE ${doc} END AS document_json
+    FROM json_each(?${parameter + 1}) selected JOIN visible v ON v.key=selected.value WHERE ${query.ready}`)
     .bind(...query.values, JSON.stringify(rows.map(row => row.key))).all<{ key: string; document_json: string }>();
   if (result.results.length !== rows.length) throw changed();
   const expected = new Map(rows.map(row => [row.key, row]));

@@ -25,14 +25,18 @@ export async function searchFixture(db:D1Database) {
   await sql("INSERT INTO page_blocks(id,page_id,block_type,content_json,tree_position,revision_id,created_at,updated_at) VALUES(?,?,'paragraph',?,'a','r',?,?)",'b-'+id,id,JSON.stringify({text:body}),now,now);
  };
  const app=createApi();
+ const request=(path:string,actor='owner',init:RequestInit={})=>{
+  const headers=new Headers(init.headers);
+  if(actor!=='anonymous')headers.set('cookie',cookies[actor]!);
+  return app.fetch(new Request('http://localhost:8787/api'+path,{...init,headers}),{...env,DB:db,SLATE_PROFILE:undefined} as AppBindings);
+ };
  const mutate=async(path:string,body:unknown,method='POST')=>{
-  const response=await app.fetch(new Request('http://localhost:8787/api'+path,{method,headers:{cookie:cookies.owner!,'content-type':'application/json'},body:JSON.stringify(body)}),{...env,DB:db,SLATE_PROFILE:undefined} as AppBindings);
+  const response=await request(path,'owner',{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   return {status:response.status,data:await response.json() as any};
  };
  const find=async(query:string,actor='reader',extra:Record<string,string>={})=>{
-  const headers:Record<string,string>=actor==='anonymous'?{}:{cookie:cookies[actor]!};
-  const response=await app.fetch(new Request('http://localhost:8787/api/search?'+new URLSearchParams({q:query,...extra}),{headers}),{...env,DB:db,SLATE_PROFILE:undefined} as AppBindings);
+  const response=await request('/search?'+new URLSearchParams({q:query,...extra}),actor);
   return {status:response.status,data:await response.json() as any};
  };
- return {db,now,sql,page,find,mutate,cookies};
+ return {db,now,sql,page,find,mutate,request,cookies};
 }

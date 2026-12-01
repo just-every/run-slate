@@ -7,6 +7,7 @@ import {seedWorkspace,seedMember,sessionFor} from '../setup/fixtures';
 import {resetDatabase} from '../setup/reset-database';
 import {syntheticDocx} from './fixtures/synthetic';
 import type {StoredReview} from '../../../src/core/features/imports/preview';
+import {strToU8,zipSync} from 'fflate';
 
 const resetCase=async()=>{vi.restoreAllMocks();await resetDatabase(env.DB);await env.DB.exec('DROP TABLE IF EXISTS _rer_deploy_migrations');};
 
@@ -133,6 +134,34 @@ async function rollsBackDocumentImport(mode:'append'|'children') {
 }
 
 beforeEach(resetCase);
+it('indexes retained text attachments before a reviewed import completes',async()=>{
+ const door=await importDoor();
+ const names=['one.txt','two.txt','three.txt','four.txt','five.txt'];
+ const files=Object.fromEntries(names.map((name,index)=>[`Guide/${name}`,strToU8(`Imported attachment number ${index+1}`)]));
+ const bytes=zipSync({...files,'Guide.md':strToU8('# Guide\n\n'+names.map(name=>`[${name}](Guide/${name})`).join('\n\n'))});
+ let job=await door.upload('notion-workspace','workspace.zip',bytes);
+ const id=job.id;
+ job=await door.call(`/imports/${id}/preview`,{});
+ expect(job.state).toBe('preview');
+ job=await door.call(`/imports/${id}/apply`,{fingerprint:job.report.fingerprint});
+ let pending=false;
+ for(let n=0;job.state!=='completed'&&n<40;n++){
+  job=await door.call(`/imports/${id}/resume`,{});
+  if(job.state==='indexing'){
+   expect(await env.DB.prepare("SELECT count(*) FROM search_dirty WHERE key LIKE 'attachment:%'").first('count(*)')).toBeGreaterThan(0);
+   pending=true;
+  }
+ }
+ expect(pending).toBe(true);
+ expect(job.state).toBe('completed');
+ // Search can repair dirty work lazily. Assert the persisted projection before calling it.
+ expect(await env.DB.prepare("SELECT count(*) FROM search_dirty WHERE key LIKE 'attachment:%'").first('count(*)')).toBe(0);
+ expect(await env.DB.prepare("SELECT count(*) FROM search_text WHERE kind='attachment'").first('count(*)')).toBe(names.length);
+ const found=await door.call('/search?kind=attachment&q='+encodeURIComponent('"Imported attachment number 5"'));
+ expect(found.total).toBe(1);
+ expect(found.items[0]).toMatchObject({kind:'attachment',title:'five.txt',parentTitle:'Guide',snippet:'Imported attachment number 5'});
+});
+
 it('reviews, applies and reverses real Notion and Confluence content without losing native edits',async()=>{
  for(const [index,[format,name]] of ([
   ['notion-workspace','notion-workspace-export.zip'],
