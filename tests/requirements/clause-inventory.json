@@ -197,7 +197,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content durable HTTP block saves preserve rich text, actor-bound replay and concurrent CAS"
         },
         {
           "file": "tests/flagship/content/http.test.ts",
@@ -228,7 +228,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content durable HTTP block saves preserve rich text, actor-bound replay and concurrent CAS"
         },
         {
           "file": "tests/flagship/core/security.test.ts",
@@ -248,7 +248,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content durable HTTP block saves preserve rich text, actor-bound replay and concurrent CAS"
         },
         {
           "file": "tests/flagship/content/http.test.ts",
@@ -292,7 +292,11 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "move requires the exact access preview, moves descendants, and duplicates omit history and comments"
+        },
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "archive restoration preserves draft trees, refuses cycles and requires relocation authority"
         }
       ]
     },
@@ -304,7 +308,11 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "move requires the exact access preview, moves descendants, and duplicates omit history and comments"
+        },
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "duplicating a page with attachments respects the deployment attachment storage limit"
         }
       ]
     },
@@ -384,7 +392,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "archive restoration preserves draft trees, refuses cycles and requires relocation authority"
         }
       ]
     },
@@ -424,7 +432,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content durable HTTP block saves preserve rich text, actor-bound replay and concurrent CAS"
         }
       ]
     },
@@ -483,7 +491,11 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content publication, files, restoration and safety media exposure sanitizes uploads and serves only the allowed published attachments"
+        },
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "duplicating a page with attachments respects the deployment attachment storage limit"
         }
       ]
     },
@@ -521,11 +533,15 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP draft publication keeps working content private through publish, discard and scheduling"
         },
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content publication, files, restoration and safety media exposure sanitizes uploads and serves only the allowed published attachments"
+        },
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "archive restoration preserves draft trees, refuses cycles and requires relocation authority"
         },
         {
           "file": "tests/flagship/core/access.test.ts",
@@ -552,7 +568,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP draft publication keeps working content private through publish, discard and scheduling"
         }
       ]
     },
@@ -564,7 +580,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP draft publication keeps working content private through publish, discard and scheduling"
         }
       ]
     },
@@ -583,7 +599,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP draft publication keeps working content private through publish, discard and scheduling"
         }
       ]
     },
@@ -611,7 +627,12 @@
       "document": "CONTRACT.md",
       "status": "unproven",
       "unmetReason": "No complete semantic journey is registered for SHARE-003 — Inheritance. The original planned placeholder, if present, is not implementation evidence. The requirement remains open; lack of registration is not a claim that all its behavior is absent.",
-      "supportingTests": []
+      "supportingTests": [
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "archive restoration preserves draft trees, refuses cycles and requires relocation authority"
+        }
+      ]
     },
     {
       "id": "SHARE-004",
@@ -642,7 +663,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP exact human opens gate verification and stale or forged attestations are refused"
         },
         {
           "file": "tests/flagship/content/http.test.ts",
@@ -710,7 +731,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content publication, files, restoration and safety media exposure sanitizes uploads and serves only the allowed published attachments"
         }
       ]
     },
@@ -736,7 +757,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "identical saves do not create revisions or activity and labelled versions become immutable tombstones"
         }
       ]
     },
@@ -786,7 +807,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "identical saves do not create revisions or activity and labelled versions become immutable tombstones"
         }
       ]
     },
@@ -805,7 +826,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "native status vocabulary and page updates preserve access and attribution"
         }
       ]
     },
@@ -817,7 +838,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "native status vocabulary and page updates preserve access and attribution"
         }
       ]
     },
@@ -829,11 +850,11 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP exact human opens gate verification and stale or forged attestations are refused"
         },
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "suggestions stay pinned to their base and accepted edits never issue human verification"
         }
       ]
     },
@@ -866,7 +887,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content durable HTTP exact human opens gate verification and stale or forged attestations are refused"
         }
       ]
     },
@@ -885,7 +906,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content publication, files, restoration and safety revision restoration preserves identity, history and surviving comment anchors"
         }
       ]
     },
@@ -932,7 +953,11 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content publication, files, restoration and safety revision restoration preserves identity, history and surviving comment anchors"
+        },
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "archive restoration preserves draft trees, refuses cycles and requires relocation authority"
         }
       ]
     },
@@ -956,7 +981,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content publication, files, restoration and safety revision restoration preserves identity, history and surviving comment anchors"
         }
       ]
     },
@@ -968,7 +993,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "permanent deletion removes body/history/comment/grounding content and keeps a content-free tombstone"
         }
       ]
     },
@@ -1036,7 +1061,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP publication, human verification and media enforce current reader authority"
+          "testName": "content publication, files, restoration and safety media exposure sanitizes uploads and serves only the allowed published attachments"
         }
       ]
     },
@@ -1783,7 +1808,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "permanent deletion removes body/history/comment/grounding content and keeps a content-free tombstone"
         }
       ]
     },
@@ -1825,7 +1850,7 @@
         },
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "Signed-in run lifecycle exposes failure, pause, resume and terminal outcomes through the run API"
         }
       ]
     },
@@ -1856,7 +1881,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "suggestions stay pinned to their base and accepted edits never issue human verification"
         }
       ]
     },
@@ -1887,7 +1912,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "Signed-in run lifecycle exposes failure, pause, resume and terminal outcomes through the run API"
         }
       ]
     },
@@ -1899,7 +1924,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "Signed-in run lifecycle exposes failure, pause, resume and terminal outcomes through the run API"
         }
       ]
     },
@@ -1929,7 +1954,7 @@
         },
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "Signed-in run lifecycle exposes failure, pause, resume and terminal outcomes through the run API"
         }
       ]
     },
@@ -1945,11 +1970,11 @@
         },
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "External-agent same semantic read has exact source scope and revocation"
         },
         {
           "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
-          "testName": "trial disclosure, exposure, measurement and dispatch preserve stop and revocation boundaries"
+          "testName": "Trial-only source revocation fences standalone and nested plan and outcome disclosure"
         },
         {
           "file": "tests/qualification/authority/learned-provenance.test.ts",
@@ -1977,7 +2002,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "External-agent same semantic read has exact source scope and revocation"
         }
       ]
     },
@@ -2117,7 +2142,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "Scoped claims preserve exact passages and unknown scope; only an exact accepted decision supplies a named approver"
         },
         {
           "file": "tests/qualification/authority/decision-authority.test.ts",
@@ -2237,7 +2262,7 @@
         },
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "Exact native review derives source boundaries, refuses stale approval and content expansion, and revokes unsent work"
         },
         {
           "file": "tests/qualification/release-restore-authority/restored-effects.test.ts",
@@ -2277,7 +2302,11 @@
         },
         {
           "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
-          "testName": "trial disclosure, exposure, measurement and dispatch preserve stop and revocation boundaries"
+          "testName": "guardrail stops and conclusions cancel prepared trial work while preserving confirmed exposure"
+        },
+        {
+          "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
+          "testName": "A stop after trial admission invalidates the atomic dispatch guard and preserves uncertain history"
         },
         {
           "file": "tests/flagship/release-clauses/authority/impact-scope.test.ts",
@@ -2385,7 +2414,7 @@
         },
         {
           "file": "tests/flagship/intelligence/lifecycle.test.ts",
-          "testName": "run lifecycle, source claims, native proposals, external-agent reads and reservations preserve current authority"
+          "testName": "INQ-005 identical concurrent authorized intents retain one run and one reservation"
         }
       ]
     },
@@ -2397,7 +2426,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
-          "testName": "trial disclosure, exposure, measurement and dispatch preserve stop and revocation boundaries"
+          "testName": "Trial-only source revocation fences standalone and nested plan and outcome disclosure"
         },
         {
           "file": "tests/flagship/release-clauses/trials/predeclaration.test.ts",
@@ -2413,7 +2442,19 @@
       "supportingTests": [
         {
           "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
-          "testName": "trial disclosure, exposure, measurement and dispatch preserve stop and revocation boundaries"
+          "testName": "Treatment observations reject unrelated and out-of-window receipts and count exact trial exposure once"
+        },
+        {
+          "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
+          "testName": "guardrail stops and conclusions cancel prepared trial work while preserving confirmed exposure"
+        },
+        {
+          "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
+          "testName": "Direct dispatch rejects stopped and expired trial boundaries even if its procedure still runs"
+        },
+        {
+          "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
+          "testName": "A stop after trial admission invalidates the atomic dispatch guard and preserves uncertain history"
         },
         {
           "file": "tests/flagship/release-clauses/trials/exposure-safety.test.ts",
@@ -2433,7 +2474,7 @@
         },
         {
           "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
-          "testName": "trial disclosure, exposure, measurement and dispatch preserve stop and revocation boundaries"
+          "testName": "Unverifiable or changed measurements stay inconclusive despite the caller repeating the declared instrumentation hash"
         },
         {
           "file": "tests/flagship/release-clauses/trials/outcomes.test.ts",
@@ -2473,7 +2514,7 @@
         },
         {
           "file": "tests/flagship/intelligence/trial-boundaries.test.ts",
-          "testName": "trial disclosure, exposure, measurement and dispatch preserve stop and revocation boundaries"
+          "testName": "Unverifiable or changed measurements stay inconclusive despite the caller repeating the declared instrumentation hash"
         },
         {
           "file": "tests/flagship/release-clauses/trials/learning-provenance.test.ts",
@@ -2569,7 +2610,7 @@
       "supportingTests": [
         {
           "file": "tests/flagship/content/http.test.ts",
-          "testName": "content durable HTTP content saves, revisions, moves, deletion, suggestions and attachment limits preserve durable state"
+          "testName": "content durable HTTP block saves preserve rich text, actor-bound replay and concurrent CAS"
         },
         {
           "file": "tests/flagship/content/http.test.ts",

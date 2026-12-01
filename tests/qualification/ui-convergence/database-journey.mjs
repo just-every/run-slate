@@ -82,7 +82,9 @@ export async function databaseJourney(state) {
   await dialog.getByRole('button', { name: 'Remove field', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   assert.equal((await api(base)).fields.some(field => field.id === remove.id), false);
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('row').filter({ has: page.getByRole('link', { name: title, exact: true }) })
+    .getByRole('textbox', { name: keep.name, exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: remove.name, exact: true })).toHaveCount(0);
 
   // Export re-reads authorized data rather than downloading the stale rendered snapshot.

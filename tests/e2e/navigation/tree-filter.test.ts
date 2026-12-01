@@ -4,7 +4,14 @@ import { contract } from '../contract';
 import { resetDeployment } from '../setup/reset-deployment';
 import { seedWorkspace, seedMember, seedContainer, seedContainerGrant, sessionFor } from '../setup/fixtures';
 
-beforeEach(resetDeployment);
+beforeEach(async () => {
+  await resetDeployment();
+  // The first request loads the Worker's API module graph in the Vitest pool.
+  // Finish that startup before timing the tree and permission operations.
+  const response = await SELF.fetch('https://slate.test/api/session');
+  expect(response.status).toBe(401);
+  await response.body?.cancel();
+}, 60_000);
 contract('TREE-004', 'tree inputs expose only readable titles and retain member expansion across filtered reads', async () => {
   const { workspaceId } = await seedWorkspace();
   const { memberId: owner } = await seedMember(workspaceId, { role: 'owner', email: 'owner@slate.test', displayName: 'Alex Owner' });
