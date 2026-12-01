@@ -1,10 +1,11 @@
+import { confidentialAiBlockedSql, confidentialPublicLinksBlockedSql, publicLinksAllowedSql } from '../governance/sql';
 import type {FeatureContext} from '../../app/feature-context';
 import type {KnowledgeGrant,MemberSubject,PageLifecycle} from '../../shared/knowledge/model';
 import {ApiProblem} from '../../app/problems';
 import {currentSubject,type CurrentAccess} from './current-access';
 import {evaluatePageAccess,type PageAccessContext} from './access';
 interface Page {id:string;workspace_id:string;container_id:string;parent_page_id:string|null;lifecycle:PageLifecycle;prior_lifecycle:PageLifecycle|null;author_member_id:string;access_inheritance:string;trashed_at:string|null}
-interface Container {id:string;workspace_id:string;visibility:string;trashed_at:string|null;guests:'allowed'|'forbidden';publicLinks:'allowed'|'forbidden';anonymous:'allowed'|'forbidden';owned:number}
+interface Container {id:string;workspace_id:string;visibility:string;trashed_at:string|null;guests:'allowed'|'forbidden';publicLinks:'allowed'|'forbidden';anonymous:'allowed'|'forbidden';owned:number;confidentialPublicLinksBlocked:number;confidentialAiBlocked:number}
 interface Grant extends KnowledgeGrant {targetId:string}
 /** Bounded, reader-specific batch; no materialized permission cache is trusted. */
 export async function resolveCurrentAccessMany(ctx:FeatureContext,pageIds:string[],options:{includeTrashed?:boolean;includeDeleted?:boolean;subject?:MemberSubject;locationOverrides?:Record<string,{containerId:string;parentPageId:string|null}>}={}):Promise<Map<string,CurrentAccess>>{
@@ -36,7 +37,8 @@ export async function resolveCurrentAccessMany(ctx:FeatureContext,pageIds:string
   SELECT 'container',json_object('id',c.id,'workspace_id',c.workspace_id,'visibility',c.visibility,'trashed_at',c.trashed_at,
    'owned',EXISTS(SELECT 1 FROM container_owners o WHERE o.container_id=c.id AND o.member_id=?),
    'guests',CASE WHEN c.guest_access='forbidden' OR w.guest_access='forbidden' THEN 'forbidden' ELSE 'allowed' END,
-   'publicLinks',CASE WHEN c.public_link_access='forbidden' OR w.public_link_access='forbidden' THEN 'forbidden' ELSE 'allowed' END,
+   'publicLinks',CASE WHEN ${publicLinksAllowedSql} THEN 'allowed' ELSE 'forbidden' END,
+   'confidentialPublicLinksBlocked',${confidentialPublicLinksBlockedSql},'confidentialAiBlocked',${confidentialAiBlockedSql},
    'anonymous',CASE WHEN c.anonymous_access='forbidden' OR w.anonymous_access='forbidden' THEN 'forbidden' ELSE 'allowed' END)
   FROM containers c JOIN workspaces w ON w.id=c.workspace_id WHERE c.id IN (SELECT container_id FROM selected_pages)
   UNION ALL
@@ -59,7 +61,7 @@ export async function resolveCurrentAccessMany(ctx:FeatureContext,pageIds:string
   while(parent&&!blocked){if(seen.has(parent))throw new ApiProblem(409,'TREE_CYCLE','The page tree contains a cycle.');seen.add(parent);const ancestor=byId.get(parent);if(!ancestor||ancestor.container_id!==p.container_id){valid=false;break;}inherited.push(...(pg.get(parent)??[]));blocked=ancestor.access_inheritance==='restricted';parent=ancestor.parent_page_id;}
   if(!valid)continue;
   const lifecycle=p.lifecycle==='archived'&&(p.prior_lifecycle==='draft'||p.prior_lifecycle==='scheduled')?p.prior_lifecycle:p.lifecycle;
-  const context:PageAccessContext={page:{id:p.id,workspaceId:p.workspace_id,containerId:p.container_id,lifecycle,authorMemberId:p.author_member_id,restricted:p.access_inheritance==='restricted',grants:(pg.get(id)??[]).filter(eligible)},container:{id:c.id,workspaceId:c.workspace_id,grants:blocked?[]:(cg.get(c.id)??[]).filter(eligible),externalAccess:{guests:c.guests,publicLinks:c.publicLinks,anonymous:c.anonymous}},inheritedGrants:inherited.filter(eligible)};
+  const context:PageAccessContext={page:{id:p.id,workspaceId:p.workspace_id,containerId:p.container_id,lifecycle,authorMemberId:p.author_member_id,restricted:p.access_inheritance==='restricted',grants:(pg.get(id)??[]).filter(eligible)},container:{id:c.id,workspaceId:c.workspace_id,grants:blocked?[]:(cg.get(c.id)??[]).filter(eligible),confidentialPublicLinksBlocked:!!c.confidentialPublicLinksBlocked,confidentialAiBlocked:!!c.confidentialAiBlocked,externalAccess:{guests:c.guests,publicLinks:c.publicLinks,anonymous:c.anonymous}},inheritedGrants:inherited.filter(eligible)};
   result.set(id,{subject,context,decision:evaluatePageAccess(subject,context,ctx.now)});
  }
  return result;

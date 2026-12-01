@@ -1,3 +1,4 @@
+import { SpaceClassification } from "./SpaceClassification";
 import {ContainerWatchers} from './ContainerWatch';
 import {useWorkspace} from "../../../../app/ui/WorkspaceContext";
 import { useRef, useState } from "react";
@@ -13,7 +14,7 @@ export function ContainerSettings({
   container: Container;
   onSaved: () => void;
 }) {
-  const {workspace}=useWorkspace();
+  const {workspace,member}=useWorkspace();
   const classLed=workspace.data?.policies["container.access.v1"] !== "grant-led";
   const [action, setAction] = useState<string | null>(null);
   const key = useRef("");
@@ -22,10 +23,11 @@ export function ContainerSettings({
     setAction(next);
   };
   if (!container.permissions.canManage)
-    return <p>You may read this space. Its owners manage its settings.</p>;
+    return <section><h4>Space settings</h4><SpaceClassification container={container} canEdit={false} onSaved={onSaved}/><p>You may read this space. Its owners manage its settings.</p></section>;
   return (
     <section>
       <h4>Space settings</h4>
+      <SpaceClassification container={container} canEdit={member.role === "owner"} onSaved={onSaved}/>
       <ContainerWatchers id={container.id}/>
       <div className="action-row">
         <button className="secondary-button" onClick={() => start("details")}>Edit details</button>

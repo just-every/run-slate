@@ -1,3 +1,5 @@
+import { requireGovernanceRole } from '../governance/policy';
+import { publicLinksAllowedSql } from '../governance/sql';
 import type { FeatureContext } from '../../app/feature-context';
 import { mutationGuard } from '../../app/operations';
 import type { PageRow } from './types';
@@ -11,7 +13,7 @@ export async function publicMoveChanges(ctx: FeatureContext, pages: PageRow[], c
     const exposures = JSON.parse(captured!) as [string, string | null][];
     const settings = new Map<string, { links: boolean; anonymous: boolean }>();
     for (const id of new Set([containerId, ...pages.map(page => page.container_id)])) {
-        const row = await ctx.db.prepare(`SELECT c.public_link_access='allowed' AND w.public_link_access='allowed' AS links,
+        const row = await ctx.db.prepare(`SELECT ${publicLinksAllowedSql} AS links,
             c.anonymous_access='allowed' AND w.anonymous_access='allowed' AS anonymous
             FROM containers c JOIN workspaces w ON w.id=c.workspace_id WHERE c.id=?`).bind(id).first<{links:number;anonymous:number}>();
         settings.set(id, {links: row?.links === 1, anonymous: row?.anonymous === 1});
@@ -30,5 +32,6 @@ export async function publicMoveChanges(ctx: FeatureContext, pages: PageRow[], c
         const after = target.links && target.anonymous ? 'view' : null;
         if (before !== after) changes.push({pageId: page.id, memberId: null, before, after});
     }
+    if (changes.some(change => change.after === 'view')) await requireGovernanceRole(ctx, 'publicPublishing');
     return { changes, guard: mutationGuard(ctx.db, `SELECT (${sql})=?`, [pageIds, captured]) };
 }

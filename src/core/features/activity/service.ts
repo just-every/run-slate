@@ -1,6 +1,6 @@
 import {activityPageId} from './context';
 import type { FeatureContext } from '../../app/feature-context';
-import { currentSubject,requireContainerLevel,resolveCurrentAccessMany } from '../sharing/current-access';
+import { currentSubject,requireContainerLevel,requireWorkspaceOwner,resolveCurrentAccessMany } from '../sharing/current-access';
 import { readableTarget,permitted } from '../search/visibility';
 import { encodeCursor,limitValue,timeCursor } from '../search/pagination';
 import { ApiProblem } from '../../app/problems';
@@ -32,7 +32,7 @@ export async function activity(ctx:FeatureContext,input:ActivityInput={}){
 
 /** Both the timeline and integrations use this exact target/source visibility boundary. */
 async function activityVisibility(ctx:FeatureContext,row:Row,pageId?:string,allowedPage?:boolean){
- const allowed=pageId?(allowedPage??(await resolveCurrentAccessMany(ctx,[pageId],{includeDeleted:true,includeTrashed:true})).get(pageId)?.decision.allowed):resolvers.has(row.target_kind)?await resolvers.get(row.target_kind)!(ctx,row.target_id):await readableTarget(ctx,row.target_kind,row.target_id);
+ const allowed=row.action==='container.governance' ? await permitted(()=>requireWorkspaceOwner(ctx)) : pageId?(allowedPage??(await resolveCurrentAccessMany(ctx,[pageId],{includeDeleted:true,includeTrashed:true})).get(pageId)?.decision.allowed):resolvers.has(row.target_kind)?await resolvers.get(row.target_kind)!(ctx,row.target_id):await readableTarget(ctx,row.target_kind,row.target_id);
  const detail=JSON.parse(row.detail_json) as {commentId?:string;revisionId?:string;grantId?:string;sourcePageIds?:string[]};
  if(!allowed)return {allowed:false,detail};
  for(const id of detail.sourcePageIds??[])if(!await readableTarget(ctx,'page',id))return {allowed:false,detail};

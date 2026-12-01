@@ -1,3 +1,4 @@
+import { createGovernanceRoutes } from "../features/governance/routes";
 import {createBackupRoutes} from '../features/backups/routes';
 import {createWorkItemsRoutes} from '../features/work-items/routes';
 import {createReminderRoutes} from '../features/reminders/routes';
@@ -59,6 +60,7 @@ export function mountFeatures(app: Hono<AppEnvironment>): Hono<AppEnvironment> {
   mountLaunchProfile(app);
   registerIntelligenceVisibility();
   app.route("/", createWorkspaceRoutes());
+  app.route("/api/governance", createGovernanceRoutes());
   app.route("/api/tasks",createWorkItemsRoutes());
   app.route("/api/reminders",createReminderRoutes());
   app.route("/api/pages", createPagesRoutes());

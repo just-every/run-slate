@@ -101,7 +101,8 @@ export function ActivityWorkspace() {
             <li key={item.id} data-activity-id={item.id}>
               <div>
                 <strong>{item.actor?.displayName ?? (item.action.startsWith("verification-rules.") ? "Verification rules" : "Former member")}</strong> ·{" "}
-                {item.action.replace(/[._-]/g, " ")}
+                {item.action === "workspace.governance" ? "Changed workspace governance" :
+                  item.action === "container.governance" ? "Changed space classification" : item.action.replace(/[._-]/g, " ")}
                 <p>
                   <time dateTime={item.occurredAt}>
                     {new Date(item.occurredAt).toLocaleString()}

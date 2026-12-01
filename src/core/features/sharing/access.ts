@@ -17,6 +17,8 @@ export interface PageAccessContext {
     workspaceId: string;
     grants: readonly KnowledgeGrant[];
     externalAccess: ExternalAccessSettings;
+    confidentialPublicLinksBlocked?: boolean;
+    confidentialAiBlocked?: boolean;
   };
   inheritedGrants: readonly KnowledgeGrant[];
 }

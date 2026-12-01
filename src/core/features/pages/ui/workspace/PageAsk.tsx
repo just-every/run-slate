@@ -23,8 +23,8 @@ export function PageAsk({ document,selection }: { document: DocumentView;selecti
   );
   const { member } = useWorkspace();
   const draftKey = askDraftKey(member.workspaceId, member.id, document.page.id);
-  const availability = useResource<{ enabled: boolean; providerConfigured: boolean; modelPolicyConfigured: boolean }>("/api/ai/availability");
-  const canAsk = !!availability.data?.enabled && availability.data.providerConfigured && availability.data.modelPolicyConfigured;
+  const availability = useResource<{ enabled: boolean; providerConfigured: boolean; modelPolicyConfigured: boolean; refusal?: string }>(`/api/ai/availability?pageId=${encodeURIComponent(document.page.id)}`);
+  const canAsk = !!availability.data?.enabled && availability.data.providerConfigured && availability.data.modelPolicyConfigured && !availability.data.refusal;
   useEffect(() => {
     setRun(undefined);
     setQuestion(readAskDraft(sessionStorage, draftKey));
@@ -47,7 +47,7 @@ export function PageAsk({ document,selection }: { document: DocumentView;selecti
         Name the outcome. Slate uses the context you can access and keeps
         uncertainty visible.
       </p>
-      <AiAllowance />
+      {availability.data?.refusal ? <p role="alert">{availability.data.refusal}</p> : <AiAllowance />}
       {availability.error ? <p role="alert">{errorMessage(availability.error)} <button onClick={() => void availability.reload()}>Check AI availability again</button></p> : null}
       <form
         className="detail-form"

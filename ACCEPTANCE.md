@@ -4477,8 +4477,8 @@ Core · target · **partial**
 **Acceptance.**
 1. a browser journey restricts public publishing to owners, labels a container Confidential, and confirms that a member's publish attempt, an AI request over a confidential page and an export by a non-permitted member are each refused with a reason.
 
-**Evidence.** `CONTRACT.md` — requirement text only; no validated CI-run proof.
-**Gap.** No validated CI-run proof for this acceptance point: "a browser journey restricts public publishing to owners, labels a container Confidential, and confirms that a member's publish attempt, an AI request over a confidential page and an export by a non-permitted member are each refused with a reason."
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "ADMIN-006 — owners configure public publishing, readable export and Confidential spaces" covers workspace and space settings, member publishing and export refusals, anonymous link revocation and Activity. `tests/flagship/intelligence/content-governance.test.ts` — "AI admission refuses Confidential anchors and pinned evidence until the owner grants an exception" exercises native AI routes and owner exceptions.
+**Gap.** Full default-profile browser AI acceptance depends on ADMIN-007. Exact-candidate CI-run proof is pending.
 
 #### ADMIN-007 — Every target surface ships in the default product
 

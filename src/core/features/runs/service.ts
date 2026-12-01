@@ -1,3 +1,4 @@
+import { requireAiPagePolicy, requireGovernanceRole } from '../governance/policy';
 import {pageRow,writable,pageGuard} from '../pages/repository';
 import {interruptAttempt} from './attempts';
 import {equivalenceKey,reusableRun,bindEquivalence} from './coalescing';
@@ -20,7 +21,10 @@ export async function startRun(ctx:FeatureContext,raw:AskInput,config:{demo?:boo
  const priorReceipt=await ctx.db.prepare('SELECT r.* FROM operation_receipts o JOIN intelligence_runs r ON r.id=o.target_id WHERE o.workspace_id=? AND o.actor_member_id=? AND o.operation_key=?').bind(ctx.actor.workspaceId,ctx.actor.id,raw.operationKey).first<import('../ai/contracts').RunRow>();if(priorReceipt)requireFreshRunAuthority(priorReceipt);
  if(evaluationCaseSetId){const restored=await ctx.db.prepare("SELECT json_extract(execution_json,'$.recoveryPausedAt') AS marker FROM intelligence_evaluation_cases WHERE id=? AND workspace_id=?").bind(evaluationCaseSetId,ctx.actor.workspaceId).first<{marker:string|null}>();if(restored?.marker)throw new ApiProblem(409,'RESTORED_AUTHORITY_REQUIRED','Prepare a fresh evaluation after restoring this workflow.');}
  const input=requestSchema.parse(raw);
- if(input.kind==='edit'||input.selection){await requirePageLevel(ctx,input.pageId,'view');writable(await pageRow(ctx,input.pageId));}
+ const access=await requirePageLevel(ctx,input.pageId,'view');
+ await requireGovernanceRole(ctx,'aiUse');
+ requireAiPagePolicy(access.context);
+ if(input.kind==='edit'||input.selection){writable(await pageRow(ctx,input.pageId));}
  const audience=[...new Set(input.audience??[ctx.actor.id])].sort();input.audience=audience;
  if(input.selection){if(input.selection.pageId!==input.pageId||!input.refs.some(r=>r.kind==='page'&&r.sourceId===input.pageId&&r.revisionId===input.selection!.revisionId))throw new ApiProblem(400,'SELECTION_SCOPE','Pin the selected page revision in the request evidence.');await requireWritingSelection(ctx,input.selection);}
  if(!config.demo&&!config.apiKey&&!(config.localUrl&&config.localToken))throw new ApiProblem(503,'PROVIDER_UNAVAILABLE','AI_API_KEY is not configured.');
@@ -30,7 +34,7 @@ export async function startRun(ctx:FeatureContext,raw:AskInput,config:{demo?:boo
  const reserve=maximumCost(chosen.route,input.question+skillInstructions,packet,input.maxOutputTokens);
  if(input.skillRevisionId&&!evaluationCaseSetId)await requireActiveSkill(ctx,input.skillRevisionId,input.refs,audience,reserve);
  const key=await equivalenceKey(ctx,input,{parentRunId:parentRunId??null,evaluationCaseSetId:evaluationCaseSetId??null,parentInquiryId:parentInquiryId??null,ambientEventId:ambientEventId??null});
- const commit=()=>commitOperation(ctx,{operationKey:input.operationKey,action:'runs.start',request:{...input,parentRunId:parentRunId??null,evaluationCaseSetId:evaluationCaseSetId??null,parentInquiryId:parentInquiryId??null,ambientEventId:ambientEventId??null},authorize:async()=>{if(!await ctx.db.prepare('SELECT ai_enabled FROM workspaces WHERE id=?').bind(ctx.actor.workspaceId).first<number>('ai_enabled'))throw new ApiProblem(403,'AI_DISABLED','AI has been disabled by the owner.');await requirePageLevel(ctx,input.pageId,'view');await resolveEvidence(ctx,input.refs,audience,{current:true});},prepare:async({revisionId})=>{
+ const commit=()=>commitOperation(ctx,{operationKey:input.operationKey,action:'runs.start',request:{...input,parentRunId:parentRunId??null,evaluationCaseSetId:evaluationCaseSetId??null,parentInquiryId:parentInquiryId??null,ambientEventId:ambientEventId??null},authorize:async()=>{if(!await ctx.db.prepare('SELECT ai_enabled FROM workspaces WHERE id=?').bind(ctx.actor.workspaceId).first<number>('ai_enabled'))throw new ApiProblem(403,'AI_DISABLED','AI has been disabled by the owner.');const access=await requirePageLevel(ctx,input.pageId,'view');const epoch=ctx.authorizationEpoch;await requireGovernanceRole(ctx,'aiUse');requireAiPagePolicy(access.context);await resolveEvidence(ctx,input.refs,audience,{current:true});if(ctx.authorizationEpoch!==epoch)throw new ApiProblem(409,'AUTHORIZATION_CHANGED','Authorization changed while preparing the run.');},prepare:async({revisionId})=>{
   const target=(input.kind==='edit'||input.selection)?await pageRow(ctx,input.pageId):null;if(target)writable(target);
   const lockGuards=target?[pageGuard(ctx,target,target.revision_id)]:[];
   const shared=await reusableRun(ctx,key);if(shared)return {entity:{id:shared.id,kind:'run',revisionId:shared.revision_id},value:{id:shared.id,status:shared.status,revisionId:shared.revision_id},noChange:true,statements:[...lockGuards,mutationGuard(ctx.db,"SELECT status IN ('queued','running','needs-review') AND revision_id=? FROM intelligence_runs WHERE id=?",[shared.revision_id,shared.id])]};

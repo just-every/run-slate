@@ -1,3 +1,4 @@
+import type { SpaceGovernance } from "../../../../shared/api/governance";
 import {useWorkspace} from '../../../../app/ui/WorkspaceContext';
 import {ContainerWatch} from './ContainerWatch';
 import {ContainerHome} from './ContainerHome';
@@ -28,6 +29,7 @@ export type Container = {
   key: string | null;
   visibility: string;
   revisionId: string;
+  governance?: SpaceGovernance;
   guestAccess: string;
   publicLinkAccess: string;
   anonymousAccess: string;

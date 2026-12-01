@@ -11,7 +11,7 @@ export interface MentionResolution {
     state:'live'|'draft'|'scheduled'|'archived'|'trashed'|'deleted'|'restricted'|'unavailable';
     deletedAt?:string;
 }
-export async function resolveMentions(ctx:FeatureContext,blocks:Pick<BlockView,'content'>[]):Promise<Record<string,MentionResolution>> {
+export async function resolveMentions(ctx:FeatureContext,blocks:Pick<BlockView,'content'>[], forAi=false):Promise<Record<string,MentionResolution>> {
     const ids=new Set<string>();
     function collect(value:unknown) {
         if(Array.isArray(value))value.forEach(collect);
@@ -27,8 +27,8 @@ export async function resolveMentions(ctx:FeatureContext,blocks:Pick<BlockView,'
     const labels:Record<string,MentionResolution>={};
     for(const id of ids) {
         // Lifecycle does not grant disclosure: a restricted target reveals no title or state.
-        const decision=access.get(id)?.decision;
-        if(!decision?.allowed){labels[id]={label:'Restricted page',available:false,state:'restricted'};continue;}
+        const resolved=access.get(id),decision=resolved?.decision;
+        if(!decision?.allowed||forAi&&resolved?.context.container.confidentialAiBlocked){labels[id]={label:'Restricted page',available:false,state:'restricted'};continue;}
         const row=await ctx.db.prepare('SELECT title,lifecycle,archived_at,trashed_at,deleted_at,working_revision_id,published_revision_id FROM pages WHERE id=? AND workspace_id=?').bind(id,ctx.actor.workspaceId).first<{title:string;lifecycle:string;archived_at:string|null;trashed_at:string|null;deleted_at:string|null;working_revision_id:string;published_revision_id:string|null}>();
         if(!row){labels[id]={label:'Unavailable page',available:false,state:'unavailable'};continue;}
         if(row.deleted_at){labels[id]={label:'Deleted page',available:false,state:'deleted',deletedAt:row.deleted_at};continue;}
@@ -51,11 +51,11 @@ export async function labelForReader<T>(ctx:FeatureContext,value:T):Promise<T> {
 /**
  * The given content labelled for everyone it is shown to at once, such as an
  * evidence packet prepared for an audience: each mention shows only what every
- * one of them may see.
+ * one of them may see and AI is allowed to use.
  */
 export async function labelForAudience<T>(readers:FeatureContext[],value:T):Promise<T> {
-    if(readers.length===1)return labelForReader(readers[0]!,value);
-    const each=await Promise.all(readers.map(reader=>resolveMentions(reader,[{content:value as JsonValue}])));
+    const each=await Promise.all(readers.map(reader=>resolveMentions(reader,[{content:value as JsonValue}],true)));
+    if(readers.length===1)return canonicalGroupLabels(readers[0]!,labelPageMentions(value,id=>each[0]![id]?.label??'Unavailable page'));
     const labels:Record<string,string>={};
     for(const id of new Set(each.flatMap(mentions=>Object.keys(mentions)))) {
         const seen=each.map(mentions=>mentions[id]??{label:'Unavailable page',available:false,state:'unavailable' as const});

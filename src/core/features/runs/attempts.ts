@@ -1,3 +1,4 @@
+import { ApiProblem } from '../../app/problems';
 import {interruptSelectedAttempts} from './attempt-interruption';
 import type {RunRow} from '../ai/contracts';
 import type {ModelResult} from '../ai/provider';
@@ -9,10 +10,10 @@ export function claimAttempt(db:D1Database,row:RunRow,lease:string,now:string){
   db.prepare(`INSERT INTO intelligence_stages(id,run_id,stage,state,result_json,started_at) SELECT ?,id,'generation','running',json_object('version',1,'attemptId',?,'ordinal',attempts,'reservationId',(SELECT id FROM intelligence_budgets WHERE run_id=? AND released_at IS NULL ORDER BY created_at DESC,id DESC LIMIT 1),'phase','admission','accountingUnit',?,'knownCost',NULL,'knownTokens',NULL,'uncertainUpperBound',0,'dispatchStartedAt',NULL,'providerEndedAt',NULL,'outcome',NULL,'retryScheduled',json('false'),'nextEligibleAt',NULL,'measurement','observed'),? FROM intelligence_runs WHERE id=? AND lease_id=?`).bind(lease,lease,row.id,JSON.parse(row.input_json).route?.accountingUnit??'usd-micros',now,row.id,lease),
  ]);
 }
-export async function dispatchAttempt(db:D1Database,runId:string,lease:string){
+export async function dispatchAttempt(db:D1Database,runId:string,lease:string,authorizationEpoch:number){
  const stamp=new Date().toISOString();
- const result=await db.prepare(`UPDATE intelligence_stages SET result_json=json_set(result_json,'$.phase','dispatched','$.dispatchStartedAt',?) WHERE id=? AND result_json IS NOT NULL AND EXISTS(SELECT 1 FROM intelligence_runs WHERE id=? AND status='running' AND lease_id=?)`).bind(stamp,lease,runId,lease).run();
- if(!result.meta.changes)throw new Error('ATTEMPT_STOPPED');
+ const result=await db.prepare(`UPDATE intelligence_stages SET result_json=json_set(result_json,'$.phase','dispatched','$.dispatchStartedAt',?) WHERE id=? AND result_json IS NOT NULL AND EXISTS(SELECT 1 FROM intelligence_runs WHERE id=? AND status='running' AND lease_id=?) AND (SELECT epoch FROM core_acl_epoch WHERE id=1)=?`).bind(stamp,lease,runId,lease,authorizationEpoch).run();
+ if(!result.meta.changes)throw new ApiProblem(409,'AUTHORIZATION_CHANGED','The attempt stopped or access changed before dispatch.');
 }
 /** Delta accounting and receipt update share one D1 transaction. A receipt resolves only this attempt's uncertainty. */
 export function accountAttempt(db:D1Database,lease:string,meter:Pick<ModelResult,'costMicros'|'tokens'|'providerReceipt'>|null,uncertain:number,stamp:string){

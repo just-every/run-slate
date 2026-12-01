@@ -1,8 +1,9 @@
+import { publicLinksAllowedSql } from '../../governance/sql';
 import type {FeatureContext} from '../../../app/feature-context';
 import {ApiProblem} from '../../../app/problems';
 import {can} from '../../sharing/access';
 import {resolveCurrentAccessMany} from '../../sharing/current-access';
-export const publicSql="EXISTS(SELECT 1 FROM public_exposures e JOIN pages p ON p.id=e.page_id JOIN containers c ON c.id=p.container_id JOIN workspaces w ON w.id=p.workspace_id WHERE e.page_id=? AND e.revoked_at IS NULL AND p.published_revision_id IS NOT NULL AND p.deleted_at IS NULL AND p.trashed_at IS NULL AND p.archived_at IS NULL AND p.lifecycle IN ('live','live-with-unpublished-changes') AND c.public_link_access='allowed' AND c.anonymous_access='allowed' AND w.public_link_access='allowed' AND w.anonymous_access='allowed')";
+export const publicSql=`EXISTS(SELECT 1 FROM public_exposures e JOIN pages p ON p.id=e.page_id JOIN containers c ON c.id=p.container_id JOIN workspaces w ON w.id=p.workspace_id WHERE e.page_id=? AND e.revoked_at IS NULL AND p.published_revision_id IS NOT NULL AND p.deleted_at IS NULL AND p.trashed_at IS NULL AND p.archived_at IS NULL AND p.lifecycle IN ('live','live-with-unpublished-changes') AND ${publicLinksAllowedSql} AND c.anonymous_access='allowed' AND w.anonymous_access='allowed')`;
 /** Freeze people, not grants: a subsequent grant or new membership never widens retained content. */
 export async function frozenAudience(ctx:FeatureContext,sourceId:string,destinationId:string,draftOnly=false){
  const people=(await ctx.db.prepare("SELECT id FROM members WHERE workspace_id=? AND status='active'").bind(ctx.actor.workspaceId).all<{id:string}>()).results;
