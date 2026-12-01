@@ -7,10 +7,12 @@ import {identityRevision} from '../workspace/revisions';
 import {createUlid} from '../../shared/ulid';
 import {importSafetyLimits} from './safety';
 import type {ImportFormat} from './types';
+import {requireImportDestination} from './jobs';
 export interface ImportUploadMetadata {operationKey:string;format:ImportFormat;name:string;mediaType?:string;sizeBytes:number;destination?:{pageId:string;expectedRevisionId:string;mode:'append'|'children'}}
 /** Raw request streaming avoids constructing multipart and archive-sized byte
  * buffers. Actual byte count and digest are verified before job admission. */
 export async function startStreamImport(ctx:FeatureContext,input:ImportUploadMetadata,body:ReadableStream<Uint8Array>) {
+ requireImportDestination(input.format,input.destination);
  await currentSubject(ctx);if(input.destination)await requirePageLevel(ctx,input.destination.pageId,'edit');
  if(input.sizeBytes>importSafetyLimits().maximumArchiveBytes)throw new ApiProblem(413,'FILE_TOO_LARGE','Archive limit is 256 MiB.');
  const id=createUlid(),key=`federation/imports/${id}/original`,digest=createHash('sha256');let size=0;

@@ -501,3 +501,8 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('IMP-008 — Guru import and card status are available in Settings and on the card', { timeout: 180000 }, async () => {
+  const { guruImportJourney } = await import('./guru-import-journey.mjs');
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', guruImportJourney);
+});

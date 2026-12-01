@@ -57,7 +57,7 @@ export async function listPages(ctx: FeatureContext, containerId?: string, label
             statusKey=props.statusKey??null;
         }
         if(label&&!visibleLabels.some(value=>value.toLocaleLowerCase()===label.toLocaleLowerCase()))continue;
-        out.push({ ...ref(p), ...schedules.get(p.id), title, icon, statusKey, labels:visibleLabels, parentPageId: p.parent_page_id, treePosition: p.tree_position, pageKind: p.page_kind, containerLabel: p.containerLabel ?? '', sharedWithMe, permissions: { level: access.level!, canEdit: !p.locked_at && (access.level === 'edit' || access.level === 'full'), canUnlock: access.level === 'edit' || access.level === 'full' } });
+        out.push({ ...ref(p), ...schedules.get(p.id), title, icon, statusKey, labels:visibleLabels, parentPageId: p.parent_page_id, treePosition: p.tree_position, pageKind: p.guru_card_json ? 'card' : p.page_kind, containerLabel: p.containerLabel ?? '', sharedWithMe, permissions: { level: access.level!, canEdit: !p.locked_at && (access.level === 'edit' || access.level === 'full'), canUnlock: access.level === 'edit' || access.level === 'full' } });
     }
     return { items: out };
 }

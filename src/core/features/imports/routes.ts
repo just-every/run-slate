@@ -14,8 +14,8 @@ import {importRequestContext} from './request-context';
 import {previewImport} from './preview';
 import {applyReviewedImport,undoReviewedImport} from './apply-review';
 import {ImportError} from './errors';
-const formats=z.enum(['slate-readable','notion-workspace','confluence-space','docx','google-docx','google-html-zip','markdown','html','text','csv','pdf','epub']);
-const space=(job:ImportJob)=>job.format==='notion-workspace'||job.format==='confluence-space';
+import {isReviewedArchive} from './types';
+const formats=z.enum(['slate-readable','notion-workspace','confluence-space','guru-collection','docx','google-docx','google-html-zip','markdown','html','text','csv','pdf','epub']);
 const publicProgress=(job:ImportJob)=>{const {pageIds:_pageIds,...progress}=JSON.parse(job.progress_json??'{}');return progress;};
 const view=async(ctx:FeatureContext,job:ImportJob)=>{
  const report=retainedImportReport(job.report_json);
@@ -49,7 +49,7 @@ export function createImportRoutes(){
   const ctx=featureContext(c),job=await readImport(ctx,c.req.param('id')!);
   try {
    if(job.state==='deleted')throw new ApiProblem(409,'IMPORT_SOURCE_ERASED','The import source and recovery custody were erased.');
-   if(!space(job)||job.destination_mode==='append') {
+   if(!isReviewedArchive(job.format)||job.destination_mode==='append') {
     if(!['run','resume'].includes(action))throw new ApiProblem(409,'IMPORT_ACTION_UNAVAILABLE','Use the document import action for this format.');
     return c.json(await view(ctx,await runLegacyImport(ctx,job.id)));
    }

@@ -9,6 +9,7 @@ export interface PageRow {
     parent_page_id: string | null;
     database_id: string | null;
     page_kind: string;
+    guru_card_json: string | null;
     title: string;
     icon: string | null;
     cover_file_id: string | null;
@@ -57,6 +58,7 @@ export interface PageCreateInput {
     parentPageId?: string | null;
     title: string;
     pageKind?: 'page' | 'record' | 'database';
+    guruCard?: import('../../shared/api/content').GuruVerificationMetadata;
     databaseId?: string | null;
     lifecycle?: PageLifecycle;
     blocks?: BlockInput[];

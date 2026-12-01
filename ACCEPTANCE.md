@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 239 | 34 | 332 |
+| Core | 59 | 240 | 33 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 239 | 40 | 338 |
+| Full target | 59 | 240 | 39 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3669,8 +3669,8 @@ Core · target · **partial**
 1. a browser journey creates a card and finds it as a compact result with its verification badge, and a 600-word card shows the length warning and saves intact.
 2. A Guru import creates cards in collections that keep their owners and their verification intervals as imported metadata.
 
-**Evidence.** `src/core/features/containers/service.ts`
-**Gap.** Missing a complete public-door journey for knowledge cards and collections; the cited material shows only part of the capability.
+**Evidence.** `tests/e2e/imports/guru-collection.test.ts` exercises imported cards with mapped owners and source verification intervals through native routes.
+**Gap.** The browser journey for creating native cards, warning about length and rendering compact search results remains unproved.
 
 #### CARD-002 — Browser extension
 
@@ -3870,15 +3870,15 @@ Core · target · **missing** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPU
 
 #### IMP-008 — Guru import
 
-Core · target · **missing** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPUT-003 · Rules D-2
+Core · target · **partial** · Cites BASE-INPUT-001, BASE-INPUT-002, BASE-INPUT-003 · Rules D-2
 
 **Requirement.** Slate imports a Guru export or reads the Guru API, turning collections into containers, folders into tree pages and cards into cards (`CARD-001`), with their owners, verifiers and verification intervals. Guru verification arrives as imported metadata that reads "Verified in Guru by name on date". It never counts as Slate verification until a member verifies the exact revision (`STAT-003`).
 
 **Acceptance.**
 1. an import of a real Guru export fixture creates the expected collections, cards and owners, every imported card shows the Guru verification line and Slate status "unverified", and verifying one card produces a normal `STAT-003` record.
 
-**Evidence.** —
-**Gap.** not implemented
+**Evidence.** `tests/e2e/imports/guru-collection.test.ts` — "IMP-008 — reviews a Guru collection ZIP and verifies a card only on its opened Slate revision" (Workers) and `tests/qualification/ui-convergence/guru-import-journey.mjs` (Chromium at 1440px). Both use a synthetic archive.
+**Gap.** Offline Collection ZIPs import as private containers with nested folders and cards. An optional Card Manager CSV supplies reviewed owner mapping and imported verification metadata. The import report names unsupported fields, unmatched rows, section headings, duplicate placements and files that did not map. Acceptance with an archive actually exported by Guru remains unproved.
 
 #### IMP-009 — Folder imports from Google Drive and SharePoint
 

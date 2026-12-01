@@ -116,6 +116,7 @@
     "react-dom": "19.2.8",
     "tailwind-merge": "3.6.0",
     "xml-crypto": "6.4.0",
+    "yaml": "2.9.1",
     "zod": "4.1.5"
   },
   "pnpm": {

@@ -14,6 +14,7 @@ import {ImportReview,type ImportView as Job} from "./ImportReview";
 const formats = [
   ["notion-workspace", "Notion workspace"],
   ["confluence-space", "Confluence space"],
+  ["guru-collection", "Guru collection (ZIP)"],
   ["docx", "Word document"],
   ["google-docx", "Google Docs (Word export)"],
   ["google-html-zip", "Google Docs (HTML archive)"],
@@ -28,6 +29,7 @@ const formats = [
 export function PortabilityPanel() {
   const { member } = useWorkspace();
   const [exporting, setExporting] = useState(false);
+  const [format, setFormat] = useState(formats[0]![0]);
   const [job, setJob] = useState<Job>();
   const [jobs,setJobs]=useState<Job[]>([]);
   const mounted=useRef(true);
@@ -89,7 +91,7 @@ export function PortabilityPanel() {
         <fieldset disabled={pending}>
           <label>
             Format
-            <select name="format">
+            <select name="format" value={format} onChange={event => setFormat(event.target.value)}>
               {formats.map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
@@ -97,6 +99,9 @@ export function PortabilityPanel() {
               ))}
             </select>
           </label>
+          {format === "guru-collection" ? (
+            <p>Upload a Guru Collection ZIP. To include owners and verification details, add the Card details and analytics CSV from Guru Card Manager alongside collection.yaml at the top level of the ZIP.</p>
+          ) : null}
           <label>
             File
             <input type="file" name="file" required />

@@ -1,6 +1,6 @@
 import {htmlBlocks} from './html';
-import {createImportReport} from './report';
-import type { ImportedBlock, ImportedLink, ImportedStatus } from "./types";
+import {createImportReport, reportUnmapped} from './report';
+import type { ImportedBlock, ImportedLink, ImportedStatus, ImportReport } from "./types";
 import { safeImportLink } from "./url";
 import { parseTableOfContentsSettings } from "./portable-blocks";
 
@@ -22,7 +22,7 @@ function inlineMarkdown(source: string): { text: string; links: ImportedLink[]; 
     else {
       statuses.push(...label.statuses.map(status => ({...status, textStart: status.textStart + textStart, textEnd: status.textEnd + textStart})));
       const link = safeImportLink(match[4]!);
-      if (link) links.push({ ...link, textStart, textEnd: text.length });
+      if (link) links.push({ ...link, ...(match[1] ? {image: true as const} : {}), textStart, textEnd: text.length });
     }
     cursor = match.index! + match[0].length;
   }
@@ -51,7 +51,7 @@ function tableRows(lines: string[]): string[][] {
   return lines.filter((line) => !/^\s*\|?\s*:?-{3,}/.test(line)).map((line) => line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => inlineMarkdown(cell.trim()).text));
 }
 
-export function markdownBlocks(markdown: string, sourceId: string): ImportedBlock[] {
+export function markdownBlocks(markdown: string, sourceId: string, media?: { resolveMedia: (href: string) => string | undefined; report: ImportReport }): ImportedBlock[] {
   const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
   const blocks: ImportedBlock[] = [];
   let index = 0;
@@ -60,7 +60,7 @@ export function markdownBlocks(markdown: string, sourceId: string): ImportedBloc
     const line = lines[cursor]!;
     if(line.trim()==='<!-- slate:columns -->'){
       const end=lines.indexOf('<!-- /slate:columns -->',cursor+1);
-      if(end!==-1){blocks.push(...htmlBlocks(lines.slice(cursor+1,end).join('\n'),`${sourceId}#layout-${index++}`,createImportReport()));cursor=end;continue;}
+      if(end!==-1){blocks.push(...htmlBlocks(lines.slice(cursor+1,end).join('\n'),`${sourceId}#layout-${index++}`,media?.report??createImportReport(),media?.resolveMedia));cursor=end;continue;}
     }
     if (!line.trim()) continue;
 
@@ -135,6 +135,18 @@ export function markdownBlocks(markdown: string, sourceId: string): ImportedBloc
     }
     const rawParagraph = paragraph.join(" ");
     blocks.push(block(sourceId, index++, "paragraph", rawParagraph));
+  }
+  if (media) for (const imported of blocks) {
+    const [link] = imported.links;
+    const standalone = imported.kind === 'paragraph' && imported.links.length === 1 && link?.image && link.textStart === 0 && link.textEnd === imported.text?.length;
+    const mediaSourceId = standalone ? media.resolveMedia(link.href) : undefined;
+    if (mediaSourceId) {
+      imported.kind = 'media';
+      imported.mediaSourceId = mediaSourceId;
+      imported.links = [];
+    } else for (const image of imported.links.filter(link => link.image)) {
+      reportUnmapped(media.report, 'Markdown image display', sourceId, `The image was imported as a link where possible: ${image.href}`);
+    }
   }
   return blocks;
 }

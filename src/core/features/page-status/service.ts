@@ -51,14 +51,15 @@ export async function verification(ctx: FeatureContext, pageId: string) {
     const access = await requirePageLevel(ctx, pageId, 'view');
     const p = await pageRow(ctx, pageId);
     const v = await ctx.db.prepare("SELECT v.*,m.display_name AS verifier_name,m.status='active' AS verifier_active,r.created_at AS revision_created_at FROM page_verifications v LEFT JOIN members m ON m.id=v.owner_member_id LEFT JOIN page_revisions r ON r.id=v.revision_id WHERE v.page_id=? ORDER BY v.created_at DESC,v.id DESC LIMIT 1").bind(pageId).first<Record<string, any>>();
+    const importedGuru = p.guru_card_json ? JSON.parse(p.guru_card_json) as import('../../shared/api/content').GuruVerificationMetadata : undefined;
     if (!v)
-        return null;
+        return {verification: null, importedGuru};
     const { verifier_name, verifier_active, revision_created_at, ...row } = v;
     const state = verificationState(v as { status_key: string; revision_id: string; expires_at: string | null }, p, ctx.now);
     const changedSince = v.revision_id !== p.working_revision_id;
     const opened = await ctx.db.prepare('SELECT 1 FROM content_page_opens WHERE member_id=? AND page_id=? AND revision_id=?').bind(ctx.actor.id, pageId, p.working_revision_id).first();
     const changes = changedSince ? await changesSince(ctx, pageId, v.created_at, ['edit', 'full'].includes(access.decision.level!)) : { revisions: 0, editors: [] };
-    return { ...row, state, current: state === 'current', lapsed: !!v.expires_at && v.expires_at <= ctx.now, changedSince, workingRevisionId: p.working_revision_id, revisionCreatedAt: revision_created_at ?? null, verifier: { id: v.owner_member_id, displayName: verifier_name ?? 'Former member', active: !!verifier_active }, revisionsSince: changes.revisions, editorsSince: changes.editors, openedCurrent: !!opened };
+    return { importedGuru, verification: { ...row, state, current: state === 'current', lapsed: !!v.expires_at && v.expires_at <= ctx.now, changedSince, workingRevisionId: p.working_revision_id, revisionCreatedAt: revision_created_at ?? null, verifier: { id: v.owner_member_id, displayName: verifier_name ?? 'Former member', active: !!verifier_active }, revisionsSince: changes.revisions, editorsSince: changes.editors, openedCurrent: !!opened } };
 }
 /** Revisions committed after a verification, limited to those the reader's history shows (REV-002). */
 export async function changesSince(ctx: FeatureContext, pageId: string, since: string, editor: boolean) {

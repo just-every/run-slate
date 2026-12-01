@@ -1069,6 +1069,16 @@
         "ACT-002"
       ],
       "reason": "Exercises the SCIM HTTP protocol through native invitation, Member identity, group and removal services, including credential custody and current authority. Real directory-provider acceptance and native invitation capacity outside SCIM remain unproven."
+    },
+    {
+      "file": "tests/e2e/imports/guru-collection.test.ts",
+      "testName": "IMP-008 — reviews a Guru collection ZIP and verifies a card only on its opened Slate revision",
+      "kind": "supporting-regression",
+      "clauses": [
+        "IMP-008",
+        "CARD-001"
+      ],
+      "reason": "A synthetic Guru Collection ZIP and Card Manager CSV exercise reviewed ownership, ordered nested pages, card creation, native links and attachments, the import loss report, source verification metadata, workspace isolation and exact-revision Slate verification. An archive produced by Guru and the complete knowledge-card journey are still needed for acceptance."
     }
   ]
 }

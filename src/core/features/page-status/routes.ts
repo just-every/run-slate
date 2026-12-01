@@ -17,5 +17,5 @@ export function createStatusRoutes() {
  .get('/review/count', async c => c.json(await reviewCount(featureContext(c))))
  .post('/review/bulk-verify', async c => c.json(await bulkVerifyReviews(featureContext(c), await c.req.json())))
  .post('/page/:id', async c => c.json(await setPageStatus(featureContext(c), c.req.param('id'), await c.req.json())))
- .get('/page/:id', async c => c.json({ verification: await verification(featureContext(c), c.req.param('id')) }));
+ .get('/page/:id', async c => c.json(await verification(featureContext(c), c.req.param('id'))));
 }
