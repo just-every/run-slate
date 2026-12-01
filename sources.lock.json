@@ -920,7 +920,7 @@
       "executable": false
     },
     ".github/scripts/journey-shards.json": {
-      "sha256": "70b7e33e48792a80dd4f8e28f1752b7ba671949e13ed99e4da16e7c66943a036",
+      "sha256": "c2f562ebd9d018b1c77bf79ad07150738b690035ea9a5c1408a3844f9035c8cb",
       "executable": false
     },
     ".github/scripts/run-shard.sh": {
@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "17401a2b4885361f0dbb0f765befdcb964b9f835729f712db9f9d9f5649d65ad",
+      "sha256": "0a4cbbed6135e3b66b0bba052feaa4eeadbee31eac7652d1b0563042262214b9",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "cb1d4bd7bbb5e968f94d045e2ed4b373403e2955626c296fea5edf75d6b2c787",
+      "sha256": "53c2f47eeab49daea03c389049fd3425bd7a66d54db33ee630617727de2a5694",
       "executable": false
     },
     "DEMO.md": {
@@ -12676,7 +12676,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "b5b63be3e0d83fdcb53e5622b59248982c17bdf36400843d33ff9f43b9407c74",
+      "sha256": "f5af65af9d93cb41a6eb4803262e05a0a59be829f35f60ae85aa7180cde08974",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {

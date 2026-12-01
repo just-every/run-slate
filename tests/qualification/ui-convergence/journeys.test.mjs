@@ -235,7 +235,6 @@ for (const width of [1440]) {
     await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
       await setupWorkspace(state);
       await withSecondPerson(state, width, people => reviewRequestJourney(state, people));
-      await syncedJourney(state,width);
       await peopleJourney(state,width);
       // Publication reviews here do not race a suite lane starting beside the journeys.
       await withSecondPerson(state, width, people => step('REV-006 — numbered deletion leaves an attributed tombstone', () => versionDeletionJourney(state, people)));
@@ -501,3 +500,10 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('BLOCK-011 — synced blocks refresh and preserve formatting under source access at 1440px', { timeout: 240000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    await syncedJourney(state, 1440);
+  });
+});
