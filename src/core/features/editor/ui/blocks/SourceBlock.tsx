@@ -30,6 +30,7 @@ export function SourceBlock({block, canEdit, onChange}: BlockRenderProps<SourceB
     {canEdit && <label className="block p-2 text-small text-ink-muted">
       {label} source
       <textarea
+        aria-label={`${label} source`}
         data-slate-block-input=""
         className="mt-1 block min-h-20 w-full resize-y rounded-control border border-line bg-sidebar p-2 font-mono text-small text-ink"
         maxLength={equation ? equationSourceLimit : mermaidSourceLimit}

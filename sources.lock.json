@@ -7404,7 +7404,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/blocks/SourceBlock.tsx": {
-      "sha256": "22059461d12d20ea4bb20dcc6d74456d2e077bcdae6a35d3bf74df1f451fb595",
+      "sha256": "96679918e551f1e2fa4fbaee65441797bc0a2217595e9f65e959139ed405fb37",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/StatusLabelDialog.tsx": {
