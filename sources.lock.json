@@ -7012,7 +7012,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/useDatabaseList.ts": {
-      "sha256": "069e30829c7a8f4d67338142536122b97dc4bcd09f4bc93921b7fdfee619ec3c",
+      "sha256": "44f9330c4a7a875adb172075407f52c63772d97ffe96fbf9be1f332c8aaae1a5",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewCriteria.tsx": {
