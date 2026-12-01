@@ -11056,7 +11056,7 @@
       "executable": false
     },
     "tests/e2e/imports/readable-dashboard.test.ts": {
-      "sha256": "2e7dc83c0e57657b8137bd5647e8d88495d4c2a310188250e8329a6e0815ff9a",
+      "sha256": "74e18fe811fe36cd0bd898783d59caca4a697c422bd6be5033fc06da0593e07c",
       "executable": false
     },
     "tests/e2e/imports/real-exports.test.ts": {

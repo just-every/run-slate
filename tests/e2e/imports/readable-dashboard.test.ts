@@ -26,16 +26,20 @@ test("dashboard archives retain tile settings and report missing views without r
   function create(path: string, input: Record<string, unknown>) {
     return json("POST", path, { operationKey: crypto.randomUUID(), ...input });
   }
-  async function setupCompany(email: string) {
+  async function setupCompany(email: string, createdAt?: string) {
     const { workspaceId } = await seedWorkspace();
+    // Native sessions serve the first installation. Switch that selection using
+    // fixture data while keeping the other company's records in the same D1 store.
+    if (createdAt) await env.DB.prepare("UPDATE workspaces SET created_at=? WHERE id=?").bind(createdAt, workspaceId).run();
     const { memberId } = await seedMember(workspaceId, { role: "owner", email, displayName: "Company owner", isSetupOwner: true });
     cookie = await sessionFor(memberId, { freshProof: true });
-    return (await create("/workspace/first-run", {
+    const { value } = await create("/workspace/first-run", {
       workspaceName: email, containerName: "Handbook", pageTitle: "Welcome",
-    })).value.containerId as string;
+    });
+    return { workspaceId, containerId: value.containerId as string };
   }
 
-  const containerId = await setupCompany("dashboard-source@slate.test");
+  const { containerId } = await setupCompany("dashboard-source@slate.test");
   const database = (await create("/databases", { containerId, title: "Release records" })).value;
   const dateField = "release-date";
   const field = (await create(`/databases/${database.id}/fields`, {
@@ -90,10 +94,12 @@ test("dashboard archives retain tile settings and report missing views without r
   const unavailable = { tiles: [{ kind: "unavailable" }, { kind: "unavailable" }] };
   expect(await json("GET", `/pages/${copy.id}/dashboards/${imported.id}`)).toEqual(unavailable);
 
-  const otherContainer = await setupCompany("dashboard-other@slate.test");
+  const otherCompany = await setupCompany("dashboard-other@slate.test", "2000-01-01T00:00:00.000Z");
   expect((await request("GET", original.path)).status).toBe(404);
-  const other = await createDashboard(otherContainer, "Other company dashboard");
+  const other = await createDashboard(otherCompany.containerId, "Other company dashboard");
   expect(await json("GET", other.path)).toEqual(unavailable);
+  await env.DB.prepare("UPDATE workspaces SET created_at=? WHERE id=?")
+    .bind("2099-01-01T00:00:00.000Z", otherCompany.workspaceId).run();
   cookie = originalCookie;
   expect(await json("GET", original.path)).toEqual(live);
 });
