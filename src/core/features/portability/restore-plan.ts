@@ -13,7 +13,7 @@ import {emptyBootstrapJobsSelect} from './bootstrap-jobs';
 // Empty searches can also leave operational statistics before any content exists.
 // They are replaced atomically with bootstrap custody on an authorized restore.
 // Every authored product row (including customized vocabulary) blocks restore.
-const productTables=portableTables.filter(name=>!['activity_entries','workspaces','members','workspace_policies','status_entries','core_job_failures','import_native_epoch','analytics_no_result_searches'].includes(name));
+const productTables=portableTables.filter(name=>!['activity_entries','workspaces','members','workspace_policies','status_entries','core_job_failures','core_event_cursors','import_native_epoch','analytics_no_result_searches'].includes(name));
 // Keep each statement below D1's expression-depth and compound-select limits.
 export const emptyTargetSelects=[emptyBootstrapAuditSelect,emptyBootstrapStatusSelect,emptyBootstrapJobsSelect,...Array.from({length:Math.ceil(productTables.length/24)},(_,i)=>`SELECT ${productTables.slice(i*24,(i+1)*24).map(name=>`NOT EXISTS(SELECT 1 FROM "${name}")`).join(' AND ')} AS empty`)];
 // A setup bootstrap's authentication custody, response caches and untouched

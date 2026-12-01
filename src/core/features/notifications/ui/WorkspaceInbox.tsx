@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { useResource } from "../../../client/useResource";
 import { mutate, operationKey, errorMessage } from "../../../client/transport";
 import { RequestState } from "../../../app/ui/RequestState";
@@ -52,15 +52,20 @@ export function WorkspaceInbox() {
       setError(cause);
     }
   }
-  async function openNotice(id: string) {
+  async function openNotice(id: string, href?: string) {
     try {
       const receipt = await mutate<{ value: { href: string } }>("/api/notifications/actions", {
         operationKey: operationKey(), action: "read", id,
       });
-      window.location.assign(receipt.value.href);
+      window.location.assign(href ?? receipt.value.href);
     } catch (cause) {
       setError(cause);
     }
+  }
+  function openDigestItem(event: MouseEvent<HTMLAnchorElement>, item: Notice, href: string) {
+    if (item.readAt || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void openNotice(item.id, href);
   }
   return (
     <>
@@ -106,7 +111,7 @@ export function WorkspaceInbox() {
                           {item.detail.knowledgeDigest.map(({ pageId, action, title, href }) => (
                             <li key={`${pageId}:${action}`}>
                               <span>{knowledgeDigestActions[action].reason}</span>
-                              <a href={href}>{knowledgeDigestActions[action].label} · {title}</a>
+                              <a href={href} onClick={event => openDigestItem(event, item, href)}>{knowledgeDigestActions[action].label} · {title}</a>
                             </li>
                           ))}
                         </ul>

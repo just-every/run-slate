@@ -22,7 +22,7 @@ export async function knowledgeDigestItems(ctx: FeatureContext, detail: string):
     LEFT JOIN page_levels pl ON pl.id=p.id LEFT JOIN page_grants_live g ON g.page_id=p.id
     LEFT JOIN container_levels cl ON cl.id=c.id LEFT JOIN content_archive_locations l ON l.page_id=p.id
     LEFT JOIN page_revisions pr ON pr.id=p.published_revision_id AND pr.page_id=p.id AND pr.deleted_at IS NULL,subject s
-    WHERE ${publishedImportContainerSql('c.id')}
+    WHERE p.lifecycle IN ('live','live-with-unpublished-changes') AND ${publishedImportContainerSql('c.id')}
   )
   SELECT pageId,action,title FROM readable WHERE level>0 AND title IS NOT NULL ORDER BY action,title,pageId`)
     .bind(detail, ...acl.parameters).all<{ pageId: string; title: string; action: KnowledgeDigestAction }>();

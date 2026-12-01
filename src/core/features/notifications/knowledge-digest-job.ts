@@ -2,7 +2,7 @@ import { unopenedSinceSql } from '../analytics/last-open';
 import { publishedImportContainerSql } from '../imports/publication';
 import { latestVerificationSql, verificationStateSql } from '../page-status/state';
 import { pageReadableSql } from './creation-access';
-import { knowledgeDigestEvent } from './knowledge-digest-types';
+import { knowledgeDigestConsumer, knowledgeDigestEvent } from './knowledge-digest-types';
 
 const day = 86_400_000;
 
@@ -11,7 +11,7 @@ export async function deliverKnowledgeDigest(db: D1Database, now: string) {
   const date = new Date(now);
   date.setUTCHours(0, 0, 0, 0);
   const week = date.getTime() - ((date.getUTCDay() + 6) % 7) * day;
-  const due = "NOT EXISTS(SELECT 1 FROM core_event_cursors WHERE consumer='knowledge-digest' AND sequence>=?1)";
+  const due = `NOT EXISTS(SELECT 1 FROM core_event_cursors WHERE consumer='${knowledgeDigestConsumer}' AND sequence>=?1)`;
   if (!await db.prepare(`SELECT 1 WHERE ${due}`).bind(week).first()) return;
 
   // The cursor advances in the same batch as the inbox inserts, including quiet weeks.
@@ -52,7 +52,7 @@ export async function deliverKnowledgeDigest(db: D1Database, now: string) {
       json_object('knowledgeDigest',json_group_array(json_object('pageId',id,'action',action) ORDER BY action,id)),?2,'direct'
     FROM readable GROUP BY workspace_id,recipient`)
       .bind(week, now, new Date(Date.parse(now) - 180 * day).toISOString()),
-    db.prepare(`INSERT INTO core_event_cursors(consumer,sequence) VALUES('knowledge-digest',?)
-      ON CONFLICT(consumer) DO UPDATE SET sequence=excluded.sequence WHERE excluded.sequence>sequence`).bind(week),
+    db.prepare(`INSERT INTO core_event_cursors(consumer,sequence) VALUES(?,?)
+      ON CONFLICT(consumer) DO UPDATE SET sequence=excluded.sequence WHERE excluded.sequence>sequence`).bind(knowledgeDigestConsumer, week),
   ]);
 }

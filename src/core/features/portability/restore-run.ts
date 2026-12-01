@@ -5,6 +5,7 @@ import {ApiProblem} from '../../app/problems';
 import {mutationGuard,requestHash} from '../../app/operations';
 import {requireWorkspaceOwner} from '../sharing/current-access';
 import {prepareSearchRestoreStatements} from '../search/restore-index';
+import {knowledgeDigestConsumer} from '../notifications/knowledge-digest-types';
 import {restoredRow,memberAccess} from './rows';
 import {byteHash} from './archive';
 import {prepareRestore,emptyTargetSelects,requireEmptyRestoreTarget,bootstrapCustodyTables} from './restore-plan';
@@ -27,6 +28,7 @@ export async function runWorkspaceRestore(ctx:FeatureContext,job:PortabilityJob)
   ...emptyTargetSelects.map(sql=>mutationGuard(ctx.db,sql,[])),
   // Discard the bootstrap's custody in the same transaction that replaces the workspace.
   ...importTriggers.before,ctx.db.prepare('DELETE FROM import_native_epoch'),
+  ctx.db.prepare('DELETE FROM core_event_cursors WHERE consumer=?').bind(knowledgeDigestConsumer),
   ...bootstrapCustodyTables.map(name=>ctx.db.prepare(`DELETE FROM "${name}"`))];
  const removed=new Set(manifest.tables.members?.filter(member=>member.status==='removed').map(member=>member.id));
  for(const name of Object.keys(manifest.tables))for(const original of manifest.tables[name]!){

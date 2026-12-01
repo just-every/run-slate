@@ -3,7 +3,9 @@ import { expect, test, vi } from 'vitest';
 import worker from '../../../src/server';
 import { createApi } from '../../../src/core/app/hono';
 import type { AppBindings } from '../../../src/core/app/types';
-import type { KnowledgeDigestItem } from '../../../src/core/features/notifications/knowledge-digest-types';
+import { deliverKnowledgeDigest } from '../../../src/core/features/notifications/knowledge-digest-job';
+import { knowledgeDigestConsumer, knowledgeDigestEvent, type KnowledgeDigestItem } from '../../../src/core/features/notifications/knowledge-digest-types';
+import { apiJson, exportNativeArchive, makeWorkspace, resetNative, runRestoreThroughApi, stageRestoreThroughApi } from '../../flagship/release-clauses/portability/support';
 import { reviewFixture } from '../review/fixture';
 import { seedContainer, seedContainerGrant, seedMember, seedPage, seedWorkspace, sessionFor } from '../setup/fixtures';
 
@@ -128,7 +130,57 @@ test('Weekly knowledge digest gives each owner readable actions once across cron
     expect(await digests('reader')).toEqual([{ ...reader[0], detail: { knowledgeDigest: [reader[0]!.detail.knowledgeDigest[1]] } }]);
     expect(await digests('owner')).toEqual([{ ...owner[0], readAt: at(7) }]);
     expect((await foreign()).results).toEqual(outsider);
+    await sql("UPDATE pages SET lifecycle='draft',published_revision_id=NULL,title='Private workflow' WHERE id='dormant'");
+    expect((await digests('owner'))[0]!.detail.knowledgeDigest).toEqual(owner[0]!.detail.knowledgeDigest.slice(1));
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('Workspace restore replaces an empty installation digest cursor and preserves the archived digest', async () => {
+  await resetNative();
+  const source = await makeWorkspace({ withReader: false });
+  const cookie = await sessionFor(source.ownerId);
+  const created = await apiJson('/api/pages', cookie, 'core-wiki', 'POST', {
+    containerId: source.containerId, title: 'Needs an owner',
+    properties: { ownerMemberId: null }, operationKey: 'create-unowned-portable-page',
+  });
+  expect(created.status, await created.clone().text()).toBe(200);
+  const { value: { pageId } } = await created.json() as { value: { pageId: string } };
+  const now = new Date().toISOString();
+  const later = new Date(Date.parse(now) + 7 * 86_400_000).toISOString();
+  await deliverKnowledgeDigest(env.DB, now);
+  const archive = await exportNativeArchive(source);
+  const notices = archive.manifest.tables.notifications!.filter(row => row.event === knowledgeDigestEvent);
+  const [notice] = notices;
+  expect(notices).toHaveLength(1);
+  expect(JSON.parse(String(notice!.detail_json))).toEqual({ knowledgeDigest: [{ pageId, action: 'reassign' }] });
+  const [cursor] = archive.manifest.tables.core_event_cursors!;
+  expect(cursor).toMatchObject({ consumer: knowledgeDigestConsumer, sequence: expect.any(Number) });
+
+  await resetNative();
+  const target = await makeWorkspace({ email: source.ownerEmail, withReader: false, withContainer: false });
+  await deliverKnowledgeDigest(env.DB, later);
+  const storedCursor = () => env.DB.prepare('SELECT * FROM core_event_cursors WHERE consumer=?').bind(knowledgeDigestConsumer).first();
+  expect((await storedCursor())?.sequence).toBe(Number(cursor!.sequence) + 7 * 86_400_000);
+  await env.DB.prepare("INSERT INTO core_event_cursors VALUES('unrelated-consumer',1)").run();
+  const blocked = await stageRestoreThroughApi(target, archive.bytes, 'core-wiki');
+  expect(blocked.response.status).toBe(409);
+  expect(blocked.body).toHaveProperty('code', 'RESTORE_NOT_EMPTY');
+  await env.DB.prepare("DELETE FROM core_event_cursors WHERE consumer='unrelated-consumer'").run();
+  const staged = await stageRestoreThroughApi(target, archive.bytes, 'core-wiki');
+  expect(staged.response.status, JSON.stringify(staged.body)).toBe(202);
+  const restored = await runRestoreThroughApi(staged.cookie, staged.body.id, 'core-wiki');
+  expect(restored.body.state, JSON.stringify(restored.body)).toBe('completed');
+  expect(await storedCursor()).toEqual(cursor);
+  await deliverKnowledgeDigest(env.DB, now);
+  const stored = await env.DB.prepare('SELECT * FROM notifications WHERE event=?').bind(knowledgeDigestEvent).all();
+  expect(stored.results).toEqual(notices);
+  const inbox = await apiJson('/api/notifications', await sessionFor(source.ownerId), 'core-wiki');
+  expect(inbox.status).toBe(200);
+  expect(await inbox.json()).toMatchObject({ items: [{
+    id: notice!.id, event: knowledgeDigestEvent, detail: { knowledgeDigest: [{
+      pageId, action: 'reassign', title: 'Needs an owner', href: `/app/pages/${pageId}?detail=details`,
+    }] },
+  }] });
 });

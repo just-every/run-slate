@@ -1,4 +1,5 @@
 export const knowledgeDigestEvent = 'knowledge-maintenance-digest';
+export const knowledgeDigestConsumer = 'knowledge-digest';
 
 export const knowledgeDigestActions = {
   're-verify': { reason: 'Verification lapsed', label: 'Verify again', target: '?detail=status' },

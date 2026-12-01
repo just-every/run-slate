@@ -501,3 +501,30 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+test('Weekly digest links mark the notice read and open the page archive action', { timeout: 240000 }, async () => {
+  await withWorkspace({ width: 1440, height: 1000 }, 'core-wiki', async state => {
+    await setupWorkspace(state);
+    const { page, origin, api, fixtureSql, runScheduled } = state;
+    const welcome = (await api('/api/pages')).items.find(item => item.title === 'Welcome');
+    assert.ok(welcome);
+    await fixtureSql([
+      `UPDATE pages SET created_at='2000-01-01T00:00:00.000Z' WHERE id='${welcome.id}'`,
+      `DELETE FROM page_views WHERE page_id='${welcome.id}'`,
+    ]);
+    await runScheduled();
+    await page.goto(origin + '/app/inbox', { waitUntil: 'networkidle' });
+    const link = page.getByRole('link', { name: 'Review for archive · Welcome', exact: true });
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(`${origin}/app/pages/${welcome.id}?action=archive`);
+    const dialog = page.getByRole('dialog', { name: 'Archive this page?' });
+    await expect(dialog).toBeVisible();
+    const digests = (await api('/api/notifications')).items.filter(item => item.event === 'knowledge-maintenance-digest');
+    assert.equal(digests.length, 1);
+    assert.ok(digests[0].readAt);
+    await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    assert.equal((await api(`/api/pages/${welcome.id}`)).page.lifecycle, 'archived');
+  }, {}, { scheduled: true });
+});

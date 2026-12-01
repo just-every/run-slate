@@ -8560,15 +8560,15 @@
       "executable": false
     },
     "src/core/features/notifications/knowledge-digest-job.ts": {
-      "sha256": "5f6d729ba865f120b8a22745d579189c7b7e9519f24598449fab521ad71348ef",
+      "sha256": "0f15861dd92c1207031be41d4549520227dfcee849c675b252245ffad8cfff08",
       "executable": false
     },
     "src/core/features/notifications/knowledge-digest-types.ts": {
-      "sha256": "bc9b721ad47563383c5a106c79729f68c5c5e4d47d89c13c2a965e3a732b8556",
+      "sha256": "9524323d235a591499035daff18f9890b7a9ceb79c7519b4c45cc1bcf5ef8eb5",
       "executable": false
     },
     "src/core/features/notifications/knowledge-digest-view.ts": {
-      "sha256": "c2160a47d47b42228c4635da2845a7be2f77bd41dae80356442c56279f8fae65",
+      "sha256": "bb7572171ba2f9bf529977bb754201165908c735038e4745f51ae4aba316217e",
       "executable": false
     },
     "src/core/features/notifications/nook-http.ts": {
@@ -8612,7 +8612,7 @@
       "executable": false
     },
     "src/core/features/notifications/ui/WorkspaceInbox.tsx": {
-      "sha256": "ccf7f8b5fad5a56af18d745475a675df9c9dc4398fc706350e68b4272aed65a0",
+      "sha256": "dad0e3117acfc87e6f328959b8da8360e90bc7a94cbeb2c40b31d35675614813",
       "executable": false
     },
     "src/core/features/notifications/visibility.ts": {
@@ -9052,7 +9052,7 @@
       "executable": false
     },
     "src/core/features/portability/bootstrap-jobs.ts": {
-      "sha256": "fc3db3262f02b7b89a65bbd74efbf2ccdbf3e807b56e5cb08e96e2c4bd883d88",
+      "sha256": "4502fa5e65a022015710fca8ab76ba7b8050e3ac3f3a65486c3140aa07bfa2e9",
       "executable": false
     },
     "src/core/features/portability/bootstrap-status.ts": {
@@ -9108,11 +9108,11 @@
       "executable": false
     },
     "src/core/features/portability/restore-plan.ts": {
-      "sha256": "1a3b4077faef0665404d54647dd23a2255c159010b42658f07fc0b1a32e544bb",
+      "sha256": "25e8b2f8f877aab2dcbee21d985da2b0ce94704479b63f70cf43db08eb9aeebb",
       "executable": false
     },
     "src/core/features/portability/restore-run.ts": {
-      "sha256": "b18b24453816ca1153fc46c3a0a269c9ff4ee734ed228b26f445a08d708ef99c",
+      "sha256": "e6bedffb6db7b48c38b1bb7005dd4c640ca3d895c14dbb123828a4996560c47e",
       "executable": false
     },
     "src/core/features/portability/rows.ts": {
@@ -11140,7 +11140,7 @@
       "executable": false
     },
     "tests/e2e/notifications/knowledge-digest.test.ts": {
-      "sha256": "3f6f557c4ee0050a91ff6f45422005cec0943e2a32ee7dfaf86859446d8732a9",
+      "sha256": "c214ba18d7a0c4726ff0fc53e6eba74452d71a1bc1b86bc1aee6a03bbf800c59",
       "executable": false
     },
     "tests/e2e/notifications/nook-http-journey.ts": {
@@ -12692,7 +12692,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/journeys.test.mjs": {
-      "sha256": "b5b63be3e0d83fdcb53e5622b59248982c17bdf36400843d33ff9f43b9407c74",
+      "sha256": "b7aadb8fdcd35ef2ae71faed93cd775452f4f72e629b7ba1e5a0c2ad970e4963",
       "executable": false
     },
     "tests/qualification/ui-convergence/link-access-journey.mjs": {
@@ -13028,7 +13028,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "de746353840adf3ecae4e4639e949c9baac332f1494a6f85fbe8976ab3e58587",
+      "sha256": "bcb316c32ffa1c4fdfff6ac620b7d9f71192351d53411fc3d5e43410c0fd2f00",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {
