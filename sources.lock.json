@@ -6928,7 +6928,7 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ExportViewCsv.tsx": {
-      "sha256": "a4f3a7a212b078a7961ceab35a6668ee79809603cc852abab946cfd73229d476",
+      "sha256": "5bbf9e59faf68729cd36cd8739a7aae9ccb436405a4d62a0dfe5e76a129993eb",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/FieldDialog.tsx": {
@@ -6984,7 +6984,11 @@
       "executable": false
     },
     "src/core/features/databases/ui/workspace/useDatabaseList.ts": {
-      "sha256": "069e30829c7a8f4d67338142536122b97dc4bcd09f4bc93921b7fdfee619ec3c",
+      "sha256": "104f02e9ab680729c773fe525e6f4030048dec0131f076a6b87843767d0b409d",
+      "executable": false
+    },
+    "src/core/features/databases/ui/workspace/view-records.ts": {
+      "sha256": "466d38f337252bda7208865bfedfb7f0ec8abef38deca9b7d941ef2d26e58d78",
       "executable": false
     },
     "src/core/features/databases/ui/workspace/ViewCriteria.tsx": {
@@ -10889,6 +10893,10 @@
     },
     "tests/e2e/databases/record-templates.test.ts": {
       "sha256": "05ce03c56c52a446dd206bb174289c3336527d5574902764b88ab09decc3f203",
+      "executable": false
+    },
+    "tests/e2e/databases/view-find.test.ts": {
+      "sha256": "303fa1345cb8567bdfc7940d7a8b269a63dea52293a3bfe73981d8d0eeb7a6fd",
       "executable": false
     },
     "tests/e2e/dev-key.mjs": {

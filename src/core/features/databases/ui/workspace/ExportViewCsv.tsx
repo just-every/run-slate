@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import type { FieldDto, QueryDto, ViewDto } from "../../../../client/records";
 import { request } from "../../../../client/transport";
+import { findViewRecords, visibleViewFields } from "./view-records";
 
 function cell(value: unknown): string {
   const text = value == null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -23,9 +24,8 @@ export function ExportViewCsv({ databaseId, viewId, title, search, onError }: {
       const data = await request<QueryDto & { fields: FieldDto[]; view: ViewDto }>(
         `/api/databases/${databaseId}/views/${viewId}`,
       );
-      const visible = data.view.display.visibleFieldIds;
-      const fields = data.fields.filter(field => !Array.isArray(visible) || visible.includes(field.id));
-      const records = data.records.filter(record => record.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+      const fields = visibleViewFields(data.fields, data.view);
+      const records = findViewRecords(data.records, fields, search);
       const rows = [
         ["Name", ...fields.map(field => field.name)],
         ...records.map(record => [record.title, ...fields.map(field => record.values[field.id])]),
