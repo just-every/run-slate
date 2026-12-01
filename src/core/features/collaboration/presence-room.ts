@@ -34,6 +34,7 @@ export async function collaborationAccess(env: AppBindings, attachment: {cookie:
 /** Socket attachments preserve ephemeral positions over hibernation. D1 remains the authority for access. */
 export class PresenceRoom {
     private pending: Promise<void> = Promise.resolve();
+    private scheduled?: Promise<void>;
 
     constructor(private state: DurableObjectState, private env: AppBindings) {}
 
@@ -56,7 +57,7 @@ export class PresenceRoom {
     async message(socket: WebSocket, message: string | ArrayBuffer) {
         const attachment = socket.deserializeAttachment() as PresenceAttachment;
         const now = Date.now();
-        if (now - attachment.lastUpdateAt < 35) return;
+        if (now - attachment.lastUpdateAt < 25) return;
         try {
             if (typeof message !== 'string' || message.length > 2048) throw new Error();
             const input = presenceUpdate.parse(JSON.parse(message));
@@ -71,8 +72,13 @@ export class PresenceRoom {
     }
 
     publish() {
-        // Serialize roster delivery across messages, disconnects, alarm ticks and invalidations.
-        const current = this.pending.then(() => this.broadcast());
+        // Keep one roster read in progress and coalesce updates waiting behind it.
+        if (this.scheduled) return this.scheduled;
+        const current = this.pending.then(() => {
+            this.scheduled = undefined;
+            return this.broadcast();
+        });
+        this.scheduled = current;
         this.pending = current.catch(() => {});
         return current;
     }
@@ -81,21 +87,21 @@ export class PresenceRoom {
         const sockets = this.state.getWebSockets(presenceTag).filter(socket => socket.readyState === WebSocket.OPEN);
         if (!sockets.length) return;
         const db = batchRequestReads(this.env.DB);
-        const participants = await Promise.all(sockets.map(async socket => {
-            const attachment = socket.deserializeAttachment() as PresenceAttachment;
+        const current = sockets.map(socket => ({socket, attachment: socket.deserializeAttachment() as PresenceAttachment}));
+        const {pageId} = current[0].attachment;
+        const [page, participants] = await Promise.all([presencePage(db, pageId), Promise.all(current.map(async ({socket, attachment}) => {
             try {
                 const {ctx, access} = await collaborationAccess(this.env, attachment, db);
-                return {socket, attachment, actor: ctx.actor, canEdit: can(access.decision, 'edit')};
+                return socket.readyState === WebSocket.OPEN
+                    ? {socket, attachment, actor: ctx.actor, canEdit: can(access.decision, 'edit')} : null;
             } catch (cause) {
                 if (!(cause instanceof ApiProblem)) throw cause;
                 socket.close(1008, 'Access ended');
                 return null;
             }
-        }));
-        const peers = participants.filter(peer => peer !== null && peer.socket.readyState === WebSocket.OPEN);
+        }))]);
+        const peers = participants.filter(peer => peer !== null);
         if (!peers.length) return;
-        const {pageId} = peers[0].attachment;
-        const page = await presencePage(db, pageId);
         if (!page) {
             for (const peer of peers) peer.socket.close(1008, 'Access ended');
             return;

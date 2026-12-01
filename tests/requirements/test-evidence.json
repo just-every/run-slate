@@ -61,6 +61,15 @@
     },
     {
       "file": "tests/flagship/content/http.test.ts",
+      "testName": "the native presence socket scopes positions to current page readers",
+      "kind": "supporting-regression",
+      "clauses": [
+        "COLLAB-002"
+      ],
+      "reason": "Core-wiki native WebSocket upgrade requires a current session and page grant. Anonymous, foreign-workspace, cross-origin and ungranted requests are refused. After a view grant, a reader's viewport reaches the owner without a cursor or page content. Browser acceptance is recorded separately in CONTRACT.md."
+    },
+    {
+      "file": "tests/flagship/content/http.test.ts",
       "testName": "idle sockets close within five seconds after direct-grant revocation or session expiry",
       "kind": "supporting-regression",
       "clauses": [

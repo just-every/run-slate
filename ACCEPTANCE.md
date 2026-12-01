@@ -8,10 +8,10 @@ The primary journey: Import the team's existing knowledge, invite its members, w
 
 | Tier | Done | Partial | Missing | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Core | 59 | 238 | 35 | 332 |
+| Core | 60 | 237 | 35 | 332 |
 | Agent surface | 0 | 0 | 6 | 6 |
 | Later | 0 | 0 | 0 | 0 |
-| Full target | 59 | 238 | 41 | 338 |
+| Full target | 60 | 237 | 41 | 338 |
 
 Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e6612` (29 October 2026); SEARCH-001 native source proof. Exact candidate and landing receipts are recorded by its branch Verify and the guarded lander. DB-012 record-detail proof reviewed from source `63a0e8f` (31 October 2026); its exact candidate and Verify are named by the branch handoff. Field proof register: 16 rows; 0 passed, 0 failed, 16 not run.
 
@@ -3230,7 +3230,7 @@ Core · target · **partial**
 
 #### COLLAB-002 — Presence, cursors and following
 
-Core · target · **partial**
+Core · target · **done**
 
 **Requirement.** A page shows who is viewing and who is editing, with an avatar, a name and a color. Each editor's cursor and selection appear live with their name. Clicking a collaborator follows their viewport, and members idle for more than 5 minutes are shown as idle. Presence reveals only members who can already read the page, and it never appears on the anonymous read view (`WEB-003`).
 
@@ -3238,8 +3238,8 @@ Core · target · **partial**
 1. a browser journey with three members in which one sees two named cursors move within 500ms of typing and follows a collaborator to another heading.
 2. The anonymous published view of the same page shows no presence.
 
-**Evidence.** `src/core/features/collaboration/service.ts`
-**Gap.** Missing a complete public-door journey for presence, cursors and following; the cited material shows only part of the capability.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "COLLAB-002 three core-wiki members see live cursors and follow a viewport". A view-only member sees both named cursors move within 500 ms of typing, sees selections, follows another heading and sees the idle status. Revocation removes the collaborator. The anonymous published page has no presence.
+**Gap.** None.
 
 #### COLLAB-003 — Offline edits that merge
 

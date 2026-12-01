@@ -409,3 +409,73 @@ it('idle sockets close within five seconds after direct-grant revocation or sess
   }
  ]){await resetDeployment();await run();}
 });
+
+it('the native presence socket scopes positions to current page readers', async () => {
+  const f = await fixture();
+  const foreign = await seedWorkspace();
+  const outsider = await seedMember(foreign.workspaceId, {
+    role: 'owner', email: 'presence-outsider@test.invalid', displayName: 'Outside the workspace',
+  });
+  const origin = new URL(String(env.APP_URL)).origin;
+  const app = createApi();
+  const bindings = {...env, SLATE_PROFILE: 'core-wiki'};
+  const cookies = await Promise.all([f.a, f.b, outsider.memberId].map(id => sessionFor(id)));
+  const [owner, reader, otherWorkspace] = cookies;
+  const post = async (route: string, data: unknown) => {
+    const response = await app.request(origin + route, {
+      method: 'POST', headers: {cookie: owner, origin, 'content-type': 'application/json'}, body: JSON.stringify(data),
+    }, bindings);
+    expect(response.status).toBe(200);
+    return response.json<{value: {pageId: string; id: string}}>();
+  };
+  const {value: {id: containerId}} = await post('/api/containers', {
+    operationKey: createUlid(), name: 'Private dispatch', visibility: 'private',
+  });
+  const blockId = createUlid();
+  const {value: {pageId}} = await post('/api/pages', {
+    operationKey: createUlid(), containerId, title: 'Dispatch', blocks: [block(blockId, 'Private dispatch notes')],
+  });
+  const path = `/api/collaboration/${pageId}/presence/socket`;
+  const connect = (cookie?: string, from = origin) => app.request(origin + path, {
+    headers: {upgrade: 'websocket', origin: from, ...(cookie ? {cookie} : {})},
+  }, bindings);
+  expect((await connect()).status).toBe(401);
+  expect((await connect(owner, 'https://outside.test')).status).toBe(403);
+  expect((await connect(otherWorkspace)).status).toBe(401);
+  expect((await connect(reader)).status).toBe(404);
+  await post('/api/sharing', {
+    operationKey: createUlid(), targetKind: 'page', targetId: pageId, principalKind: 'member', principalId: f.b, level: 'view',
+  });
+
+  const sockets: WebSocket[] = [];
+  try {
+    for (const cookie of [owner, reader]) {
+      const response = await connect(cookie);
+      expect(response.status).toBe(101);
+      const socket = response.webSocket!;
+      socket.accept();
+      sockets.push(socket);
+    }
+    const [observer, sender] = sockets;
+    const viewport = {blockId, offset: 0.5};
+    const received = new Promise<Record<string, unknown>>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('The viewer position did not reach the owner')), 4000);
+      observer.addEventListener('message', event => {
+        const frame = JSON.parse(String(event.data));
+        if (frame.collaborators?.some((person: {id: string; viewport?: {blockId: string}}) =>
+          person.id === f.b && person.viewport?.blockId === blockId)) {
+          clearTimeout(timeout);
+          resolve(frame);
+        }
+      });
+    });
+    sender.send(JSON.stringify({
+      type: 'presence', active: true, viewport, cursor: {blockId, field: 0, anchor: 0, focus: 4, x: 25, y: 0},
+    }));
+    const frame = await received;
+    expect(Object.keys(frame).sort()).toEqual(['collaborators', 'observedAt', 'type']);
+    expect(frame.collaborators).toContainEqual(expect.objectContaining({id: f.b, viewport, editing: false, cursor: null}));
+  } finally {
+    for (const socket of sockets) socket.close();
+  }
+});

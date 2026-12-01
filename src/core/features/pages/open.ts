@@ -36,9 +36,10 @@ export async function openPage(ctx: FeatureContext, id: string, input: {operatio
             ] : await pageOpenStatements(ctx,id)),ctx.db.prepare('INSERT INTO content_page_opens VALUES (?,?,?,?) ON CONFLICT(member_id,page_id,revision_id) DO UPDATE SET opened_at=excluded.opened_at').bind(ctx.actor.id,id,revisionId,ctx.now)],entity:{id,kind:'page',revisionId},value:{revisionId}};
         }
     });
-    if (!opened) return result;
     // A receipt replay has no new write batch. Read its live state normally.
-    const rows = collaborationRows ?? await Promise.all(collaborationReads(ctx,id).map(query=>query.all()));
-    return {...result, collaboration: await collaborationResult(ctx, opened.document, rows)};
+    const collaboration = opened
+        ? await collaborationResult(ctx, opened.document, collaborationRows ?? await Promise.all(collaborationReads(ctx,id).map(query=>query.all())))
+        : undefined;
+    return {...result, ...(collaboration ? {collaboration} : {})};
 
 }

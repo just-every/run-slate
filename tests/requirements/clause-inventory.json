@@ -3049,8 +3049,13 @@
       "id": "COLLAB-002",
       "document": "CONTRACT.md",
       "status": "unproven",
-      "unmetReason": "see the clause",
-      "supportingTests": []
+      "unmetReason": "The Workers report validates the core-wiki presence socket authorization and view-only payload. It does not collect the COLLAB-002 three-member browser journey named in CONTRACT.md.",
+      "supportingTests": [
+        {
+          "file": "tests/flagship/content/http.test.ts",
+          "testName": "the native presence socket scopes positions to current page readers"
+        }
+      ]
     },
     {
       "id": "COLLAB-003",
