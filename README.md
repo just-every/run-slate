@@ -33,7 +33,7 @@
 
 Slate is a self-hosted team wiki built with React, TanStack Start, Hono and Cloudflare Workers. The default `core-wiki` profile provides pages and containers, rich-text editing, comments, permissions, search, revision history, imports, and backup and restore. The public source repository is [just-every/run-slate](https://github.com/just-every/run-slate). Source publication does not establish product or provider acceptance.
 
-Install Git and Node.js 22 or later to run rer. There is no Node or pnpm version to choose: the checkout pins Node.js **22.20.0** and pnpm **10.12.4**, and rer fetches and uses exactly those for its commands.
+Install Git and Node.js 22 or later to launch rer. The checkout pins Node.js **22.20.0** and pnpm **10.12.4**. Rer normally fetches both. If direct downloads are blocked but npm works, use the [npm toolchain recovery](#if-toolchain-downloads-fail).
 
 ## Run it on your computer
 
@@ -43,7 +43,7 @@ One line installs rer, clones the public source repository and starts Slate:
 npx -y @runeditrun/rer dev just-every/run-slate
 ```
 
-To start it again later, run `cd run-slate && rer dev`. From the checkout, rer runs the `@runeditrun/rer` version pinned in `package.json`. In a fresh checkout `rer dev` alone installs the pinned dependencies, makes a placeholder local owner and starts Slate. To choose your own owner email, prepare it first:
+Install `rer` on your PATH with `npm install -g @runeditrun/rer` if you plan to run it directly. To start again later, run `cd run-slate && rer dev`. From the checkout, the launcher uses the `@runeditrun/rer` version pinned in `package.json`. In a fresh checkout `rer dev` alone installs the pinned dependencies, makes a placeholder local owner and starts Slate. To choose your own owner email, prepare it first:
 
 ```sh
 rer install
@@ -53,7 +53,7 @@ rer dev
 
 Use your own email address. Setup prepares the local app, database and private settings, then exits with no app running. Running setup again preserves your settings, workspace and owner. Changing a saved owner or address requires explicit recovery or reset.
 
-When Slate is ready, dev prints an `RER_OPEN` link. Open that link to sign in as the local owner; no email or outbox step is needed for this initial sign-in. Keep the link private. On first use, name the workspace and create its first space and page at `/setup`; later visits open your existing workspace. Local data lives in `.wrangler/state`; credentials stay out of production builds.
+When Slate is ready, dev prints an `RER_OPEN` link. Use `rer dev --foreground` in a shell without an interactive terminal so you can wait for that output. Open the printed link to sign in as the local owner. Keep the link private. On first use, name the workspace and create its first space and page at `/setup`; later visits open your existing workspace. Local data lives in `.wrangler/state`; credentials stay out of production builds.
 
 Local mail is silently suppressed; there is no local email outbox. A signed-in local owner can use Settings → Import & export → **Export workspace** without email confirmation. Hosted workspace export still requires a fresh email confirmation. Other sensitive operations retain their email confirmation requirement; use the CLI below for local backup and restore.
 
@@ -68,6 +68,18 @@ rer verify
 `rer verify` requires Playwright's Chromium for its production hydration check. Install it once after `rer install` using the checkout's command above; no global pnpm installation is needed.
 
 `rer build` then `rer preview` serves a fixed production build. Dev supports Vite editing/HMR. Both reuse a compatible running instance, preserve the saved origin and native identity, and accept explicit loopback `--host`, `--port`, and `--idle-timeout`. Stop the active mode before changing modes. `rer doctor` reports missing local inputs without provider requests. `rer check --profile first-party` validates the command contract before dependencies or setup exist.
+
+## If toolchain downloads fail
+
+From the checkout root, install the pinned pnpm through npm, then start a shell with the pinned Node release:
+
+```sh
+npm install --prefix "$HOME/.rer/pnpm/manual-10.12.4" --no-save pnpm@10.12.4
+export PATH="$HOME/.rer/pnpm/manual-10.12.4/node_modules/.bin:$PATH"
+npm exec --yes --package=node@22.20.0 -- sh
+```
+
+In that shell, `node --version` should report `v22.20.0` and `pnpm --version` should report `10.12.4`. Retry `rer install` and keep using this shell for setup, dev and checks. After installation, `rer run <script>` also runs a project script with the pinned pnpm.
 
 ## Back up, restore and reset
 
