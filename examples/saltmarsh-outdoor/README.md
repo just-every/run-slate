@@ -11,7 +11,7 @@ cp examples/saltmarsh-outdoor/public-reader-brand.json src/ext/public-reader-bra
 rer dev --foreground
 ```
 
-If dev is already running, stop it first with `rer dev --stop`. Sign in with the private link and name the workspace **Saltmarsh Outdoor Co.** in first-run setup. Use **Customer support** as the first space and **Returning gear to Saltmarsh** as the first page. In an existing workspace, use **Edit workspace & policies** in Settings to rename it. Then use **Create → Space** and **Create page in Customer support** from the space's sidebar tree. Add this text to the page:
+If dev is already running, stop it first with `rer dev --stop`. Sign in with the private link. In first-run setup, enter your name and name the workspace **Saltmarsh Outdoor Co.** Use **Customer support** as the first space and **Returning gear to Saltmarsh** as the first page. Choose **Skip this step** on the invitation screen for a solo trial. In an existing workspace, use **Edit workspace & policies** in Settings to rename it. Then use **Create → Space** and **Create page in Customer support** from the space's sidebar tree. Add this text to the page.
 
 > Contact Saltmarsh support with your order number before sending gear back. Once you have a return reference, put it inside the parcel. Please send gear clean and dry so our Biddeford warehouse can inspect it promptly.
 
@@ -25,4 +25,4 @@ If the page is a draft, publish the workspace revision first. In a workspace usi
 4. Select **Use template**. Open **All records** and look for **Incoming return** with **Quarantine bench** in its Receiving lane cell. Open the record and check the inspection instructions. Rename the record to a synthetic reference such as **RET-1042 Dry bag** for the rest of the trial.
 5. Use workspace **Search** for `Quarantine bench`. Check that it finds **RET-1042 Dry bag**, whose name does not contain those words. Back in **All records**, clear any name filter and choose **Export view CSV**. The file should include the **Receiving lane** column and the value **Quarantine bench** for the return.
 
-Use fictional return references for the trial and share only the customer guide. The database, field and template live in the workspace and are included in a workspace backup. The branding file lives in source. See [Adapting Slate](../../docs/ADAPTING.md) for the shared extension points and checks.
+Use fictional return references for the trial and share only the customer guide. When staff join, open **Warehouse → Settings → Manage access → Grant access** and give **Edit** access to the warehouse staff members or their group. The database, field and template live in the workspace and are included in a workspace backup. The branding file lives in source. See [Adapting Slate](../../docs/ADAPTING.md) for the shared extension points and checks.
