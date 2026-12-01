@@ -1672,7 +1672,7 @@ Core · published · **partial**
 1. A view can be embedded in a page body and stays live: it shows each reader only the records that reader may read, reflects a change to the source within 5 seconds, and carries its own filters and sorts without changing the source view.
 2. An embedded view shows only readable records, reflects changes within 5 seconds and keeps its own filters.
 
-**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "BLOCK-010 — native content queries retain criteria and current-reader results at 390px" and the matching 1440px registration, calling `databaseEmbedJourney` in `tests/qualification/ui-convergence/database-embed-journey.mjs`. The journey inserts a saved view through the slash menu, checks persisted embed-only filters and sorting, compares two readers’ response and rendered rows, and measures a source edit reaching both open pages within five seconds.
+**Evidence.** `tests/qualification/ui-convergence/journeys.test.mjs` — "BLOCK-010 — native content queries retain criteria and current-reader results at 390px" and the matching 1440px registration, calling databaseEmbedJourney in `tests/qualification/ui-convergence/database-embed-journey.mjs`. The journey inserts a saved view through the slash menu, checks persisted embed-only filters and sorting, compares two readers’ response and rendered rows, and measures a source edit reaching both open pages within five seconds.
 **Gap.** Verify CI evidence for the candidate is pending.
 
 #### DB-012 — Record detail
