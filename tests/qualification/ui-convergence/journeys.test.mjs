@@ -62,6 +62,7 @@ import { versionDeletionJourney } from './version-deletion-journey.mjs';
 import {historyInventoryJourney} from './history-inventory-journey.mjs';
 import { historyJourney } from './two-people-history.mjs';
 import { databaseJourney } from './database-journey.mjs';
+import { databaseEmbedJourney } from './database-embed-journey.mjs';
 import { recordDetailJourney } from './record-detail-journey.mjs';
 import { reviewRequestJourney } from './review-request-journey.mjs';
 import { hubJourney } from './hub-journey.mjs';
@@ -466,6 +467,12 @@ for (const width of [1440, 390]) {
     await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
       await setupWorkspace(state);
       await contentQueryJourney(state, width);
+    });
+  });
+  test(`DB-011 — live database embeds retain criteria and current-reader rows at ${width}px`, { timeout: 180000 }, async () => {
+    await withWorkspace({ width, height: width === 1440 ? 1000 : 844 }, 'core-wiki', async state => {
+      await setupWorkspace(state);
+      await databaseEmbedJourney(state, width);
     });
   });
 }

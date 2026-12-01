@@ -33,12 +33,12 @@ export function GalleryView({
           />
         ))}
       </div>
-      <div>
+      {onNewRecord ? <div>
         <Button disabled={!canEditRecords} onClick={onNewRecord} size="sm" variant="ghost">
           <Plus aria-hidden="true" className="size-3.5" />
           New {knowledgeNoun("record")}
         </Button>
-      </div>
+      </div> : null}
     </div>
   );
 }

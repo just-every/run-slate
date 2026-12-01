@@ -1,5 +1,6 @@
 import {fileReferenceSchema} from './file-cards/reference';
 import {tableSchema} from './tables/schema';
+import {databaseViewBlockContent} from '../databases/validation';
 import {taskReportDefinitionSchema} from '../work-items/report-definition';
 import {contentQueryDefinitionSchema} from './query-definition';
 import { validDate } from '../work-items/time';
@@ -35,6 +36,7 @@ const schemas: Record<string, z.ZodType> = {
     'content-query': z.object({definition:contentQueryDefinitionSchema}),
     'table-of-contents': z.object({minLevel:z.number().int().min(1).max(3),maxLevel:z.number().int().min(1).max(3),style:z.enum(['flat','nested'])}).refine(value=>value.minLevel<=value.maxLevel),
     'task-report':z.object({definition:taskReportDefinitionSchema}),
+    'database-view': databaseViewBlockContent,
 };
 export function validateBlockContent(type: string, content: JsonValue): JsonValue {
     const schema = schemas[type];

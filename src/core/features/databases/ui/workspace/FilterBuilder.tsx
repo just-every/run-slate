@@ -1,12 +1,7 @@
 import type { FieldDto } from "../../../../client/records";
 import { fieldView } from "../../../../client/records";
-export type FilterValue = {
-  field?: string;
-  op?: string;
-  value?: unknown;
-  and?: FilterValue[];
-  or?: FilterValue[];
-};
+import type { Filter } from "../../values";
+export type FilterValue = Filter;
 const operators = [
   ["eq", "is"],
   ["ne", "is not"],
@@ -92,7 +87,7 @@ export function FilterBuilder({
                     aria-label="Condition"
                     value={filter.op ?? "eq"}
                     onChange={(event) =>
-                      change(index, { ...filter, op: event.target.value })
+                      change(index, { ...filter, op: event.target.value as Filter["op"] })
                     }
                   >
                     {operators.map(([value, label]) => (

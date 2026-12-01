@@ -33,6 +33,15 @@ export interface View {
   display: Record<string, unknown>;
   position: number;
 }
+function validateSorts(sorts: View["sorts"], fs: Awaited<ReturnType<typeof fields>>) {
+  for (const sort of sorts)
+    if (
+      (sort.field !== "$title" && !fs.some((field) => field.id === sort.field)) ||
+      !["asc", "desc"].includes(sort.direction)
+    )
+      throw new ApiProblem(400, "INVALID_SORT", "Unknown sort.");
+}
+
 export async function saveView(
   ctx: FeatureContext,
   id: string,
@@ -118,12 +127,7 @@ export async function saveView(
           "Create or select a date field.",
           { type: "date" },
         );
-      for (const s of v.sorts)
-        if (
-          (s.field !== "$title" && !fs.some((f) => f.id === s.field)) ||
-          !["asc", "desc"].includes(s.direction)
-        )
-          throw new ApiProblem(400, "INVALID_SORT", "Unknown sort.");
+      validateSorts(v.sorts, fs);
       const prior = await ctx.db
         .prepare("SELECT database_id FROM database_views WHERE id=?")
         .bind(v.id)
@@ -214,10 +218,16 @@ export async function queryView(
     sorts?: View["sorts"];
   },
 ) {
-  const db = await database(ctx, id);
+  ctx = { ...ctx, authorizationEpoch: undefined };
   if (embedded) await requirePageLevel(ctx, embedded.pageId, "view");
+  const db = await database(ctx, id);
   const view = (await listViews(ctx, id)).find((v) => v.id === viewId);
   if (!view) throw new ApiProblem(404, "NOT_FOUND", "Not found.");
+  const fs = await fields(ctx, id);
+  for (const filter of embedded?.filters ?? []) validateFilter(filter, fs);
+  if (embedded?.sorts) validateSorts(embedded.sorts, fs);
+  const filters = [...view.filters, ...(embedded?.filters ?? [])];
+  const sorts = embedded?.sorts ?? view.sorts;
   const raw = await ctx.db
     .prepare(
       "SELECT r.page_id,r.field_values_json,p.created_at,p.updated_at,p.revision_id FROM database_records r JOIN pages p ON p.id=r.page_id WHERE r.database_id=? AND p.archived_at IS NULL AND p.trashed_at IS NULL AND p.deleted_at IS NULL ORDER BY r.page_id",
@@ -230,8 +240,7 @@ export async function queryView(
       updated_at: string;
       revision_id: string;
     }>();
-  const fs = await fields(ctx, id),
-    records: {
+  const records: {
       pageId: string;
       revisionId: string;
       title: string;
@@ -252,11 +261,7 @@ export async function queryView(
         if (f.type === "identifier") values[f.id] = r.page_id;
       }
       const computed = await recordValues(ctx, id, values, fs);
-      if (
-        [...view.filters, ...(embedded?.filters ?? [])].every((f) =>
-          matches(computed, f, 0, fs),
-        )
-      )
+      if (filters.every((f) => matches(computed, f, 0, fs)))
         records.push({
           pageId: r.page_id,
           revisionId: r.revision_id,
@@ -268,7 +273,7 @@ export async function queryView(
     }
   }
   records.sort((a, b) => {
-    for (const s of embedded?.sorts ?? view.sorts) {
+    for (const s of sorts) {
       const field = fs.find((f) => f.id === s.field);
       const av = a.values[s.field],
         bv = b.values[s.field];
@@ -310,7 +315,7 @@ export async function queryView(
       })),
     };
   });
-  return {
+  const result = {
     database: db,
     view,
     fields: fs,
@@ -326,6 +331,10 @@ export async function queryView(
       ]),
     ),
   };
+  const epoch = await ctx.db.prepare("SELECT epoch FROM core_acl_epoch WHERE id=1").first<number>("epoch");
+  if (epoch !== ctx.authorizationEpoch)
+    throw new ApiProblem(403, "VIEW_ACCESS_CHANGED", "Access changed while loading this view. Try again.");
+  return result;
 }
 export async function chart(
   ctx: FeatureContext,

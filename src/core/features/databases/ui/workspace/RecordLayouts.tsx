@@ -82,7 +82,7 @@ export function RecordLayouts({
         onMoveRecord={(id, index) =>
           onGroupMove(id, grouped.groups[Number(index)].value)
         }
-        onNewRecordInGroup={() => props.onNewRecord()}
+        onNewRecordInGroup={props.onNewRecord}
       />
     );
   }

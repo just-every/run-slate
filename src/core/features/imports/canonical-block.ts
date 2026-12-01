@@ -3,6 +3,9 @@ import type {ImportedBlock} from './types';
 
 /** Rewrite only typed, known identities; arbitrary strings remain author content. */
 export function canonicalContent(block: ImportedBlock, idFor: (kind: string, id: string) => string): JsonValue {
+  const {blockType, content: sourceContent} = block.canonicalBlock!;
+  // Filter operands are literal criteria, including strings that resemble Slate URLs.
+  if (blockType === 'database-view') return sourceContent;
   const rewrite = (value: JsonValue): JsonValue => {
     if (typeof value === 'string') {
       if (value.startsWith('/api/media/')) return '/api/media/' + idFor('file', value.slice(11));
@@ -13,7 +16,7 @@ export function canonicalContent(block: ImportedBlock, idFor: (kind: string, id:
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'commentAnchorId' && typeof item === 'string' ? idFor('comment-anchor', item) : key === 'fileId' && typeof item === 'string' ? idFor('file', item) : rewrite(item)]));
     return value;
   };
-  const content = rewrite(block.canonicalBlock!.content);
+  const content = rewrite(sourceContent);
   const ancestor = block.canonicalReferences?.ancestorPageSourceId;
   if (ancestor && content && typeof content === 'object' && !Array.isArray(content)) {
     const definition = content.definition;

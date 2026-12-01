@@ -4,6 +4,27 @@ import { fieldTypes } from "./values";
 const id = z.string().min(1).max(160),
   key = z.string().min(8).max(160),
   values = z.record(z.string(), z.unknown());
+const filterOperators = ["eq", "ne", "contains", "gt", "gte", "lt", "lte", "empty", "not-empty"] as const;
+const viewSorts = z.array(z.object({ field: id, direction: z.enum(["asc", "desc"]) })).max(100);
+
+const filterRule = z.object({
+  field: id,
+  op: z.enum(filterOperators),
+  value: z.json().optional(),
+}).strict();
+
+function embedFilter(depth = 0): z.ZodType<import("./values").Filter> {
+  if (depth === 32) return filterRule;
+  const children = z.array(z.lazy(() => embedFilter(depth + 1))).max(100);
+  return z.union([filterRule, z.object({ and: children }).strict(), z.object({ or: children }).strict()]);
+}
+
+const embedCriteria = z.object({ filters: z.array(embedFilter()).max(100).optional(), sorts: viewSorts.optional() });
+export const embeddedViewInput = embedCriteria.extend({ pageId: id }).strict();
+export const databaseViewBlockContent = z.object({
+  definition: embedCriteria.extend({ databaseId: id, viewId: id }).strict().nullable(),
+  sourceUnavailable: z.literal(true).optional(),
+}).strict();
 export const databaseInput = z.object({
   operationKey: key,
   containerId: id,
@@ -87,17 +108,7 @@ export function validateFilter(
   }
   if (
     !fields.some((f) => f.id === filter.field) ||
-    ![
-      "eq",
-      "ne",
-      "contains",
-      "gt",
-      "gte",
-      "lt",
-      "lte",
-      "empty",
-      "not-empty",
-    ].includes(filter.op ?? "")
+    !filterOperators.some(operator => operator === filter.op)
   )
     throw new ApiProblem(
       400,
@@ -127,9 +138,7 @@ export const viewInput = z.object({
         ),
       )
       .max(100),
-    sorts: z
-      .array(z.object({ field: id, direction: z.enum(["asc", "desc"]) }))
-      .max(100),
+    sorts: viewSorts,
     groups: z
       .array(z.object({ field: id, hideEmpty: z.boolean().optional() }))
       .max(10),
