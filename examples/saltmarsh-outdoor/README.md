@@ -31,6 +31,12 @@ to check an existing, populated Saltmarsh installation. Visit
 `/p/saltmarsh-returns` on the printed loopback origin in a signed-out window to
 see the customer page.
 
+To set the customer URL in the app, use the **Published site** policy while you
+choose the slug in the publishing controls. Allow public links and anonymous
+access in workspace and space settings, publish the single customer page with
+indexing off, then switch to **Individual public links**. The switch keeps the
+stored slug and hides the site controls.
+
 For regular warehouse work, add a record by name and enter **Inspection
 station** in the table or record detail. **Find in this view** filters record
 names. Use workspace **Search** for the station value `Breakwater`, or a view

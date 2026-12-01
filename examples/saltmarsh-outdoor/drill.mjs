@@ -143,12 +143,16 @@ async function check(owner, guest) {
   assert.ok(has((await search(owner, station)).items, record.pageId), 'Search finds a term present only in the field.');
 
   const table = await owner.newPage();
-  await table.goto('/app/databases/' + database.id, { waitUntil: 'networkidle' });
+  // A cold Vite start compiles this route on demand. Allow the client modules
+  // to load before using the download button in the server-rendered table.
+  await table.goto('/app/databases/' + database.id, { waitUntil: 'networkidle', timeout: 90000 });
   const row = table.getByRole('row').filter({ has: table.getByRole('link', { name: recordTitle, exact: true }) });
-  await expect(row.getByRole('textbox', { name: fieldName, exact: true })).toHaveValue(station);
-  const downloaded = table.waitForEvent('download');
-  await table.getByRole('button', { name: 'Export view CSV', exact: true }).click();
-  const stream = await (await downloaded).createReadStream();
+  await expect(row.getByRole('textbox', { name: fieldName, exact: true })).toHaveValue(station, { timeout: 90000 });
+  const [download] = await Promise.all([
+    table.waitForEvent('download'),
+    table.getByRole('button', { name: 'Export view CSV', exact: true }).click(),
+  ]);
+  const stream = await download.createReadStream();
   const chunks = [];
   for await (const chunk of stream) chunks.push(chunk);
   assert.equal(Buffer.concat(chunks).toString(), '"Name","Inspection station"\r\n"Rain shell zipper inspection","Breakwater"\r\n');

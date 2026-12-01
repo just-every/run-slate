@@ -10,7 +10,7 @@ test('readable archives restore custom values and attachment ownership, and repo
   const api = createApi();
   const origin = 'https://slate.test';
   const bindings = { ...env, SLATE_PROFILE: undefined };
-  let cookie: string;
+  let cookie = '';
   const request = (method: string, path: string, body?: FormData | object) =>
     api.request(origin + '/api' + path, {
       method,

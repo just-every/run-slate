@@ -1040,7 +1040,7 @@
       "executable": false
     },
     "docs/BACKUP.md": {
-      "sha256": "58c907815cad89d45f7f6ca46afc0b09b8fabc6ef4b468c4ad242d4021af82ff",
+      "sha256": "3c0748d3bb0cd21db0e93085c3099fc7bb7581902b1ad3fa09fd6edfb80ced72",
       "executable": false
     },
     "docs/CHAT-NOTIFICATIONS.md": {
@@ -1820,11 +1820,11 @@
       "executable": false
     },
     "examples/saltmarsh-outdoor/drill.mjs": {
-      "sha256": "525ae2df9ea31d5fb861141125839e1ca7b56c6606580081a27e9d05bafa435c",
+      "sha256": "d959c312b9e95c5e26ee7cd029cc817a13baa79a781d65c7d1218e4509baa7cd",
       "executable": false
     },
     "examples/saltmarsh-outdoor/README.md": {
-      "sha256": "c6b0e4507e3511e71d30373dab9f8a513e495944d2268ecdfb22063c30d4de81",
+      "sha256": "749cc0b71e50e6ad03d6e819c6404f105d3d90d5ea20a06c7d13278da5d03ce1",
       "executable": false
     },
     "FLAGSHIP-DELIVERY.md": {
@@ -11052,7 +11052,7 @@
       "executable": false
     },
     "tests/e2e/imports/readable-records.test.ts": {
-      "sha256": "d725424eeff0ac36c3365665f4278606583ddd7288e4a9c48ab439f1b6f503be",
+      "sha256": "d7349fa71f912362c3565068317408785d36cb095d577939ef864bae8c547807",
       "executable": false
     },
     "tests/e2e/imports/real-exports.test.ts": {

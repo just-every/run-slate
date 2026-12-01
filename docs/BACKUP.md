@@ -11,7 +11,7 @@ Choose the archive by what you need to do with the data.
 
 The steps below cover the native workspace ZIP. Only workspace owners with complete read coverage can make one, and only the owner named in `SLATE_SETUP_OWNER_EMAIL` can restore one.
 
-A readable ZIP brings the content into a private space. Export the space or workspace with the database itself to bring over typed values such as text and numbers. A single record exported without its database becomes a page, and its field values remain in the original ZIP. The import report also identifies values that need destination references or fresh calculations. Use a native workspace ZIP or an installation archive to retain instance settings, views, grants and page cover assignments.
+Use the workspace import form to bring the content into a private space. Export the space or workspace with the database itself to bring over typed values such as text and numbers. A single record exported without its database becomes a page, and its field values remain in the original ZIP. The import report also identifies values that need destination references or fresh calculations. Use a native workspace ZIP or an installation archive to retain workspace settings, views, grants and page cover assignments.
 
 ## What a backup holds
 
