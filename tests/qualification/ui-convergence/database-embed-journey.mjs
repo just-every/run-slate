@@ -57,8 +57,11 @@ export async function databaseEmbedJourney(state, width) {
     }
     assert.equal((await call(bob.context, origin, 'GET', `/api/pages/${privateRecord.pageId}`)).status, 404);
     await page.goto(origin + hostPath, { waitUntil: 'domcontentloaded' });
-    await editable(page, paragraphId).click();
-    await page.keyboard.press('/');
+    const paragraph = editable(page, paragraphId);
+    // The editable is visible in the server HTML before its slash handler attaches.
+    await expect.poll(() => paragraph.evaluate(element =>
+      Object.keys(element).some(key => key.startsWith('__reactProps')))).toBe(true);
+    await paragraph.press('/');
     const menu = page.getByRole('option', { name: 'Database', exact: true });
     await expect(menu).toBeVisible();
     await menu.click();

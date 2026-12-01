@@ -5908,7 +5908,7 @@
       "executable": false
     },
     "src/core/app/styles/shell.css": {
-      "sha256": "90eeb6c5d93b88f53afb2020378b0cb05c0219f8bab68f168d41bab550c44ec5",
+      "sha256": "641af217a27312f50595b95a0ab7199d2119a81674faf3fffe146d7f958e64ed",
       "executable": false
     },
     "src/core/app/styles/theme.css": {
@@ -12688,7 +12688,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/database-embed-journey.mjs": {
-      "sha256": "feff3d08afcca625a1fc8b36664555984a6afa2328f1e18e6211f0f57ac765eb",
+      "sha256": "8e7bf6ac8bef6e06415d61488de6abb9a78448c920e3b6b3299c9c23ae232c8b",
       "executable": false
     },
     "tests/qualification/ui-convergence/database-forms-journey.mjs": {
