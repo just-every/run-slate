@@ -1,21 +1,13 @@
 {
-  "version": "0.4.5",
-  "previousVersion": "0.4.3",
-  "date": "2026-12-01",
-  "contractChanges": {
-    "IMP-002": {
-      "change": "changed",
-      "summary": "Acceptance 3 now reads: \"A Markdown and CSV export that Notion produced imports with tree, links, typed databases and files.\" Same behaviour and the same test: the fixture is an export Notion itself produced (acceptance 2). The old words, \"a real Notion export\", read as a claim that Slate has imported a customer's real data, which no verified importer record supports. No security consequence.",
-      "was": "A real Notion Markdown and CSV export imports with tree, links, typed databases and files."
-    }
-  },
+  "version": "0.4.6",
+  "previousVersion": "0.4.5",
+  "date": "2026-12-02",
+  "contractChanges": {},
   "extensionPointChanges": [],
-  "migrations": [
-    "migrations/core/0069_portability_object_inventory.sql"
-  ],
+  "migrations": [],
   "breaking": false,
-  "publicReleaseNotes": "Deploys with Run Edit Run managed mail without editing any file. Deploy reads the unprefixed mail names Run Edit Run's mail settings use: `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`; the `SLATE_MAIL_*` names are gone. Slate now pins rer 0.2.158, which reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so the relay sender given in the env file is no longer refused as a second sender. The setup manifest's signed owner-claim step now names `/auth/owner-claim`, the route where Slate verifies Run Edit Run's signed owner claim; 0.4.3 named `/auth/bootstrap`, which accepts only the setup token. Owner-account `rer deploy` still claims the first owner with the setup token at `/auth/bootstrap`. The owner link from `rer preview` and `rer dev` signs the owner in, local archive transfer reads applied migrations through rer's ledger reader, and the agent door's Base copy takes rer 0.2.153's fix that refuses a Business token before the first signed policy. Adds migration 0069, which installs rer's archive object inventory table (Base's exact definition) so transfers and erasure never create it mid-request; no shipped migration changes.\n\nBack up with `rer export` before updating from 0.4.3. Upgrade in place with rer 0.2.158; the update applies migration 0069. If your deployment environment or env file sets `SLATE_MAIL_PROVIDER`, `SLATE_MAIL_FROM`, `SLATE_MAIL_RELAY_URL` or `SLATE_MAIL_API_KEY`, rename them to `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`; the deployed Worker's secrets keep their names. Sign in and confirm the workspace opens.",
-  "agentUpdateInstructions": "Back up with `rer export` before updating from 0.4.3. Upgrade in place with rer 0.2.158; the update applies migration 0069. If your deployment environment or env file sets `SLATE_MAIL_PROVIDER`, `SLATE_MAIL_FROM`, `SLATE_MAIL_RELAY_URL` or `SLATE_MAIL_API_KEY`, rename them to `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`; the deployed Worker's secrets keep their names. Sign in and confirm the workspace opens.",
+  "publicReleaseNotes": "Slate's Notion importer now takes a database exported on its own. A Notion Markdown & CSV zip that holds only the database's `_all.csv`, with no Markdown pages, is reviewed and imported as that database with every row; 0.4.5 refused it because the zip had no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings, so no row arrives twice, and a page link to the view opens the database. A zip with neither pages nor CSV databases is still refused, now saying so. Workspace exports with pages import exactly as before. Adds `importers.json` so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export. No migrations.\n\nBack up with `rer export` before updating from 0.4.5. Upgrade in place with rer 0.2.158; there are no migrations and nothing to rename. Sign in, open Settings, then Import & export, and confirm the workspace opens.",
+  "agentUpdateInstructions": "Back up with `rer export` before updating from 0.4.5. Upgrade in place with rer 0.2.158; there are no migrations and nothing to rename. Sign in, open Settings, then Import & export, and confirm the workspace opens.",
   "launchProfile": {
     "default": "core-wiki",
     "binding": "SLATE_PROFILE",

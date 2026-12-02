@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.6 — 2026-12-02
 
-The Notion importer reviews and imports a database exported on its own: a Markdown & CSV zip that holds only the database's `_all.csv` (and no Markdown pages) becomes that database with every row, instead of being refused for having no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings. A zip with neither pages nor CSV databases is still refused, now saying so. Adds `importers.json` (version 2) so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export.
+Slate's Notion importer now takes a database exported on its own. A Notion Markdown & CSV zip that holds only the database's `_all.csv`, with no Markdown pages, is reviewed and imported as that database with every row; 0.4.5 refused it because the zip had no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings, so no row arrives twice, and a page link to the view opens the database. A zip with neither pages nor CSV databases is still refused, now saying so. Workspace exports with pages import exactly as before. Adds `importers.json` so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export. No migrations.
+
+Back up with `rer export` before updating from 0.4.5. Upgrade in place with rer 0.2.158; there are no migrations and nothing to rename. Sign in, open Settings, then Import & export, and confirm the workspace opens.
 
 ## 0.4.5 — 2026-12-01
 
