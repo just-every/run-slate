@@ -15,7 +15,7 @@ export async function firstRunPage(ctx: FirstRunContext, containerId: string, ti
     return { ...block, id: createUlid(), pageId, parentBlockId: null, treePosition: position, revisionId: pageRevision };
   });
   const properties = { title, icon: null, coverFileId: null, ownerMemberId: actor.id, statusKey: null, labels: [], typeface: 'default', smallText: false, fullWidth: false };
-  return { pageId, statements: [
+  return { pageId, revisionId: pageRevision, statements: [
     db.prepare("INSERT INTO pages (id,workspace_id,container_id,title,author_member_id,owner_member_id,lifecycle,working_revision_id,published_revision_id,created_at,updated_at,revision_id) VALUES (?,?,?,?,?,?,'live',?,?,?,?,?)").bind(pageId,actor.workspaceId,containerId,title,actor.id,actor.id,pageRevision,pageRevision,now,now,pageRevision),
     db.prepare("INSERT INTO page_grants (id,page_id,principal_kind,principal_id,level,created_at,updated_at) VALUES (?,?,'workspace',?,'view',?,?)").bind(createUlid(),pageId,actor.workspaceId,now,now),
     ...(blocks.length ? [db.prepare(`INSERT INTO page_blocks (id,page_id,block_type,content_json,tree_position,revision_id,created_at,updated_at)

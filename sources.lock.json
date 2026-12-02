@@ -5144,7 +5144,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "462ee4aca95ac222a7334d17e91bbe8afd0b32decf55011b815af56232a524ab",
+      "sha256": "f43382fe7156fb5df087e92064316d09e5753c93c3e6cd10b59ee4dcd6212592",
       "executable": false
     },
     "RELEASE.json": {
@@ -5740,7 +5740,7 @@
       "executable": false
     },
     "src/core/app/managed-lobby.ts": {
-      "sha256": "c4a4ec4b7e04f97348065bd3c58d74ce53741a1bbe2fe61c607e483e62d15272",
+      "sha256": "122ebe4cf79a118439e061fb5806bd3d94c5852da2575907410de8d2083def98",
       "executable": false
     },
     "src/core/app/mount-features.ts": {
@@ -5776,7 +5776,7 @@
       "executable": false
     },
     "src/core/app/request-handler.ts": {
-      "sha256": "91f7f24bf5263e1d6e731e98bbeea9b36d2aaadee5f1f1853d4bf0c177bd909b",
+      "sha256": "344d8811b76ca2fa31d24651eb3e3f79f117026a9cef4344b4988197ce56c4f3",
       "executable": false
     },
     "src/core/app/request-hash.ts": {
@@ -9512,7 +9512,7 @@
       "executable": false
     },
     "src/core/features/session/auth.ts": {
-      "sha256": "e279db75c3a9ea291fbbc92a4167089a21bb6b0f59abbf927fbf6784ea2b23b1",
+      "sha256": "16220789fc39d5657e1678bc85c659dc0716dda898c196ae83bf49330db934f7",
       "executable": false
     },
     "src/core/features/session/base-identity.d.ts": {
@@ -9576,7 +9576,7 @@
       "executable": false
     },
     "src/core/features/session/native/proofs.ts": {
-      "sha256": "aedef5b8a7a52c46c51215235666f23a71db743df3a449c6b09f1dc36fa08423",
+      "sha256": "37732589ae36e524c24048e2640da32f1fe24d5a9568fe5adf9fc1a65a47d461",
       "executable": false
     },
     "src/core/features/session/native/store.ts": {
@@ -9600,7 +9600,7 @@
       "executable": false
     },
     "src/core/features/session/routes.ts": {
-      "sha256": "12a0b91c7eaa863b859708244d4dd59deb4bb5664b7dc33af2d0f55b38489c64",
+      "sha256": "ff5c540982d383a814a8bdbd07471f7918e3d56336d84d616e98f17d8de3b459",
       "executable": false
     },
     "src/core/features/session/saml/admission.ts": {
@@ -10292,7 +10292,7 @@
       "executable": false
     },
     "src/core/features/workspace/company-first-run.ts": {
-      "sha256": "c3661f09ac5c929f71fed0234fb94b64d919f9063e075486bd448ca1de22866e",
+      "sha256": "52ceea1d2924c45bddf723c2437ee4de6cbad0a710d31fd531aaed3617927a28",
       "executable": false
     },
     "src/core/features/workspace/configuration-history.ts": {
@@ -10304,7 +10304,7 @@
       "executable": false
     },
     "src/core/features/workspace/first-run-records.ts": {
-      "sha256": "11b6a00eed4261716977ee361539c96187d998706d12ff7bee8f1969d0e8e152",
+      "sha256": "e4967ae42b35b4636d84df5b4db3ceccce7f38dd68719e187036a31e6c4b70e5",
       "executable": false
     },
     "src/core/features/workspace/groups.ts": {
@@ -10948,7 +10948,7 @@
       "executable": false
     },
     "tests/e2e/foundation-runtime.test.mjs": {
-      "sha256": "156e667226f9d8d798d02283e1635ed8f5628a1d53072248d4a5d6a665eb0dbb",
+      "sha256": "0173ab4ab65a318c2fd23fc97d47cd48959df7dce3159cd23234d6e760f32894",
       "executable": false
     },
     "tests/e2e/helpers/chat-network.ts": {
@@ -11971,8 +11971,12 @@
       "sha256": "f73b8a002fd4d6b5941d924c9cc4aac2bfaba77d81b9fb4f2201f4f13e0c33de",
       "executable": false
     },
+    "tests/profile/company-first-run-auth.worker.test.ts": {
+      "sha256": "6f6e03042f6446ae0d6cf7824ead3a6255eb5c0b1962b79ea685cc363288bb9b",
+      "executable": false
+    },
     "tests/profile/company-first-run.worker.test.ts": {
-      "sha256": "afdf6fcc26ee560598c619e389eb4ed1380c59183c2733035b21e36a438a2075",
+      "sha256": "d0ef08262c0d1d3773687ded03e6de5a90d24ca5aa0c64e7abfe8bf91e1c2e03",
       "executable": false
     },
     "tests/profile/decision-edit-journey.ts": {
@@ -13008,7 +13012,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "707ee06cdba4209d7ca574aee15ed410cd69b6272790db2b37390089b89a487f",
+      "sha256": "f50a32fd58c17160d93f55de2a7ce0252624b6ec85933a9f57a2e8c8d70bc135",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {
@@ -13184,7 +13188,7 @@
       "executable": false
     },
     "vite.config.ts": {
-      "sha256": "de4563f4bb3124bab7a62ee2f558f1244f14c019b0abfa00c3397a8b593723ad",
+      "sha256": "4410befb0870099f17809da21b349e8afcf56190af3b6a8325b104f0c0dca9c9",
       "executable": false
     },
     "vite.site.config.ts": {

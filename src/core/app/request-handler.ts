@@ -48,10 +48,11 @@ export async function handleApplicationRequest(request: Request, bindings: AppBi
     if (state) return state;
     const lobby = await lobbyResponse(request, installation, identity, claimed);
     if (lobby) {
-      const guide = lobby.status === 200 && lobby.body && companyContent?.publicGuide === true && checkedBindings.RER_DEMO !== '1'
+      const companyInstallation = companyContent !== undefined && checkedBindings.RER_DEMO !== '1';
+      const guide = lobby.status === 200 && lobby.body && checkedBindings.RER_DEMO !== '1'
         ? await customerGuideHref(checkedBindings.DB, runtimeConfig)
         : undefined;
-      return previewDocument(await managedLobby(lobby, runtimeConfig, guide), checkedBindings);
+      return previewDocument(await managedLobby(lobby, runtimeConfig, companyInstallation, guide), checkedBindings);
     }
     const gate = await operatorDocumentGate(request, url, checkedBindings, runtimeConfig);
     if (gate) return gate;

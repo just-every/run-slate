@@ -77,3 +77,32 @@ test('rer applies company answers once to an untouched local claim and skips dem
   expect(await auditCount()).toBe(1);
   expect(await customerGuideHref(db, config)).toBeUndefined();
 });
+
+test('company setup retains the full offer descriptions and staff roles accepted by rer', async () => {
+  await resetDeployment();
+  const description = 'Detailed tune-up instructions. '.repeat(30).trim();
+  const role = 'Workshop quality and customer care. '.repeat(30).trim();
+  const supplied = {
+    ...company,
+    offers: [{ name: 'Commuter tune-up', description }],
+    people: [{ name: 'Mara Finch', role }],
+  };
+  expect(await bootstrapOwner(db, config, ownerEmail, undefined, undefined, supplied)).toBe(true);
+  const guide = await publicPage(db, config.publicPageHost!, 'customer-guide');
+  expect(guide.body_json.includes(description)).toBe(true);
+  expect(guide.body_json.includes(role)).toBe(false);
+  const staff = await db.prepare('SELECT body_json FROM page_revisions WHERE page_id=?').bind(await welcome()).first<string>('body_json');
+  expect(staff?.includes(role)).toBe(true);
+});
+
+test('the lobby follows the company guide publication and ignores a replacement at its former slug', async () => {
+  await resetDeployment();
+  expect(await bootstrapOwner(db, config, ownerEmail, undefined, undefined, company)).toBe(true);
+  await db.prepare("UPDATE public_exposures SET slug='bicycle-repair' WHERE slug='customer-guide'").run();
+  expect(await customerGuideHref(db, config)).toBe('/p/bicycle-repair');
+
+  await db.prepare("UPDATE public_exposures SET revoked_at='2026-12-02' WHERE slug='bicycle-repair'").run();
+  await db.prepare("INSERT INTO public_exposures (id,page_id,host,slug,published_at) VALUES ('another-publication',?,?,'customer-guide','2026-12-02')")
+    .bind(await welcome(), config.publicPageHost).run();
+  expect(await customerGuideHref(db, config)).toBeUndefined();
+});

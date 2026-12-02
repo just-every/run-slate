@@ -57,6 +57,8 @@ When Slate is ready, dev prints an `RER_OPEN` link. Open that link to sign in as
 
 To start with company content, put `SETUP_OWNER_EMAIL` and a `company` object in a private JSON file inside the checkout and run `rer setup --answers .rer/company.json` before `rer dev`. Open the company workspace and its **General → Welcome** page to find the supplied overview, offers, hours, company contact and staff names and roles. Staff sign in with their existing Slate access. With company answers, the local wizard is already complete.
 
+Rer saves the company answers in Git-tracked files. Keep the configured company checkout private.
+
 Set `company.publicGuide` to `true` only when you authorize publishing the supplied overview, offer names and descriptions, hours and website. Customers can choose **Read the customer guide** from the lobby. The guide starts with search-engine indexing off and can be edited or unpublished in Slate. Staff names, roles and the company contact details stay in the private wiki. Repeating setup preserves the workspace and any edits.
 
 Local mail is silently suppressed; there is no local email outbox. A signed-in local owner can use Settings → Import & export → **Export workspace** without email confirmation. Hosted workspace export still requires a fresh email confirmation. Other sensitive operations retain their email confirmation requirement; use the CLI below for local backup and restore.

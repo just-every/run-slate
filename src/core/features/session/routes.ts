@@ -54,10 +54,11 @@ export function createSessionRoutes() {
       const form = c.req.header("content-type")?.split(";", 1)[0]!.trim().toLowerCase() === "application/x-www-form-urlencoded";
       const input = form ? schema.parse(await c.req.parseBody({ all: true })) : await parseBody(c.req, schema);
       const config = c.get("runtimeConfig");
-      // The configured setup mailbox claims an empty installation; it still must prove possession.
-      const company = c.env.RER_DEMO === '1' ? undefined : companyContent;
-      if (!company || await isSlateLocalCli(c.req.raw, config)) {
-        await bootstrapOwner(c.env.DB, config, input.email, undefined, undefined, company);
+      // Hosted owners can request mailbox proof. The local installer claims a company wiki with its CLI proof.
+      const company = c.env.RER_DEMO !== '1' ? companyContent : undefined;
+      const localCompany = config.localDevelopment && company !== undefined;
+      if (!localCompany || await isSlateLocalCli(c.req.raw, config)) {
+        await bootstrapOwner(c.env.DB, config, input.email, undefined, undefined, localCompany ? company : undefined);
       }
       // A no-script form has no status key of its own; a server key still records its delivery for Settings.
       const requestKey = input.requestKey ?? (form ? crypto.randomUUID() : undefined);

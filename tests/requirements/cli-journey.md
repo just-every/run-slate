@@ -301,4 +301,8 @@ COMM-002’s `commentAuthorshipJourney` in the existing core-wiki registrations 
 
 ## Company first run
 
-`tests/profile/company-first-run.worker.test.ts` runs “company first run claims a populated native wiki and a separately authorized public guide” and “rer applies company answers once to an untouched local claim and skips demos” through Slate's migrated D1 and native first-run and publication services. These support HOME-001's guide availability, WORK-013's company initialization and replay, and WEB-001's bounded first-run publication and container veto. They do not establish full clause acceptance.
+`tests/profile/company-first-run.worker.test.ts` exercises migrated D1 and the native first-run and publication services. It checks populated private and public pages, preservation of supplied text, replay, demo exclusion, publication vetoes, and lobby link identity when the guide's URL changes.
+
+`tests/profile/company-first-run-auth.worker.test.ts` checks the unclaimed hosted sign-in through the native HTTP routes and a test mail transport. The confirmation issues a session and creates company content. In local company setup it checks that only the CLI proof permits an initial claim. It also checks anonymous lobby and guide responses for email privacy and verifies that a stored guide remains discoverable after setup answers change. The development runtime case in `tests/e2e/foundation-runtime.test.mjs` checks that anonymous requests cannot read the two company source files.
+
+These regressions support HOME-001, WORK-013, WEB-001, and BASE-ACCESS-002. Full clause acceptance requires the evidence listed in the contract.

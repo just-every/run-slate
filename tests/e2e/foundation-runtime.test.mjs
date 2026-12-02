@@ -181,3 +181,20 @@ test("native outbox sign-in preserves custom and retained Aurora workspaces", { 
     await rm(persistPath, { recursive: true, force: true });
   }
 });
+
+test("the development server keeps company answers out of anonymous source responses", { timeout: 90000 }, async () => {
+  const persistPath = await mkdtemp(path.join(os.tmpdir(), "slate-private-answers-"));
+  let runtime;
+  try {
+    await applyMigrations(persistPath);
+    runtime = await startViteRuntime(persistPath);
+    for (const source of ["/src/first-run.json", "/src/branding.json"]) {
+      const response = await fetch(runtime.baseUrl + source, { redirect: "manual" });
+      assert.ok([403, 404].includes(response.status), `Company source must stay private: ${source}`);
+      await response.body?.cancel();
+    }
+  } finally {
+    if (runtime) await stop(runtime.child);
+    await rm(persistPath, { recursive: true, force: true });
+  }
+});
