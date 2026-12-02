@@ -107,7 +107,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
 
   const databases: NotionDatabase[] = csvPaths.map((path) => {
     const identity = identityFor(path, "notion-database");
-    const { header, records } = validateCsvTable(parseCsv(bom(requireArchiveText(files, path))));
+    const { header, records } = validateCsvTable(parseCsv(bom(requireArchiveText(files, path)), {preserveEmptyRecords:true}));
     const fields = notionFields(header, records, identity.sourceId);
     const types = fields.map((field) => field.type as NotionFieldType);
     return {
@@ -155,6 +155,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
     const titleColumn = entry.database.fields[0]?.name;
     for (const record of entry.records) {
       const title = titleColumn ? String(record.fields[titleColumn] ?? "") : "";
+      if (!title) reportWarning(report, "Notion row has no title; its native record page is named Imported record", record.sourceId);
       const matches = candidates.filter((page) => page.page.title === title);
       const rowsWithTitle = entry.records.filter((row) => titleColumn && String(row.fields[titleColumn] ?? "") === title);
       if (matches.length > 1 || (matches.length && rowsWithTitle.length > 1)) {

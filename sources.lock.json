@@ -7760,7 +7760,7 @@
       "executable": false
     },
     "src/core/features/imports/csv.ts": {
-      "sha256": "b9230fc0f520ab175edb901790c1be47b4b477fa497c80f28b2807db36e51fc5",
+      "sha256": "588fd6d23db86e6e49aa15e3c5542600388027f6ed4d54837472b1a814bc1f43",
       "executable": false
     },
     "src/core/features/imports/docx-tables.ts": {
@@ -7904,11 +7904,11 @@
       "executable": false
     },
     "src/core/features/imports/notion/roster.ts": {
-      "sha256": "8adbdf06b17182eae33545d906b96cf5719327840e4c806ad14d3ff6d624d1f3",
+      "sha256": "9c73f87584f574ec8ecdfb55b12394ad9a249198cfadabbda7b358f0fa5100db",
       "executable": false
     },
     "src/core/features/imports/notion/workspace.ts": {
-      "sha256": "932ad8cf47dd55cbc870d61c83879df339402e6bfcb879a7b496ea3150a97588",
+      "sha256": "1b8fdc89a9e5983236ed4b4a11e288eec8c106bcd9039826556deb6ca637ef9b",
       "executable": false
     },
     "src/core/features/imports/pdf-content.ts": {
@@ -11036,7 +11036,7 @@
       "executable": false
     },
     "tests/e2e/imports/notion-move-in.test.ts": {
-      "sha256": "b1fc050a0af2a2653c43c416166f8d0d295dc75f7930a0fb41cd93cc40757f97",
+      "sha256": "9979b1971ee3ce0284f3dc6b63dd31205c48587baa4e6fbcb6875b1946147545",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {

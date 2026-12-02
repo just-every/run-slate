@@ -18,7 +18,7 @@ const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 
 function readRoster(text: string): SourcePerson[] {
   try {
-    const { header, records } = validateCsvTable(parseCsv(text));
+    const { header, records } = validateCsvTable(parseCsv(text,{preserveEmptyRecords:true}));
     const columns = header.map(name => name.trim().toLowerCase());
     const positions = [['user id'], ['email'], ['first name'], ['last name'], ['role'], ['permission groups', 'groups']]
       .map(names => columns.findIndex(name => names.includes(name)));

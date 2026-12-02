@@ -4,8 +4,8 @@ import type { ImportedBlock, ImportedField } from "./types";
 /** The same strict CSV grammar accepts incremental decoded windows. Each
  * completed row can be consumed immediately, without retaining a whole table
  * string or an intermediate array of all cell arrays. */
-export function* parseCsvRows(chunks:Iterable<string>):Generator<string[]> {
-  let row:string[]=[],parts:string[]=[];
+export function* parseCsvRows(chunks:Iterable<string>, preserveEmptyRecords=false):Generator<string[]> {
+  let row:string[]=[],parts:string[]=[],explicitField=false;
   let state:'unquoted'|'quoted'|'afterQuote'='unquoted',skipLf=false;
   const append=(text:string,start:number,end:number)=>{if(end>start)parts.push(text.slice(start,end));};
   const finish=()=>{row.push(parts.length===1?parts[0]!:parts.join(''));parts=[];state='unquoted';};
@@ -23,13 +23,14 @@ export function* parseCsvRows(chunks:Iterable<string>):Generator<string[]> {
         if(char!==','&&char!=='\n'&&char!=='\r')throw new ImportError('IMPORT_FORMAT_INVALID','A CSV quoted field has unexpected trailing content.');
       }else if(char==='"'){
         if(index!==start||parts.length)throw new ImportError('IMPORT_FORMAT_INVALID','A CSV quote must begin a field.');
-        state='quoted';start=index+1;continue;
+        explicitField=true;state='quoted';start=index+1;continue;
       }
       if(char===','||char==='\n'||char==='\r'){
         if(state!=='afterQuote')append(text,start,index);
         finish();start=index+1;
         if(char!==','){
-          if(row.some(cell=>cell.length>0))yield row;
+          if(row.some(cell=>cell.length>0)||(preserveEmptyRecords&&(explicitField||row.length>1)))yield row;
+          explicitField=false;
           row=[];skipLf=char==='\r';
         }
       }
@@ -38,9 +39,11 @@ export function* parseCsvRows(chunks:Iterable<string>):Generator<string[]> {
   }
   if(state==='quoted')throw new ImportError('IMPORT_FORMAT_INVALID','A CSV field is not terminated.');
   if(parts.length||row.length||(state as string)==='afterQuote')finish();
-  if(row.some(cell=>cell.length>0))yield row;
+  if(row.some(cell=>cell.length>0)||(preserveEmptyRecords&&(explicitField||row.length>1)))yield row;
 }
-export function parseCsv(text: string): string[][] { return [...parseCsvRows([text])]; }
+export function parseCsv(text: string, options: {preserveEmptyRecords?:boolean} = {}): string[][] {
+  return [...parseCsvRows([text],options.preserveEmptyRecords)];
+}
 
 export function validateCsvTable(rows: string[][]): { header: string[]; records: string[][] } {
   const [header, ...records] = rows;

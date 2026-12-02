@@ -141,8 +141,11 @@ it('preserves punctuation in the exported title and accepts a full database with
   const id = 'e122d5050c9f4a60ab17b94a667e1a30';
   const parse = (name:string,body:string) => parseNotionWorkspace({name:'Workspace.zip',bytes:zipSync({[name]:strToU8(body)})});
   expect(parse('Field notes '+id+'.md','# Ops / field_notes\n\nReady.').pages[0]?.title).toBe('Ops / field_notes');
-  const csv = parse('Survey '+id+'_all.csv','Name,Status\r\nBrief,Archived\r\n');
+  const csv = parse('Survey '+id+'_all.csv','Name,Status\r\nBrief,Archived\r\n,\r\n');
   expect(csv.databases).toHaveLength(1);
   expect(csv.records[0]?.fields).toEqual({Name:'Brief',Status:'Archived'});
+  expect(csv.records).toHaveLength(2);
+  expect(csv.records[1]?.fields).toEqual({Name:null,Status:null});
+  expect(csv.report.warnings).toContainEqual(expect.objectContaining({sourceId:csv.records[1]?.sourceId,label:expect.stringContaining("no title")}));
   expect(csv.report.unmapped).toEqual([]);
 });
