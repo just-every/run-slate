@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+The Notion importer reviews and imports a database exported on its own: a Markdown & CSV zip that holds only the database's `_all.csv` (and no Markdown pages) becomes that database with every row, instead of being refused for having no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings. A zip with neither pages nor CSV databases is still refused, now saying so. Adds `importers.json` (version 2) so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export.
+
 ## 0.4.5 — 2026-12-01
 
 Deploys with Run Edit Run managed mail without editing any file. Deploy reads the unprefixed mail names Run Edit Run's mail settings use: `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`; the `SLATE_MAIL_*` names are gone. Slate now pins rer 0.2.158, which reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so the relay sender given in the env file is no longer refused as a second sender. The setup manifest's signed owner-claim step now names `/auth/owner-claim`, the route where Slate verifies Run Edit Run's signed owner claim; 0.4.3 named `/auth/bootstrap`, which accepts only the setup token. Owner-account `rer deploy` still claims the first owner with the setup token at `/auth/bootstrap`. The owner link from `rer preview` and `rer dev` signs the owner in, local archive transfer reads applied migrations through rer's ledger reader, and the agent door's Base copy takes rer 0.2.153's fix that refuses a Business token before the first signed policy. Adds migration 0069, which installs rer's archive object inventory table (Base's exact definition) so transfers and erasure never create it mid-request; no shipped migration changes.

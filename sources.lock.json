@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "496106a9e85c250f2a467bc4453bf458cd8db74b0e3ece29427c824f8c5b8c9e",
+      "sha256": "4eb6c8b8eec9d3cb36a153af62cba7357f5e4e1a9812c00885b8280146f5fd9d",
       "executable": false
     },
     "CLAUDE.md": {
@@ -1092,7 +1092,7 @@
       "executable": false
     },
     "docs/MOVE-FROM-NOTION.md": {
-      "sha256": "75a34f6e42784c64b612ff1de612ba04cddb78b5d5c188ba3af2fce871c9dbf9",
+      "sha256": "33c75ca0d3b1976e91bec1c87dc830a73b029b86d1230b01e43b626b99c1c44f",
       "executable": false
     },
     "docs/OVERVIEW.md": {
@@ -1833,6 +1833,10 @@
     },
     "HANDOVER.md": {
       "sha256": "5186d500930432db0dde94c9e4ab89f16c921140ba3f6c47b95edb323b5c88b9",
+      "executable": false
+    },
+    "importers.json": {
+      "sha256": "0bbe3e99e2722d81c99a0dc70124f6ee6f08d26f6fcbd541898ad79e434b9c32",
       "executable": false
     },
     "LICENSE": {
@@ -7896,7 +7900,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/workspace.ts": {
-      "sha256": "1569d82ef5e3a1baa67a7ba491ca6ef727c11024adad78117b2289ac6dce08c6",
+      "sha256": "71afcae3253491c0709675694ab64bb5902154e20f3ffc92f15ba627191e4f68",
       "executable": false
     },
     "src/core/features/imports/pdf-content.ts": {
@@ -11012,7 +11016,7 @@
       "executable": false
     },
     "tests/e2e/imports/mapping-regressions.test.ts": {
-      "sha256": "06b5b8a10ac872b9156ceb16ce93b7ff6d6eb170fd41cbba02ed0c110113cfab",
+      "sha256": "ec441c0eb782d4449bd42c51f552abda0f5382d5273f74bc932f260a7220cb46",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {

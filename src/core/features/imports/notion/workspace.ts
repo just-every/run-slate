@@ -7,7 +7,7 @@ import { createImportReport, reportCreated, reportMissingArchiveFile, reportUnma
 import type { ImportParseOptions, ImportSourceFile, ImportedDatabase, ImportedMedia, ImportedPage, ImportedRecord, NormalizedImport } from "../types";
 import { notionFieldValue, notionFields, type NotionFieldType } from "./fields";
 import { parseNotionMarkdown, walkBlocks, type NotionDocument } from "./markdown";
-import { identityFor, parentKey, resolveArchiveHref, titleFor, treeKey } from "./paths";
+import { identityFor, parentKey, resolveArchiveHref, stem, titleFor, treeKey } from "./paths";
 
 interface NotionPage {
   path: string;
@@ -50,10 +50,19 @@ export function parseNotionWorkspace(source: ImportSourceFile, options?: ImportP
 }
 export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<ImportSourceFile,'name'>,options?:ImportParseOptions):NormalizedImport {
   const markdownPaths = [...files.keys()].filter((path) => /\.(?:md|html?)$/i.test(path)).sort();
-  if (!markdownPaths.length) throw new ImportError("IMPORT_FORMAT_INVALID", "The Notion archive has no Markdown or HTML pages.");
-  const csvPaths = [...files.keys()].filter((path) => /\.csv$/i.test(path)).sort();
+  // Notion may write a database's current view (`<name> <id>.csv`) beside its
+  // full table (`<name> <id>_all.csv`). They are one database: the full table
+  // is imported and the view is named in the report, never imported twice.
+  const allCsv = [...files.keys()].filter((path) => /\.csv$/i.test(path)).sort();
+  const fullTables = new Set(allCsv.filter((path) => /_all\.csv$/i.test(path)).map(stem));
+  const viewPaths = allCsv.filter((path) => !/_all\.csv$/i.test(path) && fullTables.has(stem(path)));
+  const csvPaths = allCsv.filter((path) => !viewPaths.includes(path));
+  // A full-page database exported on its own holds only its CSV: that is a
+  // database with its rows, and needs no page beside it.
+  if (!markdownPaths.length && !csvPaths.length) throw new ImportError("IMPORT_FORMAT_INVALID", "The Notion archive has no Markdown or HTML pages and no CSV databases. Export from Notion as Markdown & CSV and upload that zip.");
 
   const report = createImportReport();
+  for (const path of viewPaths) reportWarning(report, "Notion wrote this database's current view beside its full table; the full table was imported", identityFor(path, "notion-database").sourceId, path);
   const containerSourceId = "notion-workspace:archive";
 
   // Every archive file that is not a page or a database is media. There is no
@@ -189,7 +198,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
         field.name,
       );
     }
-    if (!entry.database.parentSourceId && !candidates.length) {
+    if (pages.length && !entry.database.parentSourceId && !candidates.length) {
       reportUnmapped(report, "Notion exported a filtered database view as a loose CSV with no host page", entry.database.sourceId, entry.path);
     }
   }

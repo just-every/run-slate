@@ -4,7 +4,7 @@ Bring a Notion workspace into Slate from Notion's own export. Slate never connec
 
 ## Export from Notion
 
-1. In Notion, open **Settings**, then **General**, and choose **Export all workspace content**. To move one part, use **Export** on its top-level page instead.
+1. In Notion, open **Settings**, then **General**, and choose **Export all workspace content**. To move one part, use **Export** on its top-level page instead. To move one database, use **Export** on the database: its zip holds only the database's CSV, and Slate imports it as that database with every row.
 2. Choose **Markdown & CSV**, include subpages, and turn on **Create folders for subpages**.
 3. Download the zip. Keep it: Slate keeps a copy too, but your export is your record.
 
@@ -29,6 +29,8 @@ To take it back out, select **Undo import**. Undo removes what the import create
 | Links between exported pages | Links to the imported pages |
 | Images and files that are in the zip | Media attached to their page |
 | CSV databases (`_all.csv`) | Databases, one record per row |
+| A database exported on its own (only its CSV in the zip) | That database with every row, in one new private container |
+| A database's current view (`<name>.csv`) beside its full table (`<name>_all.csv`) | The full table only, so no row arrives twice; the view is listed under **Warnings** |
 | Database columns | Fields. The first column is the title. Date, checkbox, number, email, URL, select, multi-select and relation columns are recognised from their values; anything else is text |
 | Database row pages that are in the export | The record's page |
 | Each page's content | Its first version in page history |

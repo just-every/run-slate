@@ -1,0 +1,24 @@
+{
+  "$schema": "./schema/importers.schema.json",
+  "schemaVersion": 2,
+  "importers": [
+    {
+      "incumbent": "Notion",
+      "product": "Slate",
+      "moveIn": "/app/settings/portability",
+      "accepts": [
+        "file"
+      ],
+      "export": "In Notion choose Export all workspace content under Settings, General (or Export on one page or database), pick Markdown & CSV with subpages and Create folders for subpages, download the zip, and upload it as Notion workspace."
+    },
+    {
+      "incumbent": "Confluence",
+      "product": "Slate",
+      "moveIn": "/app/settings/portability",
+      "accepts": [
+        "file"
+      ],
+      "export": "Export the space from Confluence (Server or Data Center: Space tools, Content tools, Export, XML, Full export; Cloud: the space's table export with content.csv and bodycontent.csv) and upload the zip as Confluence space."
+    }
+  ]
+}

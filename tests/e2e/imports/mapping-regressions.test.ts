@@ -304,6 +304,20 @@ async()=>{
   expect(database.fields[1]!.options).toEqual(["alpha", "beta"]);
   expect(parsed.records[0]!.fields.Labels).toEqual(["alpha", "beta"]);
 } },
+    { name: "a Notion database exported on its own (CSV only, no pages) is one database with every row; nothing recognisable is refused", run: () => {
+  // A full-page database exported alone: its full table and, beside it, the
+  // current view Notion may also write. The view is not a second database.
+  const parsed = notion({
+    "Tasks dddddddddddddddddddddddddddddddd_all.csv": "Name,Status\nFirst,Open\nSecond,Done\nThird,Open\n",
+    "Tasks dddddddddddddddddddddddddddddddd.csv": "Name,Status\nFirst,Open\n",
+  });
+  expect(parsed.pages).toEqual([]);
+  expect(parsed.databases.map((database) => database.title)).toEqual(["Tasks"]);
+  expect(parsed.records.map((record) => record.fields.Name)).toEqual(["First", "Second", "Third"]);
+  expect(parsed.report.unmapped).toEqual([]);
+  expect(parsed.report.warnings.some((entry) => entry.detail === "Tasks dddddddddddddddddddddddddddddddd.csv")).toBe(true);
+  expect(() => notion({ "photo.png": new Uint8Array([137, 80, 78, 71]) })).toThrowError({ asymmetricMatch: (error: unknown) => error instanceof ImportError && error.code === "IMPORT_FORMAT_INVALID" });
+} },
     { name: "Word numbering and absent numbering preserve the intended paragraph, heading and list shapes", run: async()=>{
  // Independent fixtures exercise the same behaviour through both paths.
  for(const scenario of [async()=>{
