@@ -23,15 +23,17 @@ export async function memberSigninDigest(token: string): Promise<string> {
 
 /**
  * A live grant is unconsumed, unexpired and never runs longer than 15 minutes from
- * now, in an installation whose owner has claimed it. It names an active full member
- * (never an owner or guest), or the operator address while no member holds it.
+ * now (a minute of slack for rer's clock), in an installation whose owner has
+ * claimed it and that does not require SAML of its full members. It names an active
+ * full member (never an owner or guest), or the operator address while no member holds it.
  */
 const MEMBER = `m.workspace_id=${TENANT} AND lower(m.email)=g.email`;
 const LIVE = `g.token_hash=? AND g.consumed_at IS NULL AND g.expires_at>? AND g.expires_at<=?
   AND EXISTS(SELECT 1 FROM members o WHERE o.workspace_id=${TENANT} AND o.role='owner' AND o.status='active')
+  AND NOT EXISTS(SELECT 1 FROM saml_provider_config sc WHERE sc.workspace_id=${TENANT} AND sc.enabled=1 AND sc.enforced=1)
   AND (EXISTS(SELECT 1 FROM members m WHERE ${MEMBER} AND m.role='member' AND m.member_kind='member' AND m.status='active')
     OR (g.email='${OPERATOR_EMAIL}' AND NOT EXISTS(SELECT 1 FROM members m WHERE ${MEMBER})))`;
-const live = async (token: string, now: number) => [await memberSigninDigest(token), now, now + MEMBER_SIGNIN_SECONDS * 1000] as const;
+const live = async (token: string, now: number) => [await memberSigninDigest(token), now, now + (MEMBER_SIGNIN_SECONDS + 60) * 1000] as const;
 const signIn = () => new Response(null, { status: 303, headers: { Location: '/signin', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
 
 /**

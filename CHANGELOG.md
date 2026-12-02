@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-An agent can now see a deployed Slate signed in: `rer signin --as operator` (rer with the member door) prints a one-time link that signs in a member, `operator@rer.invalid` (added as a member on first use, shown in the team list), never the owner, on any deployment, mail on or off. Slate keys its own email links, so rer writes a single-use grant naming the email (only the token's SHA-256) into the new `oa_member_signins` table, and Slate confirms it at `/auth/member-signin`: an active full member, never an owner or guest, only after the owner has claimed the installation, once, within 15 minutes. `--as EMAIL` takes an existing active member. Adds migration 0070; no shipped migration changes.
+An agent can now see a deployed Slate signed in: `rer signin --as operator` (rer with the member door) prints a one-time link that signs in a member, `operator@rer.invalid` (added as a member on first use, shown in the team list), never the owner, on any deployment, mail on or off. Slate keys its own email links, so rer writes a single-use grant naming the email (only the token's SHA-256) into the new `oa_member_signins` table, and Slate confirms it at `/auth/member-signin`: an active full member, never an owner or guest, only after the owner has claimed the installation and not while company sign-in (SAML) is enforced, once, within 15 minutes. `--as EMAIL` takes an existing active member. Adds migration 0070; no shipped migration changes.
 
 ## 0.4.6 — 2026-12-02
 
