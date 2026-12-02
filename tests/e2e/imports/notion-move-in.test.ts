@@ -243,6 +243,12 @@ it('accounts for every group entry, sign-in address and prior source identity du
   await request(nextRows,next.fingerprint);
   expect(await env.DB.prepare('SELECT count(*) AS n FROM group_members WHERE group_id=?').bind(groupId).first('n')).toBe(1);
   expect(await env.DB.prepare("SELECT gm.member_id FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE g.name='Ops'").first('member_id')).toBe(next.entries[0].targetId);
+
+  // Native author erasure redacts historical receipts. A provisioned account
+  // still has its original Notion user ID and cannot be claimed by a new ID.
+  await env.DB.prepare("UPDATE core_entity_revisions SET content_json='{}' WHERE author_member_id=? AND entity_kind='notion-roster'").bind(owner.memberId).run();
+  const afterErasure = await request(['77d43e39-ed19-4eb9-bbee-ee6785bc724b,lee@example.test,Lee,Stone,Member,']);
+  expect(afterErasure.people.reported).toBe(1);
 });
 
 it('names CSV-only record pages from the title column even when another header is a year',async () => {

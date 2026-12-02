@@ -7904,7 +7904,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/roster.ts": {
-      "sha256": "38986e96f06a112e504cc68c1cbc769651ce1e4310fbe57127aa7865f370ce85",
+      "sha256": "ab1e123e9fd43d3602f219425cb0c0af14c1420e6b00e36e7440e70eee4ad8c8",
       "executable": false
     },
     "src/core/features/imports/notion/workspace.ts": {
@@ -11036,7 +11036,7 @@
       "executable": false
     },
     "tests/e2e/imports/notion-move-in.test.ts": {
-      "sha256": "646ae9afaf13adefa1be79b88df91e56b28461d560b26bb13d426ffd6a23589a",
+      "sha256": "83a9d67927e475436f93c42c98ca5a46d0a0e4d92c5535315ee126697a04202e",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {

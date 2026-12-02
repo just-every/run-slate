@@ -106,7 +106,10 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[], digest: str
     else if (!['member','workspace owner'].includes(person.role)) reason = 'Source role has no equivalent Slate role';
     else if (byMailbox === null || boundId === null || (boundId && !bySource))
       reason = 'Existing Slate identity is missing or ambiguous';
-    else if (existing && priorSource.has(existing.id) && priorSource.get(existing.id) !== sourceId)
+    else if (existing && (
+      (existing.id.startsWith(workspace + ':notion:') && existing.id !== nativeId) ||
+      (priorSource.has(existing.id) && priorSource.get(existing.id) !== sourceId)
+    ))
       reason = 'Existing Slate member has a different Notion user ID';
     else if (existing && (existing.email.toLowerCase() !== email || existing.status !== 'active' || existing.kind !== 'member' || existing.role !== role || existing.name !== name))
       reason = 'Existing Slate identity, role, name or status differs';
