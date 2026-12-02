@@ -7896,7 +7896,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/markdown.ts": {
-      "sha256": "e64f67f24ee0f7423964144999c9c306557e9c64794100965db18a8c5fc191de",
+      "sha256": "70c20e73e0f5e50777dc2a89c9362b14417841126207a9bb1d2cd71bee98feb5",
       "executable": false
     },
     "src/core/features/imports/notion/paths.ts": {
@@ -11036,7 +11036,7 @@
       "executable": false
     },
     "tests/e2e/imports/notion-move-in.test.ts": {
-      "sha256": "b669ecaa21dedb6fcea2851856e35cf78a8387e7b756fe0fcfef353110659e23",
+      "sha256": "b1fc050a0af2a2653c43c416166f8d0d295dc75f7930a0fb41cd93cc40757f97",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {

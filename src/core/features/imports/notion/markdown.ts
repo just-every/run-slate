@@ -286,7 +286,8 @@ export function parseNotionMarkdown(markdown: string, sourceId: string): NotionD
   while (index < lines.length && !lines[index]!.text) index += 1;
   const heading = lines[index]?.text.match(headingMarker);
   if (heading && heading[1] === "#") {
-    headingTitle = stripInline(heading[2]!);
+    // The exported title is a name. Punctuation can be absent from the filesystem-safe filename.
+    headingTitle = heading[2]!.trim();
     index += 1;
     while (index < lines.length && !lines[index]!.text) index += 1;
     while (index < lines.length && lines[index]!.text) {

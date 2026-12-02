@@ -1,7 +1,8 @@
 import { env } from 'cloudflare:test';
 import { expect, it } from 'vitest';
-import { unzipSync, strFromU8 } from 'fflate';
+import { unzipSync, strFromU8, strToU8, zipSync } from 'fflate';
 import { createApi } from '../../../src/core/app/hono';
+import { parseNotionWorkspace } from '../../../src/core/features/imports/notion/workspace';
 import { parseCsv } from '../../../src/core/features/imports/csv';
 import { resetDatabase } from '../setup/reset-database';
 import { seedMember, seedWorkspace, sessionFor } from '../setup/fixtures';
@@ -134,4 +135,14 @@ it('refuses ambiguous or stale member mappings and never restores access from an
   const updated=await (await invoke('preview',csv+'\r\n')).json<any>();
   expect(updated.people.carried).toBe(0);
   expect(await env.DB.prepare('SELECT count(*) AS n FROM mail_deliveries').first('n')).toBe(0);
+});
+
+it('preserves punctuation in the exported title and accepts a full database without any Markdown children', () => {
+  const id = 'e122d5050c9f4a60ab17b94a667e1a30';
+  const parse = (name:string,body:string) => parseNotionWorkspace({name:'Workspace.zip',bytes:zipSync({[name]:strToU8(body)})});
+  expect(parse('Field notes '+id+'.md','# Ops / field_notes\n\nReady.').pages[0]?.title).toBe('Ops / field_notes');
+  const csv = parse('Survey '+id+'_all.csv','Name,Status\r\nBrief,Archived\r\n');
+  expect(csv.databases).toHaveLength(1);
+  expect(csv.records[0]?.fields).toEqual({Name:'Brief',Status:'Archived'});
+  expect(csv.report.unmapped).toEqual([]);
 });
