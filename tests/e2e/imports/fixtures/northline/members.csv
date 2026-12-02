@@ -1,0 +1,26 @@
+﻿Email,First Name,Last Name,Role,Permission Groups,User ID
+lina@example.com,Lina,Nyström,Workspace owner,Operations,31427bba-3e2c-5164-b88d-7011057a2409
+colleague1@example.com,Zoë,Okafor,Member,Design,e5208ab0-0ac4-5d7e-89c9-37274abd415b
+colleague2@example.com,李,明,Member,Research,ef428c94-7ffa-5b00-8707-181af639f8ea
+colleague3@example.com,Renée,Fontaine,Member,Operations,0cb322c4-b1bb-55f0-aecc-9641fb555beb
+colleague4@example.com,Diego,Vélez,Member,Design,89597a38-82f1-5056-9809-e29ae827543c
+colleague5@example.com,Noor,Faris,Member,Research,7ab47bc5-52e5-5106-9b14-46d316bee20b
+colleague6@example.com,Ava,Reed,Member,Operations,91566c53-b7fc-5364-9767-4c0d223e0fd5
+colleague7@example.com,İpek,Demir,Member,Design,e589f281-0b5f-53ab-b807-e76233248794
+colleague8@example.com,Leo,Winter,Member,Research,115cb6b0-10bc-56fa-a971-9c35bb376d1e
+colleague9@example.com,Ana,Silva,Member,Operations,a7277f52-ded4-554f-918c-aa7361c559b2
+colleague10@example.com,Jin,Park,Member,Design,154fbe93-7242-5e47-a028-4ca3c18a491c
+colleague11@example.com,Amira,Said,Member,Research,eacc0701-c819-5e45-a3e6-fc3c4679306e
+colleague12@example.com,Jon,Bell,Member,Operations,fd73e0c5-9467-55ac-a1cb-f6bb85056ab3
+colleague13@example.com,Tara,Wells,Member,Design,b2a63eb7-d1e6-5106-8e21-1152611d035d
+colleague14@example.com,Ola,Sol,Member,Research,eed91583-803f-560e-8266-c081c949b6bc
+colleague15@example.com,Asha,Roy,Member,Operations,ef9f8623-4a12-5232-acbe-4ee4912d8f6c
+colleague16@example.com,Ian,Muir,Member,Design,43512d23-eb3e-5d65-aac7-d33a4f3e0a47
+colleague17@example.com,Lea,Haas,Member,Research,da901dce-cb6f-5515-9ee1-c66e3d37e780
+colleague18@example.com,Mai,Phan,Member,Operations,ccb550a9-d2a1-5a68-a142-9818f2443c46
+colleague19@example.com,Sara,Moss,Member,Design,d18b4cff-7542-588c-9ed2-49f88841e1fc
+colleague20@example.com,Abel,Fox,Member,Research,78ecb5d3-df6d-5f83-8772-8a57e398691b
+colleague21@example.com,Ria,Dell,Member,Operations,7f74a509-a56b-5df2-bd23-faf91a704a44
+colleague22@example.com,Ezra,Lake,Guest,,7bc21397-8567-56b9-a0b2-026aac6718ff
+colleague23@example.com,Kai,Shore,Membership admin,,edc2730a-d944-54ba-bc68-9adb3e412b69
+colleague1@example.com,Zoë,Okafor,Member,Design,e5208ab0-0ac4-5d7e-89c9-37274abd415b

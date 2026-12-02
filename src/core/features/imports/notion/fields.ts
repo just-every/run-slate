@@ -37,6 +37,7 @@ export function inferNotionFieldType(values: string[], first: boolean): NotionFi
   if (present.every((value) => emailValue.test(value))) return "email";
   if (present.every((value) => urlValue.test(value))) return "url";
 
+  if (present.some(value => /[\r\n]/.test(value))) return "text";
   const options = new Set(present.flatMap((value) => value.split(",").map((option) => option.trim())).filter(Boolean));
   if (options.size > maximumSelectOptions) return "text";
   if (present.some((value) => value.includes(","))) return "multi-select";
@@ -57,6 +58,7 @@ export function notionFields(header: string[], rows: string[][], sourceId: strin
 }
 
 export function notionFieldValue(type: NotionFieldType, raw: string): string | string[] | number | boolean | null {
+  if ((type === "text" || type === "title") && raw !== "") return raw;
   const value = raw.trim();
   if (!value) return null;
   if (type === "checkbox") return /^yes$/i.test(value);

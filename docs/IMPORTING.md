@@ -59,7 +59,7 @@ For the step-by-step moves, see [Move from Notion](MOVE-FROM-NOTION.md) and [Mov
 
 - **New containers start private.** You own them, and other people can open them only once you share them, apart from any named access the export carried over.
 - **Imported pages are live inside Slate**, except that a draft in the source stays a draft. None of them is published to the web. A member has to publish a page before anyone outside can see it.
-- **People in an export do not get accounts.** Users and groups named in a Confluence export become inactive historical members and groups, so their restrictions are kept. Nobody can sign in as them until you invite a real person.
+- **Workspace content and the member roster have different meanings.** The separate Notion member CSV can provision active accounts through the [company agent command](MOVE-FROM-NOTION.md#move-in-through-a-company-agent). Users and groups named in a Confluence export become inactive historical members and groups, so their restrictions are kept. Nobody can sign in as them until you invite a real person.
 - **Safe by design.** Slate cleans imported markup and files the same way it cleans anything you paste, and a file import fetches nothing from the network. Folder imports read only through your connected provider account. A link to a file that is not in the archive stays a link, and is listed under **What did not cross**.
 - **Search is ready when the import is.** An import is not Completed until the imported pages can be found by search.
 

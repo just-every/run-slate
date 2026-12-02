@@ -15,7 +15,7 @@ const POST = (request: Request) => request.method === "POST" ? request : new Req
  * link returns to the page the member was on. The operation's commit repeats
  * the proof check (`FeatureContext.stepUp`).
  */
-export async function requireStepUp(c: Context<AppEnvironment>, action: StepUpAction): Promise<void> {
+export async function requireStepUp(c: Context<AppEnvironment>, action: StepUpAction, options: { sendChallenge?: boolean } = {}): Promise<void> {
   const { auth } = await createSlateAuth(c.env.DB, c.get("runtimeConfig"));
   try {
     const session = await auth.requireStepUp(c.req.raw, action);
@@ -24,6 +24,7 @@ export async function requireStepUp(c: Context<AppEnvironment>, action: StepUpAc
   } catch (cause) {
     if (!(cause instanceof AuthError) || cause.code !== "step_up_required") throw problem(cause);
   }
+  if (options.sendChallenge === false) throw new ApiProblem(403, "STEP_UP_REQUIRED", "A freshly confirmed owner session is required.");
   const referer = c.req.header("referer");
   const returnTo = safeAppPath(referer && new URL(referer).origin === new URL(c.req.url).origin ? new URL(referer).pathname + new URL(referer).search : null);
   try { await auth.requestStepUp(POST(c.req.raw), { action, returnTo }); }

@@ -50,8 +50,9 @@ export function parseNotionWorkspace(source: ImportSourceFile, options?: ImportP
 }
 export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<ImportSourceFile,'name'>,options?:ImportParseOptions):NormalizedImport {
   const markdownPaths = [...files.keys()].filter((path) => /\.(?:md|html?)$/i.test(path)).sort();
-  if (!markdownPaths.length) throw new ImportError("IMPORT_FORMAT_INVALID", "The Notion archive has no Markdown or HTML pages.");
   const csvPaths = [...files.keys()].filter((path) => /\.csv$/i.test(path)).sort();
+
+  if (!markdownPaths.length && !csvPaths.length) throw new ImportError("IMPORT_FORMAT_INVALID", "The Notion archive has no Markdown, HTML or database CSV files.");
 
   const report = createImportReport();
   const containerSourceId = "notion-workspace:archive";
@@ -78,7 +79,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
   const pages: NotionPage[] = markdownPaths.map((path) => {
     const identity = identityFor(path, "notion-page");
     const document = /\.html?$/i.test(path) ? {blocks:htmlBlocks(requireArchiveText(files,path),identity.sourceId,report,href=>mediaByPath.get(resolveArchiveHref(path,href)??'')),properties:{},unmapped:[]} : parseNotionMarkdown(requireArchiveText(files, path), identity.sourceId);
-    const title = titleFor(path);
+    const title = ("headingTitle" in document && document.headingTitle) || titleFor(path);
     return {
       path,
       document,
@@ -189,7 +190,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
         field.name,
       );
     }
-    if (!entry.database.parentSourceId && !candidates.length) {
+    if (!entry.database.parentSourceId && !candidates.length && entry.database.sourceIdentityKind === "path-derived") {
       reportUnmapped(report, "Notion exported a filtered database view as a loose CSV with no host page", entry.database.sourceId, entry.path);
     }
   }
@@ -227,6 +228,10 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
         }
         link.kind = "external";
         reportMissingArchiveFile(report, target, entry.page.sourceId);
+      }
+      if (block.kind === "link" && block.links.length === 1 && block.links[0]?.kind === "attachment") {
+        block.kind = "media";
+        block.mediaCaption = block.text;
       }
       if (block.kind !== "media") return;
       if(block.mediaSourceId){referencedMedia.add(block.mediaSourceId);return;}

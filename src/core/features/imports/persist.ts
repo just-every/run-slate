@@ -1,3 +1,4 @@
+import {notionDatabasePages} from './notion/database-pages';
 import {prepareImportedComments} from './comment-plan';
 import {importCreationPlan} from './creation-plan';
 import type {PrincipalMapping} from "./principal-mapping";
@@ -19,6 +20,7 @@ import {prepareImportGrants,prepareImportPrincipals} from './principals';
 export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:NormalizedImport,target?:{pageId:string;expectedRevisionId:string},mappings:PrincipalMapping[]=[],stageMedia=true){
  // Historical arrival preserves source authorship; it is not an interactive authoring session.
  ctx={...ctx,contentOrigin:'historical-import'};
+ if(parsed.format==='notion-workspace')parsed=notionDatabasePages(parsed);
  const creation=importCreationPlan(),prepareCreatePage=creation.page;
  const parent=target?await readPage(ctx,target.pageId):null;const authorize=async()=>{if(parent){await destination(ctx,parent.page.containerId,parent.page.id);}else await authorizeContainerCreation(ctx);};await authorize();const ids=new CompactStringMap(mappings.map(m=>[`${m.kind}:${m.sourceId}`,m.targetId]));const prefix=(await requestHash(jobId)).slice(0,16);const idFor=(kind:string,id:string)=>{const key=`${kind}:${id}`;if(!ids.has(key))ids.set(key,`${prefix}:${kind}:${ids.size}`);return ids.get(key)!;};
  const mediaSources:{storageKey:string;contentType:string;sizeBytes:number;entry:import('./archive-r2').RetainedZipEntry}[]=[];

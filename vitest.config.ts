@@ -30,6 +30,9 @@ export default defineConfig({
               const entries = buildServerDcBlueprint(root, "server-dc-entities", ["scale-reader", "example.test"].join("@")).entries;
               return new Response(zipSync(Object.fromEntries(entries.map((entry) => [entry.path, entry.source as Uint8Array]))), { headers: { "Content-Type": "application/octet-stream" } });
             }
+            if (["Northline.zip", "members.csv"].includes(name)) {
+              return new Response(await readFile(path.join(root, "tests/e2e/imports/fixtures/northline", name)));
+            }
             const fixture = name === "word-government-impact-assessment.docx"
               ? path.join(root, "tests/flagship/federation/fixtures", name)
               : names.includes(name) ? path.join(root, "tests/e2e/imports/fixtures/real", name) : null;

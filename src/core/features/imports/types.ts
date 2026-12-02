@@ -71,6 +71,7 @@ export interface ImportedBlock extends SourceIdentity {
   statuses?: ImportedStatus[];
   rows?: string[][];
   mediaSourceId?: string;
+  mediaCaption?: string;
   links: ImportedLink[];
   children: ImportedBlock[];
 }

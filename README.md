@@ -69,6 +69,10 @@ rer verify
 
 `rer build` then `rer preview` serves a fixed production build. Dev supports Vite editing/HMR. Both reuse a compatible running instance, preserve the saved origin and native identity, and accept explicit loopback `--host`, `--port`, and `--idle-timeout`. Stop the active mode before changing modes. `rer doctor` reports missing local inputs without provider requests. `rer check --profile first-party` validates the command contract before dependencies or setup exist.
 
+## Move from Notion
+
+A company agent can preview and apply the workspace ZIP and the separate member CSV with `node scripts/move-from-notion.mjs`. The receipt accounts for content and people, and supported members arrive active without invitations. [Move from Notion](docs/MOVE-FROM-NOTION.md#move-in-through-a-company-agent)
+
 ## Back up, restore and reset
 
 Stop dev or preview before moving local data. Export to a new private file:

@@ -20,6 +20,31 @@ If Notion splits a large workspace into several zips, import them one at a time.
 
 To take it back out, select **Undo import**. Undo removes what the import created, keeps any page someone has edited since (listed under **Native changes preserved** as `NATIVE_EDIT_CONFLICT`), and keeps the original archive.
 
+## Move in through a company agent
+
+Give the agent the workspace ZIP. If the company has a Business or Enterprise plan, its owner can also choose **Settings → General → Export members as CSV**. Supply that download as a separate file. A People database inside the ZIP is ordinary wiki content. Only the separate roster authorizes creation of accounts.
+
+Provide the installation address in `SLATE_APP_URL` and the freshly signed-in owner's complete cookie header in `SLATE_SESSION_COOKIE` through the agent's private environment. Local development uses the cookies from the gated owner session. The command uses Slate's authenticated HTTP doors and accepts file paths directly.
+
+```sh
+node scripts/move-from-notion.mjs preview Northline.zip members.csv
+node scripts/move-from-notion.mjs apply Northline.zip members.csv --review REVIEW_FROM_PREVIEW
+```
+
+Omit the last filename in both commands for a content-only move. Before applying to an existing company, take a workspace backup. Preview stages the ZIP, returns its job ID and gives a fingerprint covering both reviews. Apply publishes and indexes the reviewed content, then commits the roster in one transaction. A retry with the same files, archive name and owner reuses the content job and membership receipt. Keep the original downloads. The command reports the source and destination counts, losses and warnings, including the row number and reason for every omitted roster row. The full paged content report is available in Settings.
+
+| Exported roster field | Slate behavior |
+|---|---|
+| User ID and email | Recognizes an imported source ID or matches an existing active member by email, full name and role. Conflicting identities and duplicate rows are reported. |
+| First name and last name | Stores the full display name and the native initials. |
+| Member and workspace owner | Arrive active in the same role. Import creates no invitations, confirmations, sessions or mail for them. |
+| Permission groups | Creates named groups and their memberships. If a group already exists, a missing membership is reported because the group may already grant Slate access. |
+| Guest and membership admin | Reports the row. The roster omits guests' page grants, and Slate has no membership-admin role. |
+
+A roster of up to 1 MiB uses `POST /api/imports/notion-members/preview` and `POST /api/imports/notion-members/apply`. Both take a multipart `file`. Apply also takes the preview's `fingerprint` and requires a fresh owner proof. Content undo acts on the ZIP. Membership changes use the native directory and workspace backup. A Notion CSV status such as “Archived” remains a database value. Notion's trash and page ACLs are absent from these downloads. Pages start private to the importing owner.
+
+The synthetic Northline fixtures exercise a workspace sitemap, nested pages, duplicate titles, 72 database rows and row pages, autumn clock-change offsets, quoted multiline text, a missing file, and a separate roster. Their structure follows Notion’s published export instructions and the seed's existing incumbent-produced ZIP. [Content export](https://www.notion.com/help/export-your-content) · [Member export](https://www.notion.com/help/workspace-settings#export-workspace-members)
+
 ## What comes across
 
 | From Notion | In Slate |
@@ -49,7 +74,7 @@ These arrive changed or are left out, and each one is named in the preview and t
 
 ## What does not come across
 
-Notion's export does not contain these, so Slate cannot import them: comments and discussions, page history before the export, people and their permissions, sharing settings, column types (Notion's CSV carries values only, so Slate infers each type from the values, and rollups, formulas and people columns arrive as text), synced blocks as live copies, and embeds of other services beyond their link. Imported pages start private to you; share them in Slate when you are ready.
+Notion's export does not contain these, so Slate cannot import them: comments and discussions, page history before the export, the member roster and page permissions, sharing settings, column types (Notion's CSV carries values only, so Slate infers each type from the values, and rollups, formulas and people columns arrive as text), synced blocks as live copies, and embeds of other services beyond their link. Imported pages start private to you; share them in Slate when you are ready.
 
 ## Size limits
 
@@ -69,4 +94,4 @@ These figures were measured on a local Slate (Worker and D1 running on one compu
 1. Import one small export first and read its report.
 2. Open a few pages at different depths, a database, a link between pages and an attachment, and compare them with Notion.
 3. Search for a word from the middle of a page.
-4. Then import the rest, and invite your team.
+4. Import the rest and compare the separate roster with Settings → Members and Groups.
