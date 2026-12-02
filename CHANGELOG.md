@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+An agent can now see a deployed Slate signed in: `rer signin --as operator` (rer with the member door) prints a one-time link that signs in a member, `operator@rer.invalid` (added as a member on first use, shown in the team list), never the owner, on any deployment, mail on or off. Slate keys its own email links, so rer writes a single-use grant naming the email (only the token's SHA-256) into the new `oa_member_signins` table, and Slate confirms it at `/auth/member-signin`: an active full member, never an owner or guest, only after the owner has claimed the installation, once, within 15 minutes. `--as EMAIL` takes an existing active member. Adds migration 0070; no shipped migration changes.
+
 ## 0.4.5 — 2026-12-01
 
 Deploys with Run Edit Run managed mail without editing any file. Deploy reads the unprefixed mail names Run Edit Run's mail settings use: `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`; the `SLATE_MAIL_*` names are gone. Slate now pins rer 0.2.158, which reads the `__MAIL_FROM__` slot in `deploy/wrangler.template.toml` as the slot it is, so the relay sender given in the env file is no longer refused as a second sender. The setup manifest's signed owner-claim step now names `/auth/owner-claim`, the route where Slate verifies Run Edit Run's signed owner claim; 0.4.3 named `/auth/bootstrap`, which accepts only the setup token. Owner-account `rer deploy` still claims the first owner with the setup token at `/auth/bootstrap`. The owner link from `rer preview` and `rer dev` signs the owner in, local archive transfer reads applied migrations through rer's ledger reader, and the agent door's Base copy takes rer 0.2.153's fix that refuses a Business token before the first signed policy. Adds migration 0069, which installs rer's archive object inventory table (Base's exact definition) so transfers and erasure never create it mid-request; no shipped migration changes.

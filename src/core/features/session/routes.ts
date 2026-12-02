@@ -20,6 +20,8 @@ import { mailStatus } from "./mail-status";
 import type { MailRow } from "./mail-authority";
 import { completeNativeLocalSetup, LOCAL_SETUP_PATH } from "./local-setup";
 import { OWNER_SIGNIN_PATH, previewOwnerSignIn } from "./preview-owner-signin";
+import { memberSignIn } from "./member-signin";
+import { MEMBER_SIGNIN_PATH } from "./paths";
 
 const retiredLink = (config: RuntimeConfig, method: string) => confirmationResponse({ branding: slateBranding(config), preview: null, token: "", method });
 import { BASE_AUTH_PATHS, PROVIDER_START, PROVIDER_CALLBACK } from './paths';
@@ -45,6 +47,10 @@ export function createSessionRoutes() {
     })
     .on(["GET", "HEAD", "POST"], OWNER_SIGNIN_PATH, async c => {
       try { return await previewOwnerSignIn(c.req.raw, c.env, c.get("runtimeConfig"), slateBranding(c.get("runtimeConfig"))); }
+      catch (cause) { authProblem(cause); }
+    })
+    .on(["GET", "HEAD", "POST"], MEMBER_SIGNIN_PATH, async c => {
+      try { return await memberSignIn(c.req.raw, c.env, c.get("runtimeConfig"), slateBranding(c.get("runtimeConfig"))); }
       catch (cause) { authProblem(cause); }
     })
     .get("/api/auth/capabilities", async (context) => context.json(await storedSignInCapabilities(context.env.DB, context.get("runtimeConfig"))))

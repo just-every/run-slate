@@ -131,6 +131,37 @@ try {
  const invited=await api.request(`${origin}/api/invitations`,{method:'POST',headers:{origin,cookie,'content-type':'application/json'},body:JSON.stringify({operationKey:crypto.randomUUID(),email:'guest@slate.test',kind:'member'})},off);
  expect(invited.status).toBe(503);expect(await invited.json()).toMatchObject({code:'mail_off'});
  expect(await env.DB.prepare('SELECT count(*) n FROM mail_deliveries WHERE state!=?').bind('failed').first()).toEqual({n:0});
+}},
+{name:"rer's member door signs the operator in as a member on a live Worker, once; owners and unclaimed installations are refused",before:async()=>{await resetDeployment();},run:async()=>{
+ /** The grant exactly as rer's member-signin.mjs writes it: an email, the token's SHA-256, 15 minutes. */
+ const memberGrant=async(email:string)=>{
+  const token=base64url(crypto.getRandomValues(new Uint8Array(32))),now=Date.now();
+  const digest=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`member-signin\0${token}`)));
+  await env.DB.prepare('INSERT INTO oa_member_signins(id,token_hash,email,created_at,expires_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),digest,email,now,now+15*60_000).run();
+  return token;
+ };
+ const door=(token:string,method='GET')=>api.request(`${origin}/auth/member-signin${method==='GET'?`?token=${token}`:''}`,method==='GET'?{}:{method,headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({token})},live);
+ const refused=(response:Response)=>{expect(response.status).toBe(303);expect(response.headers.get('location')).toBe('/signin');expect(response.headers.get('set-cookie')).toBeNull();};
+ // Before the owner claims the installation no grant opens, and no member is added ahead of the claim.
+ const early=await memberGrant('operator@rer.invalid');
+ refused(await door(early));refused(await door(early,'POST'));
+ expect(await env.DB.prepare('SELECT count(*) n FROM members').first()).toEqual({n:0});
+ expect((await api.request(`${origin}/auth/bootstrap`,{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({token:setupToken,displayName:'Owner',returnTo:'/'})},live)).status).toBe(303);
+ const token=await memberGrant('operator@rer.invalid');
+ const page=await door(token);
+ expect(page.status).toBe(200);expect(await page.text()).toContain('Confirm sign-in to');
+ const signedIn=await door(token,'POST');
+ expect(signedIn.status).toBe(303);expect(signedIn.headers.get('location')).toBe('/app');
+ const cookie=signedIn.headers.get('set-cookie')!.split(';',1)[0]!;
+ expect(await (await api.request(`${origin}/api/session`,{headers:{cookie}},live)).json()).toMatchObject({member:{email:'operator@rer.invalid',role:'member'}});
+ // Used once; a second grant reuses the same member account.
+ refused(await door(token));refused(await door(token,'POST'));
+ expect((await door(await memberGrant('operator@rer.invalid'),'POST')).status).toBe(303);
+ expect(await env.DB.prepare("SELECT count(*) n FROM members WHERE email='operator@rer.invalid' AND role='member' AND status='active'").first()).toEqual({n:1});
+ // Never an owner, and never someone who is not a member.
+ const owner=await memberGrant('owner@slate.test');refused(await door(owner));refused(await door(owner,'POST'));
+ const stranger=await memberGrant('stranger@slate.test');refused(await door(stranger));refused(await door(stranger,'POST'));
+ expect(await env.DB.prepare("SELECT count(*) n FROM members WHERE email='stranger@slate.test'").first()).toEqual({n:0});
 }}
 ]);
 });
