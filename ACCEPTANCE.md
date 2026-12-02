@@ -99,13 +99,14 @@ Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE
 
 Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE-ROLE-001
 
-**Requirement.** Members are invited by email address and removed in settings.
+**Requirement.** Members are invited by email address and removed in settings. A workspace owner with fresh authentication may also review and apply an Atlassian organization roster that lists current Confluence users. The explicit roster Apply creates active full members without an invitation or mail.
 
 **Acceptance.**
 1. A workspace owner may invite any person and remove any member other than the setup member; a member may invite and may remove no one.
 2. The member created at setup can be removed only by themselves, and `WORK-007` rejects removing the last workspace owner.
 3. No policy value, extension, automation or AI action changes any of this.
 4. Owner invites and removes a member; a member's removal attempt is refused; the setup member is removable only by themselves.
+5. A reviewed roster Apply grants the ordinary Member role only to active users with access to the selected Confluence site. Inactive, ambiguous and unsupported roles remain outside that admission. Existing memberships retain their state and role. Replaying the same roster does not create more memberships. No invitations, mail, sessions, provider bindings or owner authority are issued by the roster.
 
 **Evidence.** `CONTRACT.md` — requirement text only; no validated CI-run proof.
 **Gap.** No validated CI-run proof for this acceptance point: "Members are invited by email address and removed in settings."<br>No validated CI-run proof for this acceptance point: "A workspace owner may invite any person and remove any member other than the setup member; a member may invite and may remove no one."<br>No validated CI-run proof for this acceptance point: "The member created at setup can be removed only by themselves, and `WORK-007` rejects removing the last workspace owner."<br>No validated CI-run proof for this acceptance point: "No policy value, extension, automation or AI action changes any of this."
@@ -2273,7 +2274,7 @@ Core · published · **partial** · From IMP-003 · Cites BASE-INPUT-001, BASE-I
 **Acceptance.**
 1. Pages become pages with their tree, their labels (`PAGE-001`), their versions with their comments and ordinals where the export carries them, their status, and their published state; page and attachment links resolve to the imported records; and named user and group restrictions remain named grants only through explicit reviewed source-principal-ID mappings to existing active same-workspace members or groups.
 2. Mapping authority and current membership are validated at Apply and every batch; names and email addresses never activate or implicitly match accounts.
-3. Unmapped people remain inactive historical actors.
+3. Unmapped people remain inactive historical actors. An owner may separately admit active people through the reviewed roster in `WORK-003`; the space archive itself still cannot activate or implicitly match a person.
 4. Empty, unknown or unmapped restriction sets preserve restricted inheritance and importing-member recovery access, with unresolved restrictions named in the report.
 5. Source edit restrictions conservatively close native inheritance and disclose that conversion.
 6. No import publishes an anonymous page.
@@ -2370,8 +2371,8 @@ Core · published · **partial** · Cites BASE-DATA-001
 **Requirement.** An export excludes sessions, sign-in links, pending invitations, stored operation-key responses and provider secrets. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
 
 **Acceptance.**
-1. An import activates only the member named by setup owner email; every other imported member is an inactive historical actor until invited, and no imported page is published to the anonymous web until a member publishes it.
-2. Exports exclude sessions, links, invitations and secrets; import activates only the setup owner and publishes nothing.
+1. A Slate archive restore activates only the member named by setup owner email; every other imported member is an inactive historical actor until invited, and no imported page is published to the anonymous web until a member publishes it.
+2. Slate exports exclude sessions, links, invitations and secrets. Slate archive restore activates only the setup owner and publishes nothing.
 
 **Evidence.** `tests/e2e/imports/real-exports.test.ts`
 **Gap.** Missing a public export/restore journey that checks all secret exclusions, sole active owner and unpublished restored pages, then tries an unsafe activation; the cited test parses historical actors only.

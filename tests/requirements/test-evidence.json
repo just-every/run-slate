@@ -789,6 +789,18 @@
       "reason": "Native prior-schema upgrade preserves members, groups, guests and current authority. WORK-015 extends that same loaded journey through actual invitation issue and acceptance, signed RS256 OIDC admission, refusal of an uninvited verified identity with unchanged native identity state, discovery and token outages, wrong signatures, independent email confirmation and a new-address invitation without restoring removed sessions or private grants. Existing SAML acceptance is retained. The emitted Worker sign-in journey separately renders provider failure and confirms email fallback. R-12 real tenant receipts remain field proof; ADMIN-001 and ADMIN-002 retain their own protocol duties."
     },
     {
+      "file": "tests/e2e/imports/confluence-rehearsal.test.ts",
+      "testName": "moves a Confluence Cloud space and active roster through the native HTTP doors with reconciled losses and an unchanged replay",
+      "kind": "supporting-regression",
+      "clauses": [
+        "WORK-003",
+        "IMP-001",
+        "IMP-003",
+        "IMP-016"
+      ],
+      "reason": "Through native HTTP routes, a synthetic Atlassian space export and separate admin roster reconcile pages, versions, restrictions, people and losses. Current and former attribution, owner and member projection, no invitations or mail, and unchanged replay are supporting regressions."
+    },
+    {
       "file": "tests/e2e/imports/preview-undo.test.ts",
       "testName": "reviews, applies and reverses real Notion and Confluence content without losing native edits",
       "kind": "supporting-regression",

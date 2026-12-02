@@ -55,6 +55,7 @@ export interface ImportedLink {
   textStart?: number;
   textEnd?: number;
   targetSourceId?: string;
+  sourceSpaceKey?: string;
   kind: "external" | "page" | "database" | "attachment";
 }
 
@@ -99,6 +100,7 @@ export interface ImportedRevision extends SourceIdentity {
   status?: string;
   comment?: string;
   createdAt?: string;
+  authorSourceId?: string;
   origin: RevisionOrigin;
   blocks: ImportedBlock[];
 }
@@ -117,6 +119,9 @@ export interface ImportedPage extends SourceIdentity {
   parentSourceId?: string;
   containerSourceId: string;
   title: string;
+  createdAt?: string;
+  updatedAt?: string;
+  authorSourceId?: string;
   icon?: string;
   coverMediaSourceId?: string;
   blocks: ImportedBlock[];
@@ -206,6 +211,7 @@ export interface ImportReport {
 }
 
 export interface NormalizedImport {
+  sourceRows?: Record<string, number>;
   format: ImportFormat;
   sourceName: string;
   containers: ImportedContainer[];

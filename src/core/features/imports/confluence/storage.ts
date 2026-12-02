@@ -221,7 +221,7 @@ export function parseStorageFormat(xhtml: string, sourceId: string): StorageResu
         return;
       }
       const link = make("link", (body ? text(body) : "") || title);
-      link.links.push({ href: title, kind: page ? "page" : "attachment" });
+      link.links.push({ href: title, kind: page ? "page" : "attachment", ...(page && attributesOf(page)["ri:space-key"] ? { sourceSpaceKey: attributesOf(page)["ri:space-key"] } : {}) });
       into.push(link);
       return;
     }

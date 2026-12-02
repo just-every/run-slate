@@ -105,8 +105,9 @@ export async function compileNativePlan(ctx:FeatureContext, statements:CapturedS
     if(p[4]!==null)v.created_at=p[4]!;if(p[5]!==null)v.updated_at=p[5]!;
     if(p[6])v.published_revision_id=p[7]!;if(p[8]!==null)v.working_revision_id=p[8]!;
   }
-  // Native publication triggers create this immutable visibility ledger.
-  for(const page of rows.filter(row=>row.table==='pages'))if(page.values.published_revision_id&&['live','live-with-unpublished-changes','archived'].includes(String(page.values.lifecycle)))rows.push({table:'content_published_revisions',values:{page_id:page.values.id!,revision_id:page.values.published_revision_id},derived:true});
+  // Live inserts fill the visibility ledger through native triggers. An
+  // already archived page needs its published snapshot inserted explicitly.
+  for(const page of rows.filter(row=>row.table==='pages'))if(page.values.published_revision_id&&['live','live-with-unpublished-changes','archived'].includes(String(page.values.lifecycle)))rows.push({table:'content_published_revisions',values:{page_id:page.values.id!,revision_id:page.values.published_revision_id},derived:page.values.lifecycle!=='archived'});
   const threadPages=new Map(rows.filter(r=>r.table==='comment_threads').map(r=>[String(r.values.id),String(r.values.page_id)]));
   const databasePages=new Map(rows.filter(r=>r.table==='databases').map(r=>[String(r.values.id),String(r.values.page_id)]));
   const units=new Map<string,NativeUnit>(), owners=new Map<string,string>();

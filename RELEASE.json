@@ -3,6 +3,21 @@
   "previousVersion": "0.4.3",
   "date": "2026-12-01",
   "contractChanges": {
+    "WORK-003": {
+      "change": "changed",
+      "summary": "A workspace owner with fresh proof can explicitly apply a reviewed Atlassian organization roster. Only active full users of the selected Confluence site gain ordinary workspace membership. The roster issues no invitation, mail, session, provider binding or owner authority, and it does not reactivate existing memberships.",
+      "was": "Members are invited by email address and removed in settings."
+    },
+    "IMP-016": {
+      "change": "changed",
+      "summary": "The roster is a separate owner-authorized membership operation. Content archive imports still require reviewed source-ID mappings to live principals and never activate historical members or publish pages.",
+      "was": "Unmapped people remain inactive historical actors."
+    },
+    "PORT-005": {
+      "change": "changed",
+      "summary": "The setup-owner activation limit applies to Slate archive restore. Restore behavior and export exclusions are unchanged. The separate Confluence roster is governed by WORK-003.",
+      "was": "An import activates only the member named by setup owner email."
+    },
     "IMP-002": {
       "change": "changed",
       "summary": "Acceptance 3 now reads: \"A Markdown and CSV export that Notion produced imports with tree, links, typed databases and files.\" Same behaviour and the same test: the fixture is an export Notion itself produced (acceptance 2). The old words, \"a real Notion export\", read as a claim that Slate has imported a customer's real data, which no verified importer record supports. No security consequence.",

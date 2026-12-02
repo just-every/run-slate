@@ -13,7 +13,9 @@ Keep the zip: Slate keeps a copy too, but your export is your record.
 
 ## Before you import: the people
 
-Restrictions in Confluence name users and groups. Slate never creates an account for them. Before you import, invite the people who should keep access into Slate (**Settings**, then **People**, then **Invite a member**), so you can choose them in the preview. Anyone you do not map stays an inactive historical member, and the pages restricted to them stay closed.
+Restrictions in a space export name users and groups. The space export preserves those identities for attribution and access review. A Cloud organization administrator can download a separate user roster so the Slate owner can move active members without emailing invitations. For a manual space import, choose existing active people and groups in the preview. Unmapped people remain inactive historical actors, and Slate preserves conservative restriction and recovery access.
+
+Use the [Cloud roster move](CONFLUENCE-OPERATOR.md) to carry active members alongside space content.
 
 ## Import into Slate
 
@@ -49,6 +51,8 @@ Search never shows a restricted page, its title, a snippet or a count to someone
 | Page history (earlier versions) | Page history, with each version kept |
 | Labels | Page labels |
 | Draft pages that were never published | Private drafts |
+| Archived pages in a Cloud CSV export | Archived pages |
+| Source authors and timestamps in a Cloud CSV export | Page attribution, revision attribution and UTC timestamps |
 | Links between pages and to attachments | Links to the imported pages and files |
 | Attachments in the export (Server and Data Center) | Media attached to their page |
 | Page emoji (Cloud `titleEmoji`) | Page icons |
@@ -76,7 +80,7 @@ These arrive changed or are left out, and each one is named in the preview and t
 
 ## What does not come across
 
-Likes, watchers, page analytics, and the people's accounts themselves. Users and groups named in the export become inactive historical members and groups; nobody can sign in as them.
+Likes, watchers, and page analytics have no mapping. A space export preserves unmapped users and groups as inactive historical identities. Use the separate organization roster to carry current full memberships.
 
 ## Size limits
 
@@ -96,4 +100,4 @@ These figures were measured on a local Slate (Worker and D1 running on one compu
 1. Import one small space first and read its report.
 2. Sign in as a mapped member and as someone else, and check one restricted page each way.
 3. Open a few pages, a page's history, a label and an attachment, and compare them with Confluence.
-4. Then import the rest, and invite your team.
+4. Repeat for the rest of your spaces.

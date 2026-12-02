@@ -960,7 +960,7 @@
       "executable": false
     },
     "ACCEPTANCE.md": {
-      "sha256": "d402e95911ad896c3cd6f7d3c04934a8866851eb0532b83f81add70ede143d95",
+      "sha256": "0552fe9e4eaa5bfd466fe5ca077e8bbe2f97172d1aaed96a84f7460c8e2a66e4",
       "executable": false
     },
     "agent-surface.json": {
@@ -992,7 +992,7 @@
       "executable": false
     },
     "CONTRACT.md": {
-      "sha256": "c373f2e0008799401949fedfd123fdac20bc8a985f106d07ead41f7513cd13d9",
+      "sha256": "2e720af046bc4a9704a1ba1daf46638be4227a2db5e17a49088d849aa14b854b",
       "executable": false
     },
     "DEMO.md": {
@@ -1051,6 +1051,10 @@
       "sha256": "1032fac6c35b86ff74806863ce02e7e927606872411fe2761d0e53cfa67070cc",
       "executable": false
     },
+    "docs/CONFLUENCE-OPERATOR.md": {
+      "sha256": "041d397ffdee12dc27074f5918e698b7f1285d3118fc6d827609b745e7dac3b3",
+      "executable": false
+    },
     "docs/contract/COVERAGE.json": {
       "sha256": "683935b9f1abbd675a8b8f495adac16195ee8c01ad3c994910d4cfb8d7faa5ee",
       "executable": false
@@ -1076,7 +1080,7 @@
       "executable": false
     },
     "docs/IMPORTING.md": {
-      "sha256": "5f9493da49589042f7464a4f931fddbf0d5e9c6545236ba434ff944241057ebe",
+      "sha256": "e0ef7101b0e3b6db51759e377f5d8dfe3e9ba02738ebf87ad3ca98643a8bd621",
       "executable": false
     },
     "docs/INSTALL.md": {
@@ -1088,7 +1092,7 @@
       "executable": false
     },
     "docs/MOVE-FROM-CONFLUENCE.md": {
-      "sha256": "38e6af6ffcc2e7e90d73a9b5640d41253888a52cfb273bdea815688945605eba",
+      "sha256": "40278954d74df444263864f682693e1b8b70d59928f442e90e845ad1fb23ec4c",
       "executable": false
     },
     "docs/MOVE-FROM-NOTION.md": {
@@ -1116,7 +1120,7 @@
       "executable": false
     },
     "docs/site.json": {
-      "sha256": "7ee0db618600e8c6fe4e3175b177c7337b660687ff3ee09083c2cd48d6406e0d",
+      "sha256": "f14c97a1eecfa5c1517ce6ac90646ac9a4099328c3a4681cd2b73a4b1d28ab99",
       "executable": false
     },
     "docs/TRUSTWORTHY-HANDBOOK.md": {
@@ -5148,7 +5152,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "27e698ccf0b20cbfeec61f2bfdb643d0d1578f2190194784142e885cf554a818",
+      "sha256": "f401816497632cd18b1d0202b0e322e8151c9b79286372b71172f145c4fe944b",
       "executable": false
     },
     "rer-project.json": {
@@ -5517,6 +5521,10 @@
     },
     "scripts/installer/setup-completion.mjs": {
       "sha256": "12da53658619b024c5ed7c67d4cfa118f204933d14edbb3d07a7aae289db3146",
+      "executable": false
+    },
+    "scripts/move-from-confluence.mjs": {
+      "sha256": "d8855a8cfa8f95678fdb09d9840e765f19faaa89cd5e17809a1010348bbe17c9",
       "executable": false
     },
     "scripts/operations-config.mjs": {
@@ -7707,12 +7715,16 @@
       "sha256": "ecf9bffbd29579727a78c9aea8c640c2f8bde91f9a983685c501ff458cefeddb",
       "executable": false
     },
+    "src/core/features/imports/confluence/roster.ts": {
+      "sha256": "8dad560b1769fc4502e221424dec1aa302c76bfee96a02082121a0e0b4a50c61",
+      "executable": false
+    },
     "src/core/features/imports/confluence/space.ts": {
-      "sha256": "14e18cc1d1f2b90877a1c7c9aa02efd68e94b4bd0a474e8fc0140ecd2fcc7807",
+      "sha256": "3fb0a9d3646dd7cbfdf55c3eaaccbacd04316a17b5be17716ff68946cc06cb5b",
       "executable": false
     },
     "src/core/features/imports/confluence/storage.ts": {
-      "sha256": "f82fc524116637bb4cbbf6d9244700e393ba1c2a392ec65d70308bd9423f3a43",
+      "sha256": "bcb4017beb36e4fba951465b4de49ec9e84087dea993f8ce3ed795746e6be696",
       "executable": false
     },
     "src/core/features/imports/confluence/tables.ts": {
@@ -7752,7 +7764,7 @@
       "executable": false
     },
     "src/core/features/imports/creation-plan.ts": {
-      "sha256": "290b825e8717f22397dcb2409cf3ed057af0564f94bfabb747dc76e882aab775",
+      "sha256": "6a71a126c92ee32e8cd6bdb6f3af2c34f4553cf528f5ea19ed0e33d254c5a4b4",
       "executable": false
     },
     "src/core/features/imports/csv.ts": {
@@ -7856,7 +7868,7 @@
       "executable": false
     },
     "src/core/features/imports/native-plan.ts": {
-      "sha256": "db3d3e952a30cd101861d4f847af6a1487e1370ecfb7d14d27e7e18fff6e01b8",
+      "sha256": "2b90abf43ed502f060ea7c7f9a4443db7bb7b5c0afd5b50db7777129a3c36a3a",
       "executable": false
     },
     "src/core/features/imports/native-row-collections.ts": {
@@ -7924,7 +7936,7 @@
       "executable": false
     },
     "src/core/features/imports/persist.ts": {
-      "sha256": "dbe6ee4808f7e25cd62d6029ad37d64f4a6caae9e58d69dc64ee2c56e7ff5749",
+      "sha256": "d3987736aa6eeddb79b80057ac558f27b290a0e2ac40cb8101d1bbe7e19537f9",
       "executable": false
     },
     "src/core/features/imports/portable-blocks.ts": {
@@ -7932,7 +7944,7 @@
       "executable": false
     },
     "src/core/features/imports/preview.ts": {
-      "sha256": "f4d5c0e0e34daa1556ca570f96929d5c31d971df1da55750d5bb3220f2dffe1c",
+      "sha256": "4ff950f01222410033a36ef14464a0a34c3d4ecd31687c32198db7ba6b7cf90b",
       "executable": false
     },
     "src/core/features/imports/principal-mapping.ts": {
@@ -8032,7 +8044,7 @@
       "executable": false
     },
     "src/core/features/imports/routes.ts": {
-      "sha256": "88a523717da50998bde7ce04fccf0b45a9e7b424054fe26f54de1f45e7c1d93e",
+      "sha256": "25435b6603c1004b2dd03c10aa2379e478d3eef0bfa0b76fbd3de06e1184b6ea",
       "executable": false
     },
     "src/core/features/imports/safety.ts": {
@@ -8060,7 +8072,7 @@
       "executable": false
     },
     "src/core/features/imports/types.ts": {
-      "sha256": "e91e44d8b24fd20665a0fc8b59083e2bea3de0784ab72d0d05cbe2f12f787fbe",
+      "sha256": "8cc6f08244a0fb83676d81885d7251c952a44689d4262a0a53f6fb451abaf04d",
       "executable": false
     },
     "src/core/features/imports/upload-stream.ts": {
@@ -8824,7 +8836,7 @@
       "executable": false
     },
     "src/core/features/pages/repository.ts": {
-      "sha256": "da26cdaa0f28ddde5c8b569c056824385a10985112b971c8f3addf33c76f8f9d",
+      "sha256": "81fd95966af373beb6061fd47b5ff451f712f26c8cc5809145146dd71949a2e2",
       "executable": false
     },
     "src/core/features/pages/routes.ts": {
@@ -8832,7 +8844,7 @@
       "executable": false
     },
     "src/core/features/pages/service.ts": {
-      "sha256": "53280ef09143747ba5da28fb7e1703fa0f3ab27b45865d7f4313a6b7c077308b",
+      "sha256": "b49a8c2ff786fb965362f923aea2d0115b2f6070c8be2306d807b2b869863bbc",
       "executable": false
     },
     "src/core/features/pages/tree-access.ts": {
@@ -9644,7 +9656,7 @@
       "executable": false
     },
     "src/core/features/session/step-up.ts": {
-      "sha256": "3d554dec787e24a34d6263aa2116f31f05f431bd1543b87ea7bd214736bc8d62",
+      "sha256": "9cad507ef9dbe1aa80a5abe21cce9a9ddee80680f6590ba25e53a35e8a7b134a",
       "executable": false
     },
     "src/core/features/session/ui/first-run-draft.ts": {
@@ -10975,12 +10987,28 @@
       "sha256": "d5074a55e5e706d67d536a3e2eae9116fef17e2ce7cc726b7c1c037e1d210fa5",
       "executable": false
     },
+    "tests/e2e/imports/confluence-rehearsal.test.ts": {
+      "sha256": "9646559fc38a442e163de87a8675e007b6f7c2643477bea5e6fe96897697d65d",
+      "executable": false
+    },
     "tests/e2e/imports/drive-sharepoint-import.test.ts": {
       "sha256": "d8a91dd5e514b84810e6476e0bc06e3a6e192c4dadab6ec93792714eeb98b0e9",
       "executable": false
     },
     "tests/e2e/imports/fixtures/builders.ts": {
       "sha256": "a1facb82d4b1dae5f1bb5971ec6aba75eca09b847d25a8a863bc64d5fac70e39",
+      "executable": false
+    },
+    "tests/e2e/imports/fixtures/confluence-rehearsal/generate.py": {
+      "sha256": "b6eb6e0613f33b3db2c0ecfefada3018c0c180deb7ef064ea458ad43524e0724",
+      "executable": false
+    },
+    "tests/e2e/imports/fixtures/confluence-rehearsal/northwind-ops.zip": {
+      "sha256": "3dd95cf39711f2a58c3a41ee63f1f78742e7ea0615d3f3ff56994dcfc35c6d68",
+      "executable": false
+    },
+    "tests/e2e/imports/fixtures/confluence-rehearsal/users.csv": {
+      "sha256": "8905c3f80da7ceb2bdad5b6d86094215404db8e2de540ca5204c665c561b7a56",
       "executable": false
     },
     "tests/e2e/imports/fixtures/pdf-structure.ts": {
@@ -11036,7 +11064,7 @@
       "executable": false
     },
     "tests/e2e/imports/real-exports.test.ts": {
-      "sha256": "c95b2d90d175b54abf0ac12251396cc55a8df2327f4a768111d81f9425b45d7e",
+      "sha256": "4c8674f0428ce2101bee97f575339223ec4f1303a7f5ebfd9777bb5a7b5fbb5d",
       "executable": false
     },
     "tests/e2e/imports/reviewed-principals-journey.ts": {
@@ -13008,7 +13036,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "2292703f88e7df811fd4baeb365261c2283a628a471f55d11b9571d752f0f807",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {
@@ -13180,7 +13208,7 @@
       "executable": false
     },
     "vitest.config.ts": {
-      "sha256": "b69baf7a8a30c7bad19a3eedc3d9537bb825838bcc6d293c98576a30294be15e",
+      "sha256": "be941d861cab955ca3061eb718430ff1c98feda5d8750967a70f0e3f9593b9d3",
       "executable": false
     },
     "worker-configuration.d.ts": {

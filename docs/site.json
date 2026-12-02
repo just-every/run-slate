@@ -73,6 +73,10 @@
   ],
   "githubOnly": [
     {
+      "source": "docs/CONFLUENCE-OPERATOR.md",
+      "reason": "Agent integration commands and HTTP import routes for company operators"
+    },
+    {
       "source": "ACCEPTANCE.md",
       "reason": "Release evidence gates for the contract clauses, for maintainers"
     },

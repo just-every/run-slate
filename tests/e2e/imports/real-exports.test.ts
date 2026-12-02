@@ -282,6 +282,8 @@ test("incumbent-produced archives preserve pages, relationships, media and expli
     "Confluence placeholder text dropped",
     "Confluence slide has no Slate equivalent",
     "Confluence slide version belongs to content that was not imported",
+    "Confluence space permission was not imported; the destination space starts private",
+    "Confluence space role was not imported; the destination space starts private",
     "Confluence spacedescription has no Slate equivalent",
     "Confluence table carries no text; its cell contents were imported as blocks",
     "Confluence whiteboard canvas for database content",

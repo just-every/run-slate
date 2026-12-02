@@ -33,8 +33,9 @@ export default defineConfig({
             const fixture = name === "word-government-impact-assessment.docx"
               ? path.join(root, "tests/flagship/federation/fixtures", name)
               : names.includes(name) ? path.join(root, "tests/e2e/imports/fixtures/real", name) : null;
-            if (!fixture) return new Response("Unknown import fixture", { status: 404 });
-            const bytes = await readFile(fixture);
+            const rehearsal = ["northwind-ops.zip", "users.csv"].includes(name) ? path.join(root, "tests/e2e/imports/fixtures/confluence-rehearsal", name) : null;
+            if (!fixture && !rehearsal) return new Response("Unknown import fixture", { status: 404 });
+            const bytes = await readFile((fixture ?? rehearsal)!);
             return new Response(bytes, { headers: { "Content-Type": "application/octet-stream" } });
           },
         },
