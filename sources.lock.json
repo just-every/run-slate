@@ -1092,7 +1092,7 @@
       "executable": false
     },
     "docs/MOVE-FROM-NOTION.md": {
-      "sha256": "ca6bf3420fbb0a924bf44a49317188b5761ba490f6b35af344dbd8f81daa2b9e",
+      "sha256": "5d3acca12d2cb09c4c70222187dc0efd263095e26753bb588d970e6fa988697a",
       "executable": false
     },
     "docs/OVERVIEW.md": {
@@ -5520,7 +5520,7 @@
       "executable": false
     },
     "scripts/move-from-notion.mjs": {
-      "sha256": "9fe9abe76068f4d9ea5ac4bc848b659ede8fb2d95da15c4d9b9eb826e5be7048",
+      "sha256": "4e51250c34db19c3a245536d0eefd9d877f8d1bedf1be93553343a0db2dc50dd",
       "executable": false
     },
     "scripts/operations-config.mjs": {
@@ -7904,7 +7904,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/roster.ts": {
-      "sha256": "ccfbd7d11a4da8e72b1f405b4acd1a3d5daf1127a4521912c28477a449dd53f9",
+      "sha256": "38986e96f06a112e504cc68c1cbc769651ce1e4310fbe57127aa7865f370ce85",
       "executable": false
     },
     "src/core/features/imports/notion/workspace.ts": {
@@ -8028,7 +8028,7 @@
       "executable": false
     },
     "src/core/features/imports/request-budget.ts": {
-      "sha256": "e9d1962e7b0ae93d13080c51ca75ff8c2a16d56ef116bcb512425589d57fbd70",
+      "sha256": "5fe1b1c35424f13583ffbf4fd1ea15321a6829421ee70e885edfb39db5dce2cf",
       "executable": false
     },
     "src/core/features/imports/request-context.ts": {
@@ -10340,7 +10340,7 @@
       "executable": false
     },
     "src/core/features/workspace/personal.ts": {
-      "sha256": "f12d0735747e8f4e8ef615e9effb79351a681c514d41f3ccf07ab113616203e0",
+      "sha256": "04d961512f03b44cf811b0c8c78690ae95b1495f96d79999c0e416e2cea6bdb9",
       "executable": false
     },
     "src/core/features/workspace/profile-name.ts": {
@@ -11036,7 +11036,7 @@
       "executable": false
     },
     "tests/e2e/imports/notion-move-in.test.ts": {
-      "sha256": "c9f215e1c83c27714ae24759d631585e7903eed95c13643403f9e49d3b1904a1",
+      "sha256": "646ae9afaf13adefa1be79b88df91e56b28461d560b26bb13d426ffd6a23589a",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {
@@ -11928,7 +11928,7 @@
       "executable": false
     },
     "tests/local-journey/notion-command.test.mjs": {
-      "sha256": "120b4aa27b0bf0b9b218c00d2e85388d3b26deeedb5ce74ee5dfb5127e241146",
+      "sha256": "e18253de27569241ffeb4e1ef9d7889d387e6140e7da14c6bfe8a687890cfa7e",
       "executable": false
     },
     "tests/local-journey/owner-removal-restore.test.mjs": {

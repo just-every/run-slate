@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { AuthError, normalizeEmail } from '../../../../../modules/operator-auth/index.mjs';
-import { personalContainerStatements } from '../../workspace/personal';
+import { importDatabaseBudget, maximumImportBatchValueBytes } from '../request-budget';
+import { personalContainersForMembers } from '../../workspace/personal';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnvironment } from '../../../app/types';
 import { featureContext, type FeatureContext } from '../../../app/feature-context';
@@ -76,7 +77,8 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[], digest: str
   const sourceGroups = [...new Set(rows.flatMap(person => person.groups))];
   const groupNumber = new Map(sourceGroups.map((name,index) => [name,index+1]));
   const createdGroups = new Map<string,string>();
-  const statements: D1PreparedStatement[] = [];
+  const newPeople: {id:string;email:string;name:string;initials:string;role:string}[] = [];
+  const newLinks: {group:string;member:string}[] = [];
   const entries: Entry[] = [], memberships: Entry[] = [];
   const identities = new Map<string,string>(), conflicts = new Set<string>(), seen = new Set<string>();
   for (const {row: _row, ...person} of rows) {
@@ -116,12 +118,7 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[], digest: str
     }
     const id = existing?.id ?? nativeId;
     entries.push({...source,targetId:id});
-    if (!existing) {
-      statements.push(db.prepare(`INSERT INTO members
-      (id,workspace_id,email,display_name,initials,role,member_kind,status,created_at,updated_at)
-      VALUES (?,?,?,?,?,?,'member','active',?,?)`).bind(id,workspace,email,name,personInitials(name,email),role,ctx.now,ctx.now));
-      statements.push(...personalContainerStatements(db,{workspaceId:workspace,memberId:id,now:ctx.now}));
-    }
+    if (!existing) newPeople.push({id,email,name,initials:personInitials(name,email),role});
 
     const seenGroups = new Set<string>();
     for (const group of names) {
@@ -144,12 +141,25 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[], digest: str
       if (!groupId) {
         groupId = workspace + ':notion-group:' + await requestHash({digest,group});
         createdGroups.set(group,groupId);
-        statements.push(db.prepare('INSERT INTO groups (id,workspace_id,name,created_at,updated_at,revision_id) VALUES (?,?,?,?,?,?)')
-          .bind(groupId,workspace,group,ctx.now,ctx.now,groupId));
       }
       memberships.push({...membership,targetId:groupId});
-      if (!prior) statements.push(db.prepare('INSERT INTO group_members (group_id,member_id,created_at) VALUES (?,?,?)').bind(groupId,id,ctx.now));
+      if (!prior) newLinks.push({group:groupId,member:id});
     }
+  }
+  const statements: D1PreparedStatement[] = [];
+  if (newPeople.length) {
+    statements.push(db.prepare(`INSERT INTO members (id,workspace_id,email,display_name,initials,role,member_kind,status,created_at,updated_at)
+      SELECT value->>'$.id',?,value->>'$.email',value->>'$.name',value->>'$.initials',value->>'$.role','member','active',?,? FROM json_each(?)`)
+      .bind(workspace,ctx.now,ctx.now,JSON.stringify(newPeople)));
+    statements.push(...personalContainersForMembers(db,workspace,newPeople.map(p=>p.id),ctx.now));
+  }
+  if (createdGroups.size) {
+    statements.push(db.prepare(`INSERT INTO groups (id,workspace_id,name,created_at,updated_at,revision_id)
+      SELECT value,?,key,?,?,value FROM json_each(?)`).bind(workspace,ctx.now,ctx.now,JSON.stringify(Object.fromEntries(createdGroups))));
+  }
+  if (newLinks.length) {
+    statements.push(db.prepare(`INSERT INTO group_members (group_id,member_id,created_at)
+      SELECT value->>'$.group',value->>'$.member',? FROM json_each(?)`).bind(ctx.now,JSON.stringify(newLinks)));
   }
   const groupEntries = sourceGroups.map((name,i) => {
     const targetId = byGroup.get(name) ?? createdGroups.get(name);
@@ -174,25 +184,41 @@ export function notionRosterRoutes() {
     catch { throw new ApiProblem(400,'IMPORT_FORMAT_INVALID','The member CSV must be UTF-8.'); }
     const rows = readRoster(text), digest = await requestHash(text);
     const receiptId = ctx.actor.workspaceId + ':notion-roster:' + digest;
-    const prior = await ctx.db.prepare("SELECT content_json FROM core_entity_revisions WHERE id=? AND workspace_id=? AND entity_kind='notion-roster'")
-      .bind(receiptId,ctx.actor.workspaceId).first<string>('content_json');
+    const budget = importDatabaseBudget(ctx.db);
+    ctx.db = budget.database;
+    const storedReceipt = async () => {
+      const json = await ctx.db.prepare(`SELECT content_json FROM core_entity_revisions WHERE id=? AND ${rosterScope}`)
+        .bind(receiptId,ctx.actor.workspaceId).first<string>('content_json');
+      if (!json) return null;
+      const receipt = JSON.parse(json);
+      if (!receipt.fingerprint) throw new ApiProblem(409,'RECEIPT_UNAVAILABLE','The original roster receipt is no longer available.');
+      return receipt;
+    };
+    const prior = await storedReceipt();
     const fingerprint = form.fingerprint;
     if (mode === 'apply' && typeof fingerprint !== 'string')
       throw new ApiProblem(400,'REVIEW_REQUIRED','Preview the roster first.');
     if (prior) {
-      const receipt = JSON.parse(prior);
-      if (!receipt.fingerprint) throw new ApiProblem(409,'RECEIPT_UNAVAILABLE','The original roster receipt is no longer available.');
-      if (mode === 'apply' && fingerprint !== receipt.fingerprint)
+      if (mode === 'apply' && fingerprint !== prior.fingerprint)
         throw new ApiProblem(409,'REVIEW_CHANGED','Preview the roster again.');
-      return c.json({state:'completed',...receipt});
+      return c.json({state:'completed',...prior});
     }
     const review = async () => {
-      const {report,statements} = await planRoster(ctx,rows,digest);
-      const fingerprint = await requestHash({digest,report});
-      return {review:{fingerprint,...report},statements};
+      try {
+        const {report,statements} = await planRoster(ctx,rows,digest);
+        const receipt = {fingerprint:await requestHash({digest,report}),...report};
+        statements.push(await identityRevision(ctx,receiptId,'notion-roster',receiptId,receipt));
+        // Leave room for the fixed-size operation receipt, activity and commit guards.
+        if (budget.batchValueBytes(statements) + 4096 <= maximumImportBatchValueBytes)
+          return {review:receipt,statements};
+      } catch (cause) {
+        if (!(cause instanceof ApiProblem && cause.code === 'IMPORT_STATEMENT_LIMIT')) throw cause;
+      }
+      throw new ApiProblem(413,'ROSTER_TRANSACTION_LIMIT','The reviewed roster exceeds the atomic database limit. Preview smaller rosters.',
+        {people:rows.length,groupMemberships:rows.reduce((sum,p)=>sum+p.groups.length,0)});
     };
     if (mode === 'preview') return c.json({state:'preview',...(await review()).review});
-    const result = await commitOperation(ctx,{action:'imports.notion-roster',operationKey:'roster:'+digest,request:{digest,fingerprint},
+    await commitOperation(ctx,{action:'imports.notion-roster',operationKey:'roster:'+digest,request:{digest,fingerprint},
       authorize:() => requireWorkspaceOwner(ctx),prepare:async () => {
         // All directory reads and the review comparison must still hold at commit.
         // A receipt may bind an existing account without changing any native directory row.
@@ -204,10 +230,11 @@ export function notionRosterRoutes() {
         if (receipt.fingerprint !== fingerprint) throw new ApiProblem(409,'REVIEW_CHANGED','Preview the roster again.');
         statements.unshift(mutationGuard(ctx.db,`SELECT epoch IS ? AND receipts=? FROM (${fence})`,
           [before.epoch,before.receipts,ctx.actor.workspaceId]));
-        statements.push(await identityRevision(ctx,receiptId,'notion-roster',receiptId,receipt));
-        return {entity:{kind:'notion-roster',id:receiptId,revisionId:receiptId},value:receipt,statements};
+        return {entity:{kind:'notion-roster',id:receiptId,revisionId:receiptId},value:{receiptId},statements};
       }});
-    return c.json({state:'completed',...result.value});
+    const saved = await storedReceipt();
+    if (!saved) throw new ApiProblem(409,'RECEIPT_UNAVAILABLE','The committed roster receipt is unavailable.');
+    return c.json({state:'completed',...saved});
   });
   return r;
 }

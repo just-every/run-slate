@@ -22,7 +22,11 @@ async function call(path, options = {}) {
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
-    throw Error(`Slate HTTP ${response.status} at ${path}: ${problem.code ?? problem.error?.code ?? response.statusText}`);
+    const code = problem.code ?? problem.error?.code ?? response.statusText;
+    const counts = problem.details;
+    const size = code === 'ROSTER_TRANSACTION_LIMIT' && Number.isSafeInteger(counts?.people) && Number.isSafeInteger(counts?.groupMemberships)
+      ? ` (${counts.people} roster rows, ${counts.groupMemberships} group membership entries; preview smaller rosters)` : '';
+    throw Error(`Slate HTTP ${response.status} at ${path}: ${code}${size}`);
   }
   return response.json();
 }

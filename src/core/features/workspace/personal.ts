@@ -4,7 +4,24 @@ import type {MemberSubject} from '../../shared/knowledge/model';
 import {currentSubject} from '../sharing/current-access';
 import {createUlid} from '../../shared/ulid';
 export function personalContainerStatements(db:D1Database,input:{workspaceId:string;memberId:string;now:string}) {
-  const id=createUlid();return [db.prepare("INSERT INTO containers (id,workspace_id,key,name,visibility,guest_access,public_link_access,anonymous_access,created_at,updated_at,revision_id) VALUES (?,?,?,'Personal','personal','forbidden','forbidden','forbidden',?,?,?)").bind(id,input.workspaceId,`personal:${input.memberId}`,input.now,input.now,createUlid()),db.prepare('INSERT INTO container_owners VALUES (?,?,?)').bind(id,input.memberId,input.now),db.prepare('INSERT INTO container_members VALUES (?,?,?)').bind(id,input.memberId,input.now),db.prepare("INSERT INTO container_grants (id,container_id,principal_kind,principal_id,level,created_at,updated_at) VALUES (?,?,'member',?,'full',?,?)").bind(createUlid(),id,input.memberId,input.now,input.now)];
+  return personalContainersForMembers(db,input.workspaceId,[input.memberId],input.now);
+}
+
+/** The same private ownership and grants for single admission or an atomic roster. */
+export function personalContainersForMembers(db:D1Database,workspace:string,members:string[],now:string) {
+  if (!members.length) return [];
+  const rows = JSON.stringify(members.map(member => ({
+    member, id:createUlid(), revision:createUlid(), grant:createUlid(),
+  })));
+  return [
+    db.prepare(`INSERT INTO containers (id,workspace_id,key,name,visibility,guest_access,public_link_access,anonymous_access,created_at,updated_at,revision_id)
+      SELECT value->>'$.id',?,'personal:'||(value->>'$.member'),'Personal','personal','forbidden','forbidden','forbidden',?,?,value->>'$.revision' FROM json_each(?)`)
+      .bind(workspace,now,now,rows),
+    ...['container_owners','container_members'].map(table => db.prepare(`INSERT INTO ${table} (container_id,member_id,created_at)
+      SELECT value->>'$.id',value->>'$.member',? FROM json_each(?)`).bind(now,rows)),
+    db.prepare(`INSERT INTO container_grants (id,container_id,principal_kind,principal_id,level,created_at,updated_at)
+      SELECT value->>'$.grant',value->>'$.id','member',value->>'$.member','full',?,? FROM json_each(?)`).bind(now,now,rows),
+  ];
 }
 export async function ensurePersonalContainer(ctx:FeatureContext, freshSubject?:MemberSubject) {
   const subject=freshSubject??await currentSubject(ctx);

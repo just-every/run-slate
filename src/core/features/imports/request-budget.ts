@@ -1,4 +1,5 @@
 import {ApiProblem} from '../../app/problems';
+export const maximumImportBatchValueBytes = 2_000_000;
 export interface ImportBatchStatement {sql:string;params:unknown[]}
 /** Counts native and Kit SQL together, including every statement in a batch. */
 export function importDatabaseBudget(db:D1Database,onBatchFailure?:(error:unknown,statements:ImportBatchStatement[])=>Promise<void>) {
@@ -16,6 +17,7 @@ export function importDatabaseBudget(db:D1Database,onBatchFailure?:(error:unknow
     const wrapped={bind:(...params:unknown[])=>prepare(query,params),first:(column?:string)=>{consume(1);return column?statement.first(column):statement.first();},all:()=>{consume(1);return statement.all();},run:()=>{consume(1);metrics.writes++;return statement.run();},raw:()=>{consume(1);return statement.raw();}} as D1PreparedStatement;
     raw.set(wrapped,statement);queries.set(wrapped,{sql:query,params:values});boundBytes.set(wrapped,valueBytes);return wrapped;
   };
-  const database={prepare,async batch(statements:D1PreparedStatement[]){const total=statements.reduce((sum,statement)=>sum+(boundBytes.get(statement)??0),0);if(total>2_000_000)throw new ApiProblem(413,'IMPORT_BATCH_LIMIT','The import batch exceeds the database transport limit.');metrics.maxBatchValueBytes=Math.max(metrics.maxBatchValueBytes,total);consume(statements.length);metrics.writes++;metrics.batches++;metrics.maxBatchStatements=Math.max(metrics.maxBatchStatements,statements.length);try{return await db.batch(statements.map(statement=>{const native=raw.get(statement);if(!native)throw new Error('Unmeasured import SQL statement.');return native;}));}catch(error){await onBatchFailure?.(error,statements.map(statement=>queries.get(statement)!));throw error;}}} as unknown as D1Database;
-  return {database,metrics};
+  const batchValueBytes=(statements:D1PreparedStatement[])=>statements.reduce((sum,statement)=>sum+(boundBytes.get(statement)??0),0);
+  const database={prepare,async batch(statements:D1PreparedStatement[]){const total=batchValueBytes(statements);if(total>maximumImportBatchValueBytes)throw new ApiProblem(413,'IMPORT_BATCH_LIMIT','The import batch exceeds the database transport limit.');metrics.maxBatchValueBytes=Math.max(metrics.maxBatchValueBytes,total);consume(statements.length);metrics.writes++;metrics.batches++;metrics.maxBatchStatements=Math.max(metrics.maxBatchStatements,statements.length);try{return await db.batch(statements.map(statement=>{const native=raw.get(statement);if(!native)throw new Error('Unmeasured import SQL statement.');return native;}));}catch(error){await onBatchFailure?.(error,statements.map(statement=>queries.get(statement)!));throw error;}}} as unknown as D1Database;
+  return {database,metrics,batchValueBytes};
 }

@@ -269,3 +269,40 @@ it('names CSV-only record pages from the title column even when another header i
   expect(job.state).toBe('completed');
   expect(await env.DB.prepare('SELECT p.title FROM database_records r JOIN pages p ON p.id=r.page_id').first('title')).toBe('Northline');
 });
+
+it('commits an ordinary 250-person roster within the native import SQL request budget', async () => {
+  await resetDatabase(env.DB);
+  const {workspaceId} = await seedWorkspace();
+  const owner = await seedMember(workspaceId,{email:'owner@example.test',displayName:'Owner',role:'owner',isSetupOwner:true});
+  const cookie=await sessionFor(owner.memberId,{freshProof:true});
+  const sizes:number[]=[];
+  const database=new Proxy(env.DB,{get(db,key){
+    if(key==='batch')return (statements:D1PreparedStatement[])=>{sizes.push(statements.length);return db.batch(statements);};
+    const value=Reflect.get(db,key,db);
+    return typeof value==='function'?value.bind(db):value;
+  }});
+  const rows=Array.from({length:250},(_,i)=>[crypto.randomUUID(),`person${i}@example.test`,'Team',String(i),'Member','Office'].join(','));
+  const file=new File([['User ID,Email,First Name,Last Name,Role,Groups',...rows].join('\n')],'directory.csv');
+  const app=createApi(), form=new FormData();
+  form.set('file',file);
+  for(const mode of ['preview','apply']){
+    const result=await app.request('https://slate.test/api/imports/notion-members/'+mode,{method:'POST',headers:{cookie,origin:'https://slate.test'},body:form},{...env,DB:database});
+    expect(result.status).toBe(200);
+    const receipt=await result.json<any>();
+    expect(receipt.people).toEqual({input:250,carried:250,reported:0});
+    form.set('fingerprint',receipt.fingerprint);
+  }
+  expect(await env.DB.prepare("SELECT count(*) AS n FROM containers WHERE visibility='personal'").first('n')).toBe(250);
+  expect(await env.DB.prepare('SELECT count(*) AS n FROM group_members').first('n')).toBe(250);
+  expect.soft(Math.max(...sizes)).toBeLessThanOrEqual(980);
+  // A valid file can fit the upload limit while its reviewed changes and
+  // complete receipt exceed the native transaction's byte budget.
+  const largeRows=Array.from({length:5000},(_,i)=>[crypto.randomUUID(),`large${i}@example.test`,'Roster',String(i),'Member','Staff'].join(','));
+  const large=new File([['User ID,Email,First Name,Last Name,Role,Groups',...largeRows].join('\n')],'large.csv');
+  expect(large.size).toBeLessThan(1024*1024);
+  form.set('file',large);
+  const refused=await app.request('https://slate.test/api/imports/notion-members/preview',{method:'POST',headers:{cookie,origin:'https://slate.test'},body:form},env);
+  expect(refused.status).toBe(413);
+  expect(await refused.json()).toMatchObject({code:'ROSTER_TRANSACTION_LIMIT',details:{people:5000}});
+  expect(await env.DB.prepare('SELECT count(*) AS n FROM members').first('n')).toBe(251);
+});
