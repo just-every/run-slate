@@ -316,6 +316,13 @@ async()=>{
   expect(parsed.records.map((record) => record.fields.Name)).toEqual(["First", "Second", "Third"]);
   expect(parsed.report.unmapped).toEqual([]);
   expect(parsed.report.warnings.some((entry) => entry.detail === "Tasks dddddddddddddddddddddddddddddddd.csv")).toBe(true);
+  // A page that links to the view links to the one database.
+  const linked = notion({
+    "Home eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.md": "# Home\n\n[Tasks](Tasks%20dddddddddddddddddddddddddddddddd.csv)",
+    "Tasks dddddddddddddddddddddddddddddddd_all.csv": "Name,Status\nFirst,Open\n",
+    "Tasks dddddddddddddddddddddddddddddddd.csv": "Name,Status\nFirst,Open\n",
+  });
+  expect(linked.pages[0]!.blocks.flatMap((block) => block.links).map((link) => [link.kind, link.targetSourceId])).toEqual([["database", linked.databases[0]!.sourceId]]);
   expect(() => notion({ "photo.png": new Uint8Array([137, 80, 78, 71]) })).toThrowError({ asymmetricMatch: (error: unknown) => error instanceof ImportError && error.code === "IMPORT_FORMAT_INVALID" });
 } },
     { name: "Word numbering and absent numbering preserve the intended paragraph, heading and list shapes", run: async()=>{

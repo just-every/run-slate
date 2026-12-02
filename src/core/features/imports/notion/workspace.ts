@@ -140,6 +140,11 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
     };
   });
   const databasesByPath = new Map(databases.map((entry) => [entry.path, entry]));
+  // A page link to a skipped view resolves to the database its full table became.
+  for (const path of viewPaths) {
+    const full = databases.find((entry) => /_all\.csv$/i.test(entry.path) && stem(entry.path) === stem(path));
+    if (full) databasesByPath.set(path, full);
+  }
   const databasesByKey = index(databases);
 
   // The tree: a page's children live in a directory spelled with the page's

@@ -7900,7 +7900,7 @@
       "executable": false
     },
     "src/core/features/imports/notion/workspace.ts": {
-      "sha256": "71afcae3253491c0709675694ab64bb5902154e20f3ffc92f15ba627191e4f68",
+      "sha256": "0bd768c993575811d7c2275f26747b365f69ec04b673f583c577261b9101c585",
       "executable": false
     },
     "src/core/features/imports/pdf-content.ts": {
@@ -11016,7 +11016,7 @@
       "executable": false
     },
     "tests/e2e/imports/mapping-regressions.test.ts": {
-      "sha256": "ec441c0eb782d4449bd42c51f552abda0f5382d5273f74bc932f260a7220cb46",
+      "sha256": "75e5d6aa9d9088aa39a125ea6f5bddba45232ab04376042035a42ff63cb5ed08",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {
