@@ -61,7 +61,7 @@ The real deployment declaration is [deploy.json](deploy.json); `scripts/installe
 | `CLOUDFLARE_ACCOUNT_ID` | Target Cloudflare account. |
 | `CLOUDFLARE_API_TOKEN` | Authorized token with permissions for declared resources and Worker deployment. |
 | `SLATE_SETUP_OWNER_EMAIL` | First native owner mailbox. |
-| `MAIL_PROVIDER` | Explicit `rer`, `resend` or `sendgrid`; no provider default (`none` is the mail-off deploy below). |
+| `MAIL_PROVIDER` | Explicit `rer`, `resend` or `sendgrid` (`none` is the mail-off deploy below). Left unset with no other mail input, mail is rer's to decide (below). |
 | `MAIL_FROM` | Verified sender for that provider. |
 | `MAIL_RELAY_URL` | With `MAIL_PROVIDER=rer` only: the HTTPS relay URL Run Edit Run gives. |
 | `SLATE_APP_NAME` | Optional name the app's sign-in and invitation mail use as sender name and subject; blank keeps Slate. |
@@ -79,6 +79,8 @@ Dry run builds/validates locally and makes zero provider requests. Actual deploy
 After the first healthy deploy, rer claims the first owner for `SLATE_SETUP_OWNER_EMAIL`: it posts a generated one-time `SETUP_TOKEN` to `/auth/bootstrap` (Base operator-auth: 303 claims the empty installation, 409 `already_initialized` keeps the existing owner) and then removes the token from the Worker. You still sign in by email at the deployed address (the mailbox must prove possession), and that owner then names the workspace at `/setup`. A deploy without the claim leaves the first email sign-in as `SLATE_SETUP_OWNER_EMAIL` to claim the empty installation.
 
 A signed owner claim from Run Edit Run is presented at `/auth/owner-claim`, the path `rer-setup.json`'s owner-claim step declares (`src/core/features/session/owner-claim.ts`: 303 with a native session claims the empty workspace, 409 `claim_unavailable` once claimed). `/auth/bootstrap` takes only the setup token.
+
+**No mail chosen.** With none of `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY` set, `rer deploy` decides mail: from a computer connected to a Run Edit Run Business it asks the Business for its relay sender and binds `MAIL_PROVIDER=rer`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY` (the relay mails the Business owner's verified address only); otherwise it deploys with mail off.
 
 **Mail off.** A deployment with no mail provider (an outside agent's Business has none) is deployed with `MAIL_PROVIDER=none` and no sender, key or relay; rer accepts it because the installer declares `mailOffSignIn`. The Worker sends nothing: email sign-in is unavailable, and an invitation is refused with `mail_off`. The owner signs in with `rer signin` from the checkout that deployed it, using the same Cloudflare credentials: it writes a one-time grant (`oa_owner_signins`, read through the `oa_operators` and `oa_bootstrap` views of the members table) and prints a link, which only a mail-off or preview deployment honours. Turn mail on later by deploying with the provider inputs above.
 

@@ -4,6 +4,8 @@
 
 Slate's Notion importer now takes a database exported on its own. A Notion Markdown & CSV zip that holds only the database's `_all.csv`, with no Markdown pages, is reviewed and imported as that database with every row; 0.4.5 refused it because the zip had no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings, so no row arrives twice, and a page link to the view opens the database. A zip with neither pages nor CSV databases is still refused, now saying so. Workspace exports with pages import exactly as before. Adds `importers.json` so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export. No migrations.
 
+A first `rer deploy` with no mail settings no longer refuses with "MAIL_PROVIDER and MAIL_FROM are required". From a computer connected to a Run Edit Run Business it asks the Business for its relay sender, and the Worker sends sign-in mail through the relay to the Business owner's verified address; from any other computer it deploys with mail off (`MAIL_PROVIDER=none`) and prints the `rer signin` command. With no mail chosen, the deploy hook declares the relay's four settings (`MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL`, `MAIL_API_KEY`) as optional, as Base's template does, so rer can bind either. A provider you choose (`rer`, `resend`, `sendgrid` or `none`) is checked and deployed as before, and a Worker already deployed keeps the mail it holds.
+
 Back up with `rer export` before updating from 0.4.5. Upgrade in place with rer 0.2.158; there are no migrations and nothing to rename. Sign in, open Settings, then Import & export, and confirm the workspace opens.
 
 ## 0.4.5 — 2026-12-01
