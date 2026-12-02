@@ -45,11 +45,14 @@ export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:N
      if (!statusKey) parsed.report.unmapped.push({kind:'construct',sourceId:page.sourceId,label:page.status,detail:'Original status retained in source archive and revision history; no matching active unverified destination status was granted.'});
    }
    const containerId=idFor('container',page.containerSourceId), record=recordByPage.get(page.sourceId);
-   const blocks=importBlocks(page.blocks,scopedIds(page.sourceId),parsed.media);
+   const workingDraft = page.lifecycle === 'live-with-unpublished-changes' && parsed.sourceRows
+     ? page.revisions.find(revision => revision.status === 'draft' && revision.origin === 'autosave') : undefined;
+   const blocks=importBlocks(workingDraft?.blocks ?? page.blocks,scopedIds(page.sourceId),parsed.media);
    const revisionId=createUlid(), pageId=idFor('page',page.sourceId);
    const currentSnapshot=page.revisions.find(revision=>revision.blocks===page.blocks);
-   const authorship=page.authorSourceId||page.updatedAt?{
-     memberId:authorId(page.authorSourceId), revisionMemberId:authorId(currentSnapshot?.authorSourceId), updatedAt:page.updatedAt,
+   const authorship=page.authorSourceId||page.updatedAt||workingDraft?{
+     memberId:page.custodialDraft ? ctx.actor.id : authorId(page.authorSourceId),
+     revisionMemberId:authorId((workingDraft ?? currentSnapshot)?.authorSourceId), updatedAt:workingDraft?.createdAt ?? page.updatedAt,
    }:undefined;
    const post=page.post?{
      postedAt:page.post.postedAt,
@@ -58,17 +61,20 @@ export async function prepareImportPlan(ctx:FeatureContext,jobId:string,parsed:N
    pageIds.add(pageId);
    const plan=await prepareCreatePage(ctx,{
      operationKey:jobId,id:pageId,containerId,parentPageId:page.parentSourceId?idFor('page',page.parentSourceId):parent?.page.id??null,
-     title:page.title,treePosition:parsed.format==='confluence-space'?`${ctx.now}:${String(index).padStart(9,'0')}`:undefined,
+     title:workingDraft?.title ?? page.title,treePosition:parsed.format==='confluence-space'?`${ctx.now}:${String(index).padStart(9,'0')}`:undefined,
      pageKind:record?'record':'page',databaseId:record?idFor('database',record.databaseSourceId):null,
      lifecycle:page.lifecycle==='draft'?'draft':'live',blocks,
      properties:{...page.display,labels:page.labels,icon:page.icon??null,coverFileId:page.coverMediaSourceId?scopedIds(page.sourceId)('file',page.coverMediaSourceId):null,statusKey},
    },revisionId,post,authorship);
-   const restricted=page.restricted||page.grants.some(grant=>!grant.general);
+   const grants=page.reviewedGrants ?? page.grants;
+   const needsDraftRecovery = page.lifecycle === 'draft' && !!page.authorSourceId;
+   const restricted = page.restricted || needsDraftRecovery || grants.some(grant => !grant.general);
    const personal=parsed.containers.find(container=>container.sourceId===page.containerSourceId)?.personal??false;
-   statements.push(...plan.statements,...prepareImportGrants(ctx,'page',pageId,containerId,page.grants,personal,idFor));
+   statements.push(...plan.statements,...prepareImportGrants(ctx,'page',pageId,containerId,grants,personal,idFor));
    statements.push(...prepareImportedPageMetadata(ctx,pageId,{
      accessInheritance:restricted?'restricted':'inherit',lifecycle:page.lifecycle==='scheduled'?'draft':page.lifecycle,
-     createdAt:page.createdAt,updatedAt:page.updatedAt,
+     createdAt:page.createdAt,updatedAt:workingDraft?.createdAt ?? page.updatedAt,
+     publishedRevisionId:workingDraft && currentSnapshot ? idFor('revision',currentSnapshot.sourceId) : undefined,
    }));
    if (restricted) statements.push(...prepareImportGrants(ctx,'page',pageId,containerId,[{principalKind:'member',principalSourceId:'importing-actor',level:'full',general:false}],false,(kind,id)=>id==='importing-actor'?ctx.actor.id:idFor(kind,id)));
    counts.pages++;

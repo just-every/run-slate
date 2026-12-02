@@ -21,7 +21,7 @@ export function restrictionReport(parsed:NormalizedImport,mappings:PrincipalMapp
  const mapped=new Set(mappings.map(item=>`${item.kind}:${item.sourceId}`));
  let restrictedPages=0,sourceNamedGrants=0,mappedLiveGrants=0,unresolvedRestrictedPages=0;
  for(const page of parsed.pages){
-  const named=page.grants.filter(grant=>!grant.general);
+  const named=(page.reviewedGrants ?? page.grants).filter(grant=>!grant.general);
   const restricted=page.restricted||named.length>0;if(!restricted)continue;
   restrictedPages++;sourceNamedGrants+=named.length;
   const live=named.filter(grant=>mapped.has(`${grant.principalKind}:${grant.principalSourceId}`));mappedLiveGrants+=live.length;

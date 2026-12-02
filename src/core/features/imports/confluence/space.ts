@@ -5,7 +5,7 @@ import { createImportReport, reportCreated, reportMissingArchiveFile, reportUnma
 import { ImportError } from "../errors";
 import { importSafetyLimits } from "../safety";
 import type { ImportBlockKind, ImportParseOptions, ImportSourceFile, ImportedBlock, ImportedContainer, ImportedGrant, ImportedMedia, ImportedPage, ImportedRevision, NormalizedImport } from "../types";
-import { confluenceGrants, confluenceMembers, memberSourceId } from "./grants";
+import { confluenceGrants, confluenceMembers, memberSourceId, reviewCloudAccess } from "./grants";
 
 /** Cloud tables use UTC when the exported timestamp has no offset. */
 function confluenceInstant(value: string | undefined) {
@@ -15,7 +15,7 @@ function confluenceInstant(value: string | undefined) {
   return Number.isNaN(instant.getTime()) ? undefined : instant.toISOString();
 }
 import { parseStorageFormat } from "./storage";
-import { readConfluenceExport, requireTable, tableRows, type ConfluenceTables } from "./tables";
+import { readConfluenceExport, requireTable, tableRows } from "./tables";
 
 /**
  * Confluence Cloud's space export. `content.csv` is the tree and the version
@@ -110,7 +110,10 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     };
   });
   const containerIds = new Set(containers.map((container) => container.sourceId));
-  const defaultContainer = containers[0]?.sourceId ?? "confluence-space:unknown";
+  if (!containers.length || containerIds.size !== containers.length || containerIds.has("confluence-space:")) {
+    throw new ImportError("IMPORT_FORMAT_INVALID", "The space export needs distinct nonempty space IDs.");
+  }
+  const defaultContainer = containers[0]!.sourceId;
   const personalContainers = new Set(containers.filter((container) => container.personal).map((container) => container.sourceId));
   if (personalContainers.size) {
     reportWarning(report, "The exported space is a personal space, so no imported page carries a general access grant", defaultContainer);
@@ -128,7 +131,7 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     if (!row) return defaultContainer;
     const declared = row.spaceid ? `confluence-space:${row.spaceid}` : "";
     if (declared && containerIds.has(declared)) return declared;
-    note("Confluence content names no space this export carries, so it landed in the exported space", `confluence-content:${row.contentid}`, row.spaceid || "(blank spaceid)");
+    note("Confluence content names no space this export carries", `confluence-content:${row.contentid}`, row.spaceid || "(blank spaceid)");
     return defaultContainer;
   };
 
@@ -147,14 +150,11 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     }
     byType.set(type, row);
   }
+  const storageBodiesRead = new Set<string>();
   const storageBodyFor = (contentid: string): string | undefined => {
-    const byType = bodiesByContent.get(contentid);
-    if (!byType) return undefined;
-    for (const [type, row] of byType) {
-      if (type === storageBodyType) continue;
-      if ((row.body??'').trim()) note(`Confluence body type ${type} is a plugin payload, not storage format`, `confluence-content:${contentid}`);
-    }
-    return byType.get(storageBodyType)?.body;
+    const row = bodiesByContent.get(contentid)?.get(storageBodyType);
+    if (row) storageBodiesRead.add(contentid);
+    return row?.body;
   };
 
   const current = content.filter((row) => !row.prevver && ["current", "archived"].includes(row.content_status));
@@ -191,6 +191,7 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
   }
   for(const [name,counts] of propertyLosses)note(`Confluence content property "${name}" did not cross`,undefined,`${counts.unsupported+counts.malformed+counts.unmapped} rows: ${counts.unsupported} unsupported, ${counts.malformed} malformed, ${counts.unmapped} without an imported current page`);
 
+  const carriedLabels = new Set<string>();
   const labelNames = new Map(tableRows(tables, "label").map((row) => [row.labelid!, row]));
   const labelsByContent = new Map<string, string[]>();
   for (const link of tableRows(tables, "content_label")) {
@@ -203,7 +204,7 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     labelsByContent.set(link.contentid!, [...(labelsByContent.get(link.contentid!) ?? []), label.name!]);
   }
 
-  const members = confluenceMembers(tables);
+  const members = confluenceMembers(tables, report);
   const knownPeople = new Set(members.map(member => member.sourceId));
   const author = (value: string | undefined, contentId: string) => {
     if (!value) return undefined;
@@ -244,18 +245,11 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
       note("Confluence attachment is not a current asset", sourceId, attachment.content_status);
       continue;
     }
-    const ownerId = attachment.pageid || attachment.parentid;
-    const owner = ownerId ? contentById.get(ownerId) : undefined;
-    if (ownerId && (!owner || owner.spaceid !== attachment.spaceid || owner.prevver ||
-      !["current", "archived", "draft"].includes(owner.content_status) ||
-      (!importedAsPage.has(owner.contenttype) && !importedAsEmptyPage.has(owner.contenttype)))) {
-      note("Confluence attachment has no imported owner page in its source space", sourceId, ownerId);
-      continue;
-    }
+    const declaredOwner = attachment.pageid || attachment.parentid;
     const paths = (attachmentsById.get(attachment.contentid) ?? []).filter(candidate => {
       const parts = candidate.split("/");
       return (!attachment.version || parts.at(-1) === attachment.version) &&
-        (!ownerId || parts.length === 4 && parts[1] === ownerId);
+        (!declaredOwner || parts.length === 3 || parts[1] === declaredOwner);
     });
     const path = paths.length === 1 ? paths[0] : undefined;
     if (!path) {
@@ -263,13 +257,21 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
       else reportMissingArchiveFile(report, attachment.title, sourceId);
       continue;
     }
+    const pathOwner = path.split("/").length === 4 ? path.split("/")[1] : undefined;
+    const ownerId = declaredOwner || pathOwner;
+    const owner = ownerId ? contentById.get(ownerId) : undefined;
+    if (ownerId && (!owner || owner.spaceid !== attachment.spaceid || owner.prevver ||
+      !["current", "archived", "draft"].includes(owner.content_status) ||
+      (!importedAsPage.has(owner.contenttype) && !importedAsEmptyPage.has(owner.contenttype)))) {
+      note("Confluence attachment has no imported owner page in its source space", sourceId, ownerId);
+      continue;
+    }
     const ownerPageSourceId = ownerId ? `confluence-page:${ownerId}` : undefined;
     media.push({ sourceId, sourceIdentityKind: "native", ownerPageSourceId, name: attachment.title, archivePath: path, mediaType: archiveMediaType(attachment.title),source:archiveMediaSource(files,path), get bytes(){return files.get(path)!;} });
-    const key = JSON.stringify([ownerPageSourceId ?? null, attachment.title]);
+    const key = JSON.stringify([ownerPageSourceId ?? null, attachment.spaceid, attachment.title]);
     const candidates = mediaByOwnerAndName.get(key) ?? [];
     candidates.push(sourceId);
     mediaByOwnerAndName.set(key, candidates);
-    reportCreated(report, "file", attachment.title, sourceId);
   }
 
   const publishedIds = new Set(current.map((row) => row.contentid));
@@ -277,8 +279,13 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
   const pageRows = inTreeOrder([
     ...current.filter((row) => importedAsPage.has(row.contenttype) || importedAsEmptyPage.has(row.contenttype)),
     ...orphanDrafts.filter((row) => importedAsPage.has(row.contenttype) || importedAsEmptyPage.has(row.contenttype)),
-  ]);
+  ].filter(row => containerIds.has(`confluence-space:${row.spaceid}`)));
   const pageIds = new Map(pageRows.map((row) => [row.contentid, `confluence-page:${row.contentid}`]));
+  for (const row of pageRows) {
+    if (row.parentid && (!pageIds.has(row.parentid) || contentById.get(row.parentid)?.spaceid !== row.spaceid)) {
+      throw new ImportError("IMPORT_FORMAT_INVALID", `Confluence page ${row.contentid} has a missing or foreign parent ${row.parentid}. Its inherited access cannot be established.`);
+    }
+  }
   const draftByOwner = new Map<string, ContentRow>();
   for (const row of drafts) {
     if (!row.prevver || !pageIds.has(row.prevver)) continue;
@@ -398,10 +405,9 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     };
   });
 
-  // Links, on the page body and on every revision body alike. Everything this
-  // export writes is an absolute URL; an intra-space page URL resolves to the
-  // imported page, an `ac:link` resolves by title, and an attachment reference
-  // resolves to the imported file.
+  reviewCloudAccess(pages, members, tables, report);
+
+  // Resolve storage references within their source space and page.
   const pagesByTitle = new Map<string, string[]>();
   for (const page of pages) {
     const key = JSON.stringify([page.containerSourceId, page.title]);
@@ -410,6 +416,40 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     pagesByTitle.set(key, candidates);
   }
   const containersByKey = new Map(containers.map(container => [container.key, container.sourceId]));
+  // Short attachment paths carry no page id. Only a unique reference within
+  // the attachment’s own space can establish an owner for that older layout.
+  const inferredOwners = new Map<string, Set<string>>();
+  const hasUnownedMedia = media.some(asset => !asset.ownerPageSourceId);
+  for (const page of pages) {
+    if (!hasUnownedMedia) break;
+    const space = page.containerSourceId.slice("confluence-space:".length);
+    const collect = (block: ImportedBlock) => {
+      for (const link of block.links) {
+        if (link.kind !== "attachment" || mediaByOwnerAndName.has(JSON.stringify([page.sourceId, space, link.href]))) continue;
+        const candidates = mediaByOwnerAndName.get(JSON.stringify([null, space, link.href]));
+        if (candidates?.length !== 1) continue;
+        const id = candidates[0]!;
+        const owners = inferredOwners.get(id) ?? new Set<string>();
+        owners.add(page.sourceId);
+        inferredOwners.set(id, owners);
+      }
+    };
+    walkBlocks(page.blocks, collect);
+    for (const rev of page.revisions) if (rev.blocks !== page.blocks) walkBlocks(rev.blocks, collect);
+  }
+  const ownedMedia = media.filter(asset => {
+    if (asset.ownerPageSourceId) return true;
+    const owners = inferredOwners.get(asset.sourceId);
+    if (owners?.size !== 1) {
+      note("Confluence attachment has no unique owner page in its source space", asset.sourceId, asset.name);
+      return false;
+    }
+    asset.ownerPageSourceId = [...owners][0]!;
+    const pageId = asset.ownerPageSourceId.slice("confluence-page:".length);
+    mediaByOwnerAndName.set(JSON.stringify([asset.ownerPageSourceId, contentById.get(pageId)!.spaceid, asset.name]), [asset.sourceId]);
+    return true;
+  });
+  for (const asset of ownedMedia) reportCreated(report, "file", asset.name, asset.sourceId);
   const fixUp = (blocks: ImportedBlock[], sourceId: string, page: ImportedPage) => {
     walkBlocks(blocks, (block) => {
       for (const link of block.links) {
@@ -424,8 +464,7 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
           continue;
         }
         if (link.kind === "attachment" && !link.targetSourceId) {
-          const targets = mediaByOwnerAndName.get(JSON.stringify([page.sourceId, link.href])) ??
-            mediaByOwnerAndName.get(JSON.stringify([null, link.href])) ?? [];
+          const targets = mediaByOwnerAndName.get(JSON.stringify([page.sourceId, page.containerSourceId.slice("confluence-space:".length), link.href])) ?? [];
           if (targets.length === 1) {
             link.targetSourceId = targets[0];
             if (block.kind === "media") block.mediaSourceId = targets[0];
@@ -436,6 +475,9 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
           }
           continue;
         }
+        // Cloud exports don't attest an origin. An absolute URL's numeric id
+        // may belong to a different site. Keep the original external URL.
+        if (!/^\/(?![\/\\])/.test(link.href)) continue;
         const contentid = link.href.match(/\/pages\/(\d+)/)?.[1] ?? link.href.match(/[?&]pageId=(\d+)/i)?.[1];
         const target = contentid ? pageIds.get(contentid) : undefined;
         if (target) { link.kind = "page"; link.targetSourceId = target; }
@@ -473,8 +515,34 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
   for (const path of files.keys()) {
     if (path.startsWith("whiteboards/")) note("Confluence whiteboard canvas payload was not imported", undefined, path);
   }
+  for (const [contentId, types] of bodiesByContent) {
+    for (const [type, body] of types) {
+      if (type === storageBodyType && storageBodiesRead.has(contentId)) continue;
+      const reason = type === storageBodyType ? "Confluence storage body has no imported page or revision"
+        : `Confluence body type ${type} is a plugin payload, not storage format`;
+      note(reason, `confluence-body:${body.bodycontentid || contentId + ":" + type}`, `confluence-content:${contentId}`);
+    }
+  }
+  for (const assignment of tableRows(tables, "content_label")) {
+    if (pageIds.has(assignment.contentid!) && labelNames.get(assignment.labelid!)?.namespace !== "my") carriedLabels.add(assignment.labelid!);
+    if (!pageIds.has(assignment.contentid!)) note("Confluence label assignment has no imported page",
+      `confluence-label-assignment:${assignment.id}`, assignment.contentid);
+  }
+  for (const [id,label] of labelNames) {
+    if (!carriedLabels.has(id)) note("Confluence label has no imported page assignment", `confluence-label:${id}`, label.name);
+  }
+  for (const permission of tableRows(tables, "content_permissions")) {
+    if (!pageIds.has(permission.content_id!)) note("Confluence restriction has no imported page",
+      `confluence-permission:${permission.permission_id}`, permission.content_id);
+  }
+  const readTables = new Set(["spaces","content","bodycontent","user_mapping","label","content_label","content_permissions",
+    "content_perm_set","contentproperties","spacepermissions","spacerole_assignments","whiteboardContentIds"]);
   for (const [name, table] of tables) {
-    if (!name.startsWith("AO_") || !table.rows.length) continue;
+    if (readTables.has(name) || !table.rows.length) continue;
+    if (!name.startsWith("AO_")) {
+      note("Confluence source table was retained only in the archive", `confluence-table:${name}`, `${table.rows.length} rows`);
+      continue;
+    }
     note(
       name === "AO_BAF3AA_AOINLINE_TASK"
         ? `Confluence app table ${name} was not read; its inline tasks came from the page bodies instead`
@@ -502,5 +570,5 @@ export function parseConfluenceCsvSpace(files: Map<string, Uint8Array>, source: 
     reportWarning(report, `The export descriptor declares format "${descriptor.exportFormat}"`, undefined, descriptor.exportFormat);
   }
 
-  return { format: "confluence-space", sourceName: source.name, containers, members, pages, databases: [], records: [], media, report, sourceRows: Object.fromEntries([...tables].map(([name, table]) => [name, table.rows.length])) };
+  return { format: "confluence-space", sourceName: source.name, containers, members, pages, databases: [], records: [], media: ownedMedia, report, sourceRows: Object.fromEntries([...tables].map(([name, table]) => [name, table.rows.length])) };
 }

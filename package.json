@@ -21,7 +21,7 @@
     "test:platform": "tsx --test tests/e2e/landing-styles.test.mjs tests/e2e/platform-adapters.test.ts tests/e2e/knowledge-model.test.mjs tests/e2e/search/search-location.test.ts",
     "test:artifact": "node --test tests/e2e/production-artifact.test.mjs",
     "test:docs": "node --test tests/docs/docs-site.test.mjs tests/docs/docs-dev-sync.test.mjs",
-    "test:imports": "vitest run tests/e2e/imports",
+    "test:imports": "node --test tests/e2e/imports/confluence-operator.test.mjs && vitest run tests/e2e/imports",
     "test:ui:capture": "node tests/ui/capture.mjs",
     "export": "rer export",
     "import": "rer import",

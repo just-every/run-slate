@@ -132,6 +132,9 @@ export interface ImportedPage extends SourceIdentity {
   status?: string;
   /** Source restrictions survive missing or unknown principal mappings. */
   restricted?: boolean;
+  /** Effective source restrictions when Slate inheritance or draft ownership would widen access. */
+  reviewedGrants?: ImportedGrant[];
+  custodialDraft?: boolean;
   grants: ImportedGrant[];
   revisions: ImportedRevision[];
   publicExposure?: ImportedPublicExposure;
@@ -189,6 +192,8 @@ export interface ImportedContainer extends SourceIdentity {
  * activates an account.
  */
 export interface ImportedMember extends SourceIdentity {
+  accountId?: string;
+  automaticAccess?: boolean;
   displayName: string;
   email?: string;
   status: "inactive-historical";

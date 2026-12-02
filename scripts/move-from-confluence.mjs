@@ -9,14 +9,17 @@ const running = new Set(['preparing', 'running', 'indexing']);
 const terminal = new Set(['completed', 'preview']);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function moveFromConfluence({ call, spaceFile, usersFile, site, roleColumn, apply, stage }) {
+export async function moveFromConfluence({ spaceFile, usersFile, ...options }) {
   const [archive, roster] = await Promise.all([readFile(spaceFile), readFile(usersFile)]);
-  const name = basename(spaceFile);
+  return moveConfluenceFiles({ ...options, archive, roster, name: basename(spaceFile) });
+}
+
+export async function moveConfluenceFiles({ call, archive, roster, name, site, roleColumn, apply, review, stage }) {
   const rosterHeaders = { 'Content-Type': 'text/csv', 'X-Confluence-Site': site, 'X-Confluence-Role-Column': roleColumn };
   let rosterReceipt = await call('/api/imports/confluence-roster/preview', { method: 'POST', headers: rosterHeaders, body: roster });
-  stage('roster preview', rosterReceipt.counts);
+  stage('roster preview', { ...rosterReceipt.counts, entries: rosterReceipt.entries });
 
-  const metadata = { operationKey: 'confluence:' + digest(JSON.stringify([name, digest(archive)])),
+  const metadata = { operationKey: 'confluence-cloud:' + digest(JSON.stringify([site, digest(archive)])),
     format: 'confluence-space', name, mediaType: 'application/zip', sizeBytes: archive.length };
   const upload = await call('/api/imports/stream', {
     method: 'POST', headers: { 'Content-Type': 'application/zip', 'X-Import-Metadata': encodeURIComponent(JSON.stringify(metadata)) }, body: archive,
@@ -30,10 +33,37 @@ export async function moveFromConfluence({ call, spaceFile, usersFile, site, rol
 
   const previewReport = { id: job.id, state: job.state, input: job.report.sourceRows, native: job.report.counts ?? job.counts, reportSections: sectionCounts(job) };
   stage('space review', previewReport);
+  const accessPlan = receipt => {
+    const byAccount = new Map(receipt.entries.filter(entry => entry.outcome !== 'not-carried').map(entry => [entry.sourceId, entry]));
+    return (job.report.principals ?? []).filter(principal => principal.kind === 'member').map(principal => {
+      const person = byAccount.get(principal.accountId);
+      return { sourceId: principal.sourceId, accountId: principal.accountId, kind: principal.kind,
+        ...(person && principal.automaticAccess ? { admission: person.outcome, targetId: person.memberId }
+          : { reason: 'No unique active account with proven source space and page access' }) };
+    });
+  };
+  const mappingsFor = receipt => accessPlan(receipt).filter(item => item.targetId)
+    .map(({ sourceId, kind, targetId }) => ({ sourceId, kind, targetId }));
+  const sameMappings = (left, right) => {
+    const keys = entries => entries.map(({ sourceId, kind, targetId }) => JSON.stringify([sourceId,kind,targetId])).sort();
+    return JSON.stringify(keys(left)) === JSON.stringify(keys(right));
+  };
+  const proposed = accessPlan(rosterReceipt);
+  stage('proposed access', { entries: proposed });
+  const fingerprint = digest(JSON.stringify([metadata.operationKey, job.id, job.state, job.report.fingerprint,
+    rosterReceipt.fingerprint, proposed, job.report.mappings]));
+  stage('move review', { fingerprint });
   if (!apply) return { job, rosterReceipt };
   if (!terminal.has(job.state) && !running.has(job.state)) throw new Error('The retained job is ' + job.state + '.');
   if (job.report.capExceeded) throw new Error('The reviewed space plan exceeds the import limit.');
 
+  if (job.state !== 'preview' && (accessPlan(rosterReceipt).some(entry => entry.admission === 'create') ||
+    !sameMappings(mappingsFor(rosterReceipt), job.report.mappings ?? []))) {
+    throw new Error('The retained space has different access mappings. Review the existing job before changing memberships.');
+  }
+  if (review !== fingerprint && (job.state === 'preview' || rosterReceipt.requiresApply)) {
+    throw new Error('The move needs the matching preview digest. Review the preview and supply --apply --review DIGEST.');
+  }
   rosterReceipt = await call('/api/imports/confluence-roster/apply', {
     method: 'POST', headers: { ...rosterHeaders, 'X-Import-Fingerprint': rosterReceipt.fingerprint }, body: roster,
   });
@@ -41,13 +71,8 @@ export async function moveFromConfluence({ call, spaceFile, usersFile, site, rol
     notCarriedRows: rosterReceipt.entries.filter(entry => entry.outcome === 'not-carried') });
 
   if (job.state === 'preview') {
-    // The operator selects the site roster. The same exact Atlassian ID has
-    // to occur in both files before the agent proposes a named grant.
-    const memberIds = new Map(rosterReceipt.entries.filter(entry => entry.memberId).map(entry => ['confluence-member:' + entry.sourceId, entry.memberId]));
-    const mappings = job.report.principals
-      .filter(principal => principal.kind === 'member' && memberIds.has(principal.sourceId))
-      .map(principal => ({ sourceId: principal.sourceId, kind: principal.kind, targetId: memberIds.get(principal.sourceId) }));
-    if (JSON.stringify(mappings) !== JSON.stringify(job.report.mappings)) job = await post('preview', { mappings });
+    const mappings = mappingsFor(rosterReceipt);
+    if (!sameMappings(mappings, job.report.mappings)) job = await post('preview', { mappings });
     stage('access reviewed', job.report.access);
     job = await post('apply', { fingerprint: job.report.fingerprint });
   }
@@ -69,7 +94,7 @@ function sectionCounts(job) {
 async function main() {
   const { values } = parseArgs({ options: {
     origin: { type: 'string' }, 'session-file': { type: 'string' }, space: { type: 'string' }, users: { type: 'string' },
-    site: { type: 'string' }, 'role-column': { type: 'string' }, apply: { type: 'boolean' },
+    site: { type: 'string' }, 'role-column': { type: 'string' }, apply: { type: 'boolean' }, review: { type: 'string' },
   } });
   if (['origin', 'session-file', 'space', 'users', 'site', 'role-column'].some(option => !values[option])) {
     throw new Error('Supply --origin, --session-file, --space, --users, --site and --role-column. Add --apply after reviewing the preview and taking a restore point.');
@@ -92,13 +117,13 @@ async function main() {
       headers: { ...options?.headers, Cookie: cookie, Origin: origin },
     });
     const body = await response.json();
-    if (!response.ok) throw new Error(path + ' returned ' + response.status + ' (' + (body.code ?? 'unknown') + ')');
+    if (!response.ok) throw new Error(path + ' returned ' + response.status + ' (' + (body.code ?? 'unknown') + ')' + (body.code === 'IMPORT_LEGACY_JOB' ? ' ' + body.message : ''));
     return body;
   };
   const started = performance.now();
   await moveFromConfluence({
     call, spaceFile: values.space, usersFile: values.users, site: values.site, roleColumn: values['role-column'],
-    apply: values.apply, stage: (stage, data) => console.log(JSON.stringify({ stage, elapsedMs: Math.round(performance.now() - started), ...data })),
+    apply: values.apply, review: values.review, stage: (stage, data) => console.log(JSON.stringify({ stage, elapsedMs: Math.round(performance.now() - started), ...data })),
   });
 }
 

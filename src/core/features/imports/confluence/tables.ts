@@ -54,9 +54,14 @@ function readTables(files: Map<string, Uint8Array>, budget: ExpansionBudget): Co
     // carries opaque canvas payloads and is named in the report instead.
     if (path.includes("/") || !/\.csv(?:\.gz)?$/i.test(path)) continue;
     const name = tableName(path);
+    if (tables.has(name)) throw new ImportError("IMPORT_FORMAT_INVALID", `The export contains multiple files for the ${name} table.`);
     const rows = parseCsvRows(decodeWindows(path, files.get(path)!, budget));
-    const header = rows.next().value;
-    if (!header?.length) continue;
+    const first = rows.next();
+    const header = first.done ? undefined : first.value;
+    if (!header?.length) throw new ImportError("IMPORT_FORMAT_INVALID", `${path} is missing its column header.`);
+    if (header.some(column => !column.trim()) || new Set(header).size !== header.length) {
+      throw new ImportError("IMPORT_FORMAT_INVALID", `${path} has empty or repeated column names.`);
+    }
     const table:ConfluenceTable={name,header,rows:[]};
     tables.set(name,table);
     for(const row of rows){

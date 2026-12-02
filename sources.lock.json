@@ -1052,7 +1052,7 @@
       "executable": false
     },
     "docs/CONFLUENCE-OPERATOR.md": {
-      "sha256": "041d397ffdee12dc27074f5918e698b7f1285d3118fc6d827609b745e7dac3b3",
+      "sha256": "32c4c997674e9f52bdf3d5406e701b51c52d4ad0a02eb5c1e9bd4cc2febcccc6",
       "executable": false
     },
     "docs/contract/COVERAGE.json": {
@@ -1092,7 +1092,7 @@
       "executable": false
     },
     "docs/MOVE-FROM-CONFLUENCE.md": {
-      "sha256": "40278954d74df444263864f682693e1b8b70d59928f442e90e845ad1fb23ec4c",
+      "sha256": "aaff1fdb232d6a09239fdb2b85b04bdac4e70bb650322ba849274ef997d02cc0",
       "executable": false
     },
     "docs/MOVE-FROM-NOTION.md": {
@@ -5084,7 +5084,7 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "e59c785ec9378c5acfc2e89d0455c74cb4281da2b1ee634cc22295fb5b6b04e7",
+      "sha256": "71ea692cc0d3917cd3238b2b9ce9d7d4d20c8fb87d6747068c3e7f755655ba70",
       "executable": false
     },
     "pnpm-lock.yaml": {
@@ -5524,7 +5524,7 @@
       "executable": false
     },
     "scripts/move-from-confluence.mjs": {
-      "sha256": "d8855a8cfa8f95678fdb09d9840e765f19faaa89cd5e17809a1010348bbe17c9",
+      "sha256": "0a8334cf892206707a595d7f4b0fd48cfb9a2bb999af74567513d0f6e2093ea1",
       "executable": false
     },
     "scripts/operations-config.mjs": {
@@ -7704,7 +7704,7 @@
       "executable": false
     },
     "src/core/features/imports/confluence/grants.ts": {
-      "sha256": "6e5069a7e8ea3f3677ebb552a39f4ddbc9636d01bfb527f8786f4c535b5cd0fc",
+      "sha256": "d4a3a641a4945e68079226a3d5c11a3a0fcfe2171432e020828c336a7a507808",
       "executable": false
     },
     "src/core/features/imports/confluence/index.ts": {
@@ -7716,19 +7716,19 @@
       "executable": false
     },
     "src/core/features/imports/confluence/roster.ts": {
-      "sha256": "8dad560b1769fc4502e221424dec1aa302c76bfee96a02082121a0e0b4a50c61",
+      "sha256": "fd8acec5a6f7422677d14aa63f28728c1b6644c1976335730d8f118d92982bef",
       "executable": false
     },
     "src/core/features/imports/confluence/space.ts": {
-      "sha256": "3fb0a9d3646dd7cbfdf55c3eaaccbacd04316a17b5be17716ff68946cc06cb5b",
+      "sha256": "9bf52290c477864b881e26d24772fc9d01575728843e3653d3b973fb419e1774",
       "executable": false
     },
     "src/core/features/imports/confluence/storage.ts": {
-      "sha256": "bcb4017beb36e4fba951465b4de49ec9e84087dea993f8ce3ed795746e6be696",
+      "sha256": "35f3fcfec3ac696c9021bf0e884597b0959060291c73b55372baf54ee225ea7a",
       "executable": false
     },
     "src/core/features/imports/confluence/tables.ts": {
-      "sha256": "7e28b82ef52865f593b6a5354368fbac1eab981c6fd2cb269b8404b07a9649e5",
+      "sha256": "08ba87e84df9bfd1e2a89e794824141115527e312bd040ff96860b58434867ec",
       "executable": false
     },
     "src/core/features/imports/confluence/xml-content.ts": {
@@ -7936,7 +7936,7 @@
       "executable": false
     },
     "src/core/features/imports/persist.ts": {
-      "sha256": "d3987736aa6eeddb79b80057ac558f27b290a0e2ac40cb8101d1bbe7e19537f9",
+      "sha256": "ce6542b6372ab59ccfa47b88833f2f12bd488b8f492549a0363c0addc77ecb57",
       "executable": false
     },
     "src/core/features/imports/portable-blocks.ts": {
@@ -7948,7 +7948,7 @@
       "executable": false
     },
     "src/core/features/imports/principal-mapping.ts": {
-      "sha256": "c2f6d73bf2d0ac0f52bffb54303abb9c39694cfab1b4c5aefbb1d7218c6b9dc7",
+      "sha256": "7ba8e50a668ec3dd76aef5d3b66733e82a2ce3020c495eed83973f1107442057",
       "executable": false
     },
     "src/core/features/imports/principals.ts": {
@@ -8040,7 +8040,7 @@
       "executable": false
     },
     "src/core/features/imports/review-report.ts": {
-      "sha256": "ffb34512ad1d1a28250ade6378673cf8da859a526dfbbaa63195f056be53a6de",
+      "sha256": "e3132fd4696ec202c809fc40a705db7763a1f428a5df5546e5a09a28f380046f",
       "executable": false
     },
     "src/core/features/imports/routes.ts": {
@@ -8072,11 +8072,11 @@
       "executable": false
     },
     "src/core/features/imports/types.ts": {
-      "sha256": "8cc6f08244a0fb83676d81885d7251c952a44689d4262a0a53f6fb451abaf04d",
+      "sha256": "6e39022071930b2d36b825c4da066fe61995a4d3b95527322b7b95cf3ba39898",
       "executable": false
     },
     "src/core/features/imports/upload-stream.ts": {
-      "sha256": "483cab41509e993d79f1c11fa1105633b517be2ba643f66f8396a191a4fc235b",
+      "sha256": "62a26bc5fa60b62689882b276a04d0bcf16c0628934e7d9ed568fdc7e95b7091",
       "executable": false
     },
     "src/core/features/imports/url.ts": {
@@ -10987,8 +10987,16 @@
       "sha256": "d5074a55e5e706d67d536a3e2eae9116fef17e2ce7cc726b7c1c037e1d210fa5",
       "executable": false
     },
+    "tests/e2e/imports/confluence-command.worker.test.mjs": {
+      "sha256": "bb56bb2deb8118e0113f094a8a4e462179747cf085c85998bcee30aee58a7835",
+      "executable": false
+    },
+    "tests/e2e/imports/confluence-operator.test.mjs": {
+      "sha256": "dedf8a7a402697f61ed4d85ea1578c644c673a4c7f9aef2a06d6056ec54d4d74",
+      "executable": false
+    },
     "tests/e2e/imports/confluence-rehearsal.test.ts": {
-      "sha256": "9646559fc38a442e163de87a8675e007b6f7c2643477bea5e6fe96897697d65d",
+      "sha256": "0875af46dbe01884456c035c3365d7dcc6233b57ebff168a8f4b05a51f0e91f4",
       "executable": false
     },
     "tests/e2e/imports/drive-sharepoint-import.test.ts": {
@@ -11040,7 +11048,7 @@
       "executable": false
     },
     "tests/e2e/imports/mapping-regressions.test.ts": {
-      "sha256": "06b5b8a10ac872b9156ceb16ce93b7ff6d6eb170fd41cbba02ed0c110113cfab",
+      "sha256": "af7437bc118efe7362eb7ed80b86e1c594bb7faa2020718561849a070da990a9",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {
@@ -11052,7 +11060,7 @@
       "executable": false
     },
     "tests/e2e/imports/preview-undo.test.ts": {
-      "sha256": "d7b704feca0294ab940111dd273853e04e891b0f49b56eaba15393d6fc590268",
+      "sha256": "53ec02afa39c639ffd5d231be8465c847a93a0e3621d89527c9602ac30730734",
       "executable": false
     },
     "tests/e2e/imports/provider-folder-journey.ts": {
@@ -11064,7 +11072,7 @@
       "executable": false
     },
     "tests/e2e/imports/real-exports.test.ts": {
-      "sha256": "4c8674f0428ce2101bee97f575339223ec4f1303a7f5ebfd9777bb5a7b5fbb5d",
+      "sha256": "5f34238af1d82214ef06b7b01a3fb79c4f5629b01ecfe8d521d9b23b6314ad26",
       "executable": false
     },
     "tests/e2e/imports/reviewed-principals-journey.ts": {
@@ -13208,7 +13216,7 @@
       "executable": false
     },
     "vitest.config.ts": {
-      "sha256": "be941d861cab955ca3061eb718430ff1c98feda5d8750967a70f0e3f9593b9d3",
+      "sha256": "57f2c7b7a817409d3c2a731661b852bcb5ca114e179168b05720b711ca03b9a5",
       "executable": false
     },
     "worker-configuration.d.ts": {

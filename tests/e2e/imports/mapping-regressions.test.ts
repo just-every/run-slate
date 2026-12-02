@@ -388,3 +388,87 @@ async()=>{
 
 
 // ------------------------------------------------------------------ docx ----
+
+test('Confluence losses account for body, label assignment, permission and unread table rows', () => {
+  const parsed = confluence(syntheticConfluenceCsvExport({tables: {
+    content: [contentHeader, page({contentid: '10', title: 'Home'})],
+    bodycontent: [['bodycontentid','body','contentid','bodytypeid'], ['1','<p>Home</p>','10','2'], ['2','<p>Stranded</p>','99','2']],
+    label: [['labelid','name','namespace'], ['3','launch','global']],
+    content_label: [['id','labelid','contentid'], ['4','3','99']],
+    content_permissions: [['permission_id','content_id','permission_type','principal_type','principal_id'], ['5','99','VIEW','USER','reader']],
+    notifications: [['notificationid','username'], ['6','reader'], ['7','editor']],
+  }}));
+  const losses = parsed.report.unmapped;
+  for (const id of ['confluence-body:2', 'confluence-label-assignment:4', 'confluence-permission:5']) {
+    expect.soft(losses.some(entry => entry.sourceId === id && entry.label.length > 0)).toBe(true);
+  }
+  expect.soft(losses).toContainEqual(expect.objectContaining({sourceId:'confluence-table:notifications',detail:'2 rows'}));
+});
+
+test('Confluence refuses to attach unidentified bytes to another page or rewrite another site’s absolute link', () => {
+  const parsed = confluence(syntheticConfluenceCsvExport({tables: {
+    content: [contentHeader, page({contentid:'10',title:'Home'}), page({contentid:'11',title:'Restricted'}),
+      page({contentid:'12',contenttype:'ATTACHMENT',title:'staff.txt'})],
+    bodycontent: [['bodycontentid','body','contentid','bodytypeid'],
+      ['1','<p><a href="https://other.atlassian.net/wiki/spaces/ENG/pages/11">Other tenant</a></p>','10','2']],
+  }, files:{'attachments/99/12/1':strToU8('Personnel records')}}));
+  expect.soft(parsed.media).toHaveLength(0);
+  expect.soft(parsed.report.unmapped.some(entry=>entry.sourceId==='confluence-attachment:12')).toBe(true);
+  expect.soft(parsed.pages[0]!.blocks[0]!.links[0]).toMatchObject({kind:'external',href:'https://other.atlassian.net/wiki/spaces/ENG/pages/11'});
+  expect.soft(parsed.pages[0]!.blocks[0]!.links[0]).not.toHaveProperty('targetSourceId');
+});
+
+test('Cloud identifies roster candidates by a unique Atlassian account ID and affirmative space access', () => {
+  const parsed = confluence(syntheticConfluenceCsvExport({tables:{
+    content:[contentHeader,page({contentid:'10',title:'Home'})],
+    user_mapping:[['user_key','aaid','username'],['legacy-a','account-a','Alice'],['legacy-b','account-b','Bob'],['legacy-c','account-b','Charlie'],['legacy-d','account-d','Dani']],
+    spacepermissions:[['permid','spaceid','permtype','permusername','active'],['1','1','VIEWSPACE','legacy-a','true']],
+  }}));
+  expect.soft(parsed.members[0]).toMatchObject({sourceId:'confluence-member:legacy-a',accountId:'account-a',automaticAccess:true});
+  expect.soft(parsed.members[3]).toMatchObject({accountId:'account-d',automaticAccess:true});
+  expect.soft(parsed.members.slice(1,3).some(member=>member.accountId)).toBe(false);
+});
+
+test('Cloud refuses ambiguous space identities and accounts for unmapped labels and foreign pages', () => {
+  const content = [contentHeader,page({contentid:'10',title:'Home'}),page({contentid:'11',title:'Foreign',spaceid:'99'})];
+  const parsed = confluence(syntheticConfluenceCsvExport({tables:{
+    content,
+    user_mapping:[['user_key','aaid','username'],['','','Unknown']],
+    label:[['labelid','name','namespace'],['1','unused','global']],
+  }}));
+  expect.soft(parsed.pages.map(p=>p.title)).toEqual(['Home']);
+  for(const id of ['confluence-user-row:1','confluence-label:1','confluence-content:11']) {
+    expect.soft(parsed.report.unmapped.some(item=>item.sourceId===id)).toBe(true);
+  }
+  expect.soft(()=>confluence(syntheticConfluenceCsvExport({tables:{content,
+    user_mapping:[['user_key','aaid','username'],['same','account-a','A'],['same','account-b','B']]}
+  }))).toThrow();
+});
+
+test('a cross-page attachment reference cannot pick up local bytes with the same filename', () => {
+  const body='<p>Here</p><ac:image><ri:attachment ri:filename="people.txt"><ri:page ri:content-title="Elsewhere" ri:space-key="OTHER"/></ri:attachment></ac:image>';
+  const parsed=confluence(syntheticConfluenceCsvExport({tables:{
+    content:[contentHeader,page({contentid:'10',title:'Home'}),page({contentid:'11',contenttype:'ATTACHMENT',title:'people.txt',parentid:'10'})],
+    bodycontent:[['bodycontentid','body','contentid','bodytypeid'],['1',body,'10','2']],
+  },files:{'attachments/10/11/1':strToU8('Local file')}}));
+  expect.soft(parsed.pages[0]!.blocks.some(block=>block.mediaSourceId)).toBe(false);
+  expect.soft(parsed.report.unmapped.some(item=>item.sourceId==='confluence-page:10' && (item.detail??'').includes('people.txt'))).toBe(true);
+});
+
+test('a missing or foreign parent cannot silently lift a Confluence subtree out of its access boundary', () => {
+  for (const parent of ['unknown','other']) {
+    const archive=syntheticConfluenceCsvExport({tables:{
+      spaces:[['spaceid','spacekey'],['1','ONE'],['2','TWO']],
+      content:[contentHeader,page({contentid:'10',title:'Child',parentid:parent}),page({contentid:'other',title:'Foreign',spaceid:'2'})],
+    }});
+    expect.soft(()=>confluence(archive)).toThrow(/parent/i);
+  }
+});
+
+test('conflicting Confluence source table names and headers cannot silently overwrite records or fields', () => {
+  const tables={content:[contentHeader,page({contentid:'99',title:'Canonical'})]};
+  const duplicateTable=syntheticConfluenceCsvExport({tables,files:{'content.csv':strToU8('contentid,contenttype,title\n1,PAGE,Earlier\n')}});
+  expect.soft(()=>confluence(duplicateTable)).toThrow(/content/i);
+  const duplicateTitle=syntheticConfluenceCsvExport({tables:{content:[[...contentHeader,'title'],[...page({contentid:'99',title:'Earlier'}),'Later']]}});
+  expect.soft(()=>confluence(duplicateTitle)).toThrow(/column/i);
+});

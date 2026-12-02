@@ -1,3 +1,4 @@
+import {confluenceContentHeader, confluenceContentRow, syntheticConfluenceCsvExport} from "./fixtures/builders";
 import {beforeEach,expect,it,vi} from 'vitest';
 import {reviewedPrincipalsJourney} from './reviewed-principals-journey';
 import {env} from 'cloudflare:test';
@@ -324,3 +325,43 @@ it('erases historical and shared imported people through confirmed native remova
  expect((await env.DB.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
  }
 },180_000);
+
+it('preserves Confluence view restrictions through descendants and separates working content from published content', async () => {
+ const {upload,call,request,readerCookie} = await importDoor();
+ const reader = (await (await request('/members/current',undefined,readerCookie)).json()) as {id:string};
+ const header = [...confluenceContentHeader(), 'creator'];
+ const row = (id:string,title:string,parent='',status='current',prevver='',author='') =>
+   [...confluenceContentRow({contentid:id, contenttype:'PAGE', title, version:'1', prevver, content_status:status, spaceid:'1', parentid:parent}),author];
+ const bytes = syntheticConfluenceCsvExport({tables:{
+   content:[header,row('10','Parent'),row('11','Child','10'),row('12','Standalone draft','10','draft','','reader'),
+     row('13','Published title'),row('14','Working title','','draft','13'),row('15','Only one viewer'),row('16','Deleted grant'),row('17','Only product admins'),row('18','Explicit edit'),row('19','Below edit','18'),row('20','Different access classes')],
+   user_mapping:[['user_key','username','aaid'],['reader','Reader','reader'],['staff','Staff','staff']],
+   content_permissions:[['permission_id','permission_type','content_id','principal_type','principal_id','deleted_id'],
+     ...[['1','VIEW','10','USER','staff'],['2','EDIT','11','USER','reader'],['3','VIEW','13','USER','reader'],
+     ['4','VIEW','15','USER','staff'],['5','EDIT','15','USER','reader'],['7','VIEW','17','ACCESS_CLASS','all-product-admins'],
+      ['8','EDIT','18','USER','reader'],['9','VIEW','20','ACCESS_CLASS','all-licensed-users'],['10','EDIT','20','ACCESS_CLASS','all-product-admins']].map(row=>[...row,'']),['6','VIEW','16','USER','reader','deleted']],
+   bodycontent:[['bodycontentid','body','contentid','bodytypeid'],['1','<p>Published body</p>','13','2'],['2','<p>Working body</p>','14','2']],
+ }});
+ const {id} = await upload('confluence-space','access-and-drafts.zip',bytes);
+ let job = await call('/imports/'+id+'/preview',{mappings:[{sourceId:'confluence-member:reader',kind:'member',targetId:reader.id}]});
+ job = await call('/imports/'+id+'/apply',{fingerprint:job.report.fingerprint});
+ for(let n=0;n<40 && job.state!=='completed';n++) job=await call('/imports/'+id+'/resume',{});
+ expect(job.state).toBe('completed');
+ const pageId = (source:string) => job.report.created.find((entry:any)=>entry.sourceId==='confluence-page:'+source).targetId;
+ for(const source of ['10','11','12','15','16']) {
+   expect.soft((await request('/pages/'+pageId(source),undefined,readerCookie)).status, source).toBe(404);
+ }
+ expect.soft(await env.DB.prepare("SELECT count(*) AS n FROM page_grants WHERE page_id=? AND principal_kind='container'").bind(pageId('17')).first('n')).toBe(0);
+ expect.soft(await env.DB.prepare("SELECT level FROM page_grants WHERE page_id=? AND principal_kind='container'").bind(pageId('20')).first('level')).toBe('view');
+ const belowEdit = await request('/pages/'+pageId('19'),undefined,readerCookie);
+ expect.soft(belowEdit.status === 404 || !(await belowEdit.json() as any).permissions.canEdit).toBe(true);
+ const working = await call('/pages/'+pageId('13'));
+ const published = await (await request('/pages/'+pageId('13'),undefined,readerCookie)).json() as any;
+ expect.soft(working.workingRevisionId).not.toBe(working.publishedRevisionId);
+ expect.soft(working.page.title).toBe('Working title');
+ expect.soft(working.blocks[0]?.content.text[0].text).toBe('Working body');
+ expect.soft(published.page.title).toBe('Published title');
+ expect.soft(published.blocks[0]?.content.text[0].text).toBe('Published body');
+ const liveBlock = await env.DB.prepare('SELECT content_json FROM page_blocks WHERE page_id=?').bind(pageId('13')).first<string>('content_json');
+ expect.soft(JSON.parse(liveBlock!).text[0].text).toBe('Working body');
+});

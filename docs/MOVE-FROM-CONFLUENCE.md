@@ -50,9 +50,9 @@ Search never shows a restricted page, its title, a snippet or a count to someone
 | Page bodies in storage format: headings, paragraphs, lists, tables, task lists, code, quotes | The matching blocks; info, note, tip and warning panels become callouts, and expand sections stay expandable |
 | Page history (earlier versions) | Page history, with each version kept |
 | Labels | Page labels |
-| Draft pages that were never published | Private drafts |
+| Draft pages that were never published | Private drafts; a source restriction can place draft ownership with the importing owner |
 | Archived pages in a Cloud CSV export | Archived pages |
-| Source authors and timestamps in a Cloud CSV export | Page attribution, revision attribution and UTC timestamps |
+| Source authors and timestamps in a Cloud CSV export | Page and revision attribution and UTC timestamps. A restricted draft keeps its source attribution in revision history when native author rights would widen access |
 | Links between pages and to attachments | Links to the imported pages and files |
 | Attachments in the export (Server and Data Center) | Media attached to their page |
 | Page emoji (Cloud `titleEmoji`) | Page icons |

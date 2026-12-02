@@ -196,6 +196,17 @@ export function parseStorageFormat(xhtml: string, sourceId: string): StorageResu
       return;
     }
 
+    if (tag === "ac:image" || tag === "ac:link") {
+      const attachment = findElements(node, "ri:attachment")[0];
+      if (attachment && findElements(attachment, "ri:page").length) {
+        const filename = attributesOf(attachment)["ri:filename"];
+        note("Confluence attachment reference specifies a different owner page; no local file was substituted", filename);
+        const label = findElements(node, "ac:link-body")[0] ?? findElements(node, "ac:plain-text-link-body")[0];
+        into.push(make("paragraph", (label && text(label)) || attributesOf(node)["ac:alt"] || filename));
+        return;
+      }
+    }
+
     if (tag === "ac:image") {
       const { attachment, url } = imageReference(node);
       const media = make("media", attributesOf(node)["ac:alt"]);

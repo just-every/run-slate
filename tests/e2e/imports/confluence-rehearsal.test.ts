@@ -48,10 +48,10 @@ it(headline, async () => {
   expect(await scalar('SELECT count(*) AS n FROM mail_deliveries')).toBe(0);
   expect(await scalar('SELECT count(*) AS n FROM invitations')).toBe(0);
 
-  const upload = () => load('/api/imports/stream', {
+  const upload = (name = 'northwind-ops.zip') => load('/api/imports/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/zip', 'X-Import-Metadata': encodeURIComponent(JSON.stringify({
-      operationKey: 'confluence-rehearsal-test', format: 'confluence-space', name: 'northwind-ops.zip', sizeBytes: archive.byteLength,
+      operationKey: 'confluence-cloud:' + 'a'.repeat(64), format: 'confluence-space', name, sizeBytes: archive.byteLength,
     })) },
     body: archive,
   });
@@ -148,6 +148,7 @@ it(headline, async () => {
   const repeatRoster = await load(rosterPath + '/preview', rosterRequest());
   expect((await load(rosterPath + '/apply', rosterRequest(repeatRoster.fingerprint))).counts).toEqual(rosterReceipt.counts);
   expect(await upload()).toEqual({ id, state: 'completed' });
+  expect(await upload('renamed-space.zip')).toEqual({ id, state: 'completed' });
   expect((await load(route)).revisionId).toBe(job.revisionId);
   expect(await snapshot()).toEqual(before);
   expect(before.slice(-2)).toEqual([0, 0]);
@@ -160,3 +161,52 @@ it(headline, async () => {
   await load(rosterPath + '/apply', rosterRequest(afterRemoval.fingerprint));
   expect(await env.DB.prepare('SELECT status FROM members WHERE id=?').bind(removed).first('status')).toBe('removed');
 }, 90_000);
+
+it('keeps roster identity claims stable and rechecks membership before returning an old Apply receipt', async () => {
+  await resetDatabase(env.DB);
+  const { workspaceId } = await seedWorkspace();
+  const { memberId } = await seedMember(workspaceId, { role: 'owner', email: 'owner@example.test', displayName: 'Owner' });
+  const { memberId: existingId } = await seedMember(workspaceId, { role: 'member', email: 'first@example.test', displayName: 'First' });
+  const cookie = await sessionFor(memberId, { freshProof: true });
+  const stale = await sessionFor(memberId);
+  const { workspaceId: otherWorkspace } = await seedWorkspace({ name: 'Another workspace' });
+  const { memberId: otherMember } = await seedMember(otherWorkspace, { role: 'member', email: 'first@example.test', displayName: 'Another person' });
+  const app = createApi();
+  const csv = (id: string, email: string) => 'User ID,Email,User name,User status,Role - Confluence - site\n' +
+    [id, email, 'Directory member', 'Active', 'User'].join(',');
+  const request = async (body: string, fingerprint?: string, session = cookie) => {
+    const result = await app.request(origin + rosterPath + (fingerprint ? '/apply' : '/preview'), {
+      method: 'POST', body, headers: { Cookie: session, Origin: origin, 'Content-Type': 'text/csv',
+        'X-Confluence-Site': 'site.atlassian.net', 'X-Confluence-Role-Column': 'Role - Confluence - site',
+        ...(fingerprint ? { 'X-Import-Fingerprint': fingerprint } : {}) },
+    }, env);
+    return { status: result.status, body: await result.json() as any };
+  };
+  // A restored database can have case-distinct rows under the native UNIQUE index.
+  await seedMember(workspaceId, { role: 'member', email: 'mixed@example.test', displayName: 'Lowercase member' });
+  await seedMember(workspaceId, { role: 'member', email: 'Mixed@example.test', displayName: 'Mixed-case member' });
+  const ambiguous = (await request(csv('case-collision', 'mixed@example.test'))).body;
+  expect.soft(ambiguous.entries[0]).toMatchObject({ outcome: 'not-carried' });
+  expect.soft(ambiguous.entries[0]).not.toHaveProperty('memberId');
+  for (const [id, address] of [['first', 'first@example.test'], ['second', 'second@example.test']] as const) {
+    const body = csv(id, address);
+    const { fingerprint } = (await request(body)).body;
+    expect.soft((await request(body, fingerprint, stale)).status).toBe(403);
+    const applied = await request(body, fingerprint);
+    expect(applied.status).toBe(200);
+    const target = applied.body.entries[0].memberId;
+    if (id === 'first') {
+      expect(target).toBe(existingId);
+      expect(target).not.toBe(otherMember);
+    }
+    expect((await request(body, fingerprint)).body.entries[0].memberId).toBe(target);
+    const recycled = await request(csv(id + '-replacement', address));
+    expect.soft(recycled.body.entries[0]).toMatchObject({ outcome: 'not-carried' });
+    expect.soft(recycled.body.entries[0]).not.toHaveProperty('memberId');
+    const removed = await app.request(origin + '/api/members/remove', { method: 'POST',
+      headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operationKey: 'remove-member-' + id, memberId: target }) }, env);
+    expect(removed.status).toBe(200);
+    expect.soft((await request(body, fingerprint)).status).toBe(409);
+  }
+});
