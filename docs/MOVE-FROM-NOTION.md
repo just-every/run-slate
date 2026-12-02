@@ -20,11 +20,11 @@ If Notion splits a large workspace into several zips, import them one at a time.
 
 To take it back out, select **Undo import**. Undo removes what the import created, keeps any page someone has edited since (listed under **Native changes preserved** as `NATIVE_EDIT_CONFLICT`), and keeps the original archive.
 
-## Move in through a company agent
+## Import from the command line
 
-Give the agent the workspace ZIP. If the company has a Business or Enterprise plan, its owner can also choose **Settings → General → Export members as CSV**. Supply that download as a separate file. A People database inside the ZIP is ordinary wiki content. Only the separate roster authorizes creation of accounts.
+Start with the workspace ZIP. If the company has a Business or Enterprise plan, its owner can also choose **Settings → General → Export members as CSV**. Supply that download as a separate file. A People database inside the ZIP is ordinary wiki content. Only the separate roster authorizes creation of accounts.
 
-Provide the installation address in `SLATE_APP_URL` and the freshly signed-in owner's complete cookie header in `SLATE_SESSION_COOKIE` through the agent's private environment. Local development uses the cookies from the gated owner session. The command uses Slate's authenticated HTTP doors and accepts file paths directly.
+Provide the installation address in `SLATE_APP_URL` and the freshly signed-in owner's complete cookie header in `SLATE_SESSION_COOKIE` through the command’s private environment. Local development uses the cookies from the gated owner session. The command uses Slate's authenticated HTTP doors and accepts file paths directly.
 
 ```sh
 node scripts/move-from-notion.mjs preview Northline.zip members.csv
@@ -43,7 +43,7 @@ Omit the last filename in both commands for a content-only move. Before applying
 
 A roster of up to 1 MiB uses `POST /api/imports/notion-members/preview` and `POST /api/imports/notion-members/apply`. Both take a multipart `file`. Apply also takes the preview's `fingerprint` and requires a fresh owner proof. Content undo acts on the ZIP. Membership changes use the native directory and workspace backup. A Notion CSV status such as “Archived” remains a database value. Notion's trash and page ACLs are absent from these downloads. Pages start private to the importing owner.
 
-The synthetic Northline fixtures exercise a workspace sitemap, nested pages, duplicate titles, 72 database rows and row pages, autumn clock-change offsets, quoted multiline text, a missing file, and a separate roster. Their structure follows Notion’s published export instructions and the seed's existing incumbent-produced ZIP. [Content export](https://www.notion.com/help/export-your-content) · [Member export](https://www.notion.com/help/workspace-settings#export-workspace-members)
+Notion documents the two downloads separately. [Content export](https://www.notion.com/help/export-your-content) · [Member export](https://www.notion.com/help/workspace-settings#export-workspace-members)
 
 ## What comes across
 

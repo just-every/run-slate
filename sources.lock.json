@@ -1076,7 +1076,7 @@
       "executable": false
     },
     "docs/IMPORTING.md": {
-      "sha256": "13e548eb70272e3e0fea3999f1e86884441046fe693b65ac9fc54f2e1b5c7cd0",
+      "sha256": "85698a2812c402f538d2bf4e1ae4e858cdc7a9d4692a4c4bcf55acb3bd339c8f",
       "executable": false
     },
     "docs/INSTALL.md": {
@@ -1092,7 +1092,7 @@
       "executable": false
     },
     "docs/MOVE-FROM-NOTION.md": {
-      "sha256": "ff8246c1c16842d39fff0997ea881bc78302d4bee803668ca6da9716c8ca69b3",
+      "sha256": "a403cb529bdaad88d250bedab2db5cd53ff065052697e2de5e7c65fe12a31ed9",
       "executable": false
     },
     "docs/OVERVIEW.md": {
@@ -5144,7 +5144,7 @@
       "executable": false
     },
     "README.md": {
-      "sha256": "3197c7de54a5a41116f75cf884abdf4c658a3fa6a72d391d499eb5f562a311cd",
+      "sha256": "b8c848e33e397a3bc8294c36912c9a00b96828ba1a7aedbff7ca81d0f0c42bee",
       "executable": false
     },
     "RELEASE.json": {

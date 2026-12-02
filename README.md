@@ -71,7 +71,7 @@ rer verify
 
 ## Move from Notion
 
-A company agent can preview and apply the workspace ZIP and the separate member CSV with `node scripts/move-from-notion.mjs`. The receipt accounts for content and people, and supported members arrive active without invitations. [Move from Notion](docs/MOVE-FROM-NOTION.md#move-in-through-a-company-agent)
+A company agent can preview and apply the workspace ZIP and the separate member CSV with `node scripts/move-from-notion.mjs`. The receipt accounts for content and people, and supported members arrive active without invitations. [Move from Notion](docs/MOVE-FROM-NOTION.md#import-from-the-command-line)
 
 ## Back up, restore and reset
 
