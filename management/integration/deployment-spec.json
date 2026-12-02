@@ -410,6 +410,12 @@
       "name": "0069_portability_object_inventory.sql",
       "sha256": "a6962f5ac8f94ead5d4818065f45f8343c16affeacc085c8430d5bf31e1ae685",
       "sql": "-- rer 0.2.153 keeps large archive object inventories in chunks. Base creates\n-- this private bookkeeping table the first time a portability service is\n-- constructed; installing it here keeps that DDL out of erasure and transfer\n-- requests. Exact Base definition (object-inventory.mjs).\nCREATE TABLE IF NOT EXISTS rer_portability_object_inventory(job TEXT NOT NULL REFERENCES rer_portability_jobs(id) ON DELETE CASCADE, chunk INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY(job,chunk));\n"
+    },
+    {
+      "binding": "DB",
+      "name": "0070_member_signin_door.sql",
+      "sha256": "f50c45467de65847951cddbfb3341cf3ec91736643fd310be3e8efa4f56e8df8",
+      "sql": "-- rer's member door (`rer signin --as operator|EMAIL`). Slate keys its own email\n-- links, so rer cannot write one: with the deployment's Cloudflare credentials it\n-- writes one single-use grant naming an email here instead (token_hash is the\n-- SHA-256 of the link token; the token itself is never stored), and Slate consumes\n-- it natively at /auth/member-signin. Members stay in members; this is no account\n-- or session table, only the grant.\nCREATE TABLE oa_member_signins (\n id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, email TEXT NOT NULL,\n created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, consumed_at INTEGER\n);\n"
     }
   ],
   "compatibilityDate": "2026-09-08",
