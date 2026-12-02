@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { AuthError, normalizeEmail } from '../../../../../modules/operator-auth/index.mjs';
+import { personalContainerStatements } from '../../workspace/personal';
 import { bodyLimit } from 'hono/body-limit';
 import type { AppEnvironment } from '../../../app/types';
 import { featureContext, type FeatureContext } from '../../../app/feature-context';
@@ -16,6 +18,14 @@ interface NativePerson { id: string; email: string; name: string; role: string; 
 interface Entry { row: number; group?: number; sourceId?: string; targetId?: string; reason?: string }
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 
+function acceptedEmail(raw: string): string | null {
+  try { return normalizeEmail(raw); }
+  catch (cause) {
+    if (cause instanceof AuthError && cause.code === 'invalid_email') return null;
+    throw cause;
+  }
+}
+
 function readRoster(text: string): SourcePerson[] {
   try {
     const { header, records } = validateCsvTable(parseCsv(text,{preserveEmptyRecords:true}));
@@ -27,7 +37,7 @@ function readRoster(text: string): SourcePerson[] {
     return records.map((record, i) => {
       const [id, email, first, last, role, groups] = positions.map(pos => record[pos]!.trim()) as [string,string,string,string,string,string];
       return { row: i + 1, sourceId: id.toLowerCase(), email: email.toLowerCase(), name: [first,last].filter(Boolean).join(' '),
-        role: role.toLowerCase(), groups: [...new Set(groups.split(',').map(group => group.trim()).filter(Boolean))] };
+        role: role.toLowerCase(), groups: groups.split(',').map(group => group.trim()).filter(Boolean) };
     });
   } catch (cause) {
     if (cause instanceof ImportError) throw new ApiProblem(400, cause.code, cause.message);
@@ -35,16 +45,32 @@ function readRoster(text: string): SourcePerson[] {
   }
 }
 
-async function planRoster(ctx: FeatureContext, rows: SourcePerson[]) {
+// A mailbox or historical mapping with two possible identities is never a match.
+function indexIdentity<T>(index: Map<string,T|null>, key: string, value: T) {
+  index.set(key, index.has(key) && index.get(key) !== value ? null : value);
+}
+
+const rosterScope = "workspace_id=? AND entity_kind='notion-roster'";
+
+async function planRoster(ctx: FeatureContext, rows: SourcePerson[], digest: string) {
   const workspace = ctx.actor.workspaceId;
   const db = ctx.db;
-  const [people, groups, links] = await Promise.all([
+  const [people, groups, links, history] = await Promise.all([
     db.prepare('SELECT id,email,display_name AS name,role,status,member_kind AS kind FROM members WHERE workspace_id=?').bind(workspace).all<NativePerson>(),
     db.prepare('SELECT id,name FROM groups WHERE workspace_id=?').bind(workspace).all<{id:string;name:string}>(),
-    db.prepare('SELECT gm.group_id,gm.member_id FROM group_members gm JOIN groups g ON g.id=gm.group_id WHERE g.workspace_id=?').bind(workspace).all<{group_id:string;member_id:string}>(),
+    db.prepare('SELECT gm.group_id,gm.member_id FROM group_members gm JOIN groups g ON g.id=gm.group_id JOIN members m ON m.id=gm.member_id AND m.workspace_id=g.workspace_id WHERE g.workspace_id=?').bind(workspace).all<{group_id:string;member_id:string}>(),
+    db.prepare(`SELECT DISTINCT e.value ->> '$.sourceId' AS sourceId,e.value ->> '$.targetId' AS targetId
+      FROM (SELECT content_json FROM core_entity_revisions WHERE ${rosterScope}) r, json_each(r.content_json,'$.entries') e
+      WHERE e.value ->> '$.targetId' IS NOT NULL`).bind(workspace).all<{sourceId:string;targetId:string}>(),
   ]);
+  const priorTarget = new Map<string,string|null>(), priorSource = new Map<string,string|null>();
+  for (const {sourceId,targetId} of history.results) {
+    indexIdentity(priorTarget,sourceId,targetId);
+    indexIdentity(priorSource,targetId,sourceId);
+  }
   const byId = new Map(people.results.map(p => [p.id,p]));
-  const byEmail = new Map(people.results.map(p => [p.email.toLowerCase(),p]));
+  const byEmail = new Map<string,NativePerson|null>();
+  for (const person of people.results) indexIdentity(byEmail,person.email.toLowerCase(),person);
   const byGroup = new Map(groups.results.map(g => [g.name,g.id]));
   const existingLinks = new Set(links.results.map(l => JSON.stringify([l.group_id,l.member_id])));
   const sourceGroups = [...new Set(rows.flatMap(person => person.groups))];
@@ -65,15 +91,21 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[]) {
     const {sourceId,email,name,groups: names} = person;
     const source = {row: person.row, ...(uuid.test(sourceId) ? {sourceId} : {})};
     const nativeId = workspace + ':notion:' + sourceId;
-    const bySource = byId.get(nativeId), existing = bySource ?? byEmail.get(email);
+    const boundId = priorTarget.get(sourceId);
+    const bySource = byId.get(boundId ?? nativeId), byMailbox = byEmail.get(email);
+    const existing = bySource ?? byMailbox;
     const role = person.role === 'workspace owner' ? 'owner' : 'member';
     let reason: string | undefined;
-    if (!uuid.test(sourceId) || !name || name.length > 200 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    if (!uuid.test(sourceId) || !name || name.length > 200 || acceptedEmail(email) === null)
       reason = 'Invalid user ID, name or email';
     else if (conflicts.has('id:'+sourceId) || conflicts.has('email:'+email)) reason = 'Conflicting identity rows in roster';
     else if (seen.has(sourceId)) reason = 'Duplicate roster row';
     else if (person.role === 'guest') reason = 'Guest page grants are absent from the member CSV';
     else if (!['member','workspace owner'].includes(person.role)) reason = 'Source role has no equivalent Slate role';
+    else if (byMailbox === null || boundId === null || (boundId && !bySource))
+      reason = 'Existing Slate identity is missing or ambiguous';
+    else if (existing && priorSource.has(existing.id) && priorSource.get(existing.id) !== sourceId)
+      reason = 'Existing Slate member has a different Notion user ID';
     else if (existing && (existing.email.toLowerCase() !== email || existing.status !== 'active' || existing.kind !== 'member' || existing.role !== role || existing.name !== name))
       reason = 'Existing Slate identity, role, name or status differs';
     seen.add(sourceId);
@@ -84,12 +116,21 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[]) {
     }
     const id = existing?.id ?? nativeId;
     entries.push({...source,targetId:id});
-    if (!existing) statements.push(db.prepare(`INSERT INTO members
+    if (!existing) {
+      statements.push(db.prepare(`INSERT INTO members
       (id,workspace_id,email,display_name,initials,role,member_kind,status,created_at,updated_at)
       VALUES (?,?,?,?,?,?,'member','active',?,?)`).bind(id,workspace,email,name,personInitials(name,email),role,ctx.now,ctx.now));
+      statements.push(...personalContainerStatements(db,{workspaceId:workspace,memberId:id,now:ctx.now}));
+    }
 
+    const seenGroups = new Set<string>();
     for (const group of names) {
       const membership = {...source, group:groupNumber.get(group)};
+      if (seenGroups.has(group)) {
+        memberships.push({...membership,reason:'Duplicate group entry on roster row'});
+        continue;
+      }
+      seenGroups.add(group);
       if (group.length > 160) {
         memberships.push({...membership,reason:'Group name exceeds the Slate limit'});
         continue;
@@ -101,7 +142,7 @@ async function planRoster(ctx: FeatureContext, rows: SourcePerson[]) {
       }
       let groupId = prior ?? createdGroups.get(group);
       if (!groupId) {
-        groupId = workspace + ':notion-group:' + await requestHash(group);
+        groupId = workspace + ':notion-group:' + await requestHash({digest,group});
         createdGroups.set(group,groupId);
         statements.push(db.prepare('INSERT INTO groups (id,workspace_id,name,created_at,updated_at,revision_id) VALUES (?,?,?,?,?,?)')
           .bind(groupId,workspace,group,ctx.now,ctx.now,groupId));
@@ -135,22 +176,34 @@ export function notionRosterRoutes() {
     const receiptId = ctx.actor.workspaceId + ':notion-roster:' + digest;
     const prior = await ctx.db.prepare("SELECT content_json FROM core_entity_revisions WHERE id=? AND workspace_id=? AND entity_kind='notion-roster'")
       .bind(receiptId,ctx.actor.workspaceId).first<string>('content_json');
-    if (prior) return c.json({state:'completed',...JSON.parse(prior)});
+    const fingerprint = form.fingerprint;
+    if (mode === 'apply' && typeof fingerprint !== 'string')
+      throw new ApiProblem(400,'REVIEW_REQUIRED','Preview the roster first.');
+    if (prior) {
+      const receipt = JSON.parse(prior);
+      if (!receipt.fingerprint) throw new ApiProblem(409,'RECEIPT_UNAVAILABLE','The original roster receipt is no longer available.');
+      if (mode === 'apply' && fingerprint !== receipt.fingerprint)
+        throw new ApiProblem(409,'REVIEW_CHANGED','Preview the roster again.');
+      return c.json({state:'completed',...receipt});
+    }
     const review = async () => {
-      const {report,statements} = await planRoster(ctx,rows);
+      const {report,statements} = await planRoster(ctx,rows,digest);
       const fingerprint = await requestHash({digest,report});
       return {review:{fingerprint,...report},statements};
     };
     if (mode === 'preview') return c.json({state:'preview',...(await review()).review});
-    const fingerprint = form.fingerprint;
-    if (typeof fingerprint !== 'string') throw new ApiProblem(400,'REVIEW_REQUIRED','Preview the roster first.');
     const result = await commitOperation(ctx,{action:'imports.notion-roster',operationKey:'roster:'+digest,request:{digest,fingerprint},
       authorize:() => requireWorkspaceOwner(ctx),prepare:async () => {
         // All directory reads and the review comparison must still hold at commit.
-        const epoch = await ctx.db.prepare('SELECT revision FROM import_native_epoch WHERE id=1').first<number>('revision');
+        // A receipt may bind an existing account without changing any native directory row.
+        const fence = `SELECT (SELECT revision FROM import_native_epoch WHERE id=1) AS epoch,
+          (SELECT count(*) FROM core_entity_revisions WHERE ${rosterScope}) AS receipts`;
+        const before = await ctx.db.prepare(fence).bind(ctx.actor.workspaceId).first<{epoch:number|null;receipts:number}>();
+        if (!before) throw new Error('Missing roster review fence');
         const {review:receipt,statements} = await review();
         if (receipt.fingerprint !== fingerprint) throw new ApiProblem(409,'REVIEW_CHANGED','Preview the roster again.');
-        statements.unshift(mutationGuard(ctx.db,'SELECT COALESCE((SELECT revision FROM import_native_epoch WHERE id=1),0)=?',[epoch ?? 0]));
+        statements.unshift(mutationGuard(ctx.db,`SELECT epoch IS ? AND receipts=? FROM (${fence})`,
+          [before.epoch,before.receipts,ctx.actor.workspaceId]));
         statements.push(await identityRevision(ctx,receiptId,'notion-roster',receiptId,receipt));
         return {entity:{kind:'notion-roster',id:receiptId,revisionId:receiptId},value:receipt,statements};
       }});

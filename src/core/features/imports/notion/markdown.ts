@@ -245,7 +245,9 @@ function parseBlocks(lines: Line[], sourceId: string, cursor: Cursor, unmapped: 
     inlineLink.lastIndex = 0;
     const only = inlineLink.exec(line.text);
     if (only && only[0] === line.text) {
-      const block = makeBlock(sourceId, cursor, only[1] === "!" ? "media" : "link", stripInline(only[2]!) || only[3]!);
+      const block = only[1] === "!"
+        ? makeBlock(sourceId, cursor, "media", only[2]!)
+        : makeBlock(sourceId, cursor, "link", stripInline(only[2]!) || only[3]!);
       const link = safeImportLink(only[3]!.trim());
       if (link) block.links.push({ ...link, kind: only[1] === "!" ? "attachment" : link.kind });
       blocks.push(block);
@@ -267,7 +269,7 @@ function parseBlocks(lines: Line[], sourceId: string, cursor: Cursor, unmapped: 
     if (block.text) blocks.push(block);
     for (const image of joined.matchAll(inlineLink)) {
       if (image[1] !== "!") continue;
-      const media = makeBlock(sourceId, cursor, "media", stripInline(image[2]!) || undefined);
+      const media = makeBlock(sourceId, cursor, "media", image[2]!);
       media.links.push({ href: image[3]!.trim(), kind: "attachment" });
       blocks.push(media);
     }

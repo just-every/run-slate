@@ -76,8 +76,12 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
     });
   }
 
+  const pagePaths = new Map<string,string>();
   const pages: NotionPage[] = markdownPaths.map((path) => {
     const identity = identityFor(path, "notion-page");
+    const previous = pagePaths.get(identity.sourceId);
+    if (previous !== undefined) throw new ImportError("IMPORT_FORMAT_INVALID", `Duplicate Notion page identity in ${previous} and ${path}. Neither version was applied.`);
+    pagePaths.set(identity.sourceId,path);
     const document = /\.html?$/i.test(path) ? {blocks:htmlBlocks(requireArchiveText(files,path),identity.sourceId,report,href=>mediaByPath.get(resolveArchiveHref(path,href)??'')),properties:{},unmapped:[]} : parseNotionMarkdown(requireArchiveText(files, path), identity.sourceId);
     const title = ("headingTitle" in document && document.headingTitle) || titleFor(path);
     return {
@@ -230,6 +234,7 @@ export function parseNotionFiles(files:Map<string,Uint8Array>,source:Pick<Import
         link.kind = "external";
         reportMissingArchiveFile(report, target, entry.page.sourceId);
       }
+      if (block.kind === "media") block.mediaAltText = block.text;
       if (block.kind === "link" && block.links.length === 1 && block.links[0]?.kind === "attachment") {
         block.kind = "media";
         block.mediaCaption = block.text;

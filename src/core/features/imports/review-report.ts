@@ -15,7 +15,10 @@ export function nativeCreationReport(units:NativeUnit[],parsed:NormalizedImport)
   counts[category.count]=(counts[category.count]??0)+1;const id=String(row.values.id??row.values.page_id),original=originals.get(id);
   created.push({...original,kind:category.kind,targetId:id,label:String(row.values.title??row.values.original_name??row.values.name??original?.label??titles.get(String(row.values.page_id))??id)});
  }
- return {created,counts,physicalRows,sourceCounts:{pages:parsed.pages.length,databases:parsed.databases.length,records:parsed.records.length,files:parsed.media.length,versions:parsed.pages.reduce((count,page)=>count+page.revisions.length,0)}};
+ const notionFields = parsed.format==='notion-workspace'
+   ? {fields:parsed.databases.reduce((total,database)=>total+database.fields.length,0)} : {};
+ if(parsed.format==='notion-workspace')counts.fields=physicalRows.database_fields??0;
+ return {created,counts,physicalRows,sourceCounts:{...notionFields,pages:parsed.pages.length,databases:parsed.databases.length,records:parsed.records.length,files:parsed.media.length,versions:parsed.pages.reduce((count,page)=>count+page.revisions.length,0)}};
 }
 export function restrictionReport(parsed:NormalizedImport,mappings:PrincipalMapping[]) {
  const mapped=new Set(mappings.map(item=>`${item.kind}:${item.sourceId}`));

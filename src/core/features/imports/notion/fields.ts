@@ -28,16 +28,24 @@ export const maximumSelectOptions = 12;
 
 export function inferNotionFieldType(values: string[], first: boolean): NotionFieldType {
   if (first) return "title";
-  const present = values.map((value) => value.trim()).filter(Boolean);
+  const present = values.filter(value => value !== "");
+  // CSV has no schema. Preserve significant spacing, localized amounts and
+  // numeric literals that Slate cannot serialize back to the exported value.
+  if (present.some(value => value.trim() !== value || /[\r\n]/.test(value) || /\d,\d/.test(value))) return "text";
   if (!present.length) return "text";
   if (present.some((value) => relationValue.test(value))) return "relation";
   if (present.every((value) => /^(?:yes|no)$/i.test(value))) return "checkbox";
   if (present.every(isDate)) return "date";
-  if (present.every((value) => numberValue.test(value) && !/^-?0\d/.test(value) && Number.isFinite(Number(value)) && (!/^-?\d+$/.test(value) || Number.isSafeInteger(Number(value))))) return "number";
+  if (present.every(value => numberValue.test(value))) {
+    const lossless = present.every(value => {
+      const number = Number(value);
+      return String(number) === value && (!Number.isInteger(number) || Number.isSafeInteger(number));
+    });
+    return lossless ? "number" : "text";
+  }
   if (present.every((value) => emailValue.test(value))) return "email";
   if (present.every((value) => urlValue.test(value))) return "url";
 
-  if (present.some(value => /[\r\n]/.test(value))) return "text";
   const options = new Set(present.flatMap((value) => value.split(",").map((option) => option.trim())).filter(Boolean));
   if (options.size > maximumSelectOptions) return "text";
   if (present.some((value) => value.includes(","))) return "multi-select";

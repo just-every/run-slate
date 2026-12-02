@@ -31,19 +31,21 @@ node scripts/move-from-notion.mjs preview Northline.zip members.csv
 node scripts/move-from-notion.mjs apply Northline.zip members.csv --review REVIEW_FROM_PREVIEW
 ```
 
-Omit the last filename in both commands for a content-only move. Before applying to an existing company, take a workspace backup. Preview stages the ZIP, returns its job ID and gives a fingerprint covering both reviews. Apply publishes and indexes the reviewed content, then commits the roster in one transaction. A retry with the same files, archive name and owner reuses the content job and membership receipt. Keep the original downloads. The command reports the source and destination counts, losses and warnings, including the row number and reason for every omitted roster row. The full paged content report is available in Settings.
+Omit the last filename in both commands for a content-only move. Before applying to an existing company, take a workspace backup. Preview stages the ZIP, returns its job ID and gives a fingerprint covering both reviews. Apply publishes and indexes the reviewed content, then commits the roster in one transaction. A retry with the same files, archive name and owner reuses the content job and membership receipt. Keep the original downloads. The command reports the source and destination counts, losses and warnings, including the row number and reason for every omitted roster row. The receipt includes source and destination field counts and the archive path of each missing file. The full paged content report is available in Settings.
 
 | Exported roster field | Slate behavior |
 |---|---|
-| User ID and email | Recognizes an imported source ID or matches an existing active member by email, full name and role. Conflicting identities and duplicate rows are reported. |
+| User ID and email | Recognizes an imported source ID or matches an existing active member by email, full name and role. Slate retains that association on later imports. Ambiguous mailboxes, conflicting identities and duplicate rows are reported. |
 | First name and last name | Stores the full display name and the native initials. |
-| Member and workspace owner | Arrive active in the same role. Import creates no invitations, confirmations, sessions or mail for them. |
+| Member and workspace owner | Arrive active in the same role. Newly provisioned members receive their own personal space. Import creates no invitations, confirmations, sessions or mail for them. |
 | Permission groups | Creates named groups and their memberships. If a group already exists, a missing membership is reported because the group may already grant Slate access. |
 | Guest and membership admin | Reports the row. The roster omits guests' page grants, and Slate has no membership-admin role. |
 
 A roster of up to 1 MiB uses `POST /api/imports/notion-members/preview` and `POST /api/imports/notion-members/apply`. Both take a multipart `file`. Apply also takes the preview's `fingerprint` and requires a fresh owner proof. Content undo acts on the ZIP. Membership changes use the native directory and workspace backup. A Notion CSV status such as “Archived” remains a database value. Notion's trash and page ACLs are absent from these downloads. Pages start private to the importing owner.
 
 Notion documents the two downloads separately. [Content export](https://www.notion.com/help/export-your-content) · [Member export](https://www.notion.com/help/workspace-settings#export-workspace-members)
+
+Slate retains formatted amounts and decimal strings as text when numeric conversion would change the exported value. If two page files claim the same source identity, preview identifies both paths and stops before creating content.
 
 ## What comes across
 

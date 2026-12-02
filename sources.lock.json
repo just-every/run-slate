@@ -1092,7 +1092,7 @@
       "executable": false
     },
     "docs/MOVE-FROM-NOTION.md": {
-      "sha256": "a403cb529bdaad88d250bedab2db5cd53ff065052697e2de5e7c65fe12a31ed9",
+      "sha256": "ca6bf3420fbb0a924bf44a49317188b5761ba490f6b35af344dbd8f81daa2b9e",
       "executable": false
     },
     "docs/OVERVIEW.md": {
@@ -5520,7 +5520,7 @@
       "executable": false
     },
     "scripts/move-from-notion.mjs": {
-      "sha256": "8d7bd6d51499ff92d465516de69dfc90eeef2d04d7b360470e83a78220dae853",
+      "sha256": "9fe9abe76068f4d9ea5ac4bc848b659ede8fb2d95da15c4d9b9eb826e5be7048",
       "executable": false
     },
     "scripts/operations-config.mjs": {
@@ -7668,7 +7668,7 @@
       "executable": false
     },
     "src/core/features/imports/blocks.ts": {
-      "sha256": "caad6f47b6ea4caa4e075a1e213e806e98a3d78c10a47cec8ad76a69ca5600b6",
+      "sha256": "61b4b2e0402111471f0c721cf2056db7f7945ec8da263b9b50ee22c9eaae25b6",
       "executable": false
     },
     "src/core/features/imports/cancel-preparation.ts": {
@@ -7892,11 +7892,11 @@
       "executable": false
     },
     "src/core/features/imports/notion/fields.ts": {
-      "sha256": "f2a9c1d9e5651fb700072621191ce0574b5845df0faa700fc12a507b977a3037",
+      "sha256": "65e377d5d53e8d778fb91918c85c3d6c2c108c7bc4ca41b8178b14cc43edcc4e",
       "executable": false
     },
     "src/core/features/imports/notion/markdown.ts": {
-      "sha256": "70c20e73e0f5e50777dc2a89c9362b14417841126207a9bb1d2cd71bee98feb5",
+      "sha256": "71fd446e71e3f7fcd3e2e893a2880f0787d5df7376378e800f536e20dd6cda53",
       "executable": false
     },
     "src/core/features/imports/notion/paths.ts": {
@@ -7904,11 +7904,11 @@
       "executable": false
     },
     "src/core/features/imports/notion/roster.ts": {
-      "sha256": "9c73f87584f574ec8ecdfb55b12394ad9a249198cfadabbda7b358f0fa5100db",
+      "sha256": "ccfbd7d11a4da8e72b1f405b4acd1a3d5daf1127a4521912c28477a449dd53f9",
       "executable": false
     },
     "src/core/features/imports/notion/workspace.ts": {
-      "sha256": "1b8fdc89a9e5983236ed4b4a11e288eec8c106bcd9039826556deb6ca637ef9b",
+      "sha256": "be8b7e69ecee0e100af4f74c5a56ccae6fd3b27a0680c1384ec539f8c3ce073e",
       "executable": false
     },
     "src/core/features/imports/pdf-content.ts": {
@@ -7936,7 +7936,7 @@
       "executable": false
     },
     "src/core/features/imports/persist.ts": {
-      "sha256": "47372e02d7c0ffd87258e441332fb0eb4858cbe8d586246afc7600823b801511",
+      "sha256": "eae85b7d76f79b7701e71315f6cca336590a3bf90770de495ff0ec230b18bf80",
       "executable": false
     },
     "src/core/features/imports/portable-blocks.ts": {
@@ -8040,7 +8040,7 @@
       "executable": false
     },
     "src/core/features/imports/review-report.ts": {
-      "sha256": "ffb34512ad1d1a28250ade6378673cf8da859a526dfbbaa63195f056be53a6de",
+      "sha256": "66ed7f3941a91fcca984e4b80c7f78ca3ff907fd7bf8ebd30bc29bff49715e6e",
       "executable": false
     },
     "src/core/features/imports/routes.ts": {
@@ -8072,7 +8072,7 @@
       "executable": false
     },
     "src/core/features/imports/types.ts": {
-      "sha256": "62aad90c208c732f5dcd4dc7e7e4464e5d62fbc6570a90a9d896ad4136537460",
+      "sha256": "df01a32bdf494b24c3afd9a579cdf16c0035cd8705497da70a91ccd78da71d0e",
       "executable": false
     },
     "src/core/features/imports/upload-stream.ts": {
@@ -11036,7 +11036,7 @@
       "executable": false
     },
     "tests/e2e/imports/notion-move-in.test.ts": {
-      "sha256": "9979b1971ee3ce0284f3dc6b63dd31205c48587baa4e6fbcb6875b1946147545",
+      "sha256": "c9f215e1c83c27714ae24759d631585e7903eed95c13643403f9e49d3b1904a1",
       "executable": false
     },
     "tests/e2e/imports/page-lock.test.ts": {
@@ -11925,6 +11925,10 @@
     },
     "tests/local-journey/mail-edge.mjs": {
       "sha256": "b8e80bfacc2ce5b1af8a1e4942177de5f799d33e5c39ea77ec86939ae611dab3",
+      "executable": false
+    },
+    "tests/local-journey/notion-command.test.mjs": {
+      "sha256": "120b4aa27b0bf0b9b218c00d2e85388d3b26deeedb5ce74ee5dfb5127e241146",
       "executable": false
     },
     "tests/local-journey/owner-removal-restore.test.mjs": {

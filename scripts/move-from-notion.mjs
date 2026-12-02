@@ -66,7 +66,8 @@ async function section(name) {
       const reason = kind === 'page' && detail?.startsWith('Source property ledger')
         ? 'Source page properties retained in the import report'
         : detail?.startsWith('Archive-relative target') ? detail : label;
-      items.push({sourceId,targetId,reason});
+      const archivePath = label === 'Archive file was not present' ? detail : undefined;
+      items.push({sourceId,targetId,reason,archivePath});
     }
   }
   return items;
