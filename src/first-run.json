@@ -1,0 +1,10 @@
+{
+  "opens": "the company wiki at /app and, when authorized, the Customer guide from /",
+  "takes": {
+    "about": { "label": "company overview" },
+    "offers": { "label": "offers for the wiki" },
+    "people": { "label": "staff names and roles for the private wiki" },
+    "hours": { "label": "hours for the wiki" },
+    "publicGuide": { "label": "permission to publish the overview, offers, hours and website" }
+  }
+}

@@ -1,3 +1,6 @@
+import { withFirstRun } from "@runeditrun/rer/modules/first-run";
+import type { FirstRunContent } from "@runeditrun/rer/modules/first-run";
+import firstRun from "./first-run.json";
 import { withDemo } from "../modules/demo/index.mjs";
 import {editorHeaders} from "./core/app/editor-config";
 import type { AppBindings } from "./core/app/types";
@@ -18,13 +21,15 @@ import { healthResponse } from "./core/app/health-response";
  *
  * Native queue, cron and page collaboration exports delegate to their domain owners.
  */
-export default withDemo({
+const worker = {
   async queue(batch,bindings:AppBindings){ await (await import("./core/app/background")).consumeJobs(batch,bindings); },
   async scheduled(_event,bindings:AppBindings){ await (await import("./core/app/background")).scheduledJobs(bindings); },
   async fetch(request, bindings: AppBindings, execution): Promise<Response> {
     return editorHeaders(withDocumentNoTransform(await handleRequest(request, bindings, execution), request), bindings);
   },
-} satisfies ExportedHandler<AppBindings>, { seed: async (bindings: AppBindings, context: {ownerEmail:string;now:Date}) => (await import("./demo")).seedDemo(bindings, context), owner: async (bindings: AppBindings) => (await import("./demo")).demoOwner(bindings) });
+} satisfies ExportedHandler<AppBindings>;
+
+export default withDemo(withFirstRun<AppBindings, typeof worker>(worker, { content: (firstRun as { content?: FirstRunContent }).content, apply: async (env, content) => (await import("./core/features/workspace/company-first-run")).applyCompanyFirstRun(env, content) }), { seed: async (bindings: AppBindings, context: {ownerEmail:string;now:Date}) => (await import("./demo")).seedDemo(bindings, context), owner: async (bindings: AppBindings) => (await import("./demo")).demoOwner(bindings) });
 
 function withDocumentNoTransform(response: Response, request: Request): Response {
   if (!response.headers.get("content-type")?.toLowerCase().includes("text/html")) return response;

@@ -1,5 +1,7 @@
+import { companyContent } from '../workspace/company-first-run';
 import { ownerIdentity } from '../../../ext/config';
 import { createAuthHandler, createOperatorAuth, type AuthConfig } from '../../../../modules/operator-auth/index.mjs';
+import { isLocalCli } from '../../../../modules/operator-auth/local-cli.mjs';
 import { devAdmitted } from '../../../../modules/operator-auth/dev-admission.mjs';
 import type { RuntimeConfig } from '../../platform/config/runtime';
 import { sessionDigest } from '../../platform/auth/token';
@@ -51,6 +53,11 @@ async function baseConfig(config: RuntimeConfig): Promise<AuthConfig> {
   };
 }
 
+export async function isSlateLocalCli(request: Request, config: RuntimeConfig) {
+  if (!config.localDevelopment) return false;
+  return isLocalCli(request, { local: true, SESSION_SECRET: await sessionDigest(config.sessionSecret, 'slate:operator-auth:v1') });
+}
+
 export function slateSessions(db: D1Database, config: RuntimeConfig): SessionStore {
   return sessionStore(db, {
     secret: config.sessionSecret, secure: new URL(config.appUrl!).protocol === 'https:',
@@ -59,9 +66,9 @@ export function slateSessions(db: D1Database, config: RuntimeConfig): SessionSto
 }
 
 /** Base operator-auth composed over Slate's native accounts and proofs for one request. */
-export async function createSlateAuth(db: D1Database, config: RuntimeConfig, options: { waitUntil?: (promise: Promise<unknown>) => void; delivery?: SignInDelivery } = {}) {
+export async function createSlateAuth(db: D1Database, config: RuntimeConfig, options: { waitUntil?: (promise: Promise<unknown>) => void; delivery?: SignInDelivery; demo?: boolean } = {}) {
   const clock = Date.now, store = slateSessions(db, config);
-  const accounts = createNativeAccounts(store, { clock, providerFingerprint: fingerprint(config), claimOwner: (email, displayName) => bootstrapOwner(db, config, email, ownerIdentity.name, displayName) });
+  const accounts = createNativeAccounts(store, { clock, providerFingerprint: fingerprint(config), claimOwner: (email, displayName) => bootstrapOwner(db, config, email, ownerIdentity.name, displayName, options.demo ? undefined : companyContent) });
   const auth = createOperatorAuth({
     db, config: await baseConfig(config), accounts, proofs: createNativeProofs(store),
     mailSender: identityMailSender(db, config, options.delivery ?? {}), clientIp, clock,

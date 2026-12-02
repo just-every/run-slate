@@ -55,6 +55,10 @@ Use your own email address. Setup prepares the local app, database and private s
 
 When Slate is ready, dev prints an `RER_OPEN` link. Open that link to sign in as the local owner; no email or outbox step is needed for this initial sign-in. Keep the link private. On first use, name the workspace and create its first space and page at `/setup`; later visits open your existing workspace. Local data lives in `.wrangler/state`; credentials stay out of production builds.
 
+To start with company content, put `SETUP_OWNER_EMAIL` and a `company` object in a private JSON file inside the checkout and run `rer setup --answers .rer/company.json` before `rer dev`. Open the company workspace and its **General → Welcome** page to find the supplied overview, offers, hours, company contact and staff names and roles. Staff sign in with their existing Slate access. With company answers, the local wizard is already complete.
+
+Set `company.publicGuide` to `true` only when you authorize publishing the supplied overview, offer names and descriptions, hours and website. Customers can choose **Read the customer guide** from the lobby. The guide starts with search-engine indexing off and can be edited or unpublished in Slate. Staff names, roles and the company contact details stay in the private wiki. Repeating setup preserves the workspace and any edits.
+
 Local mail is silently suppressed; there is no local email outbox. A signed-in local owner can use Settings → Import & export → **Export workspace** without email confirmation. Hosted workspace export still requires a fresh email confirmation. Other sensitive operations retain their email confirmation requirement; use the CLI below for local backup and restore.
 
 In a second terminal, stop dev before running the checks:

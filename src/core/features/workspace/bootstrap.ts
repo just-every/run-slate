@@ -1,3 +1,5 @@
+import type { FirstRunContent } from '@runeditrun/rer/modules/first-run';
+import { companyFirstRunRecords, companyWorkspaceName } from './company-first-run';
 import { profileNameStatements } from './profile-name';
 import { personDisplayName, personInitials } from '../../shared/person-identity';
 import { firstRunRecords } from './first-run-records';
@@ -8,12 +10,30 @@ import { createUlid } from '../../shared/ulid';
 import { commitOperation, mutationGuard } from '../../app/operations';
 import { requireWorkspaceOwner, currentSubject } from '../sharing/current-access';
 /** Configuration identifies the sole initial mailbox. The mailbox still must prove possession. */
-export async function bootstrapOwner(db:D1Database,config:RuntimeConfig,email:string,workspaceName?:string,displayName?:string):Promise<boolean>{
-  if(email.toLowerCase()!==config.setupOwnerEmail?.toLowerCase())return false;
-  if(await db.prepare('SELECT id FROM workspaces LIMIT 1').first())return false;
-  const workspaceId=createUlid(),memberId=createUlid(),now=new Date().toISOString();
-  const initial = workspaceName ? await firstRunRecords({db, actor:{id:memberId,workspaceId}, now}, {containerName:'General',pageTitle:'Welcome'}, createUlid()) : null;
-  try{await db.batch([mutationGuard(db,'SELECT count(*)=0 FROM workspaces',[]),db.prepare("INSERT INTO workspaces (id,name,mark,created_at,updated_at,revision_id,first_run_completed_at) VALUES (?,?,'',?,?,?,?)").bind(workspaceId,workspaceName??'My workspace',now,now,createUlid(),workspaceName?now:null),db.prepare("INSERT INTO members (id,workspace_id,email,display_name,initials,role,member_kind,status,is_setup_owner,created_at,updated_at) VALUES (?,?,?,?,?,'owner','member','active',1,?,?)").bind(memberId,workspaceId,email.toLowerCase(),personDisplayName(displayName,email),personInitials(displayName,email),now,now),...defaultStatusStatements(db,workspaceId,now),...(initial?.statements??[])]);return true;}catch(cause){if(!await db.prepare('SELECT id FROM workspaces LIMIT 1').first())throw cause;return false;}
+export async function bootstrapOwner(db: D1Database, config: RuntimeConfig, email: string, workspaceName?: string, displayName?: string, company?: FirstRunContent): Promise<boolean> {
+  if (email.toLowerCase() !== config.setupOwnerEmail?.toLowerCase()) return false;
+  if (await db.prepare('SELECT id FROM workspaces LIMIT 1').first()) return false;
+  const workspaceId = createUlid(), memberId = createUlid(), now = new Date().toISOString(), revision = createUlid();
+  const ctx = { db, now, actor: { id: memberId, workspaceId } };
+  const name = company ? companyWorkspaceName(company, workspaceName) : workspaceName;
+  const initial = company && name
+    ? await companyFirstRunRecords(ctx, company, name, revision, config.publicPageHost!)
+    : name ? (await firstRunRecords(ctx, { containerName: 'General', pageTitle: 'Welcome' }, revision)).statements : [];
+  try {
+    await db.batch([
+      mutationGuard(db, 'SELECT count(*)=0 FROM workspaces', []),
+      db.prepare("INSERT INTO workspaces (id,name,mark,created_at,updated_at,revision_id,first_run_completed_at) VALUES (?,?,'',?,?,?,?)")
+        .bind(workspaceId, name ?? 'My workspace', now, now, revision, name ? now : null),
+      db.prepare("INSERT INTO members (id,workspace_id,email,display_name,initials,role,member_kind,status,is_setup_owner,created_at,updated_at) VALUES (?,?,?,?,?,'owner','member','active',1,?,?)")
+        .bind(memberId, workspaceId, email.toLowerCase(), personDisplayName(displayName,email), personInitials(displayName,email), now, now),
+      ...defaultStatusStatements(db,workspaceId,now),
+      ...initial,
+    ]);
+    return true;
+  } catch (cause) {
+    if (!String(cause).includes('core_write_guards') || !await db.prepare('SELECT id FROM workspaces LIMIT 1').first()) throw cause;
+    return false;
+  }
 }
 export async function firstRunState(ctx:FeatureContext){
  await currentSubject(ctx);

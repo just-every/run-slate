@@ -7,6 +7,7 @@ import { operatorDocumentGate } from "./operator-document-gate";
 import { configurationFailureResponse, runtimeConfigFor, assertStoredConfiguration } from "./runtime-gate";
 import { lobbyResponse } from "../../base/runtime/lobby";
 import { managedLobby } from "./managed-lobby";
+import { companyContent, customerGuideHref } from "../features/workspace/company-first-run";
 import { setupStateResponse } from "../../base/runtime/setup-state";
 import { claimed, identity } from "../../identity";
 import { slateDependencyResponse } from "../features/session/dependencies";
@@ -46,7 +47,12 @@ export async function handleApplicationRequest(request: Request, bindings: AppBi
     const state = await setupStateResponse(request, installation, claimed);
     if (state) return state;
     const lobby = await lobbyResponse(request, installation, identity, claimed);
-    if (lobby) return previewDocument(await managedLobby(lobby, runtimeConfig), checkedBindings);
+    if (lobby) {
+      const guide = lobby.status === 200 && lobby.body && companyContent?.publicGuide === true && checkedBindings.RER_DEMO !== '1'
+        ? await customerGuideHref(checkedBindings.DB, runtimeConfig)
+        : undefined;
+      return previewDocument(await managedLobby(lobby, runtimeConfig, guide), checkedBindings);
+    }
     const gate = await operatorDocumentGate(request, url, checkedBindings, runtimeConfig);
     if (gate) return gate;
 

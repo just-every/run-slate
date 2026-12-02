@@ -7,9 +7,14 @@ const RER_SIGNIN_HINT = /<p class="credit">Owners can also run <code>rer signin<
 /**
  * On Managed hosting (RER's mail relay) the customer has no project folder or
  * Cloudflare account to run `rer signin` with, so the Lobby drops that line;
- * every other installation keeps Base's page unchanged.
+ * the company guide, when available, uses the same lobby link styling.
  */
-export async function managedLobby(lobby: Response, config: RuntimeConfig): Promise<Response> {
-  if (config.mailProvider !== "rer" || !lobby.body || !lobby.headers.get("content-type")?.startsWith("text/html")) return lobby;
-  return new Response((await lobby.text()).replace(RER_SIGNIN_HINT, ""), { status: lobby.status, headers: lobby.headers });
+export async function managedLobby(lobby: Response, config: RuntimeConfig, customerGuide?: string): Promise<Response> {
+  if ((!customerGuide && config.mailProvider !== "rer") || !lobby.body || !lobby.headers.get("content-type")?.startsWith("text/html")) return lobby;
+  let html = await lobby.text();
+  if (config.mailProvider === "rer") html = html.replace(RER_SIGNIN_HINT, "");
+  if (customerGuide && lobby.status === 200) {
+    html = html.replace('<a class="btn"', `<p class="credit"><a href="${customerGuide}">Read the customer guide</a></p><a class="btn"`);
+  }
+  return new Response(html, { status: lobby.status, headers: lobby.headers });
 }

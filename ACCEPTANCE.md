@@ -23,10 +23,10 @@ Judged from the code and tests at commit `65d6c569c06f0150648800f3eaecce4bc77e66
 
 Core · published · **partial** · From HOME-001 · Cites BASE-ACCESS-003, BASE-PUBLIC-001
 
-**Requirement.** An installed Slate answers its public root with the shared Lobby: Slate's card mark and name, one line naming the owner's deployment, and one action, Finish setup (to setup screen) until the owner has finished first-run setup (`WORK-013`) and Sign in (to sign-in screen) after, over Slate's floor art; The setup-state door reports exactly unclaimed or claimed from the same reading. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
+**Requirement.** An installed Slate answers its public root with the shared Lobby: Slate's card mark and name, one line naming the owner's deployment, and an owner action, Finish setup (to setup screen) until the owner has finished first-run setup (`WORK-013`) and Sign in (to sign-in screen) after, over Slate's floor art. For a company installation with an anonymous starter publication, the lobby also links to its Customer guide; The setup-state door reports exactly unclaimed or claimed from the same reading. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
 
 **Acceptance.**
-1. The Lobby and setup-state door reveal only that state: they read no other workspace record, member identity or session, answer another origin or Host with the ordinary `404`, are rendered per request and send `no-store`.
+1. The Lobby and setup-state door reveal only that state and, at the Lobby, the availability of the explicitly published starter guide. The Lobby checks public exposure and its vetoes before offering the link. Neither door reads page content, member identity or a session. Both answer another origin or Host with the ordinary `404`, are rendered per request and send `no-store`.
 
 **Evidence.** `tests/e2e/landing-styles.test.mjs` — "landing styles preserve the light palette, same-origin resources and reduced-motion access"
 **Gap.** Missing a journey through the installed Lobby that reads both setup states, privacy and foreign-origin refusals; the cited stylesheet check reads CSS only.
@@ -207,14 +207,14 @@ Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE
 
 Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE-ROLE-001
 
-**Requirement.** An owner claimed through RER’s verified bootstrap or signed claim receives the configured deployment name, a General space and a Welcome page atomically, with first run complete; the name, space and page remain editable. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
+**Requirement.** An owner claimed through RER’s verified bootstrap or signed claim receives the configured deployment name, a General space and a Welcome page atomically, with first run complete; the name, space and page remain editable. Company answers to `rer setup` name and fill the private wiki through that first run without showing the local wizard. The seed can also finish an untouched local workspace that setup has already claimed. Slate preserves existing owner content and excludes company content from demos. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
 
 **Acceptance.**
 1. A local deployment runs a short wizard that names the workspace, creates the first container and its first page, and ends on an invitation step that can be skipped.
-2. It runs once, is never shown to a member who joins later, and creates nothing beyond those three records.
+2. It runs once, is never shown to a member who joins later, and creates nothing beyond those three records in the manual wizard.
 3. Its native owner wizard lives at setup screen: unfinished owners are redirected there from operator app routes after sign-in; completed setup and later members proceed to workspace screen.
 4. The same native session and owner authorization guard the route and completion API.
-5. Claimed owner gets name, General space and Welcome page atomically; local wizard runs once at the documented public door and later members go to the documented public door.
+5. Claimed owner gets name, General space and Welcome page atomically; local wizard runs once at the documented public door when no company answers are supplied and later members go to the documented public door. Company setup creates the same records with the starter content and a native audit entry.
 
 **Evidence.** `tests/qualification/backend/emitted.mjs`  Supporting candidate regressions: `tests/qualification/ui-convergence/browser-support.mjs` — "setupWorkspace" via the existing responsive core journeys (wizard, native session refusals, later invited members and replay); `tests/flagship/core/owner-bootstrap.case.ts` — "ownerBootstrapCase" via `tests/flagship/core/preview-owner-signin.test.ts` (both owner claim doors, configured name, editable defaults and atomic rollback); `tests/e2e/managed-first-open.mjs` — "managedFirstOpen" via the emitted admission registration (ready workspace and persisted edits).
 **Gap.** evidence tests are not loaded by any Verify job or named scheduled job: `tests/qualification/backend/emitted.mjs`.
@@ -961,7 +961,7 @@ Core · published · **partial** · Cites BASE-ROLE-001
 
 Core · published · **partial** · Cites BASE-PUBLIC-001, BASE-ROLE-001
 
-**Requirement.** A page is readable without signing in only when a member with `full` access publishes it (`WEB-002`), directly or through an explicit bounded revocable owner grant for that exact page or named publication class under `AI-011` and only while its container allows it.
+**Requirement.** A page is readable without signing in only when a member with `full` access publishes it (`WEB-002`), directly or through an explicit bounded revocable owner grant for that exact page or named publication class under `AI-011` and only while its container allows it. During company first run, the owner may explicitly authorize the one Customer guide publication in the setup answers. Setup publishes only that new page, using native exposure and audit records and retaining the workspace and container vetoes.
 
 **Acceptance.**
 1. Each of the container's three switches (`CONT-007`) vetoes its own act and no other.
