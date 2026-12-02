@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+An agent can now see a deployed Slate signed in: `rer signin --as operator` (rer with the member door) prints a one-time link that signs in a member, `operator@rer.invalid` (added as a member on first use, shown in the team list), never the owner, on any deployment, mail on or off. Slate keys its own email links, so rer writes a single-use grant naming the email (only the token's SHA-256) into the new `oa_member_signins` table, and Slate confirms it at `/auth/member-signin`: an active full member, never an owner or guest, only after the owner has claimed the installation, once, within 15 minutes. `--as EMAIL` takes an existing active member. Adds migration 0070; no shipped migration changes.
+
 ## 0.4.6 — 2026-12-02
 
 Slate's Notion importer now takes a database exported on its own. A Notion Markdown & CSV zip that holds only the database's `_all.csv`, with no Markdown pages, is reviewed and imported as that database with every row; 0.4.5 refused it because the zip had no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings, so no row arrives twice, and a page link to the view opens the database. A zip with neither pages nor CSV databases is still refused, now saying so. Workspace exports with pages import exactly as before. Adds `importers.json` so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export. No migrations.
