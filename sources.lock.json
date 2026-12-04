@@ -977,7 +977,7 @@
       "executable": false
     },
     "base-copies.json": {
-      "sha256": "f85b212e4efb650bab3b401b48d6af62a1794403ad0505c2b191bcf2b335c746",
+      "sha256": "19c8c3aa4f7690f5d9194e6bc0a874c15a2492a573f21fd7d7547acb534347ae",
       "executable": false
     },
     "BASELINE.md": {
@@ -985,7 +985,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "cf5b460c8b4672ae8e04d2807b33e8a3075e402cd65aa8b688325cfe6d17b048",
+      "sha256": "49dcfae65cfff83b8a1af6ab507a3fcaba78597d6ee7b4cf41b92557a8a8450a",
       "executable": false
     },
     "CLAUDE.md": {
@@ -5085,11 +5085,11 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "9e2e0ee1f83927bdbc899808b4a7c007724869d6763845ee45e889dbbf9af05c",
+      "sha256": "7526ffceed0d9470c3e4bc9ce7d3936727d4a6088448ed1f5c6efafc383d7dd8",
       "executable": false
     },
     "pnpm-lock.yaml": {
-      "sha256": "b28a66defb269cceaa78b1e0f868cc50eaeb9b7826e324edf97460052c6ddfab",
+      "sha256": "8027e9161de79ed7ea27339b6821a13dd76bf46eaf2941cbf161e3c68dd87dd8",
       "executable": false
     },
     "pnpm-workspace.yaml": {
@@ -5153,7 +5153,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "149f6b3bd0b0a3001b23e6cd72b695ac3037df9e132da1f25f78f297ecb37461",
+      "sha256": "92625e41d0c571719d245d67c97ab742253eb49c465010a6c54ebf4badefe36d",
       "executable": false
     },
     "rer-project.json": {
@@ -5173,15 +5173,15 @@
       "executable": false
     },
     "scripts/base-proof/objects.mjs": {
-      "sha256": "e8f069474ee2e0f8a5f949c9942fe6e2c3e2f1b4a91e1ab649bb7ad1a55a694c",
+      "sha256": "477e8d582a7ac017be83db89bdfc214e9be6826bff48086b8ea46af8bd9d98d9",
       "executable": false
     },
     "scripts/base-proof/pin-objects.json": {
-      "sha256": "2e907c9f9221b8d82d190252a55da240fcf7777d45b3919f0ef33f0071afb39b",
+      "sha256": "b20484d4f92d32ee315eebb69f5567e10e777da26dfc51fd2e35b5df37862ea3",
       "executable": false
     },
     "scripts/base-proof/README.md": {
-      "sha256": "ff34966f1da95e8c91abbf4e4da33683112036142f85aae4a9195fc425093c38",
+      "sha256": "dc861922571e6db3fe3c9c860d283ad8dd86a39ec6ee88c5c72c66d6800a8186",
       "executable": false
     },
     "scripts/base-proof/repository.mjs": {

@@ -2,7 +2,7 @@
 
 ## 0.4.7 — 2026-12-04
 
-- Run Edit Run 0.2.190 is pinned, including its Base agent door refresh.
+- Run Edit Run 0.2.191 is pinned, including its Base agent door refresh.
 - A private company answers file gives a fresh wiki the company's name and a
   populated **Welcome** page in **General**. The owner can edit the content in
   Slate, and setup preserves completed wikis.
