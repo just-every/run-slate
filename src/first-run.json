@@ -1,0 +1,9 @@
+{
+  "opens": "/app with a Welcome page in General",
+  "takes": {
+    "about": { "label": "company overview", "optional": true },
+    "offers": { "label": "offers for the wiki", "optional": true },
+    "people": { "label": "staff names and roles for the private wiki", "optional": true },
+    "hours": { "label": "hours for the wiki", "optional": true }
+  }
+}

@@ -7,8 +7,9 @@ import { readRuntimeConfig } from "../../src/core/platform/config/runtime";
 import { FirstRunShell } from "../../src/core/app/ui/FirstRunShell";
 import { WorkspaceProvider } from "../../src/core/app/ui/WorkspaceContext";
 import type { WorkspaceSnapshot } from "../../src/core/app/ui/workspaceSnapshot";
+import { hostedCompanyFirstRun, localCompanyFirstRun } from "./company-first-run-journey";
 
-test("the first-run page shows the card mark beside the owner's name for the product and the signed-in owner's address", async () => {
+test("the first-run page shows the card mark beside the owner's name for the product and the signed-in owner's address, and company setup requires owner proof", async () => {
   const snapshot = {
     member: { id: "member", workspaceId: "workspace", workspaceName: "Northwind", email: "rosa@example.com", displayName: "Rosa", initials: "R", role: "owner" },
     workspace: { name: "Northwind" }, setup: { required: true, canComplete: true }, navigation: {}, profile: { profile: "core-wiki" },
@@ -45,4 +46,7 @@ test("the first-run page shows the card mark beside the owner's name for the pro
     expect(withoutBusiness).toMatch(/<input[^>]*value=""/);
     expect(withoutBusiness).not.toContain(carriedName);
   }
+
+  await hostedCompanyFirstRun();
+  await localCompanyFirstRun();
 });

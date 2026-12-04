@@ -1,13 +1,21 @@
 {
-  "version": "0.4.6",
-  "previousVersion": "0.4.5",
-  "date": "2026-12-02",
-  "contractChanges": {},
+  "version": "0.4.7",
+  "previousVersion": "0.4.6",
+  "date": "2026-12-04",
+  "contractChanges": {
+    "WORK-013": {
+      "change": "changed",
+      "summary": "Verified company setup completes Slate’s first run with the company name and a populated Welcome page in General. Without company answers, the existing first-run paths remain available.",
+      "securityConsequences": "Company content is written under native workspace grants after owner proof. Setup publishes no anonymous content and preserves previously completed workspaces."
+    }
+  },
   "extensionPointChanges": [],
-  "migrations": [],
+  "migrations": [
+    "migrations/core/0070_member_signin_door.sql"
+  ],
   "breaking": false,
-  "publicReleaseNotes": "Slate's Notion importer now takes a database exported on its own. A Notion Markdown & CSV zip that holds only the database's `_all.csv`, with no Markdown pages, is reviewed and imported as that database with every row; 0.4.5 refused it because the zip had no pages. When Notion writes a database's current view beside its full table, only the full table is imported and the view is listed under Warnings, so no row arrives twice, and a page link to the view opens the database. A zip with neither pages nor CSV databases is still refused, now saying so. Workspace exports with pages import exactly as before. Adds `importers.json` so Run Edit Run's Move in step names Slate's own Notion and Confluence importer at Settings, Import & export. No migrations.\n\nBack up with `rer export` before updating from 0.4.5. Upgrade in place with rer 0.2.158; there are no migrations and nothing to rename. Sign in, open Settings, then Import & export, and confirm the workspace opens. A first rer deploy with no mail settings no longer refuses: from a computer connected to a Run Edit Run Business it asks the Business for its relay sender and sign-in mail goes through the relay to the Business owner; from any other computer it deploys with mail off and prints the rer signin command. A chosen provider deploys as before.",
-  "agentUpdateInstructions": "Back up with `rer export` before updating from 0.4.5. Upgrade in place with rer 0.2.158; there are no migrations and nothing to rename. Sign in, open Settings, then Import & export, and confirm the workspace opens.",
+  "publicReleaseNotes": "Slate now pins Run Edit Run 0.2.190. Use a private company answers file to start a named workspace with a populated Welcome page in General. Company information stays inside the wiki. The read-only MCP door lists and reads pages under the sponsoring member’s permissions. The generated agent guide and Base instructions show how to start, adapt and update Slate.\n\nMigration 0070 adds single-use member sign-in grants for rer signin --as operator or --as EMAIL. Grants expire after 15 minutes and are unavailable while SAML sign-in is enforced. Back up with rer export before upgrading from 0.4.6.",
+  "agentUpdateInstructions": "Back up with `rer export` before updating from 0.4.6. Upgrade in place with rer 0.2.190 and apply migration 0070. Open the existing workspace and confirm its pages and grants. Check both read-only tools at /mcp if you use the company agent.",
   "launchProfile": {
     "default": "core-wiki",
     "binding": "SLATE_PROFILE",

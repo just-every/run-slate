@@ -1,10 +1,8 @@
 # Working on this edition
 
-> `HANDOVER.md` records the current verification scope and remaining requirements.
-
 This repository contains the editable source of the owner's product. Slate's
 public source repository is `just-every/run-slate`
-(https://github.com/just-every/run-slate). Read `CONTRACT.md`, `BASELINE.md`, `seed.json`, `HANDOVER.md`, actual package
+(https://github.com/just-every/run-slate). Read `CONTRACT.md`, `BASELINE.md`, `seed.json`, actual package
 scripts and existing customisations before changing behaviour. Use `README.md`
 where present; distinguish product requirements from implemented scope and
 verification coverage.
@@ -13,7 +11,7 @@ binding until the owner changes them.
 
 ## About this product
 
-The following describes the product requirements; consult its handover for implemented scope.
+The following describes the product requirements; consult `ACCEPTANCE.md` for implemented scope.
 
 Slate is a knowledge workspace for one business — the family a Notion user and a Confluence user both arrive from. The primary record is a page: a title, an icon, a cover, a byline and a body of blocks, living in a tree inside a container, commented on in place, versioned, shared with named people and groups, and exposed to the anonymous web only by an explicit act. Members organise pages into containers, keep structured records in the same tree, search everything they may read, and ask AI over that same access boundary.
 

@@ -1,6 +1,6 @@
 # Slate flagship: contract and delivery plan
 
-**Requirements and current scope.** Slate v0.2.0 defaults to the core-wiki profile. Federation, granted actions and sustained inquiry remain explicit flagship development functionality with full acceptance pending. [ACCEPTANCE.md](./ACCEPTANCE.md) governs all 220 current product clauses, 22 baseline obligations, eight policy profiles and six journeys. The requirements below remain binding; they do not establish provider, prospective-value or public-release acceptance. [HANDOVER.md](./HANDOVER.md) records current source behavior and verification limits.
+**Requirements and current scope.** Slate v0.2.0 defaults to the core-wiki profile. Federation, granted actions and sustained inquiry remain explicit flagship development functionality with full acceptance pending. [ACCEPTANCE.md](./ACCEPTANCE.md) governs all 220 current product clauses, 22 baseline obligations, eight policy profiles and six journeys. The requirements below remain binding; they do not establish provider, prospective-value or public-release acceptance.
 
 ## Product record and authority model
 
@@ -72,7 +72,7 @@ Existing privacy and lifecycle guarantees are not negotiable shortcuts: `LIFE-00
 
 Preserve the current eight edition policies and all stored profile data: `page.lifecycle.v1` (`LIFE-006`), `page.access.v1` (`SHARE-005`), `page.public-access.v1` (`WEB-007`), `page.version.v1` (`REV-007`), `page.status.v1` (`STAT-005`), `container.access.v1` (`CONT-008`), `record.page-parity.v1` (`DB-010`), and `automation.scope.v1` (`AUTO-005`). Keep both profile values testable; a UI change must not delete the other profile's data or silently widen access.
 
-Continue importing each incumbent's own export under `IMP-002` and `IMP-003`, report unmapped constructs, and keep archive extraction under `IMP-004`. Anonymized Notion, Confluence, Google Docs and Word-produced fixtures are present, with provenance in their fixture directories. Fixture checks do not establish complete persistent import and restore acceptance; see [handover](./HANDOVER.md). Add connected sync as a separate capability; it does not replace import or make imported content current forever.
+Continue importing each incumbent's own export under `IMP-002` and `IMP-003`, report unmapped constructs, and keep archive extraction under `IMP-004`. Anonymized Notion, Confluence, Google Docs and Word-produced fixtures are present, with provenance in their fixture directories. Fixture checks do not establish complete persistent import and restore acceptance; see [the acceptance gates](./ACCEPTANCE.md). Add connected sync as a separate capability; it does not replace import or make imported content current forever.
 
 Never reuse the retired planning IDs: `BRIEF-001–008`, `DECI-001–005`, `PLAN-001–009`, `MILE-001–004`, `TASK-001–008`, `RISK-001–004`, `EVID-001–008`, `WORK-002`, `WORK-004`, `WORK-005`, and `SAVE-007`. The former planning product was removed; the new decisions and evidence lifecycle must be authored through the accepted page/workspace model and new clause IDs where required.
 
@@ -101,7 +101,7 @@ The full flagship additionally covers multiple real connector families; per-user
 
 ## Acceptance journeys and measures
 
-The source contains core-wiki and flagship implementation with bounded local tests, including 191 explicitly planned contract tests. Those tests do not establish full end-to-end product, deployment, live connector or prospective-value acceptance. Use [HANDOVER.md](./HANDOVER.md) for current verification limits and [ACCEPTANCE.md](./ACCEPTANCE.md) for the required evidence. Each candidate needs freshly executed checks and current provider observations.
+The source contains core-wiki and flagship implementation with bounded local tests, including 191 explicitly planned contract tests. Those tests do not establish full end-to-end product, deployment, live connector or prospective-value acceptance. See [ACCEPTANCE.md](./ACCEPTANCE.md) for the required evidence. Each candidate needs freshly executed checks and current provider observations.
 
 Release evidence must include the following real semantic journeys:
 

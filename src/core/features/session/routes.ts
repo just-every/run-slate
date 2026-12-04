@@ -1,3 +1,4 @@
+import { companyContent } from '../workspace/company-first-run';
 import { nativeSamlPolicy } from './saml/policy';
 import { createSamlRoutes } from './saml/routes';
 import { ownerClaim } from "./owner-claim";
@@ -10,7 +11,7 @@ import type { RuntimeConfig } from "../../platform/config/runtime";
 import { ApiProblem } from "../../app/problems";
 import { error } from "../../shared/errors";
 import { sessionDigest } from "../../platform/auth/token";
-import { createSlateAuth, slateBranding, slateSessions } from "./auth";
+import { createSlateAuth, isSlateLocalCli, slateBranding, slateSessions } from "./auth";
 import { acceptInvitation, previewInvitation } from "../workspace/invitations";
 import { invitationAcceptedPage, invitationPage } from "../workspace/invitation-page";
 import { bootstrapOwner } from "../workspace/bootstrap";
@@ -59,12 +60,16 @@ export function createSessionRoutes() {
       const form = c.req.header("content-type")?.split(";", 1)[0]!.trim().toLowerCase() === "application/x-www-form-urlencoded";
       const input = form ? schema.parse(await c.req.parseBody({ all: true })) : await parseBody(c.req, schema);
       const config = c.get("runtimeConfig");
-      // The configured setup mailbox claims an empty installation; it still must prove possession.
-      await bootstrapOwner(c.env.DB, config, input.email);
+      // Hosted owners can request mailbox proof. The local installer claims a company wiki with its CLI proof.
+      const company = c.env.RER_DEMO !== '1' ? companyContent : undefined;
+      const localCompany = config.localDevelopment && company !== undefined;
+      if (!localCompany || await isSlateLocalCli(c.req.raw, config)) {
+        await bootstrapOwner(c.env.DB, config, input.email, undefined, undefined, localCompany ? company : undefined);
+      }
       // A no-script form has no status key of its own; a server key still records its delivery for Settings.
       const requestKey = input.requestKey ?? (form ? crypto.randomUUID() : undefined);
       const delivery = { requestDigest: requestKey ? await requestDigest(config.sessionSecret, input.email, requestKey) : undefined, failure: undefined as string | undefined };
-      const { auth } = await createSlateAuth(c.env.DB, config, { delivery });
+      const { auth } = await createSlateAuth(c.env.DB, config, { delivery, demo: c.env.RER_DEMO === '1' });
       try { await auth.requestMagicLink(c.req.raw, { email: input.email, returnTo: "/app" }); }
       catch (cause) { authProblem(cause, delivery.failure); }
       // Every request gets the same acknowledgement; no member lookup is exposed.
@@ -80,7 +85,7 @@ export function createSessionRoutes() {
       return c.json({ state, errorDetail, nextAttemptAt, canRetry });
     })
     .on(["GET", "HEAD", "POST"], [...BASE_AUTH_PATHS], async c => {
-      const { handle } = await createSlateAuth(c.env.DB, c.get("runtimeConfig"), { waitUntil: promise => c.executionCtx.waitUntil(promise) });
+      const { handle } = await createSlateAuth(c.env.DB, c.get("runtimeConfig"), { waitUntil: promise => c.executionCtx.waitUntil(promise), demo: c.env.RER_DEMO === '1' });
       const response = await handle(c.req.raw);
       // With SSO off no provider owns the callback, and Base answers null for it.
       if (!response) return c.json(error("NOT_FOUND", "Not found."), 404);

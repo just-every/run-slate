@@ -25,6 +25,12 @@ test("the development Worker serves the Start documents and the Hono families", 
     runtime = await startViteRuntime(persistPath);
     const { baseUrl } = runtime;
 
+    for (const source of ["/src/first-run.json", "/src/branding.json"]) {
+      const response = await fetch(baseUrl + source, { redirect: "manual" });
+      assert.ok([403, 404].includes(response.status), `Company source must stay private: ${source}`);
+      await response.body?.cancel();
+    }
+
     // Hono: health reports only the dependencies it actually round-tripped,
     // and a null deployment identity outside a Base deploy.
     const health = await fetch(`${baseUrl}/health`);

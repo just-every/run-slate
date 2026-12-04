@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.4.7 — 2026-12-04
+
+- Run Edit Run 0.2.190 is pinned, including its Base agent door refresh.
+- A private company answers file gives a fresh wiki the company's name and a
+  populated **Welcome** page in **General**. The owner can edit the content in
+  Slate, and setup preserves completed wikis.
+- The generated guide describes the agent's two read-only MCP tools. Slate's
+  agent instructions inherit Base's setup, adaptation and update workflow.
+  [Agent access](docs/agents.md)
 
 An agent can now see a deployed Slate signed in: `rer signin --as operator` (rer with the member door) prints a one-time link that signs in a member, `operator@rer.invalid` (added as a member on first use, shown in the team list), never the owner, on any deployment, mail on or off. Slate keys its own email links, so rer writes a single-use grant naming the email (only the token's SHA-256) into the new `oa_member_signins` table, and Slate confirms it at `/auth/member-signin`: an active full member, never an owner or guest, only after the owner has claimed the installation and not while company sign-in (SAML) is enforced, once, within 15 minutes. `--as EMAIL` takes an existing active member. Adds migration 0070; no shipped migration changes.
 
@@ -2979,7 +2987,7 @@ The owner accepted the complete flagship and sustained-inquiry requirements on
 separate `DOCS-001` public-documentation addition. All 22
 [baseline obligations](BASELINE.md) remain. STAT-003/004 and all eight policy
 clauses and their values remain unchanged. [RELEASE.json](RELEASE.json) records
-exact old/new wording. See HANDOVER.md for current source verification limits.
+exact old/new wording. See ACCEPTANCE.md for the verification scope.
 
 This document establishes requirements, not acceptance. The captured foundation
 baseline was 0/191 product clauses and 2/22 baseline clauses satisfied. New code,

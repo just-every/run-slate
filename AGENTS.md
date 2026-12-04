@@ -1,53 +1,81 @@
-# Working on Slate
+# Slate: agent instructions
 
-## Run it locally
+Slate is a Run Edit Run seed at just-every/run-slate with the run site run-slate.com.
+Run commands from the seed root. Use the exact `@runeditrun/rer` version in
+`package.json` for package-mode seeds. For example, run
+`npx -y --cache .rer-home/npm @runeditrun/rer@PIN dev` with the recorded pin.
 
-Use Node.js 22.20.0 and pnpm 10.12.4, with `rer` installed (`npm install -g @runeditrun/rer`; the checkout pins its own `@runeditrun/rer` 0.2.73 in package mode, so change the pin with `pnpm add -D -E @runeditrun/rer@X` then `rer install`). From the checkout root:
+## Launch for review
 
-```sh
-rer install
-rer setup --owner-email owner@example.test
-rer dev
-```
+Run `rer dev` for a local look. It sets up a fresh checkout on its own.
+Share the ready address and keep `RER_OPEN`, a sign-in credential, private to
+the owner. Stop with `rer dev --stop` before building or verifying.
 
-Use your own email. Setup leaves no server running; dev starts the app with Vite HMR and prints a one-click `RER_OPEN` link. Mail is silently suppressed locally. Stop dev with Ctrl-C before checks or data movement.
+## Set up for a company
 
-```sh
-rer verify
-rer export --output exports/installation.rer
-rer reset --yes
-rer import --input exports/installation.rer --yes
-rer deploy --environment production --dry-run
-rer describe
-```
+Run `rer install`, then `rer setup --answers PATH --non-interactive` with
+a private mode-0600 JSON file keyed by `rer-setup.json`. Use the company's
+approved details and owner mailbox. Keep answers, credentials and sign-in
+links out of Git and logs. Use `rer dev` to check setup and sign-in locally.
+Follow [bring-it-up](https://github.com/runeditrun/agent-harness/blob/main/skills/bring-it-up/SKILL.md)
+for handover and owner approvals.
 
-Export before a destructive reset. Import requires an empty destination, then setup with the archived owner's email; or set up first with any archived full member's (not a guest's, not a removed member's) email, who becomes the only active owner; an archive with more than one owner needs that choice. Reset removes only the printed local inventory. Deployment dry run validates/builds locally with no provider requests; authorized `rer deploy --environment production` provisions the owner account and checks health. Read OPERATIONS.md for its required inputs.
+## Change, deploy and prove
 
-Slate is a self-hosted team wiki. Public source is `just-every/run-slate`. Read README.md, CONTRACT.md, BASELINE.md, OPERATIONS.md and HANDOVER.md for requirements and evidence.
+Read `CONTRACT.md` and the seed notes below. Change the UI, rules, schema or
+infrastructure to meet the company’s requirements. Run typecheck, the affected
+journeys and `rer build`. Use the owner-approved account and settings for
+`rer deploy`. After an authorized deployment, run `rer smoke` against that
+environment and check the declared job and its cleanup. Use synthetic records
+and local mail sinks during development. The owner handles provider sign-in
+and payments.
 
-Keep production behavior real: no mock application code, semantic fallbacks, hidden failures or disabled obsolete implementations. Mocks belong only in tests. Preserve owner data and applied migrations. Owners may modify every source layer; integration may use merges, reapplication or a rewrite, with the resulting requirements verified.
+## Take an update
 
-One Cloudflare Worker serves Hono APIs and TanStack Start documents. Hono owns `/auth/confirm`, `/health`, `/api`, `/api/*` and `/p/*`; the native anonymous `/app` preflight precedes Start. Server functions revalidate sessions independently. Keep secrets and server dependencies out of browser bundles, enforce authorization server-side, and use durable storage for authoritative state.
+Follow [take-update](https://github.com/runeditrun/agent-harness/blob/main/skills/take-update/SKILL.md)
+to merge the release tag and rehearse schema changes on restored data.
+For a rer pin move, run `node /path/to/base/foundation/pin-move.mjs --to VERSION`
+from the seed root. Review the reported migrations and run the door tests.
+Regenerate the edition source lock after the last source or documentation change.
 
-The owner decision of 10 October 2026 narrows Slate's exemption to own accounts, sessions and roles. Base operator-auth (byte-exact copies at rer-v0.2.73) signs people in through the native accounts and proof adapters in src/core/features/session/native over Slate's members, sessions and member_identity_bindings; never add Base account or session tables or a second owner ledger. Preserve WORK-008, WORK-009 and WORK-010; WORK-015's incumbent provider uses Base's pinned legacy-rs256 configuration. New sensitive operations call requireStepUp (src/core/features/session/step-up.ts). Dev identity lives only in the local entry src/dev/server.ts. See CONTRACT.md.
+## Agent door and data
 
-The maintained stack is TypeScript, React, TanStack Start/Router, Hono, Tailwind and Drizzle on D1, with R2 files and Queues jobs. Feature routers mount in src/core/app/mount-features.ts; documents live in src/routes; session-checked loaders are in src/core/app/loaders.ts. Changes to the pinned rendering split require emitted-Worker access checks, not a successful bundle alone. The request ownership table and emitted-artifact checks define the rendering acceptance boundary.
+Keep the shared [agent door](https://github.com/runeditrun/base/blob/main/modules/agent-door/ADOPTING.md)
+and its declared conformance journey current with the rer pin. Enforce live
+authority, scoped grants and consent at the server. Require native human
+approval when the door declares it. Preserve audit and erasure guarantees.
 
-After intentional source changes, run `pnpm integration:sync`, stage intended files, then `pnpm source:lock` and `pnpm source:check`. Run affected suites; import changes require `pnpm test:imports`, and release/source changes require `pnpm test:release-source`.
+Keep applied migrations byte-for-byte and put schema changes in new numbered
+files. Back up before destructive work and rehearse restore in an empty
+destination. Use the product’s signed-in move-in flow to review and reconcile
+incoming records. Keep exports private and follow
+[backup-and-restore](https://github.com/runeditrun/agent-harness/blob/main/skills/backup-and-restore/SKILL.md).
+List new Markdown in `docs/site.json` as a page or GitHub-only file.
 
-Public docs live at `/docs` (DOCS-001), rendered at build time from the repository's Markdown: list every new Markdown file in `docs/site.json` as published or GitHub-only with a reason (an unlisted file fails `rer verify`), and keep published pages to the default core-wiki profile.
+<!-- The sections above are Base's, regenerated from Base's foundation/template/AGENTS.md. Everything below is this seed's own and is kept as it is. -->
 
-Preserve every requirement ID and assertion. A deliberate requirement amendment states the affected IDs, replacement behavior and security consequences in CONTRACT.md and RELEASE.json. Update tests and the exact test specifications in tests/requirements together; those registries distinguish supporting regressions from full requirement acceptance. Never report planned clauses or local synthetic provider tests as live acceptance. Anonymized incumbent fixtures retain archive formats, entry counts, structural edge cases and expected relationships; maintain those properties when changing them.
+## Working on Slate
 
-The default profile is core-wiki. Flagship is explicitly configured development functionality; enabling it does not grant authority, enable AI or establish product acceptance. The MAIL-002 amendment dated 7 October 2026 requires duplicate-safe retry: SendGrid uncertain sends stay held for provider review; a receipt proves acceptance only, not inbox delivery.
-
-`MAIL_PROVIDER` is an explicit deployment input (`rer`, `resend`, `sendgrid` or `none`), deployed as the runtime variable of the same name; do not restore a provider default. Deploy reads the unprefixed `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY`, the names Run Edit Run's mail settings use; there are no `SLATE_`-prefixed mail names. Development mail is allowed only with `LOCAL_DEVELOPMENT=true` and an exact loopback origin. Deployment and remote provider operations need the caller's authorization. `rer setup` prepares local native settings and owner sign-in; `rer deploy --environment NAME` uses Base deploy-kit for owner-account resources, secrets, migrations and health. Record local, deployed and provider evidence separately. Stop servers and watchers started for checks when finished.
-
-Managed hosting uses the copied Base `rer` mail relay adapter and needs no owner provider account. RER Configure fills and hides `MAIL_PROVIDER=rer`, `MAIL_FROM`, `MAIL_RELAY_URL` and private `MAIL_API_KEY`, generating the installation/environment credential. Never expose that credential or the upstream provider key. Free and Assisted hosting retain own-account Resend/SendGrid options; owner-account `rer deploy` takes an own provider only as explicit `MAIL_PROVIDER=resend` or `sendgrid`; with no mail input at all it asks a connected Business for its relay sender, or deploys with mail off. Local dev and demo suppress mail silently per rer 0.2.22; sign-in is one click. Relay acceptance is not inbox delivery; record deployed relay evidence separately from local checks.
-
-## Lander-Regenerate
-
-CONTRACT.md remains the status and evidence source. Regenerate the contract views before locking source, then check them with `node src/base/runtime/contract-docs.mjs check`. This updates the summary counts, ACCEPTANCE.md and docs/CLAIMS.md while retaining other clauses. After regeneration, stage intended files, run `pnpm source:lock` last, then `pnpm source:check`.
+- Use `rer setup --answers FILE` with an owner-only answer file. Supply
+  `SETUP_OWNER_EMAIL`, `company.name`, and any company overview, offers, staff
+  roles or hours. The defaults-only flow uses Slate's native first-run wizard.
+- Keep the Welcome page under native workspace grants. Only a verified owner
+  setup can seed it. Keep existing workspaces, archives and applied migrations
+  intact, and keep private answers and credentials out of commits and browser
+  bundles.
+- Preserve WORK-008, WORK-009, WORK-010 and WORK-015. Slate owns its native
+  accounts, roles and sessions. Use its proof adapters and require a fresh
+  native step-up for sensitive operations. Dev identity lives in
+  `src/dev/server.ts`.
+- Read `CONTRACT.md` and `OPERATIONS.md` before changing product behavior or
+  deployment. The default profile is core-wiki. Use `agent-surface.json` for
+  the company agent's tools and regenerate `docs/agents.md` with
+  `node scripts/agent-docs.mjs --write`.
+- Keep MAIL-002 delivery handling. Select hosted mail through the unprefixed
+  `MAIL_PROVIDER`, `MAIL_FROM`, `MAIL_RELAY_URL` and `MAIL_API_KEY` settings.
+- Check affected suites and update their requirement specifications for
+  behavior changes. Run `pnpm integration:sync`, stage the edits, then run
+  `pnpm source:lock` and `pnpm source:check`. Register new Markdown in
+  `docs/site.json`.
 
 Lander-Regenerate: node src/base/runtime/contract-docs.mjs write
-Lander-Regenerate: node scripts/edition-authoring/cli.mjs lock

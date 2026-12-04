@@ -2,6 +2,7 @@ import { nativeSamlPolicy } from '../saml/policy';
 import type { NativeProofPersistence } from '../../../../../modules/operator-auth/identity/email-link/index.mjs';
 import { mutationGuard } from '../../../app/operations';
 import { actorFence, guard, personFence, TENANT, version, type SessionStore, type SlatePerson, type SlateRole } from './store';
+import type { prepareCompanyFirstRun } from '../../workspace/company-first-run';
 
 interface ProofRow { kind: 'magic' | 'step_up'; member_id: string; authority_version: number; email: string; expires_at: number; return_to: string }
 
@@ -10,7 +11,7 @@ interface ProofRow { kind: 'magic' | 'step_up'; member_id: string; authority_ver
  * the current-authority recheck and session issuance or proof recording are
  * one D1 batch; a refused guard aborts all of it.
  */
-export function createNativeProofs(store: SessionStore): NativeProofPersistence<SlateRole> {
+export function createNativeProofs(store: SessionStore, prepareFirstRun?: (ownerId: string) => ReturnType<typeof prepareCompanyFirstRun>): NativeProofPersistence<SlateRole> {
   const { db } = store;
   const live = async (hash: string, now: number, kind: ProofRow['kind']) => db.prepare(`SELECT r.* FROM auth_proofs r JOIN members m ON m.id=r.member_id
     WHERE r.hash=? AND r.kind=? AND r.used_at IS NULL AND r.revoked_at IS NULL AND r.expires_at>? AND m.workspace_id=${TENANT} AND m.status='active'
@@ -36,11 +37,19 @@ export function createNativeProofs(store: SessionStore): NativeProofPersistence<
     },
     async consumeLink({ digest, person, now, returnTo }) {
       // An email confirmation is itself a fresh app-local proof for step-up.
-      return store.issue({ person: person as SlatePerson, kind: 'native', now, returnTo, freshProof: true, statements: [
+      const statements = [
         db.prepare("UPDATE auth_proofs SET used_at=? WHERE hash=? AND kind='magic' AND member_id=? AND authority_version=? AND email=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?")
           .bind(now, digest, person.id, person.version, person.email, now),
         mutationGuard(db, 'SELECT changes()=1', []),
-      ] });
+      ];
+      const plan = person.role === 'owner' ? await prepareFirstRun?.(person.id) : undefined;
+      const issue = (firstRun: D1PreparedStatement[]) => store.issue({
+        person: person as SlatePerson, kind: 'native', now, returnTo, freshProof: true,
+        statements: [...statements, ...firstRun],
+      });
+      const session = await issue(plan?.statements ?? []);
+      // Another confirmation or the wizard may have finished first run during this claim.
+      return !session && plan && !await plan.stillEligible() ? issue([]) : session;
     },
     revokeLink: (id, now) => db.prepare('UPDATE auth_proofs SET revoked_at=COALESCE(revoked_at,?) WHERE id=?').bind(now, id).run(),
     async stepUpPreview(digest, now) {

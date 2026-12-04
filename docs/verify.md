@@ -99,7 +99,7 @@ The owner accepted the complete flagship and sustained-inquiry requirements on
 separate `DOCS-001` public-documentation addition. All 22
 [baseline obligations](BASELINE.md) remain. STAT-003/004 and all eight policy
 clauses and their values remain unchanged. [RELEASE.json](RELEASE.json) records
-exact old/new wording. See HANDOVER.md for current source verification limits.
+exact old/new wording. See ACCEPTANCE.md for the verification scope.
 
 This document establishes requirements, not acceptance. The captured foundation
 baseline was 0/191 product clauses and 2/22 baseline clauses satisfied. New code,

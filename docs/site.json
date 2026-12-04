@@ -117,10 +117,6 @@
       "reason": "Plan for development-only functionality outside the default profile"
     },
     {
-      "source": "HANDOVER.md",
-      "reason": "Maintainer orientation and current verification scope"
-    },
-    {
       "source": "OPERATIONS.md",
       "reason": "Maintainer operating description that also covers development-only inputs; the operator steps are in Install and deploy"
     },
@@ -257,10 +253,6 @@
       "reason": "Pinned Base import door integration reference for maintainers."
     },
     {
-      "source": "RULINGS.md",
-      "reason": "Owner and ct decisions governing the target contract"
-    },
-    {
       "source": "docs/contract/DONE-AUDIT.md",
       "reason": "Clause-by-clause carried-done journey review"
     },
@@ -277,7 +269,7 @@
       "reason": "Retained full-product acceptance gates and qualification guidance"
     },
     {
-      "source": "docs/AGENT-ACCESS.md",
+      "source": "docs/agents.md",
       "reason": "The company agent door (MCP tools, policy and Pause), for the coding and company agents that connect to it"
     }
   ]

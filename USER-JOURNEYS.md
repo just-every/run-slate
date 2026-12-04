@@ -1,6 +1,6 @@
 # Slate flagship user journeys
 
-**Accepted requirements; qualification pending.** The owner accepted the full flagship and sustained-inquiry scope on 27 September 2026. [ACCEPTANCE.md](./ACCEPTANCE.md) governs all 220 current product clauses, 22 baseline obligations, all eight policy profiles and all six journeys. The historical 0/191 foundation count does not describe the current source. Examples below specify required behavior, not evidence of provider, prospective-value or public-release acceptance. Current execution and remaining gates are recorded in [HANDOVER.md](./HANDOVER.md).
+**Accepted requirements; qualification pending.** The owner accepted the full flagship and sustained-inquiry scope on 27 September 2026. [ACCEPTANCE.md](./ACCEPTANCE.md) governs all 220 current product clauses, 22 baseline obligations, all eight policy profiles and all six journeys. The historical 0/191 foundation count does not describe the current source. Examples below specify required behavior, not evidence of provider, prospective-value or public-release acceptance.
 
 The interaction rule is simple: people name the outcome; Slate gathers, checks, and follows through under existing authority. Results show uncertainty, paid effects, audience, and pending work. “Why?” opens sources, revisions, scope, authority, cost, impact, and receipts. Pages, comments, tree, sharing, history, imports, and publishing remain useful for collaboration. Task and research views show the same records; they are not a new catalogue to set up.
 

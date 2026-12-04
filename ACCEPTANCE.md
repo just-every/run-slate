@@ -207,7 +207,7 @@ Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE
 
 Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE-ROLE-001
 
-**Requirement.** An owner claimed through RER’s verified bootstrap or signed claim receives the configured deployment name, a General space and a Welcome page atomically, with first run complete; the name, space and page remain editable. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
+**Requirement.** An owner claimed through RER’s verified bootstrap or signed claim receives the configured deployment name, a General space and a Welcome page atomically, with first run complete. When setup includes company answers, a verified owner setup completes first run with the company name and a populated Welcome page in General. The name, space and page remain editable. Protocol and representation details are in [wiki doors](docs/wiki-doors.md).
 
 **Acceptance.**
 1. A local deployment runs a short wizard that names the workspace, creates the first container and its first page, and ends on an invitation step that can be skipped.
@@ -215,6 +215,7 @@ Core · published · **partial** · Cites BASE-ACCESS-001, BASE-ACCESS-002, BASE
 3. Its native owner wizard lives at setup screen: unfinished owners are redirected there from operator app routes after sign-in; completed setup and later members proceed to workspace screen.
 4. The same native session and owner authorization guard the route and completion API.
 5. Claimed owner gets name, General space and Welcome page atomically; local wizard runs once at the documented public door and later members go to the documented public door.
+6. Company setup populates one workspace-visible page under native grants after owner proof. It creates no anonymous exposure, skips demos and preserves completed workspaces on repeated setup.
 
 **Evidence.** `tests/qualification/backend/emitted.mjs`  Supporting candidate regressions: `tests/qualification/ui-convergence/browser-support.mjs` — "setupWorkspace" via the existing responsive core journeys (wizard, native session refusals, later invited members and replay); `tests/flagship/core/owner-bootstrap.case.ts` — "ownerBootstrapCase" via `tests/flagship/core/preview-owner-signin.test.ts` (both owner claim doors, configured name, editable defaults and atomic rollback); `tests/e2e/managed-first-open.mjs` — "managedFirstOpen" via the emitted admission registration (ready workspace and persisted edits).
 **Gap.** evidence tests are not loaded by any Verify job or named scheduled job: `tests/qualification/backend/emitted.mjs`.

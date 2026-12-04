@@ -14,6 +14,7 @@
         "kind": "local",
         "paths": [
           "src/branding.json",
+          "src/first-run.json",
           "src/core",
           "src/dev",
           "src/editor-init.ts",

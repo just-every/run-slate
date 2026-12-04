@@ -12,6 +12,27 @@ import { loadLocalSettings, localPaths } from "./scripts/installer/settings.mjs"
 import { archiveOutputGuard } from "@runeditrun/rer/archive-output";
 import { docsSite } from "./src/core/features/docs/build/plugin.ts";
 
+const privateCompanyFiles = ["**/src/first-run.json", "**/src/branding.json"];
+
+function privateCompanySource(): Plugin {
+  return {
+    name: "slate-private-company-source",
+    configureServer(server) {
+      // Deny browser requests while leaving Vite's Worker module loader able to read the answers.
+      server.middlewares.use((request, response, next) => {
+        let pathname: string;
+        try {
+          pathname = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+        } catch {
+          return next();
+        }
+        if (!/(?:^|\/)(?:first-run|branding)\.json(?:\/|$)/.test(pathname)) return next();
+        response.writeHead(404, { "cache-control": "no-store" }).end();
+      });
+    },
+  };
+}
+
 export default defineConfig(async ({ command, isPreview }) => {
   const paths = localPaths();
   const configPath = command === 'build' && !process.env.SLATE_WRANGLER_CONFIG_PATH && existsSync('wrangler.toml') ? 'wrangler.toml' : paths.configPath;
@@ -59,6 +80,7 @@ export default defineConfig(async ({ command, isPreview }) => {
     deny: ["**/.rer/**", "**/.seed/**", "**/exports/**", "**/*.rer", "**/.env*", "**/.dev.vars*", "**/.git/**"],
   } },
   plugins: [
+    privateCompanySource(),
     seedIcons(),
     demoSockets(),
     ...(carry ? [carry.businessCarryWatch(process.cwd())] : []),
@@ -77,6 +99,7 @@ export default defineConfig(async ({ command, isPreview }) => {
     // deployment's configured capabilities, and `/app` is a session surface.
     // Discovery and crawling stay off so a link can never pull one in.
     tanstackStart({
+      importProtection: { client: { files: privateCompanyFiles } },
       prerender: {
         enabled: false,
         autoStaticPathsDiscovery: false,

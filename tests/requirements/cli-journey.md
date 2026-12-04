@@ -93,6 +93,8 @@ The CLI flagship credential leg explicitly configures its private development pr
 The guest invitation case removes its obsolete 24-hour lifetime pin; requested guest access expiry, pending/accepted grants, replay, expired access and revocation behavior remain checked.
 
 
+The first-run profile test exercises the setup shell and requests sign-in through Slate's native doors. Its hosted journey captures delivery at the test-only mail edge, checks that preview writes no content, confirms the owner proof and finds a named workspace with a private Welcome page. Its local journey checks that a browser request cannot consume the claim, that the installer proof can, and that repeating it keeps an owner edit. The foundation runtime suite checks anonymous development requests for company source files.
+
 ## Member appearance journey
 
 WORK-012 is exercised by `themeJourney` in `tests/qualification/ui-convergence/theme-journey.mjs`, through `settingsJourney` in `tests/qualification/ui-convergence/reading-journeys.mjs`. The existing desktop outline and phone tree registrations in `tests/qualification/ui-convergence/journeys.test.mjs` load it in push Verify. No registration is added.
