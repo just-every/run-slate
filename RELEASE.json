@@ -10,8 +10,8 @@
     "0072_agent_access_revocations.sql"
   ],
   "breaking": false,
-  "publicReleaseNotes": "A paired Business can verify the active Slate owner with a signed request and retire an individual agent access token. Installation backups retain token denials and omit installer grants. Installer grant issuance remains closed. This release also adds one-time member sign-in through `rer signin --as operator` after the owner claims the workspace. It cannot sign in an owner or guest and is unavailable while SAML is enforced.\n\nBefore updating from 0.4.6, use `rer export` and rehearse restore on a separate copy. Keep settings, private configuration and local edits. Use rer 0.2.242 and apply migrations 0070 through 0072 in order. Sign in and verify the owner and workspace pages.",
-  "agentUpdateInstructions": "Before updating from 0.4.6, use `rer export` and rehearse restore on a separate copy. Keep settings, private configuration and local edits. Use rer 0.2.242 and apply migrations 0070 through 0072 in order. Sign in and verify the owner and workspace pages.",
+  "publicReleaseNotes": "A paired Business can verify the active Slate owner with a signed request and retire an individual agent access token. Installation backups retain token denials and omit installer grants. Installer grant issuance remains closed. This release also adds one-time member sign-in through `rer signin --as operator` after the owner claims the workspace. It cannot sign in an owner or guest and is unavailable while SAML is enforced.\n\nBefore updating from 0.4.6, use `rer export` and rehearse restore on a separate copy. Keep settings, private configuration and local edits. Use rer 0.2.243 and apply migrations 0070 through 0072 in order. Sign in and verify the owner and workspace pages.",
+  "agentUpdateInstructions": "Before updating from 0.4.6, use `rer export` and rehearse restore on a separate copy. Keep settings, private configuration and local edits. Use rer 0.2.243 and apply migrations 0070 through 0072 in order. Sign in and verify the owner and workspace pages.",
   "launchProfile": {
     "default": "core-wiki",
     "binding": "SLATE_PROFILE",

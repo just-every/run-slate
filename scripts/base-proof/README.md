@@ -7,7 +7,7 @@ the contract-docs and extended-baseline source named by the contract rewrite,
 `2135c394939f4a737adabdc8003b0e667b31ac5a`, the foundation theme frame the Business settings module
 imports, `c2efb501cbc148c2aee4d5e1107ebdba81469006`, the source of `rer-v0.2.113`,
 Business settings and the applied migration `0066_agent_door.sql`, and
-`a42ed233352a547f547abe4cd92c08898c6a5161`, the source of `rer-v0.2.242` and the current
+`e26d9cc6697772b6444498cb0c417ba61ce10cd8`, the source of `rer-v0.2.243` and the current
 agent door, revocation, demo, mail, owner claim and operator-auth copies), creates a temporary bare Git object repository whose HEAD
 is the newest pin, and runs the unchanged copied command:
 
