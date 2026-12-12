@@ -5,8 +5,10 @@ Base commits in `objects.mjs` (`PINS`: `11f94fec479228d71ba6d7dd6ea7796c0d42c544
 the source of `rer-v0.2.80`, and `0fe27af9a5cb1bd9dc5e41da024784082e609010`,
 the contract-docs and extended-baseline source named by the contract rewrite,
 `2135c394939f4a737adabdc8003b0e667b31ac5a`, the foundation theme frame the Business settings module
-imports, and `c2efb501cbc148c2aee4d5e1107ebdba81469006`, the source of `rer-v0.2.113` and of the agent-door
-and Business settings copies), creates a temporary bare Git object repository whose HEAD
+imports, `c2efb501cbc148c2aee4d5e1107ebdba81469006`, the source of `rer-v0.2.113`,
+Business settings and the applied migration `0066_agent_door.sql`, and
+`7c07ea7b0a570b375516c37516dd96bbc85e5aec`, the source of `rer-v0.2.241` and the current
+agent door, revocation, demo, mail, owner claim and operator-auth copies), creates a temporary bare Git object repository whose HEAD
 is the newest pin, and runs the unchanged copied command:
 
 ```

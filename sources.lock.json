@@ -972,7 +972,7 @@
       "executable": false
     },
     "AGENTS.md": {
-      "sha256": "08a6be7be7250b100e148af5839cc3f966229b9c7d79b3be17d2c8e8a224077d",
+      "sha256": "53b6207fb6d6c78316ee70ec57dbfb2014c5ed0f7fd961c2e845c28235aa847d",
       "executable": false
     },
     "base-copies.json": {
@@ -5320,7 +5320,7 @@
       "executable": false
     },
     "scripts/base-proof/README.md": {
-      "sha256": "0b9c0f2855b7fcd5e3e75cee1d5fe2e9c5c53fd68d5733388cbac187985791a7",
+      "sha256": "6b02c6e3b19c57caf814983fe56ec051e08e8912fa32cefd1e2561028fddb790",
       "executable": false
     },
     "scripts/base-proof/repository.mjs": {
