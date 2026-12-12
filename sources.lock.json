@@ -12948,7 +12948,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/sharing-inheritance-journey.mjs": {
-      "sha256": "4d5e2512645fbf2fa68d471a9d04fe210e70b3eb9d25358cc47bfa0b4e75a173",
+      "sha256": "7ec038d06dacfddf5672b4a40e9a64fdce8a311141a5999bd9fa723bfb1e3146",
       "executable": false
     },
     "tests/qualification/ui-convergence/sharing-journey.mjs": {
@@ -13144,7 +13144,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "8685d56bef5f5d76951233b4e0c9cbf1aef4c1bd46a8d86cf726114349aa915b",
+      "sha256": "f4a2c45385620eaa274d1676329909077d56db814f3898ebf1cb7551aeb9ad0c",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {

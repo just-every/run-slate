@@ -72,8 +72,19 @@ export async function inheritanceChainJourney({ page, context, origin, api, read
     const panel = page.locator('.right');
     const openShare = async key => {
       await page.goto(`${origin}/app/pages/${ids[key]}`, { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: 'Share', exact: true }).click();
+      // The panel title renders before the access list. A missing restriction
+      // only means unrestricted once the current page's grants have loaded.
+      const reads = [`/api/sharing/pages/${ids[key]}`, '/api/members', '/api/guests', '/api/groups'];
+      await Promise.all([
+        ...reads.map(async path => {
+          const response = await page.waitForResponse(r => r.url() === origin + path && r.request().method() === 'GET');
+          assert.equal(response.status(), 200, path);
+          assert.equal(await response.finished(), null, path);
+        }),
+        page.getByRole('button', { name: 'Share', exact: true }).click(),
+      ]);
       await expect(panel.getByRole('heading', { name: 'Share this page', exact: true })).toBeVisible();
+      await expect(panel.getByRole('region', { name: 'Who has access' })).toBeVisible();
     };
     const shown = async (key, expected, label) => {
       await openShare(key);
