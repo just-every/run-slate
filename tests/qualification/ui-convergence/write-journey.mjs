@@ -57,17 +57,19 @@ export async function writeJourney(state, width) {
   assert.ok(createdPage.page.title.length > 0, 'A new page starts with a default title.');
   assert.equal(await title.evaluate(element => [element.selectionStart, element.selectionEnd].join()), `0,${createdPage.page.title.length}`, 'The default title arrives selected.');
   assert.equal((await api('/api/pages')).items.length, pagesBefore + 1, 'One Create makes exactly one page.');
-  await savedAfterCommit(page, undefined, async () => {
-    await page.keyboard.type(state.journeyTitle);
-    await expect(title).toHaveValue(state.journeyTitle);
-    await title.press('Tab');
-  }, { whileSaving: () => page.screenshot({ path: `.artifacts/ui-convergence/title-saving-${width}.png`, fullPage: true }) });
-  await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
-  assert.equal((await api(`/api/pages/${pageId}`)).page.title, state.journeyTitle);
-  if (width !== 390) await expect(page.locator('aside.sidebar nav.page-links').getByRole('link', { name: state.journeyTitle })).toBeVisible();
-  await accessible(page, 'create page');
-  await expect(page.getByRole('textbox', { name: 'Page body', exact: true })).toBeVisible();
   const body = page.getByRole('textbox', { name: 'Page body', exact: true });
+  await withPendingDatabaseRefresh(page, origin, async expectPending => {
+    await savedAfterCommit(page, undefined, async () => {
+      await page.keyboard.type(state.journeyTitle);
+      await expect(title).toHaveValue(state.journeyTitle);
+      await title.press('Tab');
+    }, { whileSaving: () => page.screenshot({ path: `.artifacts/ui-convergence/title-saving-${width}.png`, fullPage: true }) });
+    await expect(page.getByRole('status').filter({ hasText: /^Saved$/ })).toBeVisible();
+    assert.equal((await api(`/api/pages/${pageId}`)).page.title, state.journeyTitle);
+    if (width !== 390) await expect(page.locator('aside.sidebar nav.page-links').getByRole('link', { name: state.journeyTitle })).toBeVisible();
+    await expectPending();
+    await accessible(page, 'create page', { editor: body });
+  });
   const emptyBox = await body.boundingBox();
   const add = page.getByRole('button', { name: /Add block/, exact: false });
   const addBox = await add.boundingBox();
@@ -143,4 +145,30 @@ export async function writeJourney(state, width) {
   await typedShortcutsJourney(state);
   await page.goto(`${origin}/app/pages/${pageId}`, { waitUntil: 'networkidle' });
   return pageId;
+}
+
+/** The saved title refreshes the navigation inventory in the background. */
+async function withPendingDatabaseRefresh(page, origin, run) {
+  const url = `${origin}/api/databases`;
+  const release = Promise.withResolvers();
+  let request;
+  const hold = async route => {
+    if (route.request().method() !== 'GET' || request) return route.continue();
+    request = route.request();
+    await release.promise;
+    await route.continue();
+  };
+  await page.route(url, hold);
+  try {
+    await run(() => expect.poll(() => request, { message: 'The background database refresh is pending.' }).toBeDefined());
+    const refresh = page.waitForResponse(response => response.request() === request);
+    release.resolve();
+    const response = await refresh;
+    assert.equal(response.status(), 200);
+    assert.equal(await response.finished(), null);
+    console.log('Database refresh finished after editor readiness checks', page.viewportSize().width, response.status());
+  } finally {
+    release.resolve();
+    await page.unroute(url, hold);
+  }
 }

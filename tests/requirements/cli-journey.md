@@ -167,6 +167,19 @@ The existing native first-run replay and WORK-013 custody assertions remain
 loaded and unchanged. These are local native runtime proofs with no hosted,
 live mailbox or provider acceptance claimed.
 
+## New page readiness during a navigation refresh
+
+`writeJourney` in `tests/qualification/ui-convergence/write-journey.mjs` runs in
+“real core-wiki and touch-member journeys at 390px” and its 1440px counterpart.
+After the native title commit, the visible Saved status and API title readback
+must agree. On desktop the updated title must also appear in the sidebar. The
+journey holds the database inventory refresh triggered by the title save while
+it verifies that Page body is visible and editable, waits for loaded fonts,
+and records accessibility and overflow evidence. The real request then continues
+unchanged and the Worker response must finish with HTTP 200.
+The journey continues through body editing, reload, offline draft retention and
+explicit retry, block order, early typing, and typed formatting.
+
 ## Typed formatting through the native editor
 
 `tests/qualification/ui-convergence/typed-shortcuts-journey.mjs` exports `typedShortcutsJourney`, called by `writeJourney` in the existing “real core-wiki and touch-member journeys” registrations at 1440 and 390. It opens the real reference and reconciles every accepted Markdown input with its displayed entry: three heading levels, both bullet aliases, numbered lists, both quote aliases, both task aliases, code fences, dividers, bold, italic and inline code. Insert and mention entries, the task due-date picker and the conversion-undo command remain present.

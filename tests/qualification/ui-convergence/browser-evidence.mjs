@@ -6,8 +6,14 @@ import { expect } from '@playwright/test';
 import { root } from '../../e2e/runtime-harness.mjs';
 
 let ordinal = 0;
-export async function accessible(page, state, { fullPage = true } = {}) {
-  await page.waitForLoadState('networkidle');
+export async function accessible(page, state, { fullPage = true, editor } = {}) {
+  if (editor) {
+    await expect(editor).toBeVisible();
+    await expect(editor).toBeEditable();
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+  } else {
+    await page.waitForLoadState('networkidle');
+  }
   const geometry = await page.evaluate(() => ({
     viewport: { width: innerWidth, height: innerHeight }, documentWidth: document.documentElement.scrollWidth,
     body: document.querySelector('[data-page-editor]')?.getBoundingClientRect().toJSON(),

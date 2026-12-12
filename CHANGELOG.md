@@ -4,7 +4,7 @@
 
 A paired Business can verify the active Slate owner with a signed request and retire an individual agent access token. Installation backups retain token denials and omit installer grants. Installer grant issuance remains closed. This release also adds one-time member sign-in through `rer signin --as operator` after the owner claims the workspace. It cannot sign in an owner or guest and is unavailable while SAML is enforced.
 
-Before updating from 0.4.6, use `rer export` and rehearse restore on a separate copy. Keep settings, private configuration and local edits. Use rer 0.2.241 and apply migrations 0070 through 0072 in order. Sign in and verify the owner and workspace pages.
+Before updating from 0.4.6, use `rer export` and rehearse restore on a separate copy. Keep settings, private configuration and local edits. Use rer 0.2.242 and apply migrations 0070 through 0072 in order. Sign in and verify the owner and workspace pages.
 
 An agent can now see a deployed Slate signed in: `rer signin --as operator` (rer with the member door) prints a one-time link that signs in a member, `operator@rer.invalid` (added as a member on first use, shown in the team list), never the owner, on any deployment, mail on or off. Slate keys its own email links, so rer writes a single-use grant naming the email (only the token's SHA-256) into the new `oa_member_signins` table, and Slate confirms it at `/auth/member-signin`: an active full member, never an owner or guest, only after the owner has claimed the installation and not while company sign-in (SAML) is enforced, once, within 15 minutes. `--as EMAIL` takes an existing active member. Adds migration 0070; no shipped migration changes.
 

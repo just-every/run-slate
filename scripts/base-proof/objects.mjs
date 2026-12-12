@@ -4,7 +4,7 @@ import {inflateSync, deflateSync} from 'node:zlib';
 
 // The approved Base commits, oldest first. Each copy record names one of them; the
 // restored repository's HEAD is the newest.
-export const PINS = ['11f94fec479228d71ba6d7dd6ea7796c0d42c544', '0fe27af9a5cb1bd9dc5e41da024784082e609010', '2135c394939f4a737adabdc8003b0e667b31ac5a', 'c2efb501cbc148c2aee4d5e1107ebdba81469006', '7c07ea7b0a570b375516c37516dd96bbc85e5aec'];
+export const PINS = ['11f94fec479228d71ba6d7dd6ea7796c0d42c544', '0fe27af9a5cb1bd9dc5e41da024784082e609010', '2135c394939f4a737adabdc8003b0e667b31ac5a', 'c2efb501cbc148c2aee4d5e1107ebdba81469006', 'a42ed233352a547f547abe4cd92c08898c6a5161'];
 export const HEAD = PINS.at(-1);
 export const REPOSITORY = 'retained-native-base';
 export const objectId = bytes => createHash('sha1').update(bytes).digest('hex');
