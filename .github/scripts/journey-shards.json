@@ -8,7 +8,7 @@
   "page display settings are shared and survive export and import at 1440px": 4,
   "create in place names root and child destinations at 1440px": 4,
   "page locks protect content while editors comment and unlock at 1440px": 5,
-  "page outline follows headings and navigates long pages at 1440px": 1,
+  "page outline follows headings and navigates long pages at 1440px": 4,
   "shared page invitations name their space and disappear on revocation at 1440px": 3,
   "global create names destinations for every content kind at 1440px": 8,
   "TMPL-007 starter templates are found by category; touch spaces, templates, archive and workspace settings work at 1440px": 8,
