@@ -90,3 +90,23 @@ BEGIN
 END;
 
 CREATE TABLE agent_door_retired_refs (digest TEXT PRIMARY KEY, marker TEXT NOT NULL);
+
+-- Installer-issued agent grants: the installing agent's own scoped, revocable grant, minted under install
+-- authority (a key ring only the deployer can set). Installation authority: never archived, exported or restored.
+CREATE TABLE IF NOT EXISTS agent_door_installer_grants (
+  id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, request_jti TEXT NOT NULL UNIQUE, kid TEXT NOT NULL,
+  agent TEXT NOT NULL, agent_name TEXT NOT NULL, job TEXT NOT NULL, scopes TEXT NOT NULL, sponsor TEXT NOT NULL,
+  issued_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER, revoked_by TEXT, revoked_person TEXT
+);
+CREATE INDEX IF NOT EXISTS agent_door_installer_grants_agent ON agent_door_installer_grants(agent,job);
+
+CREATE TABLE IF NOT EXISTS agent_door_access_revocations (
+  issuer TEXT NOT NULL,
+  origin TEXT NOT NULL,
+  business TEXT NOT NULL,
+  installation_id TEXT NOT NULL,
+  token_id TEXT NOT NULL,
+  token_exp INTEGER NOT NULL,
+  PRIMARY KEY (issuer, origin, business, installation_id, token_id)
+);
+CREATE INDEX IF NOT EXISTS agent_door_access_revocations_expiry ON agent_door_access_revocations(token_exp);

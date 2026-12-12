@@ -1,4 +1,5 @@
 import { withDemo } from "../modules/demo/index.mjs";
+import { OWNER_CLAIM_STATUS_PATH } from "../modules/demo/owner-claim-status.mjs";
 import {editorHeaders} from "./core/app/editor-config";
 import type { AppBindings } from "./core/app/types";
 import { staticAssetResponse } from "./base/runtime/static-assets";
@@ -18,13 +19,25 @@ import { healthResponse } from "./core/app/health-response";
  *
  * Native queue, cron and page collaboration exports delegate to their domain owners.
  */
-export default withDemo({
+const worker = withDemo({
   async queue(batch,bindings:AppBindings){ await (await import("./core/app/background")).consumeJobs(batch,bindings); },
   async scheduled(_event,bindings:AppBindings){ await (await import("./core/app/background")).scheduledJobs(bindings); },
   async fetch(request, bindings: AppBindings, execution): Promise<Response> {
     return editorHeaders(withDocumentNoTransform(await handleRequest(request, bindings, execution), request), bindings);
   },
 } satisfies ExportedHandler<AppBindings>, { seed: async (bindings: AppBindings, context: {ownerEmail:string;now:Date}) => (await import("./demo")).seedDemo(bindings, context), owner: async (bindings: AppBindings) => (await import("./demo")).demoOwner(bindings) });
+
+export default {
+  ...worker,
+  fetch(request: Parameters<typeof worker.fetch>[0], bindings: AppBindings, execution: ExecutionContext) {
+    // Base's signed status read uses the native Slate owner email and origin.
+    if (new URL(request.url).pathname === OWNER_CLAIM_STATUS_PATH) {
+      const ownerBindings = { ...bindings, OWNER_EMAIL: bindings.SETUP_OWNER_EMAIL, AUTH_ORIGIN: bindings.APP_URL };
+      return worker.fetch(request, ownerBindings, execution);
+    }
+    return worker.fetch(request, bindings, execution);
+  },
+} satisfies ExportedHandler<AppBindings>;
 
 function withDocumentNoTransform(response: Response, request: Request): Response {
   if (!response.headers.get("content-type")?.toLowerCase().includes("text/html")) return response;

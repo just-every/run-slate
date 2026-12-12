@@ -4,8 +4,25 @@ import { webcrypto } from 'node:crypto';
 import { accessToken, autonomousPolicy, policyEnvelope, seconds, signJws } from './crypto.mjs';
 import { errorCode, VERSION } from './protocol.mjs';
 
+// The suite runs as plain JavaScript: these repeat the door's short bearer default and issue-time skew. A bearer issued SKEW + MARGIN
+// seconds after the adoption can be refused only for its lifetime; the wait keeps that issue time within the door's skew of its clock.
+const SHORT_BEARER_SECONDS = 900, IAT_SKEW_SECONDS = 30, CLOCK_MARGIN = 3, CLOCK_OFFSET = 2;
+
+/** A bearer one second over the longest the door says it admits (its short default when it says nothing). */
+async function overLimitBearer(c, adoptedSecond) {
+ const metadata = await (await c.request('/.well-known/oauth-protected-resource')).json().catch(() => ({}));
+ const advertised = Number.isInteger(metadata.bearer_max_lifetime_seconds) && metadata.bearer_max_lifetime_seconds > SHORT_BEARER_SECONDS ? metadata.bearer_max_lifetime_seconds : SHORT_BEARER_SECONDS;
+ const iat = adoptedSecond + IAT_SKEW_SECONDS + CLOCK_MARGIN;
+ for (let waited = 0; seconds(c.now) <= adoptedSecond + CLOCK_MARGIN + CLOCK_OFFSET - 1; waited += 100) {
+  if (waited > 60000) throw new Error('The conformance clock did not advance; the over-limit bearer cannot be issued after the adoption skew.');
+  await new Promise(resolve => setTimeout(resolve, 100));
+ }
+ return accessToken(c, { iat, exp: iat + advertised + 1 });
+}
+
 export async function negativePhase(c) {
  await c.adopt(autonomousPolicy());
+ const adoptedSecond = seconds(c.now);
  await c.prepare('negative');
  const before = await c.witness(), iat = seconds(c.now);
  const unavailable = await c.mcp('resources/read', { uri: `unregistered://${crypto.randomUUID()}` });
@@ -15,9 +32,10 @@ export async function negativePhase(c) {
  for (const [name, overrides] of [
   ['audience', { aud: 'https://sibling.invalid/mcp' }],
   ['expired', { iat: iat - 600, exp: iat - 1 }],
-  ['lifetime', { iat, exp: iat + 901 }],
+  ['lifetime', {}],
  ]) {
-  const answer = await c.mcp('tools/list', {}, { token: await accessToken(c, overrides) });
+  const token = name === 'lifetime' ? await overLimitBearer(c, adoptedSecond) : await accessToken(c, overrides);
+  const answer = await c.mcp('tools/list', {}, { token });
   c.add(`BASE-AGENT-004.${name === 'audience' ? '2' : '3'}.${name}`, answer.status === 401, `${name} token returned HTTP ${answer.status}, expected 401.`);
  }
  const sponsorProbes = [

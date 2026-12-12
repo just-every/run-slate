@@ -7,6 +7,7 @@ import {requireWorkspaceOwner} from '../sharing/current-access';
 import {prepareSearchRestoreStatements} from '../search/restore-index';
 import {restoredRow,memberAccess} from './rows';
 import {byteHash} from './archive';
+import {agentAccessRevocations} from './tables';
 import {prepareRestore,emptyTargetSelects,requireEmptyRestoreTarget,bootstrapCustodyTables} from './restore-plan';
 import {putTracked,claimGuard,identityGuard,aclGuard,clock,type PortabilityJob} from './jobs-store';
 export async function runWorkspaceRestore(ctx:FeatureContext,job:PortabilityJob){
@@ -33,7 +34,7 @@ export async function runWorkspaceRestore(ctx:FeatureContext,job:PortabilityJob)
   if(removed.has(memberAccess[name]?.(original) as string))continue;
   // Columns an earlier archive lacks are left to their declared defaults.
   const row=restoredRow(name,original,owner.email,now,keys),names=columns[name]!.filter(column=>carried[name]!.includes(column)||Object.hasOwn(row,column));
-  statements.push(ctx.db.prepare(`INSERT ${name==='content_published_revisions'?'OR IGNORE ':name==='import_native_epoch'?'OR REPLACE ':''}INTO "${name}" (${names.map(n=>`"${n}"`).join(',')}) VALUES (${names.map(()=>'?').join(',')})`).bind(...names.map(n=>row[n]??null)));
+  statements.push(ctx.db.prepare(`INSERT ${name==='content_published_revisions'?'OR IGNORE ':name==='import_native_epoch'?'OR REPLACE ':''}INTO "${name}" (${names.map(n=>`"${n}"`).join(',')}) VALUES (${names.map(()=>'?').join(',')})${name===agentAccessRevocations?' ON CONFLICT (issuer,origin,business,installation_id,token_id) DO NOTHING':''}`).bind(...names.map(n=>row[n]??null)));
  }
  statements.push(...importTriggers.after,...checkpointWrites);
  statements.push(...prepareSearchRestoreStatements(ctx.db,manifest.tables));

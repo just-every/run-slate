@@ -1,7 +1,7 @@
 {
   "id": "slate",
   "name": "Slate",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "maturity": "Core-wiki first-release candidate. Advanced flagship systems remain outside the first public release acceptance.",
   "category": "knowledge",
   "spine": {
@@ -1034,6 +1034,8 @@
       "/docs/",
       "/health",
       "/api/auth/",
+      "/api/rer/owner-claim-status",
+      "/api/rer/agent-access/revoke",
       "/assets/",
       "/favicon.svg",
       "/favicon-32.png",

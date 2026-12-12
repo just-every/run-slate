@@ -6,6 +6,8 @@ Keep the edition's existing interface and authorization decisions authoritative.
 
 A review-disposition call that completes must retain its linked review; a native refusal must audit `refused` with the returned code, open no review, and preserve any bracketing native witness.
 
+Conformance reads the whole review history by following the review list's `Link: rel="next"` cursor. A seed with a vendored `reviews.ts` takes the paged list from this module's `reviews.ts`; an unpaged copy shows only its newest 200 stored reviews, so a journey that opens more than 200 reviews loses its earliest links.
+
 ## Declare a native company-policy decision
 
 A seed may pass `companyPolicy: { decide }` to `createAgentDoor`. Omit it to keep
@@ -105,19 +107,29 @@ covers migrations removed from the inventory to preserve applied SQL and
 one-time forward migrations. Preserve the migration's filename and bytes. See
 the [exact-path ignore rule](../catalogue-ordering/ADOPTING.md#fresh-schema-and-populated-cutover).
 
+## Retiring a Business access token
+
+Route `POST /api/rer/agent-access/revoke` to the agent door. Copy the shared
+`modules/agent-access-revocation` module and apply its `schema.sql` as a new migration
+on existing installations before switching Workers. The fresh agent-door schema includes it.
+Keep the table in same-installation backups. Preserve all active denials when restoring older
+data or keep Business bearer access closed until every outstanding denied token expires.
+An older Worker can accept a token its successor already acknowledged as retired.
+Keep enforcement in service through the last such expiry before returning to that Worker.
+
 ## Refreshing a copy older than 0.2.96
 
 The tagged schemas in `rer-v0.2.93` and `rer-v0.2.94` are identical.
 `rer-v0.2.95` adds erasure/replay custody (reference migrations `0038` and
-`0039`); `rer-v0.2.96` adds the relay (`0040`). The current source additionally needs policy-reference suppression (`0041`) and relay privacy (`0043`).
+`0039`); `rer-v0.2.96` adds the relay (`0040`). The current source additionally needs policy-reference suppression (`0041`), relay privacy (`0043`) and installer grants (`0048_agent_installer_grants.sql`).
 These are the additive upgrades to the current schema:
 
 | Starting Base release | Additive SQL needed for current source |
 | --- | --- |
-| 0.2.93 | The older-schema SQL below, then the relay SQL and retirement SQL below. |
-| 0.2.94 | The same older-schema SQL below, then the relay SQL and retirement SQL below. |
-| 0.2.95 | The relay SQL and retirement SQL below; both columns, the expiry index and replay-alias objects already exist. |
-| 0.2.96 | The retirement SQL below, then the relay privacy SQL below; relay and replay custody already exist. |
+| 0.2.93 | The older-schema SQL below, then the relay SQL and retirement SQL below, then the relay privacy and installer grant SQL. |
+| 0.2.94 | The same older-schema SQL below, then the relay SQL and retirement SQL below, then the relay privacy and installer grant SQL. |
+| 0.2.95 | The relay SQL and retirement SQL below; both columns, the expiry index and replay-alias objects already exist. Then the relay privacy and installer grant SQL. |
+| 0.2.96 | The retirement SQL below, then the relay privacy SQL below; relay and replay custody already exist. Then the installer grant SQL. |
 
 Write only the deltas the seed's applied schema lacks. SQLite has no
 `ADD COLUMN IF NOT EXISTS`: check `PRAGMA table_info(agent_door_agents)` and
@@ -268,6 +280,14 @@ Approved native actions receive `ctx.approvers`, while the agent remains the
 preparer. Native reversal receives `UndoContext`: the reviewer is `person`,
 `agent` is null, and `actor.kind` is person.
 
+A read tool whose `classify` performs the read itself, to refuse what the caller
+may not see or to classify what it returned, must not read again in `run`: the
+door classifies each call and then runs it, so a heavy read would cost twice.
+Wrap the read once with `preparedRead(read)` and call `prepare(args,ctx)` from
+`classify` and `take(args,ctx)` from `run`. One immediate call reads once; a call
+run later from saved arguments, after an approval or review wait, reads afresh.
+`prepared-read.ts` imports nothing, so an edition may copy that one file.
+
 Tools declaring access or security require `authority(args,ctx)`, returning the
 authority subject and whether the proposed change widens it. Name the native
 person id, email or agent id; the door normalises these and refuses self-widening
@@ -394,7 +414,7 @@ edition with a different domain. Use `door.invoke` for embedded agents and
 
 Expose resources through explicit readers and treat imported or external
 content as untrusted. Every resource declares non-empty catalogue `classes`
-and `classify(record,ctx)`, based on the record itself. Resource adapters receive consent and operation identity (`consent`, `operationId`, `idempotencyKey`, and optional `continuationItemId`) alongside `{person, agent, clientId, scopes, db}`; a resource that changes between check and read refuses `resource_changed`.
+and `classify(record,ctx)`, based on the record itself. Resource adapters receive consent and operation identity (`consent`, `operationId`, `idempotencyKey`, and optional `continuationItemId`) alongside `{person, agent, clientId, scopes, db}`; a resource is read once per call, when it is classified, and the record classified is the record served.
 Use this authenticated authority for service and client fences, including events
 and subscriptions; a sponsor's administrator role never bypasses a registered
 resource's reader. `ToolContext` carries the same scopes and client id.
@@ -763,8 +783,18 @@ Retained event replay, listing and subscription delivery re-read each event's
 current native resource with `ResourceDefinition.read`. A sponsor, actor or
 Business role cannot override that reader's refusal or null result. Readers
 must authorize on every call, including after grants narrow. Unknown resources
-and refused reads produce no event, notification or new cursor. Base approval
-resources use their current approval reader rules.
+and refused reads produce no event or notification. Base approval resources use
+their current approval reader rules.
+
+One `events.list` call spends a bounded number of D1 statements on these reads
+and leaves room in the request for the door's own admission and audit, so it
+can return fewer events than `limit`, or none. Its `cursor` marks the last
+event whose visibility it decided: that event's id when it was shown, else an
+opaque `checkpoint:` position in the log, never a hidden event's id, since a
+seed may key events by their record. The caller passes it as `after` and reads
+on until a call returns no events and the same cursor. A cursor that moves
+without events shows only that the log moved on, never which record, type or
+content it passed.
 
 Tool names use `<seed>.<segment>(.<segment>)*`: each segment is lowercase
 `[a-z][a-z0-9_]*`. The existing seed-id grammar allows hyphens in the seed
@@ -1028,6 +1058,16 @@ Arguments and target IDs can reference prepared values, for example
 fixture module and fail when their value or client is absent. Audit verification
 checks each client's own agent, sponsor, client ID and null Business consent;
 Business credential and consent negatives still use the Business credential.
+
+For a named write client that must be denied event reads, declare
+`"eventWitness": {"type":"record.changed","resourceScope":"records:read"}`
+on its journey step. Prepare a fresh record that the step will actually change.
+The verifier reads through the Business conformance principal using only
+`events:read` and the optional resource read scope. It checks that the write
+client gets HTTP 403 for the same method and that a new event names the
+declared type, the writer and its sponsor. Both reads participate in ordinary
+audit reconciliation. Steps without this declaration keep their caller's
+post-write event snapshot.
 
 The initial unanswered-policy round can return only clients: its refusal probes
 use unresolved arguments just as they do for `$from` references. Successful
@@ -1563,6 +1603,71 @@ carry CORE security. A seed-native journey that mixes these duties with a timed
 or second-host scenario must be separated before that family can be scoped.
 Keep the corresponding seed contract clauses partial until independently proved;
 a subset declaration never promotes contract statuses.
+
+## Installer-issued agent grants
+
+The agent that installs a seed can give itself the seed's own scoped grant for a job, with no person's
+click and no hand database write. Install authority is a P-256 key ring that only whoever deploys the
+installation can set. The Worker binding `RER_AGENT_INSTALLER_KEYS` contains public JWKs indexed by kid.
+Without a ring the route answers an empty 404.
+
+For a Business-managed installation, set the top-level `installerJob` in `deploy.json` to the door's
+declared job ID. Leave the key binding to the deployer. On a claimed installation the ordinary
+Business-granted deploy checks the pairing, active installation and manager's account grant, then
+publishes the public ring. The manager reads `installerKey.{job,kid,keyFile}` from the private
+`.rer/deploy/<environment>.json` in its deployment control directory. Resolve the filename beside
+that state file and pass the absolute path to `rer agent-grant issue --key`. The live version and
+`receipt.config.vars.RER_AGENT_INSTALLER_KEYS` identify the public key. The key belongs to the
+Business (`installerKey.business`), not to the computer or executor that deployed it: updates from
+that control directory reuse the same private file under whichever executor of the same Business
+now holds its approved grant, including after a re-Connect. A missing or changed key, a key the
+Worker does not serve, or another Business's authority holds the update.
+
+Wire it by passing `installer` to `createAgentDoor`:
+
+```ts
+installer: {
+  keys: env.RER_AGENT_INSTALLER_KEYS ? JSON.parse(env.RER_AGENT_INSTALLER_KEYS) : null,
+  sponsor: () => currentOwner(env),            // the native person every grant acts for
+  jobs: [{ id: 'support-drafts', title: 'Prepare reply drafts', scopes: ['support.drafts.prepare'] }],
+}
+```
+
+Route `POST /api/rer/agent-grants` to `door.handle` beside `/api/rer/agent-policy` wherever the edition filters door
+paths, and declare `RER_AGENT_INSTALLER_KEYS` as an optional deploy secret. Declare each job with the narrowest scopes that do it. `createAgentDoor` refuses a job naming a scope no
+tool or resource serves. Apply `agent_door_installer_grants` from `schema/agent-door.sql` in one new
+numbered migration (Base's is `default-seed/migrations/core/0048_agent_installer_grants.sql`). Classify the
+table as installation authority, `unrelated` in the native artifact map. Portability's bookkeeping already
+excludes it from archives and exports, so a restored copy gets a fresh grant from its own installer.
+
+`rer agent-grant issue --origin <app> --key <file> --job <id> --scope "<scopes>" --agent-id <id>
+--agent-name <name> [--expires-in <seconds>] --out <grant.json>` posts
+`POST /api/rer/agent-grants` with exactly `{"request":"<JWS>"}`. The JWS has header
+`{alg:"ES256",typ:"rer-agent-installer-grant+jwt",kid}` and closed claims
+`{v:1,aud:"<origin>/api/rer/agent-grants",job,scope,agent:{id,name},expires_in,iat,exp,jti}`, with
+`exp-iat` at most 60 seconds and `expires_in` between 3600 seconds and 90 days. A person's cookie or an
+Authorization header refuses the request. Answers:
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| 201 | — | `{grant:{id,agent,job,scopes,sponsor,issued_at,expires_at,token}}`; the `rerg_` token is shown once and only its SHA-256 is kept. |
+| 401 | `grant_unauthenticated` | Not signed by a configured key, wrong audience, expired or malformed claims. |
+| 400 / 403 | `job_not_declared` / `scope_not_declared` | Unknown job, or a scope wider than the job declares. |
+| 409 | `grant_request_replayed` | That `jti` already minted a grant. |
+| 403 | `agent_revoked` | The owner revoked this agent; install authority cannot undo that. |
+| 409 | `sponsor_changed` | This agent already acts for an earlier sponsor; mint under a new agent id. |
+| 503 | `sponsor_unavailable` | The seed has no active native sponsor. |
+
+The grant's principal is the installer agent `installer:<agent id>` acting for the sponsor, with
+`source:'local'`, `clientId:'installer-grant:<grant id>'` and the granted scopes, intersected at every call
+with the job's current declaration and the seed's `currentScopes`. Policy, approval, review, audit,
+idempotency and native authority apply as for any local credential. A Business stop does not end it.
+A new grant for the same agent and job supersedes the last. A grant admits only while its key's kid is still in the
+ring (removing a kid ends every grant it minted), its job is still declared and `sponsor()` still names its sponsor.
+The list reports each grant's state in the same terms: `active`, `revoked`, `superseded`, `expired`,
+`key_withdrawn`, `job_withdrawn` or `sponsor_changed`. Issuance writes an `agent-door.grants.issue`
+audit row. The owner sees every grant (never its token) in `GET /agents/api/agents` (`grants`, owner only) and on the
+Agents page. `POST /agents/api/agents/:id/revoke` ends the agent's grants at once and refuses new ones.
 
 ## Native subject erasure custody
 

@@ -4,6 +4,8 @@ import { classIds } from './protocol.mjs';
 import { AGENT_CLASSES } from './surface.mjs';
 import { targetIdentity } from './target.mjs';
 import { auditRows } from './audit-rows.mjs';
+import { reviewPages } from './review-pages.mjs';
+import { readEvents } from './event-witness.mjs';
 import { redactedAudit, redactedReview } from './erasure.mjs';
 
 export { auditRows } from './audit-rows.mjs';
@@ -33,7 +35,9 @@ function reviewProblem(c, calls, index, row, reviews) {
  if (!['done', 'replayed'].includes(row.outcome)) return `the audit outcome ${row.outcome} is neither completed nor refused`;
  if (row.code != null || call.code || call.result?.isError) return 'the completed audit row contradicts the returned refusal code';
  if (!row.review?.id) return 'the completed call is missing its review row';
- if (!reviews.some(review => review.id === row.review.id && review.decision_id === (row.replay_of ?? row.id))) return 'the review row is not linked to the completed call';
+ const review = reviews.find(item => item.id === row.review.id);
+ if (!review) return 'the linked review row is missing from the review list';
+ if (review.decision_id !== (row.replay_of ?? row.id)) return 'the review row is not linked to the completed call';
 }
 
 function continuationReplay(row, original) {
@@ -91,9 +95,8 @@ export async function auditPhase(c) {
   c.add(`BASE-AGENT-009.erasure.${row.id}`, redactedAudit(row, original), 'Native erasure must retain the exact audit sequence and value-free decision/outcome while removing personal evidence.');
   return original ?? row;
  });
- let reviews = expected.some(call => call.decision?.disposition === 'review') ? (await c.personJson('/agents/api/reviews')).reviews : [];
- if (!Array.isArray(reviews)) throw new Error('Reviews API must return reviews');
- reviews = reviews.map(review => {
+ const listedReviews = expected.some(call => call.decision?.disposition === 'review') ? await reviewPages(c, { verify: true }) : [];
+ const reviews = listedReviews.map(review => {
   if (!review.tombstone) return review;
   const original = c.erasureReviews?.get(review.id);
   c.add(`BASE-AGENT-009.4.erasure.${review.id}`, redactedReview(review, original), 'An erased review must remain present with its value-free outcome and no personal payload.');
@@ -145,15 +148,7 @@ export async function auditPhase(c) {
  // Audit is read before the events tool: its own call is audited as well, but
  // cannot occur in a snapshot taken before it was made.
  if (!offers(c.surface.capabilities, 'events')) return;
- const events = []; let after;
- for (let page = 0; page < 100; page++) {
-  const result = await c.tool(`${c.surface.seed}.events.list`, { ...(after ? { after } : {}), limit: 200 });
-  const content = result.result?.structuredContent;
-  if (!Array.isArray(content?.events)) throw new Error('events.list did not return {events,cursor}');
-  events.push(...content.events);
-  if (content.events.length < 200 || content.cursor === after) break;
-  after = content.cursor;
- }
+ const { events } = await readEvents(c);
  c.add('BASE-AGENT-010.2.events', events.length > 0 && new Set(events.map(event => event.id)).size === events.length && events.every(event => typeof event.id === 'string' && typeof event.type === 'string' && typeof event.uri === 'string' && event.actor && Number.isFinite(Date.parse(event.at))), 'Events must have stable unique ids, type, URI, actor and time.');
  for (const type of ['policy.adopted', 'approval.pending', 'approval.decided']) {
   const applicable = type === 'policy.adopted' || rows.some(row => row.approval);
@@ -166,10 +161,8 @@ export async function auditPhase(c) {
  c.add('BASE-AGENT-010.1.effects', !writeTools.size || [...events, ...c.effectEvents ?? []].some(event => event.actor?.kind === 'agent' && !['policy.decision', 'approval.pending', 'approval.decided'].includes(event.type)), 'Completed writes must produce record-change events attributed to the agent while their native resources are readable.');
  if (events.length > 1) {
   const cursor = events[0].id;
-  const replay1 = await c.tool(`${c.surface.seed}.events.list`, { after: cursor, limit: 200 });
-  const replay2 = await c.tool(`${c.surface.seed}.events.list`, { after: cursor, limit: 200 });
-  const ids = result => result.result?.structuredContent?.events?.map(event => event.id) ?? [];
-  const first = ids(replay1), second = ids(replay2);
+  const ids = async () => (await readEvents(c, { after: cursor })).events.map(event => event.id);
+  const first = await ids(), second = await ids();
   c.add('BASE-AGENT-010.3.cursor', first.length > 0 && isDeepStrictEqual(first, second.slice(0, first.length)) && first[0] === events[1].id, 'Replaying one cursor must return the same retained event ids in order.');
  }
  const final = await auditRows(c);
