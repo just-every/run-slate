@@ -11312,7 +11312,7 @@
       "executable": false
     },
     "tests/e2e/public-api/contract.test.ts": {
-      "sha256": "8672add0f95f9fd6dbd91c05acd10d7713d19f7581208f68d8b602f7e5a4e61e",
+      "sha256": "0d9dc72a213efdab79f89fc0ea42c22e5f930a068023a4e9cf1a788373b8ec7e",
       "executable": false
     },
     "tests/e2e/public-api/custody.ts": {
@@ -13156,7 +13156,7 @@
       "executable": false
     },
     "tests/requirements/test-evidence.json": {
-      "sha256": "4fce4f37d89e726512ff6fa7913cef759c5deeed9bd18dede43bc713535d9966",
+      "sha256": "da515da9c1dcd8571f840f4a8741e17d4e9115812ad900d4f7cf134dd9f0ca5c",
       "executable": false
     },
     "tests/rer/editor.test.mjs": {

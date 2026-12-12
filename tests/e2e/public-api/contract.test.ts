@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:test';
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
 import { createUlid } from '../../../src/core/shared/ulid';
 import { createPublicApiRoutes } from '../../../src/core/features/public-api/routes';
 import { operations } from '../../../src/core/features/public-api/definitions';
@@ -86,9 +86,30 @@ test('personal API tokens run the published HTTP contract with member parity, ta
   expect((await f.request(`/api/v1/pages/${pageId}`, 'GET', undefined, denied)).status).toBe(401);
   const expired = await f.mint(); await env.DB.prepare('UPDATE public_api_tokens SET expires_at=? WHERE id=?').bind('2000-01-01T00:00:00Z', expired.value.id).run();
   expect((await f.request(`/api/v1/pages/${pageId}`, 'GET', undefined, { token: expired.secret })).status).toBe(401);
-  const rateToken = await f.mint(); let rate;
-  for (let i = 0; i <= limits.limits.publicApiRequestsPerTokenPerMinute; i++) rate = await f.request(`/api/v1/pages/${pageId}`, 'GET', undefined, { token: rateToken.secret });
-  expect(rate!.status).toBe(429); expect(Number(rate!.headers.get('retry-after'))).toBeGreaterThan(0);
+  const rateToken = await f.mint();
+  const readWithToken = () => f.request(`/api/v1/pages/${pageId}`, 'GET', undefined, { token: rateToken.secret });
+  // Keep the burst in one UTC minute, then cross its boundary explicitly.
+  const nextMinute = (Math.floor((Date.now() + 1_500) / 60_000) + 1) * 60_000;
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(nextMinute - 1_500);
+    for (let i = 0; i < limits.limits.publicApiRequestsPerTokenPerMinute; i++) {
+      expect((await readWithToken()).status).toBe(200);
+    }
+    const rate = await readWithToken();
+    expect(rate.status).toBe(429);
+    expect(rate.data.error.code).toBe('RATE_LIMITED');
+    assertSchema(doc.paths['/pages/{pageId}'].get.responses['429'].content['application/json'].schema, rate.data);
+    expect(rate.headers.get('retry-after')).toBe('2');
+    vi.setSystemTime(nextMinute - 1);
+    const last = await readWithToken();
+    expect(last.status).toBe(429);
+    expect(last.headers.get('retry-after')).toBe('1');
+    vi.setSystemTime(nextMinute);
+    expect((await readWithToken()).status).toBe(200);
+  } finally {
+    vi.useRealTimers();
+  }
   const anotherSpace=await f.ok('/api/containers','POST',{operationKey:createUlid(),name:'synthetic-slate-private',visibility:'private'});
   const privatePage=await f.ok('/api/pages','POST',{operationKey:createUlid(),containerId:anotherSpace.value.id,title:'synthetic-slate-outside-scope'});
   const currentTask=await task();

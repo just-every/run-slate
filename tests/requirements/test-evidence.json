@@ -1023,7 +1023,7 @@
         "BLOCK-015",
         "WORK-007"
       ],
-      "reason": "Exercises the versioned personal-token HTTP operations, schemas, current native access, operation replay, token custody and task effects. OAuth and the remaining resource families are unbuilt; this does not establish complete public API acceptance."
+      "reason": "Exercises the versioned personal-token HTTP operations, schemas, current native access, operation replay, token custody and task effects. Checks the per-token allowance, 429 and Retry-After through the last millisecond of the minute and admission in the next minute. OAuth and the remaining resource families are unbuilt, so full public API acceptance remains open."
     },
     {
       "file": "tests/e2e/webhooks/deliveries.test.ts",
