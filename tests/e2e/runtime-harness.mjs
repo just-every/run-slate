@@ -53,11 +53,23 @@ export async function availablePort() {
   return address.port;
 }
 
+// Child logs may include fixture bindings. Retain only known error codes when
+// the Worker exits before a browser or an HTTP response can report the cause.
+function startupCodes(child) {
+  const output = runtimes.get(child)?.output();
+  if (!output) return "No child output.";
+  const codes = new Set(output.match(/\b(?:EADDRINUSE|EADDRNOTAVAIL|ECONNREFUSED|EACCES|EPERM|EMFILE|ENFILE|ENOMEM|ENOSPC|ENOENT|EAGAIN|EPIPE|ETIMEDOUT|MODULE_NOT_FOUND|ERR_MODULE_NOT_FOUND|ERR_RUNTIME_FAILURE|ERR_WORKER_INIT_FAILED|ERR_INVALID_ARG_TYPE|SQLITE_BUSY|SQLITE_CANTOPEN|SyntaxError|TypeError|ReferenceError|RangeError)\b/g));
+  if (/address already in use/i.test(output)) codes.add("EADDRINUSE");
+  return codes.size ? `Startup diagnostics: ${[...codes].join(", ")}.` : "No recognized startup code.";
+}
+
 export async function waitForReady(baseUrl, child, timeoutMs = 60000, headers) {
   const deadline = Date.now() + timeoutMs;
   let failure;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null || child.signalCode !== null) throw new Error(`Runtime exited with ${child.exitCode ?? child.signalCode} before it became ready.`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`Runtime exited with ${child.exitCode ?? child.signalCode} before it became ready. ${startupCodes(child)}`);
+    }
     try {
       const response = await fetch(`${baseUrl}/health`, { headers });
       if (response.status === 200 || response.status === 503) return;

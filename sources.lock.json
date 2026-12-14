@@ -11360,7 +11360,7 @@
       "executable": false
     },
     "tests/e2e/runtime-harness.mjs": {
-      "sha256": "4d931b09bda3a4005c30219d7a69c1f61c13066be15bec5aeef5a9e27decc6ea",
+      "sha256": "347ac3817964106565b7d03b398486dd22cd6efaa385bb0bf26990b7741827b5",
       "executable": false
     },
     "tests/e2e/saving/failed-writes.test.ts": {
