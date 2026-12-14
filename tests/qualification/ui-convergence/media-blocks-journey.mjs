@@ -73,6 +73,11 @@ export async function mediaBlocksJourney(state) {
       await dialog.getByLabel('Image',{exact:true}).setInputFiles({name:`synthetic-slate-${kind}.svg`,mimeType:'image/svg+xml',buffer:Buffer.from(svg)});
       await dialog.getByRole('button',{name:'Save appearance',exact:true}).click();
       await expect(dialog).not.toBeVisible();
+      // Closing the dialog starts a separate page refresh. Don't navigate
+      // away until the newly saved icon or cover has actually rendered.
+      const appearance=page.locator('.page-appearance').getByRole('img',{name:`Page ${kind}`,exact:true});
+      await expect.poll(()=>appearance.evaluateAll(images=>images.map(image=>image.complete && image.naturalWidth>0)),
+        {timeout:5000,message:`Saved ${kind} renders before leaving the page`}).toEqual([true]);
     }
     await page.reload({waitUntil:'networkidle'});
     const doc=await api(`/api/pages/${pageId}`), stored=doc.blocks.filter(b=>b.blockType==='media');
@@ -92,12 +97,12 @@ export async function mediaBlocksJourney(state) {
           // turn. A nested locator wait can consume the entire poll deadline.
           const src=receipt.mode==='upload' ? receipt.source.url+'?display='+encodeURIComponent(block.id) : receipt.source.url;
           console.log(`MEDIA_RELOAD width=${width} kind=image mode=${receipt.mode}`);
-          await page.waitForFunction(({id,src})=>{
-            const images=document.querySelectorAll(`[data-page-editor] [data-block-id="${CSS.escape(id)}"] img`);
-            const image=images[0];
-            return images.length===1 && image.currentSrc===new URL(src,document.baseURI).href &&
-              image.complete && image.naturalWidth>0;
-          },{id:block.id,src},{timeout:5000});
+          await expect.poll(()=>row.locator('img').evaluateAll((images,expected)=>images.map(image=>({
+            sourceMatches:image.currentSrc===new URL(expected,document.baseURI).href,
+            complete:image.complete,
+            hasPixels:image.naturalWidth>0,
+          })),src),{timeout:5000,message:`Reloaded ${receipt.mode} image`})
+            .toEqual([{sourceMatches:true,complete:true,hasPixels:true}]);
         }
         if(['video','audio'].includes(block.content.kind)) await expect.poll(()=>row.locator(block.content.kind).evaluate(media=>media.readyState)).toBeGreaterThan(0);
       }
