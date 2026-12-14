@@ -27,13 +27,18 @@
 @media (hover: none) {
   .slate-app .page-title-actions { opacity: 1; pointer-events: auto; }
 }
+.slate-app .crumbs .page-space > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 700px) {
   .slate-app .topbar.page-topbar { flex-wrap: wrap; gap: 8px; }
   .slate-app .page-topbar .crumbs { flex-basis: 100%; }
-  .slate-app .page-topbar .crumbs:not(:has(.page-status-chip)) { display: none; }
-  .slate-app .page-topbar .crumbs li:not(:last-child) { display: none; }
+  .slate-app .page-topbar .crumbs:not(:has(.page-status-chip, .page-space)) { display: none; }
+  .slate-app .page-topbar .crumbs li:not(:last-child, .page-space) { display: none; }
   .slate-app .page-topbar .crumbs li:last-child { flex-wrap: wrap; }
   .slate-app .page-topbar .crumbs li:last-child::before { display: none; }
+  .slate-app .page-topbar .crumbs .page-space::before { display: none; }
+  .slate-app .page-topbar .crumbs:has(.page-space) ol { display: block; line-height: 20px; }
+  .slate-app .page-topbar .crumbs:has(.page-space):not(:has(.page-status-chip)) { flex: 1 1 0; }
+  .slate-app .page-topbar:has(.page-space) .tools { width: auto; margin-left: auto; }
   .slate-app .page-topbar .page-status-chip { margin: 0; }
   .slate-app .page-topbar .tools { width: 100%; justify-content: flex-end; }
   .slate-app .page-topbar .desktop-page-tool { display: none; }

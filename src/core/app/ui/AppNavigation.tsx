@@ -3,7 +3,7 @@ import { useFlagshipEnabled } from "./LaunchProfile";
 import { isFlagshipPath } from "../../platform/config/launch-profile";
 import {ScheduledPublication} from './ScheduledPublication';
 import {mutate,operationKey,errorMessage} from "../../client/transport";
-import { FavouriteTitle, useNavigationTree } from "./NavigationTree";
+import { NavigationTitle, useNavigationTree } from "./NavigationTree";
 import {
   CalendarDays,
   Inbox,
@@ -81,7 +81,7 @@ export function AppNavigation({ onNavigate }: { onNavigate?: () => void }) {
           <p className="sidebar-label">Favourites</p>
           {favourites.map((item, at) => (
             <div key={item.id} className="favourite-row">
-              <a className="navlink" href={item.href}><FavouriteTitle item={item}/><ScheduledPublication page={item}/></a>
+              <a className="navlink" href={item.href}><NavigationTitle item={item}/><ScheduledPublication page={item}/></a>
               <button className="icon-action" aria-label={`Move ${item.label} up`} data-tooltip={item.space ? `Move up · ${item.space}` : "Move favourite"} data-tooltip-align="end" onClick={()=>{if(at<1)return;void Promise.all([mutate("/api/navigation/favourites",{operationKey:operationKey(),kind:item.kind,id:item.id,enabled:true,position:at-1},"PUT"),mutate("/api/navigation/favourites",{operationKey:operationKey(),kind:favourites[at-1].kind,id:favourites[at-1].id,enabled:true,position:at},"PUT")]).then(navigation.reload).catch(setError);}}><ArrowUp aria-hidden="true"/></button>
               <button className="icon-action" aria-label={`Unfavourite ${item.label}`} data-tooltip={item.space ? `Remove · ${item.space}` : "Remove favourite"} data-tooltip-align="end" onClick={()=>void mutate("/api/navigation/favourites",{operationKey:operationKey(),kind:item.kind,id:item.id,enabled:false},"PUT").then(navigation.reload).catch(setError)}><X aria-hidden="true"/></button>
             </div>

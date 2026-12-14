@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "ee17c2c1b8b860e89cbd533ceb34d6a9917ebb1053b25731b93bbb226d464db0",
+      "sha256": "cb3c404d9e4453737220993d121ce339befb3362b3d5fae66d98ebedfd4b973c",
       "executable": false
     },
     "CLAUDE.md": {
@@ -5224,7 +5224,7 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "8817bdfda5dee1074c6df7e2bf12cb9038f56db89affaf1c84a2ae35b761fa5e",
+      "sha256": "992ab6a122f0d86d83bbb6a49249cfe279c6dc0f1807b860b312e23954dabb78",
       "executable": false
     },
     "pnpm-lock.yaml": {
@@ -5292,7 +5292,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "dd02fbb0f232a8c6a218209b609f5719d968e651552ae99f869f8e2d5afad24c",
+      "sha256": "e78231272e54922b0effe455ec3e6f4bf5120a984f189946fb7a6e2546975fbb",
       "executable": false
     },
     "rer-project.json": {
@@ -5712,7 +5712,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "f8aa659ea92f98b5cc45e490d0cf35a4376688ea91433a2c90dbfcd8c93c108e",
+      "sha256": "0e883057f534318d556d6e6b2b5c70888b5f32f0d19c397653c4f224a662b74b",
       "executable": false
     },
     "src/base/runtime/contract-docs.mjs": {
@@ -5992,7 +5992,7 @@
       "executable": false
     },
     "src/core/app/styles/page.css": {
-      "sha256": "2f50af5a1c09c95dad71b685495c31e76f7bb5dccbfc4a601eda411af612122c",
+      "sha256": "748d6c26ebbee0a505ab1f5e49a50c5bdcfaad87df3e027135aa83108ac62fb9",
       "executable": false
     },
     "src/core/app/styles/panels.css": {
@@ -6048,7 +6048,7 @@
       "executable": false
     },
     "src/core/app/ui/AppNavigation.tsx": {
-      "sha256": "61b196dfef3e65f821da3ec7c23f6a9fd252c92c1639275d2f773fbe4ece8826",
+      "sha256": "fffbeb5c345abd9e90de459d469c5b75d8c86c7da84068c7cbb870eae69a421c",
       "executable": false
     },
     "src/core/app/ui/AppShell.tsx": {
@@ -6084,7 +6084,7 @@
       "executable": false
     },
     "src/core/app/ui/header/TopBar.tsx": {
-      "sha256": "ae6e61a84f14f35003db6a2e7a149e6f130b0a47e25886c856d1fed5f19a2990",
+      "sha256": "0981f124880293d37d7119a3f1996552eddbdcafc149be6fcee1ce435db26c90",
       "executable": false
     },
     "src/core/app/ui/KeyboardReference.tsx": {
@@ -6104,7 +6104,7 @@
       "executable": false
     },
     "src/core/app/ui/NavigationTree.tsx": {
-      "sha256": "719802d37378dfddea1b41a8e6473598854d1ef69a2f9dc40807b514e2012481",
+      "sha256": "15ad7715fd1c3492edd9ed6c6f2a74ba63d14ecc0e660a6beb16baf742cbd908",
       "executable": false
     },
     "src/core/app/ui/NewSpacePrompt.tsx": {
@@ -8620,7 +8620,7 @@
       "executable": false
     },
     "src/core/features/navigation/ui/workspace/PersonalHome.tsx": {
-      "sha256": "dda2569861306441ca9ad912c8cccb86017e4e1b8545fd56f238d13911794e6f",
+      "sha256": "ab90c2ceea48d05638f92099dae3f8e65e8fc96f70bc321dc14f6f3baf27ba9f",
       "executable": false
     },
     "src/core/features/navigation/ui/workspace/PersonalPreferences.tsx": {
@@ -9164,7 +9164,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/usePageTrail.ts": {
-      "sha256": "813d1b341f5fbf97a2fca371d799848cf8aae9164b5505a7dcfba924b903be7b",
+      "sha256": "f961266b05d2bad3bfa09556c8e27e49d4edb21445a39e627dcc889d3e221646",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/WorkspacePublicationDialog.tsx": {

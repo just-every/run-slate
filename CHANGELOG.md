@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.10 — 2026-12-14
+
+When you reopen a page, the breadcrumb now shows its space on desktop and mobile. Recent pages also shows the space beside matching titles, so you can tell “Daily procedure in Shipping” from “Daily procedure in Returns” before opening either one. Slate only adds these names for pages and spaces in your navigation lists.
+
+Before updating from 0.4.9, back up with `rer export` and rehearse a restore on a separate copy. Keep your settings, private configuration and local edits. Update in place with rer 0.2.243. There are no new migrations. Sign in as a member, open two pages with the same title in different spaces and check the space in each breadcrumb and in Recent pages. To roll back, redeploy the retained 0.4.9 build with the same bindings and data.
+
 ## 0.4.9 — 2026-12-14
 
 When two favourite pages have the same title, Home and the sidebar now show their space names if those spaces appear in your space list. For example, you can tell “Daily procedure in Shipping” from “Daily procedure in Returns” before opening either page. The sidebar’s move and remove controls also name the space. Page titles, links and favourite order stay the same. The sidebar now loads saved expansion settings alongside the page list to reduce requests as you move between screens.
