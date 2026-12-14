@@ -78,11 +78,27 @@ export async function mediaBlocksJourney(state) {
     const doc=await api(`/api/pages/${pageId}`), stored=doc.blocks.filter(b=>b.blockType==='media');
     assert.equal(stored.length,8);
     for(const block of stored) {
+      const receipt=receipts.find(item=>item.blockId===block.id);
+      assert.ok(receipt,'Reloaded media must match an inserted block');
+      assert.deepEqual(block.content.source,receipt.source);
+      assert.equal(block.content.caption,receipt.caption);
+      assert.equal(block.content.alt,receipt.alt);
       const row=page.locator(`[data-page-editor] [data-block-id="${block.id}"]`);
       if(width===1440) {
         await expect(row.getByRole('textbox',{name:'Alt text',exact:true})).toHaveValue(block.content.alt);
         await expect(row.locator('figcaption')).toHaveText(block.content.caption);
-        if(block.content.kind==='image') await expect.poll(()=>row.locator('img').evaluate(image=>image.complete&&image.naturalWidth>0)).toBe(true);
+        if(block.content.kind==='image') {
+          // Check the live element and its decoded dimensions in one browser
+          // turn. A nested locator wait can consume the entire poll deadline.
+          const src=receipt.mode==='upload' ? receipt.source.url+'?display='+encodeURIComponent(block.id) : receipt.source.url;
+          console.log(`MEDIA_RELOAD width=${width} kind=image mode=${receipt.mode}`);
+          await page.waitForFunction(({id,src})=>{
+            const images=document.querySelectorAll(`[data-page-editor] [data-block-id="${CSS.escape(id)}"] img`);
+            const image=images[0];
+            return images.length===1 && image.currentSrc===new URL(src,document.baseURI).href &&
+              image.complete && image.naturalWidth>0;
+          },{id:block.id,src},{timeout:5000});
+        }
         if(['video','audio'].includes(block.content.kind)) await expect.poll(()=>row.locator(block.content.kind).evaluate(media=>media.readyState)).toBeGreaterThan(0);
       }
       await row.scrollIntoViewIfNeeded();

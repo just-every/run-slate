@@ -12836,7 +12836,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/media-blocks-journey.mjs": {
-      "sha256": "43d1517b9a16de75656c4325ec5685981069d620e879faef691e0f903114ca84",
+      "sha256": "8be4fee9cd33a377be91b556c63489bcecef89275fb1f2e41cb02837b5a2e607",
       "executable": false
     },
     "tests/qualification/ui-convergence/member-removal-journey.mjs": {
