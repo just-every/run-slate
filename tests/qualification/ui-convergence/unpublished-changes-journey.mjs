@@ -36,8 +36,27 @@ export async function unpublishedChangesJourney(state, people) {
       await expect(preview).toContainText(body);
       await dialog.getByRole('button', {name: 'Review publication', exact: true}).click();
       await expect(dialog.getByRole('region', {name: 'Reviewed publication'})).toBeVisible();
-      await dialog.getByRole('button', {name: 'Publish workspace revision', exact: true}).click();
-      await expect(dialog).toBeHidden();
+      // The dialog closes after the publish response and document refresh.
+      // Settle that revision's open before any edit or policy change advances the ACL epoch.
+      const posted = (response, action) => response.request().method() === 'POST'
+        && new URL(response.url()).pathname === `/api/pages/${pageId}/${action}`;
+      const revision = page.waitForResponse(response => posted(response, 'publish')).then(async response => {
+        assert.equal(response.status(), 200);
+        return (await response.json()).value.revisionId;
+      });
+      const opened = page.waitForResponse(async response => posted(response, 'open')
+        && response.request().postDataJSON().revisionId === await revision);
+      await Promise.all([
+        opened.then(async response => {
+          assert.equal(response.status(), 200);
+          await response.finished();
+        }),
+        (async () => {
+          await dialog.getByRole('button', {name: 'Publish workspace revision', exact: true}).click();
+          await revision;
+          await expect(dialog).toBeHidden();
+        })(),
+      ]);
       await expect.poll(async () => (await document()).page.lifecycle).toBe('live');
     };
     const read = async (person, title, body) => {
