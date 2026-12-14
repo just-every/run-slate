@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "8bc7d9a38d88fd7f732faee336138fbb337c7f5379f480a02486a408bd02a3cc",
+      "sha256": "bd88d2365e129d95ccec839ae64098958dc6f3b2f4eb95e92d1aac5e80045c6d",
       "executable": false
     },
     "CLAUDE.md": {
@@ -5224,7 +5224,7 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "3f8584bac57c6c648a86fd01fcc9ebc42999e6e0ab5251dac3d308f89d24581b",
+      "sha256": "91535f31586d2cc2f4d73f47f6ead5ff4cea05995ef80384cd22a568368d948c",
       "executable": false
     },
     "pnpm-lock.yaml": {
@@ -5292,7 +5292,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "5cb5c2a5345134401bee5410cd5535d087094713c184fdae914c63eeba97ea5d",
+      "sha256": "9311602888ca046b066ffc51894992e34cba232601b7df9e175c68897c1351c7",
       "executable": false
     },
     "rer-project.json": {
@@ -5712,7 +5712,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "c992bb4be8d54e4dfe9ade5cf8dcf8a6d5df259d342b5335943a5b501c18d1db",
+      "sha256": "71020fb66a1cc156f3cb2d47db69d8bf86b77d51847d5094260813d282253ec8",
       "executable": false
     },
     "src/base/runtime/contract-docs.mjs": {
@@ -6016,7 +6016,7 @@
       "executable": false
     },
     "src/core/app/styles/shell.css": {
-      "sha256": "414cf9292a095819fec6c4cb946b45ff10530b5d64b7eb04a1fbefb5494eaf0d",
+      "sha256": "11cca2eb804c1c079e1ee020ae2168d315bc4cb7130d0dde1e724e879370e2ab",
       "executable": false
     },
     "src/core/app/styles/theme.css": {
@@ -6048,11 +6048,11 @@
       "executable": false
     },
     "src/core/app/ui/AppNavigation.tsx": {
-      "sha256": "9948e2f0236c392316aa60ded6092fa11f155a2736497b1a72b38f55b769ab6d",
+      "sha256": "61b196dfef3e65f821da3ec7c23f6a9fd252c92c1639275d2f773fbe4ece8826",
       "executable": false
     },
     "src/core/app/ui/AppShell.tsx": {
-      "sha256": "c9229e975a0ba9668b657a2e6884ca61e3ccb3fddeb8e2015036724bfe76a3ee",
+      "sha256": "b551a1429c80c41e1411565de879feada4170760aad224e55a3b525b4212b709",
       "executable": false
     },
     "src/core/app/ui/displayDate.ts": {
@@ -6101,6 +6101,10 @@
     },
     "src/core/app/ui/NavigationCreate.tsx": {
       "sha256": "a3b43b301d59410ac7a190c172c794321d90fd40c42ba37d2408ad91415d6b22",
+      "executable": false
+    },
+    "src/core/app/ui/NavigationTree.tsx": {
+      "sha256": "719802d37378dfddea1b41a8e6473598854d1ef69a2f9dc40807b514e2012481",
       "executable": false
     },
     "src/core/app/ui/NewSpacePrompt.tsx": {
@@ -8616,7 +8620,7 @@
       "executable": false
     },
     "src/core/features/navigation/ui/workspace/PersonalHome.tsx": {
-      "sha256": "372321d0d570426159bea2395e4421e959d5c931ce6eaceba8b5cb3ea4061d6d",
+      "sha256": "dda2569861306441ca9ad912c8cccb86017e4e1b8545fd56f238d13911794e6f",
       "executable": false
     },
     "src/core/features/navigation/ui/workspace/PersonalPreferences.tsx": {

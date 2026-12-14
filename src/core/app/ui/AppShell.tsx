@@ -8,6 +8,7 @@ import { PublicDuplicate } from "./PublicDuplicate";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import type { WorkspaceSnapshot } from "./workspaceSnapshot";
+import { NavigationTreeProvider } from "./NavigationTree";
 import { AppNavigation } from "./AppNavigation";
 import { WorkspaceGate } from "./WorkspaceGate";
 import { WorkspaceProvider, useWorkspace } from "./WorkspaceContext";
@@ -86,11 +87,13 @@ export function AppShell({
           </div>
           <div className="app" data-navigation-open={open}>
             {open ? <button className="navigation-backdrop" aria-label="Close navigation" onClick={() => {setOpen(false);navigationTrigger.current?.focus();}} /> : null}
-            <AppNavigation onNavigate={() => setOpen(false)} />
-            <main className="center" id="workspace-content" tabIndex={-1}>
-              <AccessRequestHandler /><RoutedSearchHighlight />
-              {children}
-            </main>
+            <NavigationTreeProvider key={`${member.workspaceId}:${member.id}`}>
+              <AppNavigation onNavigate={() => setOpen(false)} />
+              <main className="center" id="workspace-content" tabIndex={-1}>
+                <AccessRequestHandler /><RoutedSearchHighlight />
+                {children}
+              </main>
+            </NavigationTreeProvider>
           </div>
         </div>
       </WorkspaceGate></InitialResourcesProvider>

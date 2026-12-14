@@ -86,6 +86,9 @@
 .slate-app .tree-row .tree-action svg { width: 14px; height: 14px; }
 .slate-app .favourite-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .slate-app .favourite-row > .navlink { flex: 1; min-width: 0; }
+.slate-app .favourite-space { display: block; color: var(--slate-ink-muted); font-size: var(--text-small); line-height: 18px; white-space: normal; overflow-wrap: anywhere; }
+.slate-app .favourite-row > .navlink:has(.favourite-space) { padding-block: 4px; }
+.slate-app .favourite-row > .icon-action::after { width: max-content; max-width: 180px; white-space: normal; overflow-wrap: anywhere; }
 .slate-app .favourite-row > .icon-action { display: none; }
 .slate-app .favourite-row:hover > .icon-action, .slate-app .favourite-row:focus-within > .icon-action { display: inline-flex; }
 @media (hover: none) {
