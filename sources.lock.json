@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "bd88d2365e129d95ccec839ae64098958dc6f3b2f4eb95e92d1aac5e80045c6d",
+      "sha256": "8a7b25c706be508a28bfa9ab5937276e2793bc748fd09bba55a4042db6dd7fc4",
       "executable": false
     },
     "CLAUDE.md": {
@@ -5292,7 +5292,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "9311602888ca046b066ffc51894992e34cba232601b7df9e175c68897c1351c7",
+      "sha256": "753bb38176e219dd1a430a2fb4954873debab6cd71f0bba15447d54db819cc23",
       "executable": false
     },
     "rer-project.json": {
@@ -5868,7 +5868,7 @@
       "executable": false
     },
     "src/core/app/initial-resources.server.ts": {
-      "sha256": "6f4effd5f7fea38d824c091f7d61d2933d0d606e934a09c10d73cd66add019ad",
+      "sha256": "6985a174f6e839b6b9688fe1e16b7442ca5850feb623cb5d6399b790cb1dc332",
       "executable": false
     },
     "src/core/app/installation-loader.ts": {

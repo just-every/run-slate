@@ -32,7 +32,21 @@ export async function initialResources(ctx: FeatureContext, url: URL, member: Me
       if (!(cause instanceof ApiProblem)) throw cause;
     }));
   };
-  add('/api/pages', () => listTreePages(ctx));
+  add('/api/pages', async () => {
+    const pages = await listTreePages(ctx);
+    // Seed the sidebar once per document instead of a request per branch on every route.
+    // A shared child may name an unreadable parent, so intersect with the authorized list.
+    const parents = new Set(pages.items.map(page => page.parentPageId));
+    const branches = pages.items.filter(page => parents.has(page.id)).map(page => page.id);
+    if (branches.length) {
+      const saved = await ctx.db.prepare(
+        'SELECT page_id FROM content_tree_expansion WHERE member_id=? AND expanded=1 AND page_id IN (SELECT value FROM json_each(?))'
+      ).bind(ctx.actor.id, JSON.stringify(branches)).all<{ page_id: string }>();
+      const expanded = new Set(saved.results.map(row => row.page_id));
+      for (const id of branches) resources[`/api/pages/${id}/expansion`] = { expanded: expanded.has(id) };
+    }
+    return pages;
+  });
   add('/api/databases', () => listDatabases(ctx));
   add('/api/containers', () => listContainers(ctx));
   add('/api/status/review/count', () => reviewCount(ctx));

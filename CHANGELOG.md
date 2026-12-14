@@ -2,7 +2,7 @@
 
 ## 0.4.8 — 2026-12-14
 
-When two favourite pages have the same title, Home and the sidebar now show their space names if those spaces appear in your space list. For example, you can tell “Daily procedure in Shipping” from “Daily procedure in Returns” before opening either page. The sidebar’s move and remove controls also name the space. Page titles, links and favourite order stay the same.
+When two favourite pages have the same title, Home and the sidebar now show their space names if those spaces appear in your space list. For example, you can tell “Daily procedure in Shipping” from “Daily procedure in Returns” before opening either page. The sidebar’s move and remove controls also name the space. Page titles, links and favourite order stay the same. The sidebar now loads saved expansion settings alongside the page list to reduce requests as you move between screens.
 
 Before updating from 0.4.7, back up with `rer export` and rehearse a restore on a separate copy. Keep your settings, private configuration and local edits. Update in place with rer 0.2.243. There are no new migrations. Sign in as a member and check that each favourite opens the right page. To roll back, redeploy the retained 0.4.7 build with the same bindings and data.
 
