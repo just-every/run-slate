@@ -37,10 +37,14 @@ export async function routeJourneyApi(context, origin) {
       ...(result.body === undefined ? { body: '' } : { json: result.body }),
     });
   };
+  const failures = [];
   const handler = route => {
     const work = dispatch(route);
     pending.add(work);
-    work.then(() => pending.delete(work), () => pending.delete(work));
+    work.then(() => pending.delete(work), error => {
+      pending.delete(work);
+      failures.push(error);
+    });
     return work;
   };
   // Keep timing fixtures and this transport in one page route chain. A context
@@ -55,12 +59,15 @@ export async function routeJourneyApi(context, origin) {
   browserUsesApiTransport(context, true);
   return async () => {
     context.off('page', install);
-    for (const [page, ready] of pages) {
-      await ready;
-      if (!page.isClosed()) await page.unroute(pattern, handler);
-    }
+    await Promise.all(pages.values());
+    // Removing the last interceptor continues its in-flight routes. Let each
+    // native dispatch finish first, including arrivals while others settle.
+    while (pending.size) await Promise.allSettled(pending);
+    // Remove every page handler in this turn, before another dispatch can start.
+    const removals = [...pages.keys()].filter(page => !page.isClosed()).map(page => page.unroute(pattern, handler));
     browserUsesApiTransport(context, false);
     if (context.setOffline === setOffline) context.setOffline = originalSetOffline;
-    await Promise.all([...pending]);
+    await Promise.all(removals);
+    if (failures.length) throw new AggregateError(failures, 'Journey API dispatch failed');
   };
 }
