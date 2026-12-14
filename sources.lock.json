@@ -924,7 +924,7 @@
       "executable": false
     },
     ".github/scripts/run-shard.sh": {
-      "sha256": "5dc94bb71ba1e71f33e33a3c10d442984cfc2bdf3e082ffc8112ea2412287a5f",
+      "sha256": "069a6aab1b7dc307aedaf774cb5aafb31cac808f94620301e3192c8e015e90ff",
       "executable": true
     },
     ".github/workflows/deploy.yml": {
@@ -944,7 +944,7 @@
       "executable": false
     },
     ".github/workflows/verify.yml": {
-      "sha256": "ef55c2f53abfbec2230f81bcf6d7a6e64b9e5780a07d68b41b3d71393d89ea25",
+      "sha256": "450e07c1ba3e620793e036b98b77adf823a66b9455229d0fda5f94de976cc6fe",
       "executable": false
     },
     ".gitignore": {
@@ -13084,7 +13084,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-editing.mjs": {
-      "sha256": "0265f20aa80afcaaa5294459ddb7040231be761f0b8844af191d74dd20823850",
+      "sha256": "78b2e5f66a174cc91b90f15a519924587c64aa0403103067f22cb60fc71da292",
       "executable": false
     },
     "tests/qualification/ui-convergence/two-people-history.mjs": {
@@ -13272,7 +13272,7 @@
       "executable": false
     },
     "tests/ui/polish/workspace.mjs": {
-      "sha256": "4ec2ea8c6ed3259818fb44fb34613f043e80425f608ac127a9ed7be100b666a0",
+      "sha256": "90b9950dc06efe7033e9a4c75620fead25f64c6de2da33e14a733f103d5478c8",
       "executable": false
     },
     "tests/ui/README.md": {

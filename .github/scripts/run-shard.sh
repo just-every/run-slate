@@ -20,6 +20,12 @@ other_lane() {
 public_journeys() {
   node --test --test-concurrency=1 tests/qualification/ui-convergence/journeys.test.mjs
 }
+case ${1:-} in
+  journeys) public_journeys; exit 0 ;;
+  checks) other_lane; exit 0 ;;
+  "") ;;
+  *) echo "Unknown shard mode" >&2; exit 2 ;;
+esac
 journey_status=0
 other_status=0
 if [[ "${SERIAL_SUITE:-false}" = true ]]; then

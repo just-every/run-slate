@@ -27,21 +27,20 @@ function keepTyping(page, blockId, words) {
 }
 
 /**
- * Lets a person's collaboration refreshes for one page wait while held, so their
- * copies of other people's blocks stay as they were. Routed once, before any of
- * the journey's pages open: adding or removing a route while requests are in
- * flight can strand one of them in the browser.
+ * Hold either a collaboration refresh or a title write. Install once before
+ * opening the page so changes to routing cannot strand requests in flight.
  */
-async function refreshGate(page) {
-  let held = null, gate = Promise.resolve();
-  await page.route(url => url.pathname === held, async route => { await gate; await route.continue().catch(() => {}); });
-  return {
-    hold(pageId) {
-      let release;
-      held = `/api/collaboration/${pageId}`;
-      gate = new Promise(resolve => { release = resolve; });
-      return () => { held = null; release(); };
-    },
+async function requestGate(page) {
+  let held;
+  await page.route(url => url.pathname === held?.path, async route => {
+    if (route.request().method() === held?.method) await held.ready;
+    await route.continue();
+  });
+  return (path, method) => {
+    assert.ok(!held);
+    const { promise, resolve } = Promise.withResolvers();
+    held = { path, method, ready: promise };
+    return () => { held = undefined; resolve(); };
   };
 }
 
@@ -49,7 +48,7 @@ async function refreshGate(page) {
 export async function concurrentEditingJourney(state, people) {
   const { alice, bob, record, shot } = people, { origin } = state;
   const tag = randomBytes(4).toString('hex');
-  const refreshes = await refreshGate(alice.page);
+  const hold = await requestGate(alice.page);
   const page = await restrictedPage({ context: alice.context, origin }, `Shift handover ${tag}`, ['Alpha line.', 'Beta line.', 'Gamma line.']);
   const { pageId, blockIds: [first, second, third] } = page;
   await grant(alice.context, origin, pageId, bob.id, 'edit');
@@ -152,17 +151,25 @@ export async function concurrentEditingJourney(state, people) {
   const title = alice.page.getByRole('textbox', { name: 'Page title', exact: true });
   let bobTitleRevision;
   const titleConflict = async (bobTitle, aliceSuffix) => {
-    await title.click();
-    await alice.page.keyboard.press('End');
-    await alice.page.keyboard.type(aliceSuffix);
-    const bobTitleBox = bob.page.getByRole('textbox', { name: 'Page title', exact: true });
-    const bobSave = await savedAfterCommit(bob.page, undefined, async () => {
-      await bobTitleBox.fill(bobTitle);
-      await bobTitleBox.blur();
-    });
-    bobTitleRevision = bobSave.revisionId;
-    const refused = alice.page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === `/api/pages/${pageId}`);
-    await title.blur();
+    // Alice can autosave before blur while Bob's pending write is being
+    // inspected. Order the two real PATCHes without racing that timer.
+    const path = `/api/pages/${pageId}`;
+    const resume = hold(path, 'PATCH');
+    let refused;
+    try {
+      await title.click();
+      // End only reaches the visual line in a wrapped title.
+      await title.evaluate(input => input.setSelectionRange(input.value.length, input.value.length));
+      await alice.page.keyboard.type(aliceSuffix);
+      const bobTitleBox = bob.page.getByRole('textbox', { name: 'Page title', exact: true });
+      const bobSave = await savedAfterCommit(bob.page, undefined, async () => {
+        await bobTitleBox.fill(bobTitle);
+        await bobTitleBox.blur();
+      });
+      bobTitleRevision = bobSave.revisionId;
+      await title.blur();
+      refused = alice.page.waitForResponse(response => response.request().method() === 'PATCH' && new URL(response.url()).pathname === path);
+    } finally { resume(); }
     assert.equal((await refused).status(), 409, 'A title saved against a superseded page revision is rejected with 409.');
     const alert = alice.page.locator('.page-document [role="alert"]').filter({ hasText: /Compare saved title/ });
     await expect(alert.getByRole('button', { name: 'Keep my title', exact: true })).toBeVisible();
@@ -234,7 +241,7 @@ export async function concurrentEditingJourney(state, people) {
   const afterOwnSave = async (variant, act) => {
     const words = ` Bob wrote ${tag} ${variant}.`;
     const before = (await ok(alice.context, origin, 'GET', `/api/pages/${rota}`)).blocks.find(block => block.id === b);
-    const resume = refreshes.hold(rota);
+    const resume = hold(`/api/collaboration/${rota}`, 'GET');
     try {
       await savedAfterCommit(bob.page, b, () => typeAtEnd(bob.page, b, words));
       bobWrote.push(words.trim());

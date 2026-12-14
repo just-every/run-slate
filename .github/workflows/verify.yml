@@ -114,13 +114,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Keep both core-wiki journeys on dedicated runners. Each retains
+          # its complete workspace and original end-to-end time budget.
           - suite: core
             ui: 1
+            worker: 0
+            browser: true
+            mode: journeys
+          - suite: core-checks
+            mode: checks
             worker: 4
             browser: true
             command: node src/base/runtime/contract-docs.mjs check && node --test .github/scripts/journey-shard.test.mjs && pnpm test:foundation && pnpm test:platform && pnpm test:profile && pnpm test:local-outbox && pnpm exec tsx --test --test-concurrency=1 tests/flagship/core/mail.node.test.mts
           - suite: tooling
             ui: 2
+            worker: 0
+            browser: true
+            mode: journeys
+          - suite: tooling-checks
+            mode: checks
             worker: 1
             browser: true
             command: pnpm test:base-proof && pnpm test:docs && pnpm test:typegen && pnpm test:portability && pnpm test:release-source && pnpm test:rer-editor
@@ -187,10 +199,11 @@ jobs:
         env:
           SLATE_UI_SHARD: ${{ matrix.ui }}/8
           SLATE_UI_ASSIGNMENTS: .github/scripts/journey-shards.json
+          SHARD_MODE: ${{ matrix.mode }}
           SERIAL_SUITE: ${{ matrix.serial == true && 'true' || 'false' }}
           WORKER_SHARD: ${{ matrix.worker }}
           SUITE_COMMAND: ${{ matrix.command }}
-        run: bash .github/scripts/run-shard.sh
+        run: bash .github/scripts/run-shard.sh "$SHARD_MODE"
       - name: Workers without browser load
         if: matrix.suite == 'worker-state'
         env:

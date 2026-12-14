@@ -145,7 +145,13 @@ export async function settingsJourney({ page, origin }, width) {
   assert.equal(new URL(page.url()).pathname, '/app/settings/portability');
   const restore = page.locator('summary').filter({ hasText: /^Restore into an empty deployment$/ });
   await expect(restore).toBeVisible();
-  await capture(page, 'settings-portability', { fullPage: true, prepare: () => restore.scrollIntoViewIfNeeded(), requiredControls: ['Export workspace', 'Restore into an empty deployment'] });
+  // A visible summary alone can leave Export above the viewport. Centre
+  // their shared panel before fixing the camera for both hit tests.
+  await capture(page, 'settings-portability', {
+    fullPage: true,
+    prepare: () => page.locator('.workspace-transfer-panel').filter({ has: restore }).evaluate(panel => panel.scrollIntoView({ block: 'center', behavior: 'instant' })),
+    requiredControls: ['Export workspace', 'Restore into an empty deployment'],
+  });
   await restore.click();
   await expect(page.getByRole('button', { name: 'Restore workspace', exact: true })).toBeVisible();
   await capture(page, 'settings-portability-expanded', { fullPage: true, prepare: () => page.getByRole('button', { name: 'Restore workspace', exact: true }).scrollIntoViewIfNeeded(), requiredControls: ['Restore workspace'] });
