@@ -54,6 +54,7 @@ export async function contentQueryJourney(state, width) {
 
     const endpoint=`/api/pages/${target}/query`;
     const query=view=>view.getByRole('region',{name:'Content query',exact:true});
+    const editButton=view=>query(view).getByRole('button',{name:'Edit the query',exact:true});
     const responseFor=view=>{
       // Match a newly started request rather than a late response from the page
       // being left, and retain its body before a navigation can discard it.
@@ -78,10 +79,16 @@ export async function contentQueryJourney(state, width) {
       return result;
     };
     const reopen=async(view,expected)=>{
+      // Both tabs keep receiving collaboration updates. Switch to the person
+      // using the report before navigating and checking their controls.
+      await view.bringToFront();
       const response=responseFor(view);
       await view.goto(`${origin}/app/pages/${target}`,{waitUntil:'networkidle'});
-      return checkResponse(view,response,expected);
+      await checkResponse(view,response,expected);
+      if(view===page)await expect(editButton(view)).toBeVisible();
+      else await expect(editButton(view)).toHaveCount(0);
     };
+    await page.bringToFront();
     await page.goto(`${origin}/app/pages/${target}`,{waitUntil:'networkidle'});
     const added=page.waitForResponse(response=>new URL(response.url()).pathname===`/api/pages/${target}/blocks`&&response.request().method()==='PUT');
     await page.getByRole('button',{name:/Add block/}).click();
@@ -93,7 +100,8 @@ export async function contentQueryJourney(state, width) {
     let criteriaCaptured=false;
     const edit=async(changes,expected)=>{
       definition={...definition,...changes};
-      await query(page).getByRole('button',{name:'Edit the query',exact:true}).click();
+      await page.bringToFront();
+      await editButton(page).click();
       const dialog=page.getByRole('dialog',{name:'Edit content query'});
       for(const [label,key]of [['Space','container'],['Under page','ancestor'],['Page type','pageType'],['Status','status'],['Contributor','contributor'],['Order','orderBy']])await dialog.getByLabel(label,{exact:true}).selectOption(definition[key]??'');
       const [from='',through='']=(definition.dateRange??'').split('/');
@@ -106,7 +114,7 @@ export async function contentQueryJourney(state, width) {
       await checkResponse(page,response,expected);
       const stored=(await api(`/api/pages/${target}`)).blocks.find(block=>block.blockType==='content-query').content.definition;
       assert.deepEqual(stored,Object.fromEntries(Object.entries(definition).filter(([,value])=>value!==''&&value!==undefined)),'Native controls persist the complete criteria.');
-      await query(page).getByRole('button',{name:'Edit the query',exact:true}).click();
+      await editButton(page).click();
       for(const [label,key]of [['Space','container'],['Under page','ancestor'],['Page type','pageType'],['Status','status'],['Contributor','contributor'],['Order','orderBy']])await expect(dialog.getByLabel(label,{exact:true})).toHaveValue(definition[key]??'');
       await expect(dialog.getByLabel('Updated from',{exact:true})).toHaveValue(from);
       await expect(dialog.getByLabel('Updated through',{exact:true})).toHaveValue(through);
@@ -129,7 +137,6 @@ export async function contentQueryJourney(state, width) {
     await reopen(page,[alpha,bravo]);
     await accessible(page,'content query criteria and ordered results');
     await reopen(bob.page,[alpha,zulu]);
-    await expect(query(bob.page).getByRole('button',{name:'Edit the query',exact:true})).toHaveCount(0);
     await expect(query(bob.page)).not.toContainText('Bravo private query page');
     await query(bob.page).getByRole('button',{name:'Alpha query page',exact:true}).click();
     await bob.page.waitForURL(`${origin}/app/pages/${alpha}`);
@@ -169,6 +176,7 @@ export async function contentQueryJourney(state, width) {
     await unavailable(bob.page,()=>query(bob.page).getByRole('button',{name:'Run it again',exact:true}).click());
     await grant(context,origin,source,bob.id,'view');
     await reopen(bob.page,[alpha,zulu]);
+    await page.bringToFront();
     await page.goto(`${origin}/app/pages/${source}`,{waitUntil:'networkidle'});
     await page.getByRole('button',{name:'More',exact:true}).click();
     await page.getByRole('menuitem',{name:'Move to trash',exact:true}).click();
@@ -187,10 +195,12 @@ export async function contentQueryJourney(state, width) {
     assert.equal((await removed).status(),200);
     assert.equal((await call(context,origin,'GET',`/api/pages/${source}`)).status,404);
     for(const view of [page,bob.page]){
+      await view.bringToFront();
       await unavailable(view,()=>view.goto(`${origin}/app/pages/${target}`,{waitUntil:'networkidle'}));
       await unavailable(view,()=>query(view).getByRole('button',{name:'Run it again',exact:true}).click());
     }
-    await query(page).getByRole('button',{name:'Edit the query',exact:true}).click();
+    await page.bringToFront();
+    await editButton(page).click();
     const missing=page.getByRole('dialog',{name:'Edit content query'});
     await expect(missing.getByLabel('Under page',{exact:true})).toHaveValue(source);
     await missing.getByRole('button',{name:'Save query',exact:true}).click();
