@@ -1,7 +1,6 @@
 import { automationRunLogCase } from "./automation-run-log.case";
 import {runFoldCases} from '../fold-cases';
-import {resetDeployment as resetFoldDeployment} from '../../e2e/setup/reset-deployment';
-import { resetDeployment } from "../../e2e/setup/reset-deployment";
+import { automationDeploymentReset } from "./automation-deployment";
 import { env } from "cloudflare:test";
 import { test,expect } from "vitest";
 import { setup,databaseWith,field } from "./repair-fixture";
@@ -16,8 +15,9 @@ import { activity } from "../../../src/core/features/activity/service";
 import type { AutomationAdapters } from "../../../src/core/features/automation/actions";
 const adapters:AutomationAdapters={archive:(ctx,id,input)=>archivePage(ctx,id,{...input,action:"archive"}),notify:async()=>{throw Error("Unused notification adapter");}};
 test("automation admission, resumed effects and schedules preserve current scope and exactly-once recovery", async () => {
+  const resetDeployment = await automationDeploymentReset();
   await runFoldCases([
-{name:"AUTO-002 admission, movement, branch and resumed actions enforce current container scope and private definitions",before:async()=>{await resetFoldDeployment();},run:async()=>{
+{name:"AUTO-002 admission, movement, branch and resumed actions enforce current container scope and private definitions",before:resetDeployment,run:async()=>{
 try {
 
   // Original variant: AUTO-002 source/container admission rejects out-of-scope destinations; site definitions and activity are private
@@ -90,7 +90,7 @@ try {
 
 } finally {}
 }},
-{name:"AUTO-003 durable recovery before and after commit retains admitted conditions and completes ordered effects exactly once",before:async()=>{await resetFoldDeployment();},run:async()=>{
+{name:"AUTO-003 durable recovery before and after commit retains admitted conditions and completes ordered effects exactly once",before:resetDeployment,run:async()=>{
 try {
 
   await automationRunLogCase();
@@ -129,7 +129,7 @@ try {
 
 } finally {}
 }},
-{name:"AUTO-001 source schedules target current records for edit, comment and archive with typed date conditions",before:async()=>{await resetFoldDeployment();},run:async()=>{
+{name:"AUTO-001 source schedules target current records for edit, comment and archive with typed date conditions",before:resetDeployment,run:async()=>{
 try {
 
  const {ctx,containerId}=await setup();const db=await databaseWith(ctx,containerId,"schedule-target",[field("n","number"),field("date","date")]);
