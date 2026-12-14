@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.8 — 2026-12-14
+## 0.4.9 — 2026-12-14
 
 When two favourite pages have the same title, Home and the sidebar now show their space names if those spaces appear in your space list. For example, you can tell “Daily procedure in Shipping” from “Daily procedure in Returns” before opening either page. The sidebar’s move and remove controls also name the space. Page titles, links and favourite order stay the same. The sidebar now loads saved expansion settings alongside the page list to reduce requests as you move between screens.
 

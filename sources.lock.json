@@ -924,7 +924,7 @@
       "executable": false
     },
     ".github/scripts/run-shard.sh": {
-      "sha256": "b6af437a89d227af0197a32e59736da6b352408444ae64956f6c9edd539d417d",
+      "sha256": "5dc94bb71ba1e71f33e33a3c10d442984cfc2bdf3e082ffc8112ea2412287a5f",
       "executable": true
     },
     ".github/workflows/deploy.yml": {
@@ -944,7 +944,7 @@
       "executable": false
     },
     ".github/workflows/verify.yml": {
-      "sha256": "5652df6e0b05831fde5117895af5c55c98e635a8f0741a711132b83bffba3183",
+      "sha256": "ef55c2f53abfbec2230f81bcf6d7a6e64b9e5780a07d68b41b3d71393d89ea25",
       "executable": false
     },
     ".gitignore": {
@@ -984,7 +984,7 @@
       "executable": false
     },
     "CHANGELOG.md": {
-      "sha256": "8a7b25c706be508a28bfa9ab5937276e2793bc748fd09bba55a4042db6dd7fc4",
+      "sha256": "ee17c2c1b8b860e89cbd533ceb34d6a9917ebb1053b25731b93bbb226d464db0",
       "executable": false
     },
     "CLAUDE.md": {
@@ -5224,7 +5224,7 @@
       "executable": false
     },
     "package.json": {
-      "sha256": "91535f31586d2cc2f4d73f47f6ead5ff4cea05995ef80384cd22a568368d948c",
+      "sha256": "8817bdfda5dee1074c6df7e2bf12cb9038f56db89affaf1c84a2ae35b761fa5e",
       "executable": false
     },
     "pnpm-lock.yaml": {
@@ -5292,7 +5292,7 @@
       "executable": false
     },
     "RELEASE.json": {
-      "sha256": "753bb38176e219dd1a430a2fb4954873debab6cd71f0bba15447d54db819cc23",
+      "sha256": "dd02fbb0f232a8c6a218209b609f5719d968e651552ae99f869f8e2d5afad24c",
       "executable": false
     },
     "rer-project.json": {
@@ -5712,7 +5712,7 @@
       "executable": false
     },
     "seed.json": {
-      "sha256": "71020fb66a1cc156f3cb2d47db69d8bf86b77d51847d5094260813d282253ec8",
+      "sha256": "f8aa659ea92f98b5cc45e490d0cf35a4376688ea91433a2c90dbfcd8c93c108e",
       "executable": false
     },
     "src/base/runtime/contract-docs.mjs": {
@@ -11935,8 +11935,12 @@
       "sha256": "1a1716e371fd9d588775021a34743b6471777c1d445bf501ae38a05f81f40941",
       "executable": false
     },
+    "tests/flagship/structured/automation-deployment.ts": {
+      "sha256": "9fb9ae8019f5d1b2672639c55035737d611e660d2f6e6ccaecd5ed49cbf1740e",
+      "executable": false
+    },
     "tests/flagship/structured/automation-repairs.test.ts": {
-      "sha256": "4a0dc5514b84f023fa5b76f2beb6bdfc7085dbd473a4863e0deb87bf91bcb5f5",
+      "sha256": "3e6d126ae3571d327ebb48ccfebb7f06fd47792baefa297c6e86e5475bc43c76",
       "executable": false
     },
     "tests/flagship/structured/automation-run-log.case.ts": {
@@ -12928,7 +12932,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/routed-journey-api.mjs": {
-      "sha256": "204d6cc913464ef421f7ad1dea9122fe2daa9e4634292421b89899e18831cd70",
+      "sha256": "8a5bf55685118d3b5df2b139a5754feeb7e749dd661b586aa46edf660b500934",
       "executable": false
     },
     "tests/qualification/ui-convergence/saml-journey.mjs": {

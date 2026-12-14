@@ -129,9 +129,15 @@ jobs:
             worker: 2
             browser: true
             command: pnpm test:delivery-artifact && pnpm test:release-regressions
-          - suite: ui-state
-            ui: 4
+          # The real automation history and recovery case needs an uncontended
+          # D1 runner. Keep its full partition, report and 30s callback budget.
+          - suite: worker-state
             worker: 5
+            browser: false
+          - suite: ui-state
+            serial: true
+            ui: 4
+            worker: 0
             browser: true
             command: pnpm test:ui:reachability && pnpm test:ui:state && node --test --test-concurrency=1 --test-name-pattern='^insertion recovery' tests/ui/polish-journeys.test.mjs
           - suite: ui-focus-desktop
@@ -177,6 +183,7 @@ jobs:
       # The browser owns its workspace; the other lane owns its Workers/suite
       # processes. Join both and retain each exit status before aggregation.
       - name: Workers, public-door journeys and suite
+        if: matrix.browser
         env:
           SLATE_UI_SHARD: ${{ matrix.ui }}/8
           SLATE_UI_ASSIGNMENTS: .github/scripts/journey-shards.json
@@ -184,6 +191,11 @@ jobs:
           WORKER_SHARD: ${{ matrix.worker }}
           SUITE_COMMAND: ${{ matrix.command }}
         run: bash .github/scripts/run-shard.sh
+      - name: Workers without browser load
+        if: matrix.suite == 'worker-state'
+        env:
+          WORKER_SHARD: ${{ matrix.worker }}
+        run: bash .github/scripts/run-shard.sh workers
       - uses: actions/upload-artifact@v4
         if: always() && matrix.worker != 0
         with:

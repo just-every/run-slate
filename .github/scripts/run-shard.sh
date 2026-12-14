@@ -2,11 +2,18 @@
 set -euo pipefail
 
 mkdir -p .artifacts/ci
+workers() {
+  pnpm exec vitest run --shard="$WORKER_SHARD/6" \
+    --testNamePattern="^(?!Undo removes unedited and merely shared imported pages).*$" \
+    --reporter=default --reporter=json --outputFile=".artifacts/contract-$WORKER_SHARD.json"
+}
+if [[ ${1:-} == workers ]]; then
+  workers
+  exit 0
+fi
 other_lane() {
   if (( WORKER_SHARD != 0 )); then
-    pnpm exec vitest run --shard="$WORKER_SHARD/6" \
-      --testNamePattern="^(?!Undo removes unedited and merely shared imported pages).*$" \
-      --reporter=default --reporter=json --outputFile=".artifacts/contract-$WORKER_SHARD.json" || return "$?"
+    workers || return "$?"
   fi
   bash -euo pipefail -c "$SUITE_COMMAND"
 }
@@ -16,8 +23,7 @@ public_journeys() {
 journey_status=0
 other_status=0
 if [[ "${SERIAL_SUITE:-false}" = true ]]; then
-  # The focus lifecycles retain their existing deadlines and own the browser.
-  # Their small public partition finishes before the focus process starts.
+  # Give each browser suite the runner after its public journeys finish.
   test "$WORKER_SHARD" -eq 0
   public_journeys || journey_status=$?
   other_lane > .artifacts/ci/worker-suite.log 2>&1 || other_status=$?
