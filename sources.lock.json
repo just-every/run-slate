@@ -12788,7 +12788,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/guest-scope-journey.mjs": {
-      "sha256": "afc57351a87faac8ec19445c50559a5c038c4f629d7684ee26b36532103ca41b",
+      "sha256": "b3f3c17ea1d3d991c31261f39b76456840526846a8934d78b00f7cbafcbda159",
       "executable": false
     },
     "tests/qualification/ui-convergence/history-inventory-journey.mjs": {

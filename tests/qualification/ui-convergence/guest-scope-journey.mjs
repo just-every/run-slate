@@ -84,7 +84,7 @@ async function externalSwitchesJourney(state,width,{guest,who,view,space,shared,
     return call(context,origin,'POST',`/api/publishing/${id}`,{operationKey:key(),expectedRevisionId:document.page.revisionId,host:new URL(origin).host,slug:`native-switch-${id}`,headerControls:[],theme:'default'});
   };
   // Use the same controls people use; the response supplies the actual commit boundary.
-  const change=async(scope,setting,value,{actor=scope==='workspace'?context:admin,actorPage=scope==='workspace'?page:adminPage,beforeSave}={})=>{
+  const change=async(scope,setting,value,{actor=scope==='workspace'?context:admin,actorPage=scope==='workspace'?page:adminPage,beforeSave,afterCommit}={})=>{
     const before=scope==='workspace'?await workspace():await read();
     await actorPage.goto(scope==='workspace'?`${origin}/app/settings`:`${origin}/app/containers/${space}`,{waitUntil:'networkidle'});
     if(scope==='workspace')await actorPage.getByRole('button',{name:'Edit workspace & policies',exact:true}).click();
@@ -110,13 +110,17 @@ async function externalSwitchesJourney(state,width,{guest,who,view,space,shared,
     await dialog.getByRole('button',{name:'Save settings',exact:true}).click();
     const response=await responsePromise,receipt=await response.json();
     assert.equal(response.status(),200,JSON.stringify(receipt));
+    const committedAt=Date.parse(receipt.receipt.committedAt);
+    // Send the next read from the commit receipt. The administrator's reload
+    // checks persistence separately and must not delay the reader's request.
+    await afterCommit?.(committedAt);
     await expect(dialog).toBeHidden();
     const after=scope==='workspace'?await workspace():await read();
     assert.deepEqual(switches(after),{...switches(before),[setting]:value},'Each control changes its own switch only.');
     await actorPage.reload({waitUntil:'networkidle'});
     assert.deepEqual(switches(scope==='workspace'?await workspace():await read()),switches(after),'Settings survive native reload.');
     proof.changes.push({scope,setting,value,actor:actor===admin?'container administrator':'workspace owner',before:switches(before),after:switches(after),receipt:receipt.receipt});
-    return Date.parse(receipt.receipt.committedAt);
+    return committedAt;
   };
   try {
     assert.equal((await ok(admin,origin,'GET','/api/members/current')).role,'member');
@@ -189,12 +193,16 @@ async function externalSwitchesJourney(state,width,{guest,who,view,space,shared,
         await view.goto(`${origin}/app/pages/${editable}`,{waitUntil:'networkidle'});
       }
       try {
-        const since=await change(scope,setting,'forbidden',{beforeSave:setting==='guestAccess'?async()=>{
+        const since=await change(scope,setting,'forbidden',setting==='guestAccess'?{beforeSave:async()=>{
           await view.route(matches,hold);
           await caretAtEnd(view,block);
           await view.keyboard.type(unsent);
           await expect.poll(()=>!!held).toBe(true);
-        }:undefined});
+        }}:{afterCommit:async since=>{
+          const result=await publicRead(anonymous,editable),refusalMs=Date.now()-since;
+          assert.equal(result.status,404);assert.ok(refusalMs<=5000,`Anonymous next request took ${refusalMs} ms.`);
+          proof.deadlines.push({scope,setting,nextRead:result.status,refusalMs});
+        }});
         if(setting==='guestAccess') {
           const response=await held.fetch({maxRetries:0});
           assert.equal(response.status(),404,'The captured native guest write is refused on its very next request.');
@@ -210,10 +218,6 @@ async function externalSwitchesJourney(state,width,{guest,who,view,space,shared,
           await accessible(view,`native ${scope} guest veto preserves unsaved text ${width}`);
           await draft.getByRole('button',{name:'Discard',exact:true}).click();
           proof.deadlines.push({scope,setting,nextWrite:response.status(),editorMs,projectionsMs});
-        } else {
-          const result=await publicRead(anonymous,editable),refusalMs=Date.now()-since;
-          assert.equal(result.status,404);assert.ok(refusalMs<=5000,`Anonymous next request took ${refusalMs} ms.`);
-          proof.deadlines.push({scope,setting,nextRead:result.status,refusalMs});
         }
         // A stored local allowance cannot widen the effective workspace veto.
         if(scope==='workspace')await change('container',setting,'allowed');
