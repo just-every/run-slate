@@ -24,13 +24,14 @@ import type { BlockMove, EditorBlock, InlineSpan } from "../../../editor/ui/type
 import type { usePageEditor } from "../../../../client/usePageEditor";
 import type { DocumentView } from "../../../../client/content";
 import { contentApi, editorBlocks } from "../../../../client/content";
-import { mutate,operationKey,errorMessage } from "../../../../client/transport";
+import { ApiError, mutate,operationKey,errorMessage } from "../../../../client/transport";
 import { ActionDialog } from "../../../../app/ui/ActionDialog";
 import { useInsertedBlockFocus } from "./useInsertedBlockFocus";
 
 export function PageEditorBody({
   editor,
   document,
+  offline,
   onAsk,
   onComment,
   footer,
@@ -38,13 +39,14 @@ export function PageEditorBody({
 }: {
   editor: ReturnType<typeof usePageEditor>;
   document: DocumentView;
+  offline: boolean;
   onAsk: (selection?:PageSelection) => void;
   onComment: (selection?:PageSelection) => void;
   /** Quiet controls that share the row below the body with Add block. */
   footer?: ReactNode;
   titleState?: "saving" | "failed";
 }) {
-  const insertion = usePageInsertion(document.page.id, editor);
+  const insertion = usePageInsertion(document, editor);
   const [dateReminder,setDateReminder]=useState<{date:string;blockId?:string}|null>(null);
   const visibleBlocks = insertion.blocks;
   const liveQueries=useContentQueries(document.page.id,visibleBlocks);
@@ -144,6 +146,8 @@ export function PageEditorBody({
   const [conflict, setConflict] = useState<{
     id: string;
     saved: EditorBlock;
+    loading?: AbortController;
+    loadError?: string;
   } | null>(null);
   const [media, setMedia] = useState<{ id: string; mode: "upload" | "link" }>();
   const [selected, setSelected] = useState<string[]>([]);
@@ -214,19 +218,33 @@ export function PageEditorBody({
     }
     void apply(next);
   }
+  const comparison = useRef(0);
   async function compare(id: string) {
+    const request = ++comparison.current;
+    const fresh = await contentApi.document(document.page.id);
+    if (request !== comparison.current) return;
+    const saved = editorBlocks(fresh.blocks).find((block) => block.id === id);
+    if (!saved)
+      throw new Error("The saved block was removed. Your unsaved text remains in the editor.");
+    setConflict({ id, saved });
+  }
+  async function loadSavedBlock() {
+    if (!conflict || conflict.loading) return;
+    const loading = new AbortController();
+    setConflict({ ...conflict, loading, loadError: undefined });
     try {
-      const fresh = await contentApi.document(document.page.id);
-      const saved = editorBlocks(fresh.blocks).find((block) => block.id === id);
-      if (!saved)
-        throw new Error(
-          "The saved block was removed. Your local text remains in the editor.",
-        );
-      setConflict({ id, saved });
+      await editor.resolve(conflict.id, false, { signal: loading.signal });
+      if (!loading.signal.aborted) setConflict(null);
     } catch (cause) {
-      setError(cause);
+      if (!loading.signal.aborted) setConflict({ ...conflict, loadError: errorMessage(cause) });
     }
   }
+  const draft = conflict && editor.blocks.find(block => block.id === conflict.id);
+  const saveLabel = insertion.error
+    ? (offline || insertion.offline ? "Offline — unsaved inserted blocks" : "Unsaved inserted blocks")
+    : insertion.pending || editor.hasUnsavedChanges || titleState === "saving"
+      ? "Saving…"
+      : offline ? "Offline" : "Saved";
   return (
     <TaskPageProvider pageId={document.page.id} revisionId={insertion.pending?'':editor.workingRevisionId} canShare={document.permissions.canShare}><DocumentHeadings blocks={visibleBlocks}><div ref={wrapper} data-page-editor tabIndex={-1} onClick={event=>{const target=(event.target as HTMLElement).closest<HTMLElement>('[data-reminder-date]');if(target?.dataset.reminderDate){setDateReminder({date:target.dataset.reminderDate,blockId:target.closest<HTMLElement>('[data-block-id]')?.dataset.blockId});}}}>
       {dateReminder?<ReminderDialog pageId={document.page.id} {...dateReminder} onClose={()=>setDateReminder(null)}/>:null}
@@ -260,11 +278,11 @@ export function PageEditorBody({
       {editedQuery?.type==='content-query'?<ContentQueryDialog block={editedQuery} onClose={()=>setQueryEditor(null)} onSave={async definition=>{await editor.structure(editor.blocks.map(block=>block.id===editedQuery.id?{...editedQuery,definition,results:[],lastRanLabel:"Not run yet"}:block));}}/>:null}
       {error ? <p role="alert">{errorMessage(error)}</p> : null}
       {insertion.conflicts.length ? <section aria-label="Recovered block conflict">
-        <p role="alert">Recovered blocks conflict with saved changes. The page shows the saved content. Copy any recovered content you need before using the saved blocks.</p>
+        <p role="alert">Some recovered blocks conflict with saved changes. Copy any text you need from those blocks before using the saved versions. Other unsaved blocks will stay in this tab.</p>
         <details><summary>Your recovered blocks</summary>{insertion.conflicts.map(block => <BlockView key={block.id} block={block} canEdit={false} onChange={() => {}}/>)}</details>
         <button onClick={insertion.discard}>Use saved blocks</button>
       </section> : insertion.error ? <p role="alert">{insertion.error} <button onClick={() => void insertion.retry()}>Try saving inserted blocks again</button></p> : null}
-      {document.permissions.canEdit && !insertion.conflicts.length && titleState!=="failed" && !Object.values(editor.saveState).some(state=>["saving","failed","offline","unsaved","conflict"].includes(state.status)) ? <p className="editor-save-status" role="status" suppressHydrationWarning>{insertion.error ? "Unsaved inserted blocks" : insertion.pending || editor.hasUnsavedChanges || titleState==="saving" ? "Saving…" : "Saved"}</p> : null}
+      {document.permissions.canEdit && !insertion.conflicts.length && titleState!=="failed" && !Object.values(editor.saveState).some(state=>["saving","failed","offline","unsaved","conflict"].includes(state.status)) ? <p className="editor-save-status" role="status" suppressHydrationWarning>{saveLabel}</p> : null}
       <BlockEditor
         emptyBlockId={!editor.blocks.length ? visibleBlocks[0]?.id : undefined}
         blocks={liveQueries.blocks.map(block=>{
@@ -337,14 +355,19 @@ export function PageEditorBody({
           void apply(next);
         }}
         onRetrySave={(id) => {
+          ++comparison.current;
+          setError(undefined);
           const block=[...(wrapper.current?.querySelectorAll<HTMLElement>('[data-block-id]')??[])].find(element=>element.dataset.blockId===id);
           block?.querySelector<HTMLElement>('[data-slate-editable]')?.focus();
           void editor.retry(id);
         }}
         onResolveConflict={(id, choice) => {
-          if (choice !== "compare") setError(undefined);
-          if (choice === "compare") void compare(id);
-          else void editor.resolve(id, choice === "overwrite").catch(setError);
+          setError(undefined);
+          if (choice === "compare") void compare(id).catch(setError);
+          else {
+            ++comparison.current;
+            void editor.resolve(id, choice === "overwrite").catch(setError);
+          }
         }}
         placeholder="Write something, or press / for blocks"
       />
@@ -361,35 +384,46 @@ export function PageEditorBody({
           onClose={() => setMedia(undefined)}
         />
       ) : null}
-      {conflict ? (
+    </div>
+      {conflict && draft ? (
         <ActionDialog
           title="Resolve this block’s changes"
-          action="Keep my version"
-          onClose={() => setConflict(null)}
+          action="Save my version"
+          submitDisabled={!!conflict.loading}
+          onClose={() => {
+            conflict.loading?.abort();
+            setConflict(null);
+          }}
           onSubmit={async () => {
-            await editor.resolve(conflict.id, true);
+            try {
+              await editor.resolve(conflict.id, true, { compared: conflict.saved });
+            } catch (cause) {
+              if (!(cause instanceof ApiError && cause.status === 409)) throw cause;
+              await compare(conflict.id);
+              throw new Error("The saved block changed again. Review the updated text before saving. Your draft is still here.");
+            }
           }}
         >
           <p>
-            Keeping your version replaces the currently saved block. Both page
-            revisions remain in history.
+            {draft.type === "paragraph"
+              ? "To keep both changes, edit your unsaved text here to include what you need from the saved block."
+              : "To combine changes, copy what you need from the saved block, then cancel and edit your draft."}
+            {" "}Saving replaces the shared block. Cancel keeps your draft in this tab.
           </p>
           <div className="conflict-columns">
-            <section>
-              <h3>Your unsaved text</h3>
-              {editor.blocks
-                .filter((block) => block.id === conflict.id)
-                .map((block) => (
-                  <BlockView
-                    key={block.id}
-                    block={block}
-                    canEdit={false}
-                    onChange={() => {}}
-                  />
-                ))}
+            <section className="min-w-0">
+              <h3 className="mb-2 font-semibold">Your unsaved text</h3>
+              <div className={draft.type === "paragraph" ? "rounded-control border border-line p-2 focus-within:border-accent" : undefined}>
+                <BlockView
+                  block={draft}
+                  canEdit={draft.type === "paragraph"}
+                  textLabel="Your unsaved text"
+                  onChange={block => editor.change(conflict.id, block)}
+                />
+              </div>
             </section>
-            <section>
-              <h3>Saved block</h3>
+            <section className="min-w-0">
+              <h3 className="mb-2 font-semibold">Saved block</h3>
               <BlockView
                 block={conflict.saved}
                 canEdit={false}
@@ -397,19 +431,12 @@ export function PageEditorBody({
               />
             </section>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              void editor
-                .resolve(conflict.id, false)
-                .then(() => setConflict(null))
-                .catch(setError);
-            }}
-          >
-            Discard my changes and load saved block
+          {conflict.loadError ? <p role="alert">{conflict.loadError}</p> : null}
+          <button type="button" disabled={!!conflict.loading} onClick={() => void loadSavedBlock()}>
+            {conflict.loading ? "Loading saved block…" : "Discard my changes and load saved block"}
           </button>
         </ActionDialog>
       ) : null}
-    </div></DocumentHeadings></TaskPageProvider>
+    </DocumentHeadings></TaskPageProvider>
   );
 }

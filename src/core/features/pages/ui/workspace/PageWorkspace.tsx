@@ -15,7 +15,7 @@ import { PagePresentation } from "./PagePresentation";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { validatePageRead } from "../../../../client/pageReadBoundary";
 import { ApiError, TransportError } from "../../../../client/transport";
-import { draftKeys } from "../../../../client/draftRecovery";
+import { discardTitleDraft, draftKeys, readTitleDraft, storeTitleDraft, type TitleDraft } from "../../../../client/draftRecovery";
 import { UnsavedDraft } from "./UnsavedDraft";
 import { useResource, type Resource } from "../../../../client/useResource";
 import { contentApi, type DocumentView } from "../../../../client/content";
@@ -78,9 +78,9 @@ function PageBoundary({pageId,host}:{pageId:string;host?:PageHost}) {
   }
   if(denied)return <PageAccessNeeded pageId={pageId} changed={opened.current} keys={draftKeys(member.workspaceId,member.id,pageId)}/>;
   return <>
-    {retained?<div role="alert">Refresh failed. Current server state is unconfirmed. Your unsaved edits remain here. <button onClick={()=>void resource.reload()}>Retry page refresh</button></div>:null}
+    {retained?<div role="alert">Offline. Refresh failed. Current server state is unconfirmed. Your unsaved edits remain here. <button onClick={()=>void resource.reload()}>Retry page refresh</button></div>:null}
     <RequestState loading={resource.loading} error={retained?undefined:resource.error} retry={resource.reload}>
-      {resource.data?<LoadedPage key={`${pageId}:${resource.data.permissions.canEdit}:${resource.data.permissions.canShare}`} document={resource.data} reload={resource.reload} read={resource.read} invalidateRead={resource.invalidate} host={host}/>:null}
+      {resource.data?<LoadedPage key={`${pageId}:${resource.data.permissions.canEdit}:${resource.data.permissions.canShare}`} document={resource.data} offline={retained} reload={resource.reload} read={resource.read} invalidateRead={resource.invalidate} host={host}/>:null}
     </RequestState>
   </>;
 }
@@ -101,12 +101,14 @@ function selectedDetail(search:string) {
 }
 function LoadedPage({
   document,
+  offline,
   reload,
   read,
   invalidateRead,
   host,
 }: {
   document: DocumentView;
+  offline: boolean;
   reload: () => Promise<boolean>;
   read: Resource<DocumentView>["read"];
   invalidateRead: () => void;
@@ -120,11 +122,15 @@ function LoadedPage({
   const flagship = useFlagshipEnabled();
   const trail = usePageTrail(document, host?.trail);
   const titleWrite = useRef<Promise<void> | null>(null);
-  const editor = usePageEditor(document, invalidateRead, () => titleWrite.current);
+  const editor = usePageEditor(document, invalidateRead, fresh => void read(async () => fresh), () => titleWrite.current);
   const collaboration = useCollaboration(document.page.id, read);
   const keys=draftKeys(member.workspaceId,member.id,document.page.id),titleKey=keys.title;
-  const recovered=useRef<{title:string;revision:string;key:string}|null>(null);
-  const [title, setTitle] = useState(()=>{try{const value=localStorage.getItem(titleKey);if(value && document.permissions.canEdit)recovered.current=JSON.parse(value);}catch{}return recovered.current?.title??document.page.title;});
+  const recovered = useRef<TitleDraft | null>(null);
+  const [title, setTitle] = useState(() => {
+    const value = readTitleDraft(titleKey);
+    if (value && document.permissions.canEdit) recovered.current = value;
+    return recovered.current?.title ?? document.page.title;
+  });
   const [savedTitle, setSavedTitle] = useState(document.page.title);
   const [selection,setSelection] = useState<PageSelection>();
   const [present, setPresent] = useState(false);
@@ -188,28 +194,50 @@ function LoadedPage({
   const titleInput = useRef<HTMLTextAreaElement>(null);
   const [titleSaving, setTitleSaving] = useState(false);
 
-  const [titleFailure, setTitleFailure] = useState<string>();
-  const titleAttempt = useRef<{title:string; revision:string; key:string} | undefined>(recovered.current??undefined);
+  const [titleFailure, setTitleFailure] = useState<{ state: "offline" | "unsaved" | "failed"; message?: string }>();
+  const [titleConflict, setTitleConflict] = useState(false);
+  const [comparedTitle, setComparedTitle] = useState<{ title: string; revisionId: string }>();
+  const titleAttempt = useRef<TitleDraft | undefined>(recovered.current ?? undefined);
   const titleDirty=useRef(false);
+  function rememberTitle(attempt: TitleDraft) {
+    const previous = titleAttempt.current;
+    titleAttempt.current = attempt;
+    try {
+      storeTitleDraft(titleKey, attempt, previous);
+    } catch {
+      setTitleFailure({ state: "failed", message: "This browser could not keep a recovery copy. Keep this tab open until the title is saved." });
+    }
+  }
+  function clearTitleDraft() {
+    discardTitleDraft(titleKey, titleAttempt.current);
+    titleAttempt.current = undefined;
+    recovered.current = null;
+    titleDirty.current = false;
+    setTitleFailure(undefined);
+    if (titleConflict) setError(undefined);
+    setTitleConflict(false);
+    setComparedTitle(undefined);
+  }
   function changeTitle(value:string){
-    titleDirty.current=true;recovered.current=null;
+    titleDirty.current = true;
     setTitle(value);
-    const attempt={title:value,revision:titleAttempt.current?.revision??editor.revision,key:operationKey()};
-    titleAttempt.current=attempt;localStorage.setItem(titleKey,JSON.stringify(attempt));
+    if (!titleSaving && value === savedTitle && value === document.page.title) clearTitleDraft();
+    else rememberTitle({ title: value, revision: titleAttempt.current?.revision ?? editor.revision, key: operationKey() });
     const input=titleInput.current;if(input){input.style.height="auto";input.style.height=`${input.scrollHeight}px`;}
   }
   const newPage=useNewPageArrival(titleInput,document.permissions.canEdit,title,changeTitle);
   useEffect(()=>{setDetailState(selectedDetail(search));},[search]);
-  // A title committed elsewhere replaces the shown title unless this tab is editing it.
+  // A new shared title changes the comparison point even while this tab
+  // keeps typing. Returning to the original wording may itself be an edit.
   useEffect(() => {
-    if (title === savedTitle && document.page.title !== savedTitle && !titleSaving) {
-      setTitle(document.page.title);
-      setSavedTitle(document.page.title);
-    }
+    if (!titleAttempt.current && !titleSaving) setTitle(document.page.title);
+    setSavedTitle(document.page.title);
   }, [document.page.title]);
   const receiveRef = useRef(editor.receive);
   receiveRef.current = editor.receive;
   useEffect(() => {
+    setTitleFailure(previous => previous?.state === "offline" ? { state: "unsaved" } : previous);
+    if (titleAttempt.current?.title === document.page.title && !titleSaving) clearTitleDraft();
     receiveRef.current(document);
   }, [document]);
   useEffect(() => {
@@ -248,15 +276,27 @@ function LoadedPage({
     });
     return () => { current = false; };
   }, [document.page.id, document.workingRevisionId, document.publishedRevisionId, document.permissions.level, title, savedTitle, titleSaving, editor.hasUnsavedChanges, editor.workingRevisionId, reload]);
-  // SAVE-003: a title saved against a superseded page revision is refused; keeping
-  // it is an explicit overwrite against the revision the server holds now.
-  const [titleConflict,setTitleConflict]=useState(false);
-  async function overwriteTitle() {
+  async function readSavedTitle(discard: boolean) {
+    const attempt = titleAttempt.current;
     try {
-      const fresh=await contentApi.document(document.page.id);
-      editor.receive(fresh);
-      titleAttempt.current={title,revision:fresh.page.revisionId,key:operationKey()};
-      localStorage.setItem(titleKey,JSON.stringify(titleAttempt.current));
+      const fresh = await contentApi.document(document.page.id);
+      if (titleAttempt.current !== attempt) return;
+      await read(async () => fresh);
+      if (titleAttempt.current !== attempt) return;
+      if (discard) {
+        setTitle(fresh.page.title);
+        setSavedTitle(fresh.page.title);
+        clearTitleDraft();
+        setError(undefined);
+      } else setComparedTitle(fresh.page);
+    } catch (cause) { setError(cause); }
+  }
+  async function overwriteTitle() {
+    const attempt = titleAttempt.current;
+    try {
+      const saved = comparedTitle ?? (await contentApi.document(document.page.id)).page;
+      if (titleAttempt.current !== attempt) return;
+      rememberTitle({ title, revision: saved.revisionId, key: operationKey() });
       await saveTitle();
     } catch (cause) { setError(cause); }
   }
@@ -275,22 +315,28 @@ function LoadedPage({
       const attempt = titleAttempt.current?.title === title ? titleAttempt.current : {title, revision: editor.revision, key: operationKey()};
       titleAttempt.current = attempt;
       const result = await request<{value:{revisionId:string};document:DocumentView}>(`/api/pages/${document.page.id}`, {method:"PATCH",keepalive:true,body:JSON.stringify({operationKey:attempt.key, expectedRevisionId:attempt.revision, properties:{title:attempt.title}})});
-      editor.setRevision(result.value.revisionId);
-      await read(async () => result.document);
+      const confirmed = recovered.current || titleFailure ? await contentApi.document(document.page.id) : result.document;
+      // An idempotent replay can return the original receipt alongside a
+      // newer page. Compare the shared title with what this tab submitted.
+      if (confirmed.page.title !== attempt.title)
+        throw new ApiError(409, "REVISION_CONFLICT", "The saved title changed again. Compare it with your draft.");
+      editor.setRevision(confirmed.page.revisionId);
+      await read(async () => confirmed);
       setSavedTitle(attempt.title);
       window.dispatchEvent(new Event("slate:navigation-changed"));
-      if(titleAttempt.current?.key===attempt.key){localStorage.removeItem(titleKey);titleAttempt.current=undefined;titleDirty.current=false;recovered.current=null;}
+      if (titleAttempt.current?.key === attempt.key) clearTitleDraft();
       else if(titleAttempt.current?.revision===attempt.revision){
         // Later typing follows this tab's confirmed title write, while a remote
         // revision still keeps the ordinary conflict check.
-        titleAttempt.current={...titleAttempt.current,revision:result.value.revisionId};
-        localStorage.setItem(titleKey,JSON.stringify(titleAttempt.current));
+        rememberTitle({ ...titleAttempt.current, revision: result.value.revisionId });
       }
       setTitleConflict(false);
     } catch (cause) {
       const conflict = cause instanceof ApiError && cause.status === 409;
-      if (conflict) setError(cause);
-      else setTitleFailure(errorMessage(cause));
+      if (conflict) {
+        setComparedTitle(undefined);
+        setError(cause);
+      } else setTitleFailure(cause instanceof TransportError ? { state: "offline" } : { state: "failed", message: errorMessage(cause) });
       setTitleConflict(conflict);
     } finally {
       setTitleSaving(false);
@@ -300,6 +346,7 @@ function LoadedPage({
   const titleCanLeave=useRef(false);
   titleCanLeave.current=document.permissions.canEdit && !titleFailure && !titleConflict && !recovered.current;
   useEffect(()=>{
+    if (recovered.current) return;
     if(!titleDirty.current || title===savedTitle || titleSaving || titleFailure || titleConflict || !document.permissions.canEdit)return;
     const timer=setTimeout(()=>void saveTitleRef.current(),500);
     return()=>clearTimeout(timer);
@@ -365,11 +412,11 @@ function LoadedPage({
             readOnly={!document.permissions.canEdit}
             value={title}
             onChange={event=>changeTitle(event.target.value)}
-            onBlur={() => { if (!titleFailure) void saveTitle(); }}
+            onBlur={() => { if (titleCanLeave.current) void saveTitle(); }}
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
-                if (!titleFailure) void saveTitle();
+                if (titleCanLeave.current) void saveTitle();
                 event.currentTarget.closest('article')?.querySelector<HTMLElement>('[data-page-editor] [data-slate-editable]')?.focus();
               }
             }}
@@ -377,8 +424,12 @@ function LoadedPage({
           {newPage && document.permissions.canEdit ? <script dangerouslySetInnerHTML={{__html:newPageArrivalScript}}/> : null}
           </div>
           {host?.database ? null : <PageReadMetadata document={document} />}
-          {recovered.current && title!==savedTitle ? <SaveStatus state="unsaved" recoveredDraft onRetry={()=>void saveTitle()}/> : null}
-          {titleFailure ? <SaveStatus state="failed" failureMessage={titleFailure} onRetry={() => void saveTitle()} /> : null}
+          {!titleSaving && !titleConflict && (titleFailure || recovered.current) ? (
+            <>
+              <SaveStatus state={titleFailure?.state ?? "unsaved"} recoveredDraft={!!recovered.current} failureMessage={titleFailure?.message} onRetry={() => void saveTitle()} />
+              {recovered.current ? <p className="muted">Saved title: {document.page.title}</p> : null}
+            </>
+          ) : null}
           {host?.properties}
           {collaboration.presence.length > 1 ? (
             <p className="muted">
@@ -388,7 +439,15 @@ function LoadedPage({
                 .join(", ")}
             </p>
           ) : null}
-          {error ? <div role="alert">{errorMessage(error)}{title !== savedTitle ? <>{titleConflict ? <button onClick={() => void overwriteTitle()}>Keep my title</button> : <button onClick={() => void saveTitle()}>Retry title save</button>}<button onClick={async () => {const fresh = await contentApi.document(document.page.id); setError(new Error(`Saved title: ${fresh.page.title}. Your unsaved title: ${title}`)); editor.receive(fresh);}}>Compare saved title</button><button onClick={async () => {const fresh=await contentApi.document(document.page.id);setTitle(fresh.page.title);setSavedTitle(fresh.page.title);editor.receive(fresh);titleAttempt.current=undefined;localStorage.removeItem(titleKey);setTitleConflict(false);setError(undefined);}}>Reload saved title</button></> : null}</div> : null}
+          {error ? <div role="alert">
+            {errorMessage(error)}
+            {comparedTitle ? <p>Saved title: {comparedTitle.title}. Your unsaved title: {title}</p> : null}
+            {title !== savedTitle ? <>
+              {titleConflict ? <button onClick={() => void overwriteTitle()}>Keep my title</button> : <button onClick={() => void saveTitle()}>Retry title save</button>}
+              <button onClick={() => void readSavedTitle(false)}>Compare saved title</button>
+              <button onClick={() => void readSavedTitle(true)}>Reload saved title</button>
+            </> : null}
+          </div> : null}
           {editor.blocks.some(block => block.type === "heading") ? <details className="page-outline">
             <summary>On this page</summary>
             <PageOutline
@@ -419,7 +478,8 @@ function LoadedPage({
           {!document.permissions.canEdit?<>{!document.lock ? <p role="status">This page is read-only with your current access.</p> : null}<UnsavedDraft keys={keys} reason={document.lock ? "This page was locked before this text was saved." : "Your access to this page changed to view only before this text was saved."}/></>:null}
           {description ? <PageEditorBody
             editor={editor}
-            titleState={titleFailure || titleConflict || recovered.current ? "failed" : titleSaving || title!==savedTitle ? "saving" : undefined}
+            offline={offline}
+            titleState={titleSaving ? "saving" : titleFailure || titleConflict || recovered.current ? "failed" : title!==savedTitle ? "saving" : undefined}
             document={document}
             onAsk={selection=>{if(flagship){setSelection(selection);setDetail("ask");}}}
             onComment={selection=>{setSelection(selection);setDetail("comments");if(selection)reload();}}

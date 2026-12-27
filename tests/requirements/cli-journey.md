@@ -180,6 +180,28 @@ unchanged and the Worker response must finish with HTTP 200.
 The journey continues through body editing, reload, offline draft retention and
 explicit retry, block order, early typing, and typed formatting.
 
+## Interrupted edits and revision recovery (SAVE-003, SAVE-004, REV-001)
+
+`failedSaveJourney` in `tests/qualification/ui-convergence/failed-save-journey.mjs`
+runs in “rejected writes retain drafts and require explicit retry at 1440px”.
+An independently opened tab must still show the saved title during the original
+refusal. After correction, two tabs open the same saved page. Only the first
+loses API transport. The other saves a competing
+paragraph. The recovered text must be visibly unsaved and absent from the other
+view, page, navigation, list, search and unzipped readable export. The exported
+Markdown must contain the competing paragraph.
+
+Editing in Compare, cancelling and reloading must preserve the combined text
+without adding history. A save made while Compare is open must cause the stale
+submission to return 409 and show the newer paragraph alongside the draft.
+After review, both tabs must show the chosen wording and history must add only
+the confirmed revision. Search must now find the saved text. Typing while a
+write is in flight and then losing that request must leave history unchanged
+until explicit retry, which saves only the last wording. Finally, recovering
+an inserted step between two existing steps must preserve its position and
+the other tab’s changed wording, adding one revision on retry. These are local
+browser and Worker regressions.
+
 ## Typed formatting through the native editor
 
 `tests/qualification/ui-convergence/typed-shortcuts-journey.mjs` exports `typedShortcutsJourney`, called by `writeJourney` in the existing “real core-wiki and touch-member journeys” registrations at 1440 and 390. It opens the real reference and reconciles every accepted Markdown input with its displayed entry: three heading levels, both bullet aliases, numbered lists, both quote aliases, both task aliases, code fences, dividers, bold, italic and inline code. Insert and mention entries, the task due-date picker and the conversion-undo command remain present.

@@ -1,5 +1,12 @@
 import { isRichTextEmpty, type EditorBlock } from "../../../editor/ui/types";
 
+export type InsertionDraft = {
+  blocks: EditorBlock[];
+  expected?: Record<string, string>;
+  /** Placement only. Unchanged neighbours contribute no text to the draft. */
+  order?: string[];
+};
+
 function ordered(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(ordered);
   if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => [key, ordered(item)]));
@@ -7,16 +14,26 @@ function ordered(value: unknown): unknown {
 }
 
 export function sameBlock(a: EditorBlock, b: EditorBlock | undefined) {
+  if (a === b) return true;
   if (!b || a.id !== b.id || a.type !== b.type || (a.indent ?? 0) !== (b.indent ?? 0)) return false;
   const {id: _a, type: _at, indent: _ai, synced: _as, copyRevisionId: _ar, ...left} = a;
   const {id: _b, type: _bt, indent: _bi, synced: _bs, copyRevisionId: _br, ...right} = b;
   return JSON.stringify(ordered(left)) === JSON.stringify(ordered(right));
 }
 
+/** Neighbours in a structure request are not unsaved edits. Keeping them in
+ * recovery would turn a later change to a different paragraph into a conflict. */
+export function insertionEdits(blocks: EditorBlock[], baseline: EditorBlock[]) {
+  const before = new Map(baseline.map(block => [block.id, block]));
+  return blocks.filter(block => !sameBlock(block, before.get(block.id)));
+}
+
 /** A recovery copy is an uncertain insertion, never authority over saved blocks. */
-export function recoverInsertion(draft: EditorBlock[], saved: EditorBlock[], expected: Record<string, string> | undefined, revisions: Record<string, string>) {
+export function recoverInsertion(draft: InsertionDraft, saved: EditorBlock[], revisions: Record<string, string>) {
   const blocks = [...saved], conflicts: EditorBlock[] = [];
-  for (const block of draft) {
+  const { expected, order = draft.blocks.map(block => block.id) } = draft;
+  const positions = new Map(order.map((id, position) => [id, position]));
+  for (const block of draft.blocks) {
     const live = saved.find(item => item.id === block.id);
     if (live) {
       if (sameBlock(block, live)) continue;
@@ -32,9 +49,12 @@ export function recoverInsertion(draft: EditorBlock[], saved: EditorBlock[], exp
       // This was an existing block, since removed elsewhere. Do not resurrect it.
       conflicts.push(block);
     } else {
-      // Append at the root so an uncertain insertion cannot reparent or move
-      // any of the saved page's existing blocks.
-      blocks.push({ ...block, indent: 0 });
+      // Keep a new step before the next surviving top-level step. Never move
+      // or reparent a saved block, even when the shared page was rearranged.
+      const position = positions.get(block.id);
+      const next = position === undefined ? -1 : blocks.findIndex(item =>
+        !item.indent && !item.layoutParentId && (positions.get(item.id) ?? -1) > position);
+      blocks.splice(next < 0 ? blocks.length : next, 0, { ...block, indent: 0 });
     }
   }
   return { blocks, conflicts, pending: conflicts.length > 0 || blocks.length !== saved.length || blocks.some((block, index) => !sameBlock(block, saved[index])) };

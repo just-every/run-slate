@@ -17,6 +17,14 @@ Slate is a self-hosted team wiki. Pages, databases and search live in one open-s
 2. [Moving in](IMPORTING.md) brings your pages over from Notion, Confluence, Google Docs, Word and plain files.
 3. [Backup and restore](BACKUP.md) keeps a copy of your workspace and puts it back.
 
+## If the connection drops while you write
+
+**Offline** means Slate couldn’t confirm the save. Keep the tab open. Once the wiki is reachable, you can reload that tab to recover unsaved text. Closing the tab or clearing browser data can lose the copy. The page tree, search, exports and **History** use saved content only.
+
+Choose **Compare** beside a recovered paragraph. **Your unsaved text** is the copy in this tab. **Saved block** shows what the workspace holds. Edit your text there to include the parts you want from both, then choose **Save my version**. If the saved block changes again, review it before trying again. **Cancel** keeps your edits in the tab.
+
+If the draft is already right, choose **Try saving again** beside it. A title has its own retry. For a new paragraph, review the recovered blocks and choose **Try saving inserted blocks again**. Wait for **Saved** before closing the tab. Reopen the page and use **History** to check the result or restore an earlier revision.
+
 ## Run it
 
 - [Email delivery](EMAIL.md) covers choosing Resend or SendGrid, what Slate sends, how failed sends are retried and what to check when mail does not arrive.

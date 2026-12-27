@@ -13,8 +13,19 @@ import {
 import { useWorkspace } from "../app/ui/WorkspaceContext";
 /** How long a structure change waits for the page read around its save. */
 const STRUCTURE_READ_MS = 15_000;
+type SaveMode = "auto" | "retry" | "resolve" | "required";
 
-export function usePageEditor(document: DocumentView, invalidateRead: () => void, pendingTitle?: () => Promise<void> | null) {
+// A reloaded journal contains separate objects for the visible and sent copies.
+function samePayload(left: EditorBlock, right: EditorBlock) {
+  return left === right || JSON.stringify(left) === JSON.stringify(right);
+}
+
+export function usePageEditor(
+  document: DocumentView,
+  invalidateRead: () => void,
+  confirmRead: (fresh: DocumentView) => void,
+  pendingTitle?: () => Promise<void> | null,
+) {
   const { member } = useWorkspace();
   const journalKey = draftKeys(member.workspaceId, member.id, document.page.id).journal;
   const restored = useRef(document.permissions.canEdit ? readDraft(journalKey) : null);
@@ -35,11 +46,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     Object.fromEntries(
       (restored.current?.edits ?? []).map(([id]) => [
         id,
-        {
-          status: "failed",
-          message:
-            "An unsaved edit was recovered in this tab. Retry its save or compare it with the current page.",
-        } as BlockSaveState,
+        { status: "unsaved", recovered: true } satisfies BlockSaveState,
       ]),
     ),
   );
@@ -113,21 +120,34 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
   function status(id: string, value: BlockSaveState) {
     if (alive.current) setSaveState((old) => ({ ...old, [id]: value }));
   }
-  async function save(id: string, propagate = false): Promise<void> {
+  async function save(id: string, mode: SaveMode = "auto"): Promise<void> {
     const active = saving.current.get(id);
     if (active) return active;
     const task = (async () => {
-      while (await performSave(id, propagate)) {
+      while (await performSave(id, mode)) {
         if (!pending.current.has(id) || !alive.current || !canEdit.current) break;
+        if (mode === "retry") mode = "auto";
       }
     })();
     saving.current.set(id, task);
     try { await task; } finally { saving.current.delete(id); }
   }
-  async function performSave(id: string, propagate = false) {
+  async function performSave(id: string, mode: SaveMode) {
     if (!alive.current || !canEdit.current || busy.current.has(id)) return;
-    const edit = pending.current.get(id);
+    let edit = pending.current.get(id);
     if (!edit) return;
+    if (mode === "retry") {
+      // The journal stores the uncertain request and the visible draft separately.
+      // Retry identical bytes with their original key. Never publish abandoned text
+      // as an intermediate revision when the writer has since changed the draft.
+      const block = current.current.find(item => item.id === id);
+      if (!block) return;
+      if (!samePayload(block, edit.block)) {
+        edit = { block, revision: edit.revision, key: operationKey() };
+        pending.current.set(id, edit);
+        persistDraft();
+      }
+    }
     busy.current.add(id);
     status(id, { status: "saving" });
     try {
@@ -144,17 +164,29 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
         throw new Error(
           "The server did not confirm the block revision. Your text remains here.",
         );
+      // A lost response can replay successfully even after another revision
+      // superseded it. Only a current receipt can clear the recovery copy.
+      const confirmed = mode === "retry" || mode === "resolve" ? await contentApi.document(pageId) : undefined;
+      if (confirmed && confirmed.blocks.find(block => block.id === id)?.revisionId !== receipt.value.blockRevisionId)
+        throw new ApiError(409, "BLOCK_CONFLICT", "The saved block changed again. Compare it with your draft.");
       revisions.current.set(id, receipt.value.blockRevisionId);
       blockTypes.current.set(id, edit.block.type);
       if (receipt.value.previousRevisionId === synced.current)
         synced.current = receipt.value.revisionId;
       if (alive.current) {
-        updateRevision(receipt.value.revisionId);
-        setWorkingRevisionId(receipt.value.revisionId);
+        if (confirmed) {
+          // The same fresh read also retires any failed page refresh. A
+          // confirmed save must not wait for a later collaboration poll.
+          confirmRead(confirmed);
+          adopt(confirmed);
+        } else {
+          updateRevision(receipt.value.revisionId);
+          setWorkingRevisionId(receipt.value.revisionId);
+        }
       }
       const latest = current.current.find((block) => block.id === id);
       pending.current.delete(id);
-      if (latest && latest !== edit.block) {
+      if (latest && !samePayload(latest, edit.block)) {
         pending.current.set(id, {
           block: latest,
           key: operationKey(),
@@ -184,12 +216,15 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
       if (error instanceof ApiError && (error.status === 403 || error.status === 404))
         window.dispatchEvent(new CustomEvent("slate:page-mutated", { detail: { pageId } }));
       busy.current.delete(id);
-      if (propagate) throw error;
+      if (mode === "required" || mode === "resolve") throw error;
       return false;
     }
     persistDraft();
     busy.current.delete(id);
     return true;
+  }
+  function needsDecision(id: string) {
+    return ["failed", "offline", "unsaved", "conflict"].includes(saveState[id]?.status ?? "");
   }
   function change(id: string, block: EditorBlock, expectedRevision?: string) {
     if (!alive.current || !canEdit.current) return;
@@ -200,26 +235,22 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     current.current = next;
     setBlocks(next);
     clearTimeout(timers.current.get(id));
-    // A dispatched operation keeps its original payload and key until reconciled.
-    if (
-      !busy.current.has(id) &&
-      saveState[id]?.status !== "failed" &&
-      saveState[id]?.status !== "offline" &&
-      saveState[id]?.status !== "unsaved" &&
-      saveState[id]?.status !== "conflict"
-    )
+    // The active write drains later typing only on success. A second timer
+    // would also fire after a failure, bypassing the writer's explicit retry.
+    if (busy.current.has(id)) {
+      persistDraft();
+      return;
+    }
+    // Keep the dispatched request until the writer explicitly retries or resolves it.
+    const manual = needsDecision(id);
+    if (!manual || !pending.current.has(id))
       pending.current.set(id, {
         block,
         key: operationKey(),
         revision: expectedRevision ?? revisions.current.get(id)!,
       });
     persistDraft();
-    if (
-      saveState[id]?.status !== "conflict" &&
-      saveState[id]?.status !== "failed" &&
-      saveState[id]?.status !== "offline" &&
-      saveState[id]?.status !== "unsaved"
-    ) {
+    if (!manual) {
       status(id, { status: "idle" });
       timers.current.set(
         id,
@@ -338,38 +369,42 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     }
     invalidateRead();
     const fresh = await structureRead("after");
+    confirmRead(fresh);
     adopt(fresh);
     setStructureState("saved");
     return committed.value.blocks;
     } catch(error) {setStructureState(null);throw error;} finally {structureBusy.current=false;}
   }
-  async function resolve(id: string, keepMine: boolean) {
+  async function resolve(id: string, keepMine: boolean, options: { compared?: EditorBlock; signal?: AbortSignal } = {}) {
     if (!alive.current || !canEdit.current) throw new Error("This page is read-only with your current access.");
-    const fresh = await contentApi.document(pageId);
-    const saved = fresh.blocks.find((block) => block.id === id);
-    if (!saved)
+    // A comparison is consent to replace exactly the revision that was shown.
+    const block = current.current.find(item => item.id === id);
+    let saved = options.compared;
+    if (!saved) {
+      const fresh = await contentApi.document(pageId, options.signal);
+      if (options.signal?.aborted || !alive.current) return;
+      if (block !== current.current.find(item => item.id === id) || busy.current.has(id))
+        throw new Error("Your draft changed. Review it before choosing which version to keep.");
+      saved = editorBlocks(fresh.blocks).find(item => item.id === id);
+      confirmRead(fresh);
+    }
+    if (!saved?.copyRevisionId)
       throw new Error(
         "This block was removed. Copy your text before reloading the page.",
       );
-    revisions.current.set(id, saved.revisionId);
-    blockTypes.current.set(id, saved.blockType);
-    updateRevision(fresh.page.revisionId);
-    setWorkingRevisionId(fresh.workingRevisionId);
+    revisions.current.set(id, saved.copyRevisionId);
+    blockTypes.current.set(id, saved.type);
     if (keepMine) {
-      const block = current.current.find((item) => item.id === id)!;
-      pending.current.set(id, {
-        block,
-        key: operationKey(),
-        revision: saved.revisionId,
-      });
-      await save(id, true);
+      if (!block) throw new Error("The draft is no longer available.");
+      const attempt = pending.current.get(id);
+      if (saveState[id]?.status === "conflict" || attempt?.revision !== saved.copyRevisionId || !samePayload(block, attempt.block))
+        pending.current.set(id, { block, key: operationKey(), revision: saved.copyRevisionId });
+      persistDraft();
+      await save(id, "resolve");
     } else {
       pending.current.delete(id);
-      const restored = editorBlocks(fresh.blocks).find(
-        (block) => block.id === id,
-      )!;
       const next = current.current.map((block) =>
-        block.id === id ? restored : block,
+        block.id === id ? saved : block,
       );
       current.current = next;
       setBlocks(next);
@@ -390,13 +425,14 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     receive,
     blockRevisions: () => Object.fromEntries(revisions.current),
     readBlocks: () => current.current,
+    awaitingRetry: (id: string) => pending.current.has(id) && needsDecision(id),
     async flush() {
       for (const timer of timers.current.values()) clearTimeout(timer);
       timers.current.clear();
       for (const id of pending.current.keys()) {
-        if (["failed", "offline", "conflict", "unsaved"].includes(saveState[id]?.status ?? ""))
+        if (needsDecision(id))
           throw new Error("Save or resolve your current edits before adding a block.");
-        await save(id, true);
+        await save(id, "required");
       }
       if (pending.current.size || busy.current.size)
         throw new Error("Save or resolve your current edits before adding a block.");
@@ -411,7 +447,7 @@ export function usePageEditor(document: DocumentView, invalidateRead: () => void
     setRevision: updateRevision,
     change,
     structure,
-    retry: save,
+    retry: (id: string) => save(id, "retry"),
     resolve,
   };
 }

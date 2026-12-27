@@ -176,7 +176,15 @@ export function BlockRow({
 
         {status === "offline" ? <SaveStatus className="mt-1" state="offline" onRetry={onRetrySave} /> : null}
 
-        {status === "unsaved" ? <SaveStatus className="mt-1" state="unsaved" onRetry={onRetrySave} /> : null}
+        {saveState?.status === "unsaved" ? (
+          <SaveStatus
+            className="mt-1"
+            state="unsaved"
+            recoveredDraft={saveState.recovered}
+            onCompare={onResolveConflict ? () => onResolveConflict("compare") : undefined}
+            onRetry={onRetrySave}
+          />
+        ) : null}
 
 
       </div>

@@ -9,6 +9,7 @@ export interface SaveStatusProps {
   /** Names the failure. Required by `SAVE-002` when the state is failed. */
   failureMessage?: string;
   onRetry?: () => void;
+  onCompare?: () => void;
   /** `SAVE-004` — a draft recovered from browser storage is labelled unsaved. */
   recoveredDraft?: boolean;
   className?: string;
@@ -20,6 +21,7 @@ export function SaveStatus({
   state,
   failureMessage,
   onRetry,
+  onCompare,
   recoveredDraft = false,
   className,
 }: SaveStatusProps) {
@@ -44,26 +46,32 @@ export function SaveStatus({
       ) : null}
 
       {state === "unsaved" ? (
-        <span className="flex items-center gap-1.5 text-ink-muted">
-          <Pencil aria-hidden="true" className={iconClass} />
-          {recoveredDraft ? "Unsaved — a draft was recovered on this device" : "Unsaved changes"}
+        <>
+          <span className="flex items-center gap-1.5 text-ink-muted">
+            <Pencil aria-hidden="true" className={iconClass} />
+            {recoveredDraft ? "An unsaved edit was recovered in this tab." : "Unsaved changes in this tab."}
+            {onCompare ? " Compare with the saved version to keep both changes." : null}
+          </span>
+          {onCompare ? <Button onClick={onCompare} size="sm" variant="secondary">Compare</Button> : null}
           {onRetry ? <Button onClick={onRetry} size="sm" variant="secondary">Try saving again</Button> : null}
-        </span>
+        </>
       ) : null}
 
       {state === "offline" ? (
-        <span className="flex items-center gap-1.5 text-warn">
-          <CloudOff aria-hidden="true" className={iconClass} />
-          Offline — your unsent changes are kept on this device and labelled unsaved
+        <>
+          <span className="flex items-center gap-1.5 text-warn">
+            <CloudOff aria-hidden="true" className={iconClass} />
+            Offline — save unconfirmed. Keep this tab open to protect your unsaved changes.
+          </span>
           {onRetry ? <Button onClick={onRetry} size="sm" variant="secondary">Try saving again</Button> : null}
-        </span>
+        </>
       ) : null}
 
       {state === "failed" ? (
         <>
           <span className="flex items-center gap-1.5 text-danger">
             <TriangleAlert aria-hidden="true" className={iconClass} />
-            Not saved — {failureMessage ?? "the write was rejected"}. Your text is kept here.
+            Not saved — {failureMessage ?? "the write was rejected."} Your text is kept here.
           </span>
           {onRetry ? (
             <Button onClick={onRetry} size="sm" variant="secondary">

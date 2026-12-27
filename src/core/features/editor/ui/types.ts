@@ -277,7 +277,7 @@ export type BlockSaveState =
   | { status: "failed"; message: string }
   | { status: "offline" }
   /** SAVE-004: the server is reachable again and the unsent draft awaits an explicit save. */
-  | { status: "unsaved" }
+  | { status: "unsaved"; recovered?: boolean }
   | { status: "conflict"; conflict: RevisionConflict };
 
 /** What a member may choose when an edit hits a superseded revision. */

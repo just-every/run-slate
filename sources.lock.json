@@ -1096,7 +1096,7 @@
       "executable": false
     },
     "docs/OVERVIEW.md": {
-      "sha256": "52f56067da05c26e7cc9997aa529c12899dca65d1550e9d239728ccfb5daf103",
+      "sha256": "6961e1479d4f38139a09aa268293bb313ac1a181b1d536b41a9eabde42db6252",
       "executable": false
     },
     "docs/release/core-wiki-profile.md": {
@@ -6200,7 +6200,7 @@
       "executable": false
     },
     "src/core/client/draftRecovery.ts": {
-      "sha256": "7abb76eb5fcad69bd9809d1308361ce4e399064a8c03627cbf0bb62c70d56192",
+      "sha256": "176fd7223ac9d411db68381c3b528db82188a8e372130eb3d93180fe7c373b59",
       "executable": false
     },
     "src/core/client/InitialResources.tsx": {
@@ -6236,7 +6236,7 @@
       "executable": false
     },
     "src/core/client/usePageEditor.ts": {
-      "sha256": "91f00547145b8c06be090738452b7581608ab977a43ca8e69621cf121f8b23f7",
+      "sha256": "c5f000fd28f5a654f8a084d1595c15a98a3e5f268d0e900fb44d3ffbb12f7a6b",
       "executable": false
     },
     "src/core/client/useRecordReferences.ts": {
@@ -7432,7 +7432,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/BlockRow.tsx": {
-      "sha256": "433b77f7b35c725a55f8217a6b4ee55f715ea71d6e474f95e107f7712205b2fc",
+      "sha256": "ae258ea7b62f1c54eeedf9a973730871d51e882ee2e60d76f09e0d574e4973c0",
       "executable": false
     },
     "src/core/features/editor/ui/blocks/BlockView.tsx": {
@@ -7604,7 +7604,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/SaveStatus.tsx": {
-      "sha256": "67f0181fd2b44ccf5836fb907a2e4c20984896006ba1be137d412af37a7bcfdf",
+      "sha256": "b38da5f939fdf3fe6823a90d24349a7cf387704e2eaad6d1a2dff12d08e179b0",
       "executable": false
     },
     "src/core/features/editor/ui/sliceRichText.ts": {
@@ -7616,7 +7616,7 @@
       "executable": false
     },
     "src/core/features/editor/ui/types.ts": {
-      "sha256": "6529e103b982be726d969fee1af2363eb11df47a4df2feb400f3a07e5a9a3082",
+      "sha256": "051f7e064283c6b1bcea2050061983d389e7dce60067935efc745333335b5689",
       "executable": false
     },
     "src/core/features/editor/ui/useTouchBlockDrag.ts": {
@@ -9040,7 +9040,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/insertionRecovery.ts": {
-      "sha256": "712138504d680f690ca21c9e7d7ee91c7fcbbda461d60496562170158f8159d4",
+      "sha256": "ffc36a9464dfac3a6385b983ff1b67d84e91510ae7881e73cb6cb8dc988bd149",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageActionDialogs.tsx": {
@@ -9072,7 +9072,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageEditorBody.tsx": {
-      "sha256": "43f0b2eb75d4e01d3e04cef32ff286302b7009b9e3fe8709c855fd0eb8010f71",
+      "sha256": "f6c14fbf7a83235c9301b6da5d75086f212943dbd041e10ee17629c86ea1c562",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageHistory.tsx": {
@@ -9116,7 +9116,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PageWorkspace.tsx": {
-      "sha256": "dee0954888f5c4d2fa0016c43ae70d8be9f4841bc74cca0ca51644722dd32ef2",
+      "sha256": "65fe8d46af2047aec9f370381d3174d46f1e80adffb60bc494cfc9169077ff78",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/PublicationReviewPanel.tsx": {
@@ -9140,7 +9140,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/UnsavedDraft.tsx": {
-      "sha256": "59c2a72aa5958fbe0ab67702712331b2ca55afb6722813c0d9792fe59a0f5172",
+      "sha256": "66ce6ca00ba68cb8a42b6beffbdf042bb5ddc08524a33a90eb98c4cc91a788fd",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/useContentQueries.ts": {
@@ -9160,7 +9160,7 @@
       "executable": false
     },
     "src/core/features/pages/ui/workspace/usePageInsertion.ts": {
-      "sha256": "d3eccca9efb17c080f51d4e9651812207d4473113f438dbcbafb9eaebaac1551",
+      "sha256": "62facc4a27baf7bf15a7a515234d1f672da2f4f22c0eec7018151890ef573595",
       "executable": false
     },
     "src/core/features/pages/ui/workspace/usePageTrail.ts": {
@@ -12756,7 +12756,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/failed-save-journey.mjs": {
-      "sha256": "d2a174ecee938c28d16a46b831e5b11e23e11663f02e0126b5e4cb055ef75d33",
+      "sha256": "2eb4e4eaa556623be9152eaed2b4fa522465fff6ccbb59caa56ef64849039f1b",
       "executable": false
     },
     "tests/qualification/ui-convergence/file-cards-journey.mjs": {
@@ -13152,7 +13152,7 @@
       "executable": false
     },
     "tests/requirements/cli-journey.md": {
-      "sha256": "f4a2c45385620eaa274d1676329909077d56db814f3898ebf1cb7551aeb9ad0c",
+      "sha256": "6ab046483fa97982dc1f12b1874cf7dcf0f8642c6583370ef6234190cfdff66b",
       "executable": false
     },
     "tests/requirements/count-registrations.mjs": {
