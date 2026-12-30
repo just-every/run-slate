@@ -3,6 +3,43 @@ import {randomUUID} from 'node:crypto';
 import {expect} from '@playwright/test';
 import {call, editable, grant, ok, restrictedPage} from './two-people-support.mjs';
 
+// A busy Playwright process can miss the entire interval between its first
+// visible sample and its deadline. Time the response and removal on one clock
+// in the page, even when the test reads the result after the revision opens.
+async function observePublication(dialog, pageId) {
+  return dialog.evaluateHandle((modal, path) => {
+    const url = new URL(path, location.href).href;
+    const since = performance.now();
+    let observer;
+    const removed = new Promise(resolve => {
+      observer = new MutationObserver(() => {
+        if (modal.isConnected) return;
+        resolve(performance.now());
+        observer.disconnect();
+      });
+      observer.observe(document.body, {childList: true, subtree: true});
+    });
+    return {
+      async elapsed(limit) {
+        const receipts = performance.getEntriesByName(url, 'resource')
+          .filter(entry => entry.startTime >= since).map(entry => entry.responseEnd);
+        if (receipts.length !== 1 || !receipts[0]) throw new Error('Expected one completed publish request.');
+        // A collaboration read can open the revision while the dialog's own
+        // read is still pending. Only the original deadline's remainder is left.
+        const [received] = receipts;
+        let timer;
+        const deadline = new Promise(resolve => {
+          timer = setTimeout(() => resolve(null), Math.max(0, received + limit - performance.now()));
+        });
+        const closed = await Promise.race([removed, deadline]);
+        clearTimeout(timer);
+        return closed === null ? null : closed - received;
+      },
+      stop() { observer.disconnect(); },
+    };
+  }, `/api/pages/${pageId}/publish`);
+}
+
 /** Native publication and discard with an editor and a read-only member. */
 export async function unpublishedChangesJourney(state, people) {
   const {alice, bob, shot} = people, {origin} = state;
@@ -36,27 +73,43 @@ export async function unpublishedChangesJourney(state, people) {
       await expect(preview).toContainText(body);
       await dialog.getByRole('button', {name: 'Review publication', exact: true}).click();
       await expect(dialog.getByRole('region', {name: 'Reviewed publication'})).toBeVisible();
-      // The dialog closes after the publish response and document refresh.
+      const observation = await observePublication(dialog, pageId);
       // Settle that revision's open before any edit or policy change advances the ACL epoch.
-      const posted = (response, action) => response.request().method() === 'POST'
-        && new URL(response.url()).pathname === `/api/pages/${pageId}/${action}`;
-      const revision = page.waitForResponse(response => posted(response, 'publish')).then(async response => {
+      const posted = (request, action) => request.method() === 'POST'
+        && new URL(request.url()).pathname === `/api/pages/${pageId}/${action}`;
+      let submissions = 0;
+      const count = request => { if (posted(request, 'publish')) submissions++; };
+      page.on('request', count);
+      const revision = page.waitForResponse(response => posted(response.request(), 'publish')).then(async response => {
         assert.equal(response.status(), 200);
-        return (await response.json()).value.revisionId;
+        const id = (await response.json()).value.revisionId;
+        assert.ok(id, 'Publication returned a revision.');
+        return id;
       });
-      const opened = page.waitForResponse(async response => posted(response, 'open')
+      const opened = page.waitForResponse(async response => posted(response.request(), 'open')
         && response.request().postDataJSON().revisionId === await revision);
-      await Promise.all([
-        opened.then(async response => {
-          assert.equal(response.status(), 200);
-          await response.finished();
-        }),
-        (async () => {
-          await dialog.getByRole('button', {name: 'Publish workspace revision', exact: true}).click();
-          await revision;
-          await expect(dialog).toBeHidden();
-        })(),
-      ]);
+      try {
+        await Promise.all([
+          revision,
+          opened.then(async response => {
+            assert.equal(response.status(), 200);
+            assert.equal(await response.finished(), null);
+          }),
+          dialog.getByRole('button', {name: 'Publish workspace revision', exact: true}).click(),
+        ]);
+        const limit = 5000;
+        const elapsed = await observation.evaluate((watch, ms) => watch.elapsed(ms), limit);
+        assert.notEqual(elapsed, null, 'Publish dialog still open five seconds after the response.');
+        assert.ok(elapsed >= 0 && elapsed <= limit,
+          `Publish dialog must close within five seconds after the response (${elapsed} ms).`);
+        assert.ok(await dialog.isHidden(), 'The publish dialog stayed closed.');
+        assert.equal(submissions, 1, 'The reviewed revision was submitted exactly once.');
+        console.log(`Publish dialog closed ${Math.round(elapsed)} ms after the response.`);
+      } finally {
+        page.off('request', count);
+        await observation.evaluate(watch => watch.stop());
+        await observation.dispose();
+      }
       await expect.poll(async () => (await document()).page.lifecycle).toBe('live');
     };
     const read = async (person, title, body) => {
