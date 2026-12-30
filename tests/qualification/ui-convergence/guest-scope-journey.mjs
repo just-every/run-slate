@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {expect} from '@playwright/test';
 import {inbox,newOutboxLink} from '../../e2e/outbox-auth.mjs';
 import {accessible} from './browser-evidence.mjs';
+import {checkPostDialog} from './post-dialog.mjs';
 import {call,ok,caretAtEnd,elapsedUntil} from './two-people-support.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -106,15 +107,21 @@ async function externalSwitchesJourney(state,width,{guest,who,view,space,shared,
     }
     await beforeSave?.();
     const route=scope==='workspace'?'/api/workspace':'/api/sharing/container-settings';
-    const responsePromise=actorPage.waitForResponse(response=>new URL(response.url()).pathname===route&&response.request().method()===(scope==='workspace'?'PUT':'POST'));
-    await dialog.getByRole('button',{name:'Save settings',exact:true}).click();
-    const response=await responsePromise,receipt=await response.json();
-    assert.equal(response.status(),200,JSON.stringify(receipt));
-    const committedAt=Date.parse(receipt.receipt.committedAt);
-    // Send the next read from the commit receipt. The administrator's reload
-    // checks persistence separately and must not delay the reader's request.
-    await afterCommit?.(committedAt);
-    await expect(dialog).toBeHidden();
+    const save=async()=>{
+      const responsePromise=actorPage.waitForResponse(response=>new URL(response.url()).pathname===route&&response.request().method()===(scope==='workspace'?'PUT':'POST'));
+      await dialog.getByRole('button',{name:'Save settings',exact:true}).click();
+      const response=await responsePromise,receipt=await response.json();
+      assert.equal(response.status(),200,JSON.stringify(receipt));
+      const committedAt=Date.parse(receipt.receipt.committedAt);
+      // Send the next read from the commit receipt. The administrator's reload
+      // checks persistence separately and must not delay the reader's request.
+      await afterCommit?.(committedAt);
+      return {committedAt,receipt};
+    };
+    const {committedAt,receipt}=scope==='container'
+      ?await checkPostDialog(dialog,route,'Space access',save)
+      :await save();
+    if(scope==='workspace')await expect(dialog).toBeHidden();
     const after=scope==='workspace'?await workspace():await read();
     assert.deepEqual(switches(after),{...switches(before),[setting]:value},'Each control changes its own switch only.');
     await actorPage.reload({waitUntil:'networkidle'});

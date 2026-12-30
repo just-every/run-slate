@@ -12788,7 +12788,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/guest-scope-journey.mjs": {
-      "sha256": "b3f3c17ea1d3d991c31261f39b76456840526846a8934d78b00f7cbafcbda159",
+      "sha256": "866edbe05d6e196b478dfc01269fe6ab2cadbf743c00df56273fd89afb81c4a4",
       "executable": false
     },
     "tests/qualification/ui-convergence/history-inventory-journey.mjs": {
@@ -12836,7 +12836,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/media-blocks-journey.mjs": {
-      "sha256": "bb1972a0319eb5c7e59d443fc9ba33f5e6eed8e471e11ac0be974bd50dcbe6ce",
+      "sha256": "7f15d7757ad2a0d33a8fd108afa211011ef0721f88a5bc5c06e6f5602750f4fb",
       "executable": false
     },
     "tests/qualification/ui-convergence/member-removal-journey.mjs": {
@@ -12877,6 +12877,10 @@
     },
     "tests/qualification/ui-convergence/people-journey.mjs": {
       "sha256": "7d611d8512b32d29091215d4ea9d2c71afe3872c42492bb7e034ed552564449a",
+      "executable": false
+    },
+    "tests/qualification/ui-convergence/post-dialog.mjs": {
+      "sha256": "73d5b4a521e68791e17cab4adb87777675c0ed4b2691268a9028588d879a67d3",
       "executable": false
     },
     "tests/qualification/ui-convergence/presentation-journey.mjs": {
@@ -13100,7 +13104,7 @@
       "executable": false
     },
     "tests/qualification/ui-convergence/unpublished-changes-journey.mjs": {
-      "sha256": "ea94522d0c8574d2479e163df4b51830c09b371a67e1e88972a7790bff4e0dec",
+      "sha256": "8b2a99146a292aeecbdc6713a040c701b2322ad18be971f5dbc999340f4ef90c",
       "executable": false
     },
     "tests/qualification/ui-convergence/version-deletion-journey.mjs": {

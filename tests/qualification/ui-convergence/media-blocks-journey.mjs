@@ -6,6 +6,35 @@ import {ok} from './two-people-support.mjs';
 
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#265e80"/></svg>';
 
+const imageSource=receipt=>receipt.mode==='upload'
+  ?receipt.source.url+'?display='+encodeURIComponent(receipt.blockId)
+  :receipt.source.url;
+
+// A Node poll can time out without receiving even the first image sample.
+// Start both checks at reload, before API reads or screenshots. Keep a single
+// five-second deadline and check each live row again when we get to it.
+async function checkReloadedImages(page,receipts) {
+  const images=receipts.filter(r=>r.blockId&&r.kind==='image')
+    .map(r=>({blockId:r.blockId,src:imageSource(r),mode:r.mode}));
+  assert.equal(images.length,2);
+  const results=await page.evaluate(({images,deadline})=>Promise.all(images.map(async({blockId,src,mode})=>{
+    const selector=`[data-page-editor] [data-block-id="${CSS.escape(blockId)}"] img`;
+    const expected=new URL(src,document.baseURI).href;
+    for(;;) {
+      const matches=document.querySelectorAll(selector);
+      const image=matches[0];
+      const ready=matches.length===1 && image.currentSrc===expected && image.complete && image.naturalWidth>0;
+      const remaining=deadline-Date.now();
+      if(ready || remaining<=0) return {mode,ready,remaining};
+      await new Promise(resolve=>setTimeout(resolve,Math.min(50,remaining)));
+    }
+  })),{images,deadline:Date.now()+5000});
+  for(const {mode,ready,remaining} of results) {
+    assert.ok(ready&&remaining>=0,`Reloaded ${mode} image must render within five seconds.`);
+    console.log(`Reloaded ${mode} image ready in ${5000-remaining} ms.`);
+  }
+}
+
 /** An ordinary editor inserts every native media kind, then reads the committed page again. */
 export async function mediaBlocksJourney(state) {
   const {page,context,origin,api}=state, width=page.viewportSize().width;
@@ -80,6 +109,7 @@ export async function mediaBlocksJourney(state) {
         {timeout:5000,message:`Saved ${kind} renders before leaving the page`}).toEqual([true]);
     }
     await page.reload({waitUntil:'networkidle'});
+    if(width===1440)await checkReloadedImages(page,receipts);
     const doc=await api(`/api/pages/${pageId}`), stored=doc.blocks.filter(b=>b.blockType==='media');
     assert.equal(stored.length,8);
     for(const block of stored) {
@@ -93,16 +123,13 @@ export async function mediaBlocksJourney(state) {
         await expect(row.getByRole('textbox',{name:'Alt text',exact:true})).toHaveValue(block.content.alt);
         await expect(row.locator('figcaption')).toHaveText(block.content.caption);
         if(block.content.kind==='image') {
-          // Check the live element and its decoded dimensions in one browser
-          // turn. A nested locator wait can consume the entire poll deadline.
-          const src=receipt.mode==='upload' ? receipt.source.url+'?display='+encodeURIComponent(block.id) : receipt.source.url;
           console.log(`MEDIA_RELOAD width=${width} kind=image mode=${receipt.mode}`);
-          await expect.poll(()=>row.locator('img').evaluateAll((images,expected)=>images.map(image=>({
-            sourceMatches:image.currentSrc===new URL(expected,document.baseURI).href,
+          const live=await row.locator('img').evaluateAll((images,src)=>images.map(image=>({
+            sourceMatches:image.currentSrc===new URL(src,document.baseURI).href,
             complete:image.complete,
             hasPixels:image.naturalWidth>0,
-          })),src),{timeout:5000,message:`Reloaded ${receipt.mode} image`})
-            .toEqual([{sourceMatches:true,complete:true,hasPixels:true}]);
+          })),imageSource(receipt));
+          assert.deepEqual(live,[{sourceMatches:true,complete:true,hasPixels:true}],`Reloaded ${receipt.mode} image`);
         }
         if(['video','audio'].includes(block.content.kind)) await expect.poll(()=>row.locator(block.content.kind).evaluate(media=>media.readyState)).toBeGreaterThan(0);
       }
